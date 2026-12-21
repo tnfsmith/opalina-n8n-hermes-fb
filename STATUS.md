@@ -1,27 +1,26 @@
 # Trạng thái
 
-Cập nhật: 21/12/2026 ~18:30 (giờ VN), Claude (claude.ai, phiên Content Studio).
+Cập nhật: 22/12/2026 00:05 (giờ VN), Hermes.
 
 ## Đang giữ việc
-Hermes | album Telegram, tách bài, caption và ảnh | 21/12/2026 23:38 VN
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
 
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | **Đã Publish** (anh, 21/12), versionId `dd178260`. versionId `727b7f50`. Chạy thử: soạn bài → sửa ảnh → bản nháp (exec 931911) và lịch đăng ở chế độ `dryRunPost` (exec 931920) đều qua | | |
-| Bot Telegram Content | ✅ credential "Telegram Opalina Content Bot" gắn đủ 8 node (kiểm 21/12) | | |
-| `allowedUserIds`, `notifyChatIds` | Rỗng (bot từ chối mọi người, không nhắc dịp) | Điền ID sau khi nhắn /start | Anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | **Draft 987793b4** đã kiểm tra. Bản live lúc bàn giao **6623501c** vẫn có lỗi cũ | Xác nhận rồi Publish đúng draft | Anh Thái |
+| Bot Telegram Content | Credential giữ nguyên, gắn đủ 10 node trên draft | Kiểm thử menu sau Publish | Anh Thái |
+| `allowedUserIds`, `notifyChatIds` | Đã có người dùng, chưa bật nhắc dịp; không đổi | Tùy nhu cầu | Anh Thái |
 | R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được | Lifecycle `inbox/test/` 7 ngày | Anh Thái |
 | Credential Cloudflare sp.opalina | Token sống, không thấy account (thiếu Account Read) | Không cần cho MVP; sửa nếu muốn tự động hóa bucket | Anh Thái (tùy) |
 | Model ảnh | `cx/gpt-image-2.6-flare`, dự phòng `cx/gpt-image-2.5` | | |
-| Skill Hermes | Viết xong trong repo | `bash hermes/install.sh opalina_cskh` → `~/.hermes/profiles/opalina_cskh/skills/opalina/{opalina-fb-content,opalina-event-visual}` | Anh Thái |
-| Đăng Facebook | Upload ảnh ẩn đã thử thật (ảnh tạm, xóa ngay); quyền `pages_manage_posts` có | Thử 1 bài `dryRunPost: true` rồi 1 bài thật qua bot; video chưa thử thật | Anh Thái + agent |
+| Skill Hermes | `opalina-fb-content` và `opalina-event-visual` 1.1.0 đồng bộ, enabled ở `opalina_cskh` | | |
+| Đăng Facebook | Đã thử hai đường chọn file tới tải R2 ở bản QA cách ly, không gọi Graph | Kiểm tra thật sau khi chủ shop duyệt | Anh Thái |
 | Lịch dịp | 109 dịp từ telebot (12/2026 → 12/2030), workflow nhúng 2 năm | Chạy lại `gen-occasions` đầu 2028 | |
 
 ## Việc còn lại (ưu tiên)
-1. Anh: nhắn /start cho bot, điền `allowedUserIds`/`notifyChatIds` (RUNBOOK A2), cài skill.
-2. Thử thật theo tiêu chí nghiệm thu PLAN §5 (ghi exec id vào CHANGELOG).
+1. Đọc lại `versionId` và `activeVersionId`. Không bật lại nếu người khác đã sửa. Khi có xác nhận, Publish draft, thử gửi lại 2 ảnh + 1 video cùng album. Kiểm menu một lần và hai nháp riêng. Không bấm đăng từ nháp cũ.
+2. Repo local dựa trên `64e2ad5`. Khi GitHub có quyền, fetch, kiểm tra thay đổi từ xa, push không force; xác minh SHA. Xem CHANGELOG, RUNBOOK §G.
 3. Chuyển khóa 9router sang credential Header Auth (cần anh đồng ý; cùng việc 2 của repo opalina-fb-cskh).
 4. Giai đoạn 2 trong PLAN.
 

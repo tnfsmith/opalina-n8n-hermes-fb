@@ -12,7 +12,7 @@ if (/^\/(start|help|huongdan)\b/i.test(text)) {
   return [{ json: { ...base, act: 'reply', reply:
     '👋 Content Studio Opalina\n' +
     '1) Gửi ảnh/video sản phẩm (gửi nhiều ảnh cùng lúc được), kèm tên mẫu, link opalina.vn hoặc vài dòng mô tả.\n' +
-    '2) Bấm ✍️ Soạn bài: AI nhận mẫu, viết bài, sửa nhẹ ảnh bìa.\n' +
+    '2) Bấm ✍️ Soạn bài. Có cả ảnh và clip: chọn Bài ảnh, Video hoặc Tách hai bài, rồi duyệt riêng từng bài.\n' +
     '3) Xem bản nháp rồi bấm ✅ Đăng ngay / 🕚 / 🕗 Lên lịch, hoặc đổi ảnh, viết lại, hủy.\n' +
     'Lệnh: /dip <mã dịp> (vd /dip christmas) để soạn theo dịp lễ, /dip tat để bỏ; /bo để bỏ tư liệu chưa dùng.\n' +
     'Video tối đa 20MB (giới hạn tải file của bot Telegram).' } }];
@@ -21,7 +21,7 @@ const dip = text.match(/^\/dip\s*(\S*)/i);
 if (dip) {
   const k = (dip[1] || '').toLowerCase();
   return [{ json: { ...base, act: 'note', kind: 'theme', text: k === 'tat' || k === 'off' ? 'light' : (k || 'auto'),
-    reply: k ? '🎨 Bài tiếp theo sẽ ' + (k === 'tat' || k === 'off' ? 'dùng ảnh nhẹ, không theo dịp.' : 'trang trí theo dịp: ' + k) : '🎨 Bài tiếp theo sẽ trang trí theo dịp đang tới gần.' } }];
+    reply: k ? '🎨 Bài tiếp theo sẽ ' + (k === 'tat' || k === 'off' ? 'dùng ảnh nhấn, không theo dịp.' : 'trang trí theo dịp: ' + k) : '🎨 Bài tiếp theo sẽ trang trí theo dịp đang tới gần.' } }];
 }
 if (/^\/bo\b/i.test(text)) return [{ json: { ...base, act: 'drop' } }];
 let file = null;
@@ -30,10 +30,10 @@ else if (m.video) file = { kind: 'video', file_id: m.video.file_id, bytes: m.vid
 else if (m.document && /^image\//.test(m.document.mime_type || '')) file = { kind: 'photo', file_id: m.document.file_id, bytes: m.document.file_size || 0, mime: m.document.mime_type, ext: (m.document.mime_type.split('/')[1] || 'jpg').replace('jpeg', 'jpg') };
 else if (m.document && /^video\//.test(m.document.mime_type || '')) file = { kind: 'video', file_id: m.document.file_id, bytes: m.document.file_size || 0, mime: m.document.mime_type, ext: 'mp4' };
 if (file) {
-  if (file.bytes > 20 * 1024 * 1024) return [{ json: { ...base, act: 'reply', reply: '⚠️ File ' + Math.round(file.bytes / 1048576) + 'MB vượt giới hạn 20MB bot Telegram được tải. Nén nhỏ lại rồi gửi lại.' } }];
+  if (file.bytes > 20 * 1024 * 1024 && !base.media_group) return [{ json: { ...base, act: 'reply', reply: '⚠️ File ' + Math.round(file.bytes / 1048576) + 'MB vượt giới hạn 20MB bot Telegram được tải. Nén nhỏ lại rồi gửi lại.' } }];
   const d = new Date(Date.now() + 7 * 3600e3);
   const ym = d.getUTCFullYear() + '/' + String(d.getUTCMonth() + 1).padStart(2, '0');
-  return [{ json: { ...base, act: 'media', ...file, r2_key: 'inbox/' + ym + '/' + chat.replace('-', 'g') + '-' + m.message_id + '.' + file.ext } }];
+  return [{ json: { ...base, act: 'media', ...file, tooBig: file.bytes > 20 * 1024 * 1024, r2_key: 'inbox/' + ym + '/' + chat.replace('-', 'g') + '-' + m.message_id + '.' + file.ext } }];
 }
 if (text) return [{ json: { ...base, act: 'note', kind: /https?:\/\//i.test(text) ? 'link' : 'text', reply: '📝 Đã ghi. Gửi thêm ảnh/video hoặc bấm ✍️ Soạn bài.' } }];
 return [{ json: { ...base, act: 'ignore' } }];

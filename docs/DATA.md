@@ -3,8 +3,8 @@
 ## Data Table (n8n, project Personal `Bhz8ZQLKTvHMuLek`)
 | Bảng | id | Dùng bởi | Cột |
 |---|---|---|---|
-| `content_inbox` | `3aln5lmWCPnI10E3` | Content Studio | chat_id, msg_id (khóa, dạng `chat:message_id`), kind (photo/video/text/link/theme), r2_key, mime, bytes, text, media_group, used_by ('' = chưa dùng, `D…` = đã vào bản nháp, `dropped`), created_ms |
-| `content_posts` | `QM4qP8onotrKcV9j` | Content Studio | draft_id (khóa, `DyyMMddHHmm+3 ký tự`), chat_id, status (review/scheduled/posting/posted/failed/cancelled), theme, image_mode (light/event/original/none), product_ids, product_json, caption, media_json, notes, schedule_ms, fb_post_id, permalink, error, attempts, created_ms, updated_ms |
+| `content_inbox` | `3aln5lmWCPnI10E3` | Content Studio | chat_id, msg_id (khóa, dạng `chat:message_id`), kind (photo/video/text/link/theme), r2_key, mime, bytes, text, media_group, used_by (xem vòng đời bên dưới), created_ms |
+| `content_posts` | `QM4qP8onotrKcV9j` | Content Studio | draft_id (khóa, `DyyMMddHHmmi<id>`; thêm `V` cho video tách riêng), chat_id, status (review/scheduled/posting/posted/failed/cancelled), theme, image_mode (light/event/original/none), product_ids, product_json, caption, media_json, notes, schedule_ms, fb_post_id, permalink, error, attempts, created_ms, updated_ms |
 | `fb_pages` | `q4nyA0Hw0I5zHTXI` | CSKH ghi, Content Studio đọc | page_id, name, access_token (token Page), enabled, note |
 | `fb_watch_posts` | `GQO3ZP6chLCa0tMB` | Content Studio thêm bài mới; CSKH quét comment | post_id, page_id, source (`content`), note, last_activity, active |
 
@@ -23,7 +23,7 @@ Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload mu
 | Cloudflare sp.opalina@gmail.com | Cloudflare API | ✅ token active nhưng `/accounts` rỗng (token không có quyền Account Read). Workflow **không cần** credential này; chỉ cần nếu sau này tự động đặt lifecycle/CORS bucket | chưa dùng |
 | Hermes Opalina CSKH (profile opalina_cskh) | Header Auth | ✅ | `Hermes: viết bài` |
 | (khóa 9router) | header trong node | ✅ chép từ node "AI Fallback CSKH (9router)" khi đẩy | `Ảnh: gọi model (9router)`, `Ảnh: gọi model dự phòng` |
-| **Telegram Opalina Content Bot** | Telegram API | ❌ **chưa có** (anh tạo bot mới) | trigger + 6 node `TG: …` |
+| **Telegram Opalina Content Bot** | Telegram API | đã gắn trong n8n | trigger và các node gửi/nhận Telegram |
 | Facebook: token Page | trong `fb_pages` | ✅ user token có `pages_manage_posts` (kiểm 21/12) | `FB: …` |
 
 ## ID khác
@@ -32,3 +32,8 @@ Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload mu
 - 9router `http://192.168.1.201:20128`.
 - Danh mục sản phẩm: `https://opalina.vn/wp-json/wc/store/v1/products?per_page=100` (Woo Store API công khai: tên, giá VND, link, ảnh, mô tả ngắn).
 - Lịch dịp: telebot-shop `src/campaigns.js` (`holidays()`, `THEMES`) → `data/occasions.json`.
+
+## Khóa và trạng thái album
+- `msg_id` chặn gửi lại cùng update; `media_group` giữ nguyên chuỗi Telegram, không ép số. Dòng `uploading` được ghi trước khi tải. Sau tải, `used_by` thành chuỗi rỗng hoặc `upload_error`. Không gửi trong khi còn dòng đang tải. Lượt cuối theo `created_ms` rồi `id` cập nhật có điều kiện dòng đầu thành `menu` hoặc `error_menu`.
+- Callback `c|<id dòng neo>|photo`, `video` hoặc `split` (đối số thứ ba); `x0|<id>` bỏ bộ. Khi soạn, dòng neo thành `busy:<draft_id>`, chỉ đóng toàn bộ bằng ID nháp gốc sau khi lưu đủ. `dropped` = bỏ. Không tạo bảng/cột mới. Mỗi bài chỉ có ảnh, một video hoặc chữ.
+- `content_posts`: tách thành hai dòng khác ID, khác caption và lịch. Khóa đăng bằng `update` có điều kiện `draft_id + chat_id + status + updated_ms`, không dùng upsert. Nút sửa chỉ cập nhật dữ liệu bản `review`, không ghi đè `fb_post_id` hoặc `status`. Chưa có cam kết exactly-once cho lỗi mạng sau khi Facebook nhận bài; luôn kiểm Page trước lần thử lại.

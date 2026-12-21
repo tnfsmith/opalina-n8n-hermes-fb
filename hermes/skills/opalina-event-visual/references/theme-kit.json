@@ -1,6 +1,6 @@
 {
   "_doc": "Bộ trang trí ảnh theo dịp. Khóa = theme của telebot-shop (src/campaigns.js THEMES). scene: chỉ mô tả bối cảnh quanh sản phẩm (tiếng Anh cho model ảnh). mood: giọng bài viết (tiếng Việt). Sửa file này rồi chạy `node n8n/content-studio/build.mjs` để cập nhật workflow.",
-  "light": {"name": "Ảnh nhẹ (mặc định)", "scene": "a clean warm ivory/cream surface with a subtle soft gradient and a gentle natural shadow; minimal, premium boutique product photo", "mood": "tinh tế, sang trọng, gần gũi"},
+  "light": {"name": "Ảnh nhấn (mặc định)", "scene": "preserve the existing setting; shape soft diagonal window light and an airy pearl-ivory gradient in one empty corner, with a restrained iridescent brush accent, asymmetric like a jewelry magazine still life", "mood": "tinh tế, sang trọng, gần gũi"},
   "tet": {"name": "Tết Nguyên Đán", "scene": "Vietnamese Lunar New Year styling at the edges only: a few soft peach/apricot blossom petals (hoa mai vàng hoặc hoa đào), a small red lucky envelope corner, warm red-and-gold bokeh; elegant, not crowded", "mood": "may mắn, sum vầy, lì xì đầu năm"},
   "valentine": {"name": "Valentine 14/2", "scene": "romantic Valentine styling at the edges only: a few soft red rose petals, a tiny satin ribbon, warm pink-gold bokeh; elegant and minimal", "mood": "lãng mạn, trao yêu thương"},
   "women83": {"name": "Quốc tế Phụ nữ 8/3", "scene": "soft spring styling at the edges only: a few pastel tulips or small flowers, light pink bokeh, delicate and feminine", "mood": "tôn vinh phái đẹp, dịu dàng"},

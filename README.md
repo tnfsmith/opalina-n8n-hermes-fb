@@ -17,6 +17,9 @@ Telegram (bot Content riêng)          n8n "Opalina: Content Studio Page" (DCM19
  lịch dịp lễ (telebot-shop, Đẩy sales) → nhắc mỗi sáng 8:05, nút 🎨 Ảnh dịp lễ trong 7 ngày trước dịp
 ```
 
+## Album Telegram có cả ảnh và video
+Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài · duyệt riêng**. Tách tạo hai ID và hai caption, không tự đăng. Chỉ sửa ảnh bìa; các ảnh khác giữ gốc. Clip dùng `/videos`, không chuyển album thành Reel. Bản đã đăng không mở lại bằng Viết lại. Chi tiết: [Sổ tay](docs/RUNBOOK.md#b-dùng-hằng-ngày) và [trạng thái](STATUS.md).
+
 ## Đọc theo thứ tự
 1. [`docs/PLAN.md`](docs/PLAN.md) – kiến trúc, quyết định, các giai đoạn, tiêu chí nghiệm thu.
 2. [`AGENTS.md`](AGENTS.md) – luật cho agent khác: sửa ở đâu, build/đẩy thế nào, điều cấm.
@@ -45,6 +48,7 @@ Telegram (bot Content riêng)          n8n "Opalina: Content Studio Page" (DCM19
 ## Lệnh hay dùng
 ```bash
 node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs   # sau mỗi lần sửa code/data
+node --test scripts/test-studio.mjs   # kiểm tra offline sau build
 node scripts/gen-occasions.mjs ../telebot-shop > data/occasions.json   # khi telebot đổi lịch, hoặc đầu mỗi năm
 grep -rnE 'EAA[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9._-]{20,}|sk-[A-Za-z0-9]{20,}' . --exclude-dir=.git   # phải rỗng trước khi commit
 ```

@@ -1,7 +1,7 @@
 # Giọng thương hiệu Opalina
 
 - Sang trọng nhưng gần gũi, ấm áp; xưng "Opalina", gọi khách "nàng" (bài nữ tính) hoặc "bạn" (trung tính). Không dùng "shop".
-- Từ nên dùng: tinh tế, thanh lịch, lấp lánh, dịu dàng, chế tác tỉ mỉ, bạc S925 xi bạch kim, ngọc trai biển, đá thiên nhiên, quà tặng ý nghĩa.
+- Mở bằng một chi tiết có thể chỉ tay vào ảnh. Thay “thanh lịch” bằng cách phối cụ thể, thay “lấp lánh” bằng tương phản sắc độ. 2–4 emoji đúng chủ đề, một câu nhắn tin cụ thể.
 - Tránh: "siêu rẻ", "xả kho", "sale sập sàn", ngôn ngữ giật gân, viết tắt teen.
 
 ## Giọng theo dịp (khóa theme = lịch "Đẩy sales" của telebot-shop)
@@ -18,6 +18,6 @@
 | teacher | 20/11 | tri ân thầy cô, trang nhã |
 | culture | 24/11 | nét đẹp Việt, thủ công tinh xảo |
 | double | ngày đôi 1.1…12.12 | deal ngày đôi, nhanh tay (không bịa mức giảm) |
-| blackfriday / supersunday / cybermonday | cuối tháng 11 | giảm sâu, số lượng có hạn (chỉ khi web có giá giảm) |
+| blackfriday / supersunday / cybermonday | cuối tháng 11 | chỉ nói giảm khi có giá gốc và giá bán; không suy ra khan hàng |
 | christmas | Giáng sinh | quà lấp lánh, ấm áp |
 | newyear | Năm mới | đón năm mới rạng rỡ |

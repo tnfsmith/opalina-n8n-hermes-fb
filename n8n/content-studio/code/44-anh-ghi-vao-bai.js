@@ -11,4 +11,7 @@ if (ran('Ảnh: lấy kết quả')) {
 }
 const row = { ...j, media_json: JSON.stringify(media), updated_ms: Date.now(), _warn: warn };
 for (const k of Object.keys(row)) if (/^_(media|ci|edit|cover|prompt|model|fallback|quality|editKey)$/.test(k)) delete row[k];
-return [{ json: row }];
+// Tách sau khi sửa ảnh để chỉ chạy model ảnh một lần. Mỗi bài có id và trạng thái riêng.
+const result = [{json:row}];
+if (row._split) result.push({json:{...row,draft_id:row.draft_id+'V',image_mode:'none',media_json:JSON.stringify([row._split]),caption:row._videoText}});
+return result;

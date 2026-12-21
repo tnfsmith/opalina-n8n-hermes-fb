@@ -1,13 +1,16 @@
-// Chọn bài để đăng: nút ✅/🔁 (đúng bản nháp) hoặc lịch 5 phút (bài đã lên lịch tới giờ, cũ nhất trước, mỗi lượt 1 bài).
-const ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } };
-const now = Date.now();
-if (ran('Bài: đọc (đăng)')) {
-  const b = $('TG: đọc nút').first().json;
-  const row = $input.first().json || {};
-  if (!row.draft_id) return [{ json: { _skip: true, chat_id: b.chat_id, reply: 'Không tìm thấy bản nháp ' + b.draft_id + '.' } }];
-  if (!['review', 'scheduled', 'failed'].includes(row.status)) return [{ json: { _skip: true, chat_id: b.chat_id, reply: 'Bản nháp ' + row.draft_id + ' đang ở trạng thái "' + row.status + '", không đăng lại.' } }];
-  return [{ json: { ...row, _skip: false } }];
-}
-const due = $input.all().map(i => i.json).filter(r => r && r.status === 'scheduled' && Number(r.schedule_ms) > 0 && Number(r.schedule_ms) <= now)
-  .sort((a, b) => a.schedule_ms - b.schedule_ms);
-return due.length ? [{ json: { ...due[0], _skip: false } }] : [];
+// Lịch và nút bấm dùng cùng kiểm tra. Không đoán cách đăng bản nháp trộn từ phiên bản cũ.
+const manual = $('Bài: đọc (đăng)').isExecuted;
+const b = manual ? $('TG: đọc nút').first().json : null;
+const due = $input.all().map(i=>i.json).filter(r=>r.status==='scheduled' && r.schedule_ms>0 && r.schedule_ms<=Date.now()).sort((a,b)=>a.schedule_ms-b.schedule_ms);
+const row = manual ? $input.first().json : due[0];
+if (!row) return [];
+const stop = reply => [{json:{_skip:true, chat_id:b?.chat_id || row.chat_id, reply}}];
+if (!row.draft_id || (manual && row.chat_id!==b.chat_id)) return stop('Không tìm thấy bản nháp của chat này.');
+if (row.fb_post_id || !(b?.act==='f' ? row.status==='failed' : ['review','scheduled'].includes(row.status)))
+  return stop('Không đăng lại bản nháp '+row.draft_id+' ('+row.status+').');
+let media;
+try { media=JSON.parse(row.media_json); } catch {}
+if (!Array.isArray(media) || media.some(m=>!m?.key || !['photo','video'].includes(m.kind)) ||
+    (media.some(m=>m.kind==='video') && media.length!==1) || media.length>$('Cấu hình').first().json.maxPhotos)
+  return stop('Bản nháp '+row.draft_id+' có tư liệu lỗi hoặc lẫn ảnh và video. Hủy và gửi lại để chọn định dạng.');
+return [{json:{...row,_skip:false}}];

@@ -2,7 +2,8 @@
 const cfg = $('Cấu hình').first().json;
 const b = $('TG: đọc nút').first().json;
 const row = $input.first().json || {};
-if (!row.draft_id) return [{ json: { _stop: true, chat_id: b.chat_id, reply: 'Không tìm thấy bản nháp ' + b.draft_id + '.' } }];
+if (!row.draft_id || row.chat_id!==b.chat_id || row.status!=='review' || row.fb_post_id || row.image_mode==='none')
+  return [{json:{_stop:true,chat_id:b.chat_id,reply:'Chỉ đổi ảnh cho bài ảnh đang chờ duyệt.'}}];
 const now = Date.now(); const warn = [];
 let mode = b.act === 'o' ? 'original' : b.act === 'l' ? 'light' : 'event';
 let theme = row.theme || '';
@@ -10,6 +11,6 @@ if (mode === 'event' && !(theme && theme !== 'light' && THEME_KIT[theme])) {
   const o = OCC.filter(o => o.kind !== 'manual' && o.ends_ms > now && o.starts_ms - cfg.occasionLeadDays * 86400e3 <= now)
     .sort((a, b) => (a.kind === 'major' ? 0 : 1) - (b.kind === 'major' ? 0 : 1) || a.starts_ms - b.starts_ms)[0];
   if (o && THEME_KIT[o.theme]) theme = o.theme;
-  else { mode = 'light'; warn.push('Không có dịp lễ nào trong ' + cfg.occasionLeadDays + ' ngày tới. Dùng ảnh nhẹ; muốn theo dịp khác thì gửi /dip <mã> rồi soạn lại.'); }
+  else { mode = 'light'; warn.push('Không có dịp lễ nào trong ' + cfg.occasionLeadDays + ' ngày tới. Dùng ảnh nhấn; muốn theo dịp khác thì gửi /dip <mã> rồi soạn lại.'); }
 }
-return [{ json: { ...row, image_mode: mode, theme, updated_ms: now, _warn: warn } }];
+return [{ json: { ...row, _revision:row.updated_ms, image_mode: mode, theme, updated_ms: now, _warn: warn } }];

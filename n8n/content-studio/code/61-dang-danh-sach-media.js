@@ -1,8 +1,8 @@
-// Danh sách media sẽ đăng: có video thì đăng 1 video (Facebook không cho trộn video với ảnh trong 1 bài qua API);
-// không thì tối đa 10 ảnh, ảnh bìa dùng bản đã sửa theo chế độ đang chọn.
+// Chỉ nhận một định dạng đã duyệt. Không tự chọn video thay album.
 const cfg = $('Cấu hình').first().json;
 const row = $('Đăng: chọn bài').first().json;
-let media = []; try { media = JSON.parse(row.media_json || '[]'); } catch (e) {}
+const media = JSON.parse(row.media_json);
+if (media.length > 1 && media.some(m=>m.kind==='video')) throw new Error('Không đăng tư liệu lẫn định dạng.');
 if (cfg.dryRunPost) return [{ json: { kind: 'dry' } }];
 const v = media.find(m => m.kind === 'video');
 if (v) return [{ json: { kind: 'video', key: v.key } }];

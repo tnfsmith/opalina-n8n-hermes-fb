@@ -10,7 +10,7 @@ const CFG = {
   notifyChatIds: [],
   imageModel: 'cx/gpt-image-2.6-flare', // chọn 21/12/2026 sau khi so 5 model (docs/IMAGE-MODEL.md)
   imageFallback: 'cx/gpt-image-2.5',
-  imageQuality: 'medium',               // low | medium | high (high tốn quota hơn, ít khác biệt với ảnh sản phẩm)
+  imageQuality: 'high',               // low | medium | high (high tốn quota hơn, ít khác biệt với ảnh sản phẩm)
   editCoverOnly: true,                  // chỉ sửa ảnh bìa (ảnh đầu); các ảnh còn lại đăng nguyên gốc
   postSlots: ['11:30', '20:00'],        // giờ VN cho 2 nút "Lên lịch"
   maxPhotos: 10,

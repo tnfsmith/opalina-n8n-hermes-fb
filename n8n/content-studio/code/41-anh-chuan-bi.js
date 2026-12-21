@@ -16,6 +16,9 @@ const prompt = 'Lightly retouch this jewelry photo for the Opalina Facebook Page
   'silver/platinum metal tone, size, number of pieces, chain and every detail; do not redesign, re-color, duplicate, crop off or hide any part of it. ' +
   'Keep the original composition, camera angle and framing; if a person is wearing the jewelry, keep the person and pose unchanged. ' +
   'Background and styling: ' + kit.scene + '. Balance exposure and white balance, keep the natural sparkle, jewelry in sharp focus. ' +
+  'Art direction: one asymmetric editorial accent confined to empty outer background. Use a fine, broken mother-of-pearl light arc with two tiny tapered brush glints at one end, like a hand-drawn flourish. ' +
+  'Echo a color already present; use grazing side-light and soft negative space for depth. For a holiday, weave the accent into a single seasonal motif, not a second frame. ' +
+  'Never overlay the skin, face, jewelry, clasp, thread or reflections on the product. No added gems, beads, false sparkle on stones, borders or confetti. If no clear space exists, leave it untouched. ' +
   'Do not add text, letters, logos, watermarks, hands or people.';
 const d = new Date(Date.now() + 7 * 3600e3);
 return [{ json: { ...row, _media: media, _ci: ci, _cacheKey: cacheKey, _edit: edit, _cover: ci >= 0 ? media[ci].key : '',

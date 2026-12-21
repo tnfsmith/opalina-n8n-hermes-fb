@@ -1,20 +1,21 @@
-# Ví dụ bài viết (caption, chưa có phần link/hotline do n8n tự thêm)
+# Hai góc kể cho cùng một mẫu
 
-## Mẫu thường
-✨ Nhỏ xinh mà đủ làm sáng cả gương mặt.
-Bông tai nụ 4 cánh hoa mini, bạc S925 xi bạch kim, đính Moissanite xanh lá 4 li.
-Sắc xanh rêu lạ mắt, hợp đi làm lẫn đi chơi, đeo cả ngày không vướng.
-Giá 720.000đ một đôi, đang ưu đãi.
-Nhắn Opalina để được tư vấn và giữ mẫu nhé 💌
+Dữ liệu ví dụ: lắc tay bạc S925 xi bạch kim, xà cừ đen hình cỏ bốn lá, ngọc biển 8 li. Không có mẫu khớp thì để trống danh sách ID; không sao chép giá, liên kết hay thông số cho sản phẩm khác.
 
-JSON: {"product_ids":[1525],"caption":"✨ Nhỏ xinh mà đủ làm sáng cả gương mặt.\nBông tai nụ 4 cánh hoa mini, bạc S925 xi bạch kim, đính Moissanite xanh lá 4 li.\nSắc xanh rêu lạ mắt, hợp đi làm lẫn đi chơi, đeo cả ngày không vướng.\nGiá 720.000đ một đôi, đang ưu đãi.\nNhắn Opalina để được tư vấn và giữ mẫu nhé 💌","hashtags":["#Opalina","#BongTaiBac","#Moissanite"],"confidence":0.95,"note":""}
+## Bài ảnh · phối đồ
 
-## Theo dịp (Giáng sinh)
-🎄 Món quà nhỏ cho mùa an lành.
-Dây chuyền bướm ngọc trai biển 8 li, bạc S925 sắc hồng, mềm mại như một lời chúc.
-Hộp quà Opalina sẵn sàng, chỉ cần nàng chọn mẫu.
-Giá 2.990.000đ.
-Nhắn tin Page để Opalina gói quà kịp đêm Noel nhé ✨
+🖤 Sao đeo ngọc trắng mà lại nhớ nhất mấy cánh cỏ đen?
 
-## Không nhận ra mẫu
-JSON: {"product_ids":[],"caption":"✨ Sắc ngọc trai dịu dàng cho những ngày cuối năm.\n…","hashtags":["#Opalina","#NgocTrai"],"confidence":0.3,"note":"Ảnh là bộ ngọc trai hoa, danh mục không có mẫu khớp"}
+Nhìn gần sẽ thấy những cánh cỏ xà cừ đen nằm xen giữa các hạt ngọc biển 8 li. Màu đen vẽ rõ từng cánh nhỏ, còn sắc trắng của ngọc mềm hẳn đi bên đường bạc S925 xi bạch kim.
+
+🐚 Thử xắn tay áo sơ mi trắng lên một nấc, để chiếc lắc nằm ngay dưới cổ tay áo. Hôm nào diện váy đen, lại đến lượt những hạt ngọc trắng nổi bật.
+
+💌 Nàng gửi Opalina số đo cổ tay nhé, mình cùng chọn độ ôm vừa ý.
+
+## Video · dẫn mắt
+
+🐚 Nàng nhìn thấy hạt ngọc trước hay chiếc cỏ bốn lá trước?
+
+Thử nhìn theo đường bạc S925 xi bạch kim quanh cổ tay. Cứ qua một khoảng xà cừ đen lại gặp sắc trắng của ngọc biển 8 li. Hai màu thôi mà mắt cứ muốn đi thêm một vòng.
+
+💌 Nhắn Opalina màu váy nàng định mặc để cùng phối chiếc lắc này nhé.

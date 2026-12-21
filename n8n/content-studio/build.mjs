@@ -1,6 +1,6 @@
 // Dựng workflow n8n "Opalina: Content Studio Page" từ code/*.js + data/*.json.
 //   node n8n/content-studio/build.mjs            → ghi n8n/content-studio/workflow.json
-// Sửa code trong code/*.js (không sửa trong n8n rồi quên chép về), build lại, import/cập nhật bằng scripts/n8n-push.md.
+// Sửa code trong code/*.js (không sửa trong n8n rồi quên chép về), build lại, import/cập nhật bằng scripts/n8n-push.js.
 // File JSON KHÔNG chứa khóa: credential được tham chiếu theo id/tên; khóa 9router nằm trong credential, xem CRED dưới đây.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +15,7 @@ const KIT = JSON.parse(fs.readFileSync(path.join(root, 'data/theme-kit.json'), '
 const horizon = Date.now() + 730 * 86400e3;
 const OCC_ROWS = OCC.filter(o => o.starts_ms < horizon).map(o => [o.key, o.theme, o.label, o.kind, o.icon, o.date, o.starts_ms / 1000, o.ends_ms / 1000, o.title]);
 const PITCH = Object.fromEntries(OCC.map(o => [o.theme, o.pitch]));
-const inject = (src, what) => '// ==== build.mjs chèn: ' + what.join(', ') + ' (sửa data/*.json, không sửa ở đây) ====\n' +
+const inject = (src, what) => (what.includes('inbox') ? code('inbox.js') + '\n' : '') + '// ==== build.mjs chèn: ' + what.join(', ') + ' (sửa data/*.json, không sửa ở đây) ====\n' +
   (what.includes('OCC') ? 'const PITCH = ' + JSON.stringify(PITCH) + ';\nconst OCC = ' + JSON.stringify(OCC_ROWS) + '.map(([key, theme, label, kind, icon, date, s, e, title]) => ({ key, theme, label, kind, icon, date, starts_ms: s * 1000, ends_ms: e * 1000, title, pitch: PITCH[theme] || \'\' }));\n' : '') +
   (what.includes('THEME_KIT') ? 'const THEME_KIT = ' + JSON.stringify(KIT) + ';\n' : '') + '// ==== hết phần chèn ====\n' + src;
 
@@ -46,11 +46,15 @@ const SCHEMA = {
   posts: ['draft_id:string', 'chat_id:string', 'status:string', 'theme:string', 'image_mode:string', 'product_ids:string', 'product_json:string', 'caption:string', 'media_json:string', 'notes:string', 'schedule_ms:number', 'fb_post_id:string', 'permalink:string', 'error:string', 'attempts:number', 'created_ms:number', 'updated_ms:number'],
   watch: ['post_id:string', 'page_id:string', 'source:string', 'note:string', 'last_activity:string', 'active:boolean'],
 };
-const dtUpsert = (name, pos, t, key, values, extra = {}) => N(name, 'n8n-nodes-base.dataTable', 1, pos, {
-  operation: 'upsert', dataTableId: dtRef(t), matchType: 'allConditions', filters: { conditions: [{ keyName: key, keyValue: values[key] }] },
+const dtWrite = (name, pos, t, key, values, extra = {}, operation = 'upsert', conditions = []) => N(name, 'n8n-nodes-base.dataTable', 1, pos, {
+  operation, dataTableId: dtRef(t), matchType: 'allConditions', filters: { conditions: key ? [{ keyName: key, keyValue: values[key] }] : conditions },
   columns: { mappingMode: 'defineBelow', value: values, matchingColumns: [], attemptToConvertTypes: false, convertFieldsToString: false,
     schema: SCHEMA[t].map(s => { const [id, type] = s.split(':'); return { id, displayName: id, required: false, defaultMatch: false, display: true, type, readOnly: false, removed: !(id in values) }; }) },
   options: {} }, extra);
+// Cập nhật có điều kiện: không khớp thì hết item; không upsert khi mất khóa.
+const update = (name,pos,t,match,values,extra={}) => dtWrite(name,pos,t,null,values,extra,'update',
+  Object.entries(match).map(([keyName,keyValue])=>({keyName,condition:'eq',keyValue})));
+const unseen = (name,pos) => N(name,'n8n-nodes-base.dataTable',1,pos,{operation:'rowNotExists',dataTableId:dtRef('inbox'),matchType:'allConditions',filters:{conditions:[{keyName:'msg_id',keyValue:'={{ $json.msg_id }}'}]}});
 const allCols = (t, src) => Object.fromEntries(SCHEMA[t].map(s => s.split(':')[0]).map(c => [c, '={{ ' + src + '.' + c + ' }}']));
 const tgCred = () => (CRED.telegram ? { credentials: { telegramApi: CRED.telegram } } : {});
 const KB = rows => ({ replyMarkup: 'inlineKeyboard', inlineKeyboard: { rows: rows.map(r => ({ row: { buttons: r.map(([text, data]) => ({ text, additionalFields: { callback_data: data } })) } })) } });
@@ -77,37 +81,57 @@ C('Cấu hình', 'Việc gì?');
 // ===== Lane A (y 0..2): tin nhắn → tư liệu =====
 jsNode('TG: đọc tin', [X(3), Y(-4)], '10-tg-doc-tin.js'); C('Việc gì?', 'TG: đọc tin', 0);
 SW('Tin loại gì?', [X(4), Y(-4)], '={{ $json.act }}', ['media', 'note', 'reply', 'drop']); C('TG: đọc tin', 'Tin loại gì?');
-N('TG: tải file', 'n8n-nodes-base.telegram', 1.2, [X(5), Y(-5)], { resource: 'file', fileId: '={{ $json.file_id }}', download: true, additionalFields: {} }, { onError: 'continueRegularOutput', ...tgCred() });
-C('Tin loại gì?', 'TG: tải file', 0);
+unseen('Tư liệu: tin mới?', [X(4),Y(-8)]); C('Tin loại gì?', 'Tư liệu: tin mới?',0);
+dtWrite('Tư liệu: giữ chỗ', [X(5), Y(-8)], 'inbox', 'msg_id', {chat_id:CHAT,msg_id:'={{ $json.msg_id }}',kind:'={{ $json.kind }}',r2_key:'={{ $json.r2_key }}',mime:'={{ $json.mime }}',bytes:'={{ $json.bytes }}',text:'={{ $json.text }}',media_group:'={{ $json.media_group }}',used_by:'uploading',created_ms:'={{ Date.now() }}'});
+C('Tư liệu: tin mới?', 'Tư liệu: giữ chỗ');
+IF('Đúng dung lượng?', [X(6),Y(-8)], "={{ !$('TG: đọc tin').first().json.tooBig }}"); C('Tư liệu: giữ chỗ','Đúng dung lượng?');
+N('TG: tải file', 'n8n-nodes-base.telegram', 1.2, [X(5), Y(-5)], { resource: 'file', fileId: "={{ $('TG: đọc tin').first().json.file_id }}", download: true, additionalFields: {} }, { onError: 'continueRegularOutput', ...tgCred() });
+C('Đúng dung lượng?', 'TG: tải file', 0);
 jsNode('Tư liệu: gắn thông tin', [X(6), Y(-5)], '11-tu-lieu-gan.js'); C('TG: tải file', 'Tư liệu: gắn thông tin');
 IF('Tải được file?', [X(7), Y(-5)], '={{ $json.ok }}'); C('Tư liệu: gắn thông tin', 'Tải được file?');
 s3Up('Tư liệu: lưu R2', [X(8), Y(-5)], '={{ $json.r2_key }}'); C('Tải được file?', 'Tư liệu: lưu R2', 0);
+IF('Tư liệu thử?', [X(9),Y(-6)], "={{ $('Cấu hình').first().json.route === 'test' }}"); C('Tư liệu: lưu R2','Tư liệu thử?');
 const M = "$('Tư liệu: gắn thông tin').item.json";
-dtUpsert('Tư liệu: ghi inbox', [X(9), Y(-5)], 'inbox', 'msg_id', { chat_id: `={{ ${M}.chat_id }}`, msg_id: `={{ ${M}.msg_id }}`, kind: `={{ ${M}.kind }}`, r2_key: `={{ ${M}.r2_key }}`, mime: `={{ ${M}.mime }}`, bytes: `={{ ${M}.bytes || 0 }}`, text: `={{ ${M}.text }}`, media_group: `={{ ${M}.media_group }}`, used_by: '', created_ms: '={{ Date.now() }}' });
-C('Tư liệu: lưu R2', 'Tư liệu: ghi inbox');
-jsNode('Tư liệu: báo đã nhận?', [X(10), Y(-5)], '12-bao-da-nhan.js'); C('Tư liệu: ghi inbox', 'Tư liệu: báo đã nhận?');
+dtWrite('Tư liệu: ghi inbox', [X(10), Y(-7)], 'inbox', 'msg_id', { chat_id: `={{ ${M}.chat_id }}`, msg_id: `={{ ${M}.msg_id }}`, kind: `={{ ${M}.kind }}`, r2_key: `={{ ${M}.r2_key }}`, mime: `={{ ${M}.mime }}`, bytes: `={{ ${M}.bytes || 0 }}`, text: `={{ ${M}.text }}`, media_group: `={{ ${M}.media_group }}`, used_by: '', created_ms: '={{ Date.now() }}' });
+C('Tư liệu thử?', 'Tư liệu: ghi inbox', 0);
+update('Tư liệu: chốt file', [X(10),Y(-8)],'inbox',{msg_id:"={{ $('TG: đọc tin').first().json.msg_id }}",used_by:'uploading'},
+  {used_by:`={{ $('Tư liệu: lưu R2').isExecuted && !$json.error ? '' : 'upload_error' }}`,created_ms:'={{ Date.now() }}'});
+C('Tư liệu thử?', 'Tư liệu: chốt file',1); C('Đúng dung lượng?', 'Tư liệu: chốt file',1);
+IF('Lỗi file Telegram?', [X(8),Y(-4)], "={{ $('TG: đọc tin').isExecuted }}"); C('Tải được file?', 'Lỗi file Telegram?',1); C('Lỗi file Telegram?', 'Tư liệu: chốt file');
+N('Tư liệu: đợi album','n8n-nodes-base.wait',1.1,[X(11),Y(-8)],{resume:'timeInterval',amount:4,unit:'seconds'}); C('Tư liệu: chốt file','Tư liệu: đợi album');
+dtGet('Tư liệu: đọc album',[X(12),Y(-8)],'inbox',[{keyName:'chat_id',keyValue:CHAT},{keyName:'media_group',keyValue:'={{ $json.media_group }}'}]); C('Tư liệu: đợi album','Tư liệu: đọc album');
+jsNode('Tư liệu: báo đã nhận?', [X(13), Y(-8)], '12-bao-da-nhan.js'); C('Tư liệu: đọc album', 'Tư liệu: báo đã nhận?');
+update('Tư liệu: khóa menu',[X(14),Y(-8)],'inbox',{id:'={{ $json.anchor }}',used_by:'={{ $json.state }}'},{used_by:`={{ $json.bad ? 'error_menu' : 'menu' }}`}); C('Tư liệu: báo đã nhận?', 'Tư liệu: khóa menu');
+N('Tư liệu: nội dung menu','n8n-nodes-base.code',2,[X(15),Y(-8)],{jsCode:"return $('Tư liệu: báo đã nhận?').all();"}); C('Tư liệu: khóa menu','Tư liệu: nội dung menu');
+IF('Đủ file?', [X(16),Y(-8)],'={{ !$json.bad }}'); C('Tư liệu: nội dung menu','Đủ file?'); C('Đủ file?', 'TG: trả lời',1);
 jsNode('Thử: sang soạn bài', [X(10), Y(-6)], '96-thu-sang-soan.js'); C('Tư liệu: ghi inbox', 'Thử: sang soạn bài');
-dtUpsert('Tư liệu: ghi ghi chú', [X(5), Y(-3.5)], 'inbox', 'msg_id', { chat_id: '={{ $json.chat_id }}', msg_id: '={{ $json.msg_id }}', kind: '={{ $json.kind }}', r2_key: '', mime: '', bytes: 0, text: '={{ $json.text }}', media_group: '', used_by: '', created_ms: '={{ Date.now() }}' });
-C('Tin loại gì?', 'Tư liệu: ghi ghi chú', 1);
+dtWrite('Tư liệu: ghi ghi chú', [X(5), Y(-3.5)], 'inbox', 'msg_id', { chat_id: '={{ $json.chat_id }}', msg_id: '={{ $json.msg_id }}', kind: '={{ $json.kind }}', r2_key: '', mime: '', bytes: 0, text: '={{ $json.text }}', media_group: '', used_by: '', created_ms: '={{ Date.now() }}' });
+unseen('Ghi chú: tin mới?', [X(4),Y(-2.5)]); C('Tin loại gì?', 'Ghi chú: tin mới?', 1); C('Ghi chú: tin mới?', 'Tư liệu: ghi ghi chú');
 N('Ghi chú: trả lời', 'n8n-nodes-base.code', 2, [X(6), Y(-3.5)], { jsCode: "const j = $('TG: đọc tin').first().json;\nreturn [{ json: { chat_id: j.chat_id, reply: j.reply } }];" });
 C('Tư liệu: ghi ghi chú', 'Ghi chú: trả lời');
 
 // Trả lời chung
 tgSend('TG: trả lời', [X(12), Y(-2)], CHAT, '={{ $json.reply }}');
-tgSend('TG: trả lời + nút Soạn bài', [X(12), Y(-4)], CHAT, '={{ $json.reply }}', [[['✍️ Soạn bài', 'c||'], ['🗑 Bỏ tư liệu', 'x0||']]]);
-C('Tư liệu: báo đã nhận?', 'TG: trả lời + nút Soạn bài');
+const dropButton = ['🗑 Bỏ tư liệu', "={{ 'x0|' + ($json.anchor || '') }}"];
+const choose = (label,mode) => [label, `={{ 'c|' + ($json.anchor || '') + '|${mode}' }}`];
+tgSend('TG: trả lời + nút Soạn bài', [X(12), Y(-4)], CHAT, '={{ $json.reply }}', [[choose('✍️ Soạn bài',''),dropButton]]);
+tgSend('TG: chọn cách tách', [X(18), Y(-7)], CHAT,'={{ $json.reply }}',[
+  [choose('🖼 Chỉ bài ảnh','photo'),choose('🎬 Chỉ video','video')], [choose('Tách hai bài · duyệt riêng','split')], [dropButton]
+]);
+IF('Tư liệu hỗn hợp?', [X(17),Y(-7)], '={{ !!$json.mixed }}'); C('Đủ file?', 'Tư liệu hỗn hợp?');
+C('Tư liệu hỗn hợp?', 'TG: chọn cách tách'); C('Tư liệu hỗn hợp?', 'TG: trả lời + nút Soạn bài',1);
 C('Ghi chú: trả lời', 'TG: trả lời + nút Soạn bài');
 C('Tin loại gì?', 'TG: trả lời', 2);
-N('Tải lỗi: trả lời', 'n8n-nodes-base.code', 2, [X(8), Y(-4)], { jsCode: "return $input.all().filter(i => i.json.chat_id !== 'test').map(i => ({ json: { chat_id: i.json.chat_id, reply: i.json.reply } }));" });
-C('Tải được file?', 'Tải lỗi: trả lời', 1); C('Tải lỗi: trả lời', 'TG: trả lời');
 
 // Bỏ tư liệu (/bo, nút 🗑)
 dtGet('Bỏ tư liệu: lấy tư liệu', [X(5), Y(-2)], 'inbox', [{ keyName: 'chat_id', keyValue: anyChat }]);
 C('Tin loại gì?', 'Bỏ tư liệu: lấy tư liệu', 3);
-jsNode('Bỏ tư liệu: đánh dấu', [X(6), Y(-1.5)], '80-bo-tu-lieu.js'); C('Bỏ tư liệu: lấy tư liệu', 'Bỏ tư liệu: đánh dấu');
-jsNode('Bỏ tư liệu: trả lời', [X(6), Y(-2.5)], '81-bo-tu-lieu-tra-loi.js'); C('Bỏ tư liệu: lấy tư liệu', 'Bỏ tư liệu: trả lời');
-dtUpsert('Tư liệu: đánh dấu đã dùng', [X(7), Y(-1.5)], 'inbox', 'msg_id', { msg_id: '={{ $json.msg_id }}', used_by: '={{ $json.used_by }}' });
-C('Bỏ tư liệu: đánh dấu', 'Tư liệu: đánh dấu đã dùng'); C('Bỏ tư liệu: trả lời', 'TG: trả lời');
+jsNode('Bỏ tư liệu: đánh dấu', [X(6), Y(-1.5)], '80-bo-tu-lieu.js', {inject:['inbox'],extra:{alwaysOutputData:true}}); C('Bỏ tư liệu: lấy tư liệu', 'Bỏ tư liệu: đánh dấu');
+IF('Có dòng để bỏ?', [X(7),Y(-2.5)], '={{ !!$json.msg_id }}'); C('Bỏ tư liệu: đánh dấu','Có dòng để bỏ?');
+update('Bỏ tư liệu: xác nhận',[X(8),Y(-2.5)],'inbox',{msg_id:'={{ $json.msg_id }}',used_by:'={{ $json.state }}'},{used_by:'dropped'},{alwaysOutputData:true}); C('Có dòng để bỏ?','Bỏ tư liệu: xác nhận');
+jsNode('Bỏ tư liệu: trả lời', [X(9), Y(-2.5)], '81-bo-tu-lieu-tra-loi.js'); C('Bỏ tư liệu: xác nhận', 'Bỏ tư liệu: trả lời'); C('Có dòng để bỏ?', 'Bỏ tư liệu: trả lời',1);
+update('Tư liệu: đánh dấu đã dùng', [X(7), Y(-1.5)], 'inbox', {msg_id:'={{ $json.msg_id }}'}, {used_by: '={{ $json.used_by }}' });
+C('Bỏ tư liệu: trả lời', 'TG: trả lời');
 
 // Chạy thử
 jsNode('Thử: giả lập tư liệu', [X(3), Y(-7)], '95-thu-gia-lap.js'); C('Việc gì?', 'Thử: giả lập tư liệu', 4);
@@ -127,33 +151,36 @@ C('Nút gì?', 'Bỏ tư liệu: lấy tư liệu', 5);
 // ===== Lane C: soạn bài =====
 dtGet('Soạn: tư liệu của chat', [X(6), Y(0)], 'inbox', [{ keyName: 'chat_id', keyValue: anyChat }], { executeOnce: true });
 C('Nút gì?', 'Soạn: tư liệu của chat', 0); C('Thử: sang soạn bài', 'Soạn: tư liệu của chat');
-dtGet('Bài: đọc (viết lại)', [X(6), Y(1)], 'posts', [{ keyName: 'draft_id', keyValue: btnDraft }], { executeOnce: true });
+dtGet('Bài: đọc (viết lại)', [X(6), Y(1)], 'posts', [{ keyName: 'draft_id', keyValue: btnDraft }, { keyName: 'chat_id', keyValue: btnChat }], { executeOnce: true });
 C('Nút gì?', 'Bài: đọc (viết lại)', 1);
 N('Catalog: sản phẩm opalina.vn', 'n8n-nodes-base.httpRequest', 4.2, [X(7), Y(0.5)], { url: 'https://opalina.vn/wp-json/wc/store/v1/products', sendQuery: true, queryParameters: { parameters: [{ name: 'per_page', value: '100' }] }, options: { timeout: 30000, response: { response: { neverError: true } } } }, { executeOnce: true, onError: 'continueRegularOutput', alwaysOutputData: true });
 C('Soạn: tư liệu của chat', 'Catalog: sản phẩm opalina.vn'); C('Bài: đọc (viết lại)', 'Catalog: sản phẩm opalina.vn');
-jsNode('Soạn: chuẩn bị', [X(8), Y(0.5)], '30-soan-chuan-bi.js', { inject: ['OCC', 'THEME_KIT'] }); C('Catalog: sản phẩm opalina.vn', 'Soạn: chuẩn bị');
-IF('Có tư liệu?', [X(9), Y(0.5)], '={{ !$json.empty }}'); C('Soạn: chuẩn bị', 'Có tư liệu?'); C('Có tư liệu?', 'TG: trả lời', 1);
-IF('Cần đọc ảnh?', [X(10), Y(0.5)], '={{ $json.needVision }}'); C('Có tư liệu?', 'Cần đọc ảnh?', 0);
+jsNode('Soạn: chuẩn bị', [X(8), Y(0.5)], '30-soan-chuan-bi.js', { inject: ['OCC', 'THEME_KIT', 'inbox'] }); C('Catalog: sản phẩm opalina.vn', 'Soạn: chuẩn bị');
+IF('Có tư liệu?', [X(9), Y(0.5)], '={{ !$json.empty }}'); C('Soạn: chuẩn bị', 'Có tư liệu?'); IF('Cần chọn lại?', [X(10),Y(-2)], '={{ !!$json.mixed }}'); C('Có tư liệu?', 'Cần chọn lại?',1); C('Cần chọn lại?','TG: chọn cách tách'); C('Cần chọn lại?', 'TG: trả lời', 1);
+IF('Soạn mới?', [X(9),Y(-1)], '={{ !$json.rewrite }}'); C('Có tư liệu?', 'Soạn mới?');
+update('Soạn: khóa bộ tư liệu',[X(10),Y(-1)],'inbox',{id:'={{ $json.anchor }}',chat_id:CHAT,used_by:'={{ $json.anchor_state }}'},{used_by:`={{ 'busy:' + $json.draft_id }}`}); C('Soạn mới?', 'Soạn: khóa bộ tư liệu');
+N('Soạn: dữ liệu đã khóa','n8n-nodes-base.code',2,[X(11),Y(-1)],{jsCode:"return $('Soạn: chuẩn bị').all();"}); C('Soạn: khóa bộ tư liệu','Soạn: dữ liệu đã khóa');
+IF('Cần đọc ảnh?', [X(10), Y(0.5)], '={{ $json.needVision }}'); C('Soạn: dữ liệu đã khóa', 'Cần đọc ảnh?'); C('Soạn mới?', 'Cần đọc ảnh?',1);
 s3Down('R2: tải ảnh bìa (nhận mẫu)', [X(11), Y(0)], '={{ $json.cover_key }}'); C('Cần đọc ảnh?', 'R2: tải ảnh bìa (nhận mẫu)', 0);
 jsNode('Soạn: gắn ảnh', [X(12), Y(0)], '31-soan-gan-anh.js'); C('R2: tải ảnh bìa (nhận mẫu)', 'Soạn: gắn ảnh');
 N('Hermes: viết bài', 'n8n-nodes-base.httpRequest', 4.2, [X(13), Y(0.5)], { method: 'POST', url: HERMES_URL, authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth', sendBody: true, specifyBody: 'json',
-  jsonBody: '={{ JSON.stringify({ model: "opalina_cskh", messages: $json.messages, temperature: 0.7, max_tokens: 900 }) }}', options: { timeout: 240000, response: { response: { neverError: true } } } },
+  jsonBody: '={{ JSON.stringify({ model: "opalina_cskh", messages: $json.messages, temperature: 0.7, max_tokens: 4096 }) }}', options: { timeout: 240000, response: { response: { neverError: true } } } },
   { credentials: CRED.hermes, onError: 'continueRegularOutput', alwaysOutputData: true });
 C('Soạn: gắn ảnh', 'Hermes: viết bài'); C('Cần đọc ảnh?', 'Hermes: viết bài', 1);
 jsNode('Kiểm bài', [X(14), Y(0.5)], '32-kiem-bai.js'); C('Hermes: viết bài', 'Kiểm bài');
-jsNode('Soạn: tư liệu đã dùng', [X(15), Y(-0.5)], '33-danh-dau-da-dung.js'); C('Kiểm bài', 'Soạn: tư liệu đã dùng'); C('Soạn: tư liệu đã dùng', 'Tư liệu: đánh dấu đã dùng');
+jsNode('Soạn: tư liệu đã dùng', [X(15), Y(-0.5)], '33-danh-dau-da-dung.js'); C('Bài: lưu bản xem trước', 'Soạn: tư liệu đã dùng'); C('Soạn: tư liệu đã dùng', 'Tư liệu: đánh dấu đã dùng');
 
 // ===== Lane D: ảnh =====
-dtGet('Bài: đọc (đổi ảnh)', [X(6), Y(2)], 'posts', [{ keyName: 'draft_id', keyValue: btnDraft }], { executeOnce: true }); C('Nút gì?', 'Bài: đọc (đổi ảnh)', 2);
+dtGet('Bài: đọc (đổi ảnh)', [X(6), Y(2)], 'posts', [{ keyName: 'draft_id', keyValue: btnDraft }, { keyName: 'chat_id', keyValue: btnChat }], { executeOnce: true }); C('Nút gì?', 'Bài: đọc (đổi ảnh)', 2);
 jsNode('Ảnh: đổi chế độ', [X(7), Y(2)], '40-anh-doi-che-do.js', { inject: ['OCC', 'THEME_KIT'] }); C('Bài: đọc (đổi ảnh)', 'Ảnh: đổi chế độ');
-jsNode('Ảnh: chuẩn bị', [X(15), Y(1.5)], '41-anh-chuan-bi.js', { inject: ['THEME_KIT'] }); C('Kiểm bài', 'Ảnh: chuẩn bị'); C('Ảnh: đổi chế độ', 'Ảnh: chuẩn bị');
+jsNode('Ảnh: chuẩn bị', [X(15), Y(1.5)], '41-anh-chuan-bi.js', { inject: ['THEME_KIT'] }); C('Kiểm bài', 'Ảnh: chuẩn bị'); IF('Đổi được ảnh?', [X(8),Y(2)],'={{ !$json._stop }}'); C('Ảnh: đổi chế độ','Đổi được ảnh?'); C('Đổi được ảnh?', 'Ảnh: chuẩn bị'); C('Đổi được ảnh?', 'TG: trả lời',1);
 IF('Sửa ảnh?', [X(16), Y(1.5)], '={{ $json._edit }}'); C('Ảnh: chuẩn bị', 'Sửa ảnh?');
 s3Down('R2: tải ảnh bìa', [X(17), Y(1)], '={{ $json._cover }}'); C('Sửa ảnh?', 'R2: tải ảnh bìa', 0);
 jsNode('Ảnh: data URL', [X(18), Y(1)], '42-anh-data-url.js'); C('R2: tải ảnh bìa', 'Ảnh: data URL');
 const imgBody = model => `={{ JSON.stringify({ model: ${model}, prompt: $('Ảnh: data URL').first().json.prompt, image: $('Ảnh: data URL').first().json.image, size: $('Ảnh: data URL').first().json.size, quality: $('Ảnh: data URL').first().json.quality, output_format: "jpeg", response_format: "b64_json" }) }}`;
 // Khóa 9router: hiện workflow CSKH để khóa trong header node (chưa có credential). Repo chỉ giữ chỗ __COPY_9ROUTER_AUTH__;
 // script đẩy lên n8n (scripts/n8n-push.js) chép header Authorization từ node "AI Fallback CSKH (9router)" vào đây.
-const imgNode = (name, pos, model) => N(name, 'n8n-nodes-base.httpRequest', 4.2, pos, { method: 'POST', url: ROUTER_IMG, sendHeaders: true, headerParameters: { parameters: [{ name: 'Authorization', value: '__COPY_9ROUTER_AUTH__' }] }, sendBody: true, specifyBody: 'json', jsonBody: imgBody(model), options: { timeout: 240000, response: { response: { neverError: true } } } }, { onError: 'continueRegularOutput', alwaysOutputData: true });
+const imgNode = (name, pos, model) => N(name, 'n8n-nodes-base.httpRequest', 4.2, pos, { method: 'POST', url: ROUTER_IMG, sendHeaders: true, headerParameters: { parameters: [{ name: 'Authorization', value: '__COPY_9ROUTER_AUTH__' }] }, sendBody: true, specifyBody: 'json', jsonBody: imgBody(model), options: { timeout: model.endsWith(".model") ? 600000 : 240000, response: { response: { neverError: true } } } }, { onError: 'continueRegularOutput', alwaysOutputData: true });
 imgNode('Ảnh: gọi model (9router)', [X(19), Y(1)], "$('Ảnh: data URL').first().json.model"); C('Ảnh: data URL', 'Ảnh: gọi model (9router)');
 IF('Model trả ảnh?', [X(20), Y(1)], '={{ !!($json.data && $json.data[0] && $json.data[0].b64_json) }}'); C('Ảnh: gọi model (9router)', 'Model trả ảnh?');
 imgNode('Ảnh: gọi model dự phòng', [X(21), Y(1.6)], "$('Ảnh: data URL').first().json.fallback"); C('Model trả ảnh?', 'Ảnh: gọi model dự phòng', 1);
@@ -163,38 +190,47 @@ s3Up('R2: lưu ảnh đã sửa', [X(24), Y(0.6)], '={{ $json._key }}'); C('Có 
 jsNode('Ảnh: ghi vào bài', [X(25), Y(1.5)], '44-anh-ghi-vao-bai.js'); C('R2: lưu ảnh đã sửa', 'Ảnh: ghi vào bài'); C('Có ảnh mới?', 'Ảnh: ghi vào bài', 1); C('Sửa ảnh?', 'Ảnh: ghi vào bài', 1);
 
 // ===== Lane E: lưu + xem trước =====
-dtUpsert('Bài: lưu bản xem trước', [X(26), Y(1.5)], 'posts', 'draft_id', allCols('posts', '$json'));
-C('Ảnh: ghi vào bài', 'Bài: lưu bản xem trước');
-jsNode('Xem trước: chuẩn bị', [X(27), Y(1.5)], '50-xem-truoc.js'); C('Bài: lưu bản xem trước', 'Xem trước: chuẩn bị');
-IF('Có ảnh xem trước?', [X(28), Y(1.5)], "={{ !!$json.preview_key }}"); C('Xem trước: chuẩn bị', 'Có ảnh xem trước?');
-s3Down('R2: tải ảnh xem trước', [X(29), Y(1)], '={{ $json.preview_key }}'); C('Có ảnh xem trước?', 'R2: tải ảnh xem trước', 0);
-N('TG: gửi ảnh xem trước', 'n8n-nodes-base.telegram', 1.2, [X(30), Y(1)], { operation: 'sendPhoto', chatId: "={{ $('Xem trước: chuẩn bị').first().json.chat_id }}", binaryData: true, binaryPropertyName: 'data', additionalFields: { caption: "={{ $('Xem trước: chuẩn bị').first().json.photo_caption }}" } }, { onError: 'continueRegularOutput', ...tgCred() });
+IF('Bản mới?', [X(26),Y(1.5)], '={{ $json._revision == null }}'); C('Ảnh: ghi vào bài','Bản mới?');
+dtWrite('Bài: lưu bản xem trước', [X(27), Y(0.6)], 'posts', null, allCols('posts', '$json'),{},'insert');
+C('Bản mới?', 'Bài: lưu bản xem trước');
+const sameDraft = {draft_id:'={{ $json.draft_id }}',chat_id:CHAT};
+update('Bài: cập nhật nếu chưa đăng',[X(27),Y(2.2)],'posts',{...sameDraft,status:'review',updated_ms:'={{ $json._revision }}'},
+  Object.fromEntries(['caption','theme','image_mode','media_json','product_ids','product_json','updated_ms'].map(k=>[k,`={{ $json.${k} }}`])));
+C('Bản mới?', 'Bài: cập nhật nếu chưa đăng',1);
+jsNode('Xem trước: chuẩn bị', [X(28), Y(1.5)], '50-xem-truoc.js'); C('Bài: lưu bản xem trước', 'Xem trước: chuẩn bị'); C('Bài: cập nhật nếu chưa đăng','Xem trước: chuẩn bị');
+IF('Có ảnh xem trước?', [X(29), Y(1.5)], "={{ !!$json.preview_key }}"); C('Xem trước: chuẩn bị', 'Có ảnh xem trước?');
+s3Down('R2: tải ảnh xem trước', [X(30), Y(1)], '={{ $json.preview_key }}'); C('Có ảnh xem trước?', 'R2: tải ảnh xem trước', 0);
+N('TG: gửi ảnh xem trước', 'n8n-nodes-base.telegram', 1.2, [X(31), Y(1)], { operation: 'sendPhoto', chatId: "={{ $('Có ảnh xem trước?').first(0).json.chat_id }}", binaryData: true, binaryPropertyName: 'data', additionalFields: { caption: "={{ $('Có ảnh xem trước?').first(0).json.photo_caption }}" } }, { onError: 'continueRegularOutput', ...tgCred() });
 C('R2: tải ảnh xem trước', 'TG: gửi ảnh xem trước');
-const P = "$('Xem trước: chuẩn bị').first().json";
-tgSend('TG: gửi bài + nút duyệt', [X(31), Y(1.5)], `={{ ${P}.chat_id }}`, `={{ ${P}.text }}`, [
-  [['✅ Đăng ngay', `={{ 'p|' + ${P}.draft_id }}`], ['🕚 11:30', `={{ 's|' + ${P}.draft_id + '|1' }}`], ['🕗 20:00', `={{ 's|' + ${P}.draft_id + '|2' }}`]],
-  [['🖼 Ảnh gốc', `={{ 'o|' + ${P}.draft_id }}`], ['✨ Ảnh nhẹ', `={{ 'l|' + ${P}.draft_id }}`], ['🎨 Ảnh dịp lễ', `={{ 'e|' + ${P}.draft_id }}`]],
-  [['♻️ Viết lại', `={{ 'r|' + ${P}.draft_id }}`], ['❌ Hủy', `={{ 'x|' + ${P}.draft_id }}`]],
-]);
-C('TG: gửi ảnh xem trước', 'TG: gửi bài + nút duyệt'); C('Có ảnh xem trước?', 'TG: gửi bài + nút duyệt', 1);
+// Sau IF chỉ nhánh ảnh dùng first(); nhánh video/chữ dùng item hiện tại.
+function approval(name,pos,P,photo) {
+  tgSend(name,pos,`={{ ${P}.chat_id }}`,`={{ ${P}.text }}`,[
+    [['✅ Đăng ngay', `={{ 'p|' + ${P}.draft_id }}`], ['🕚 11:30', `={{ 's|' + ${P}.draft_id + '|1' }}`], ['🕗 20:00', `={{ 's|' + ${P}.draft_id + '|2' }}`]],
+    ...(photo ? [[['🖼 Ảnh gốc', `={{ 'o|' + ${P}.draft_id }}`], ['✨ Ảnh nhấn', `={{ 'l|' + ${P}.draft_id }}`], ['🎨 Ảnh dịp lễ', `={{ 'e|' + ${P}.draft_id }}`]]] : []),
+    [['♻️ Viết lại', `={{ 'r|' + ${P}.draft_id }}`], ['❌ Hủy', `={{ 'x|' + ${P}.draft_id }}`]],
+  ]);
+}
+approval('TG: gửi bài + nút duyệt',[X(32),Y(1)],"$('Có ảnh xem trước?').first(0).json",true);
+approval('TG: duyệt video hoặc chữ',[X(32),Y(2.3)],'$json',false);
+C('TG: gửi ảnh xem trước','TG: gửi bài + nút duyệt'); C('Có ảnh xem trước?', 'TG: duyệt video hoặc chữ',1);
 
 // ===== Lane F: lên lịch / hủy =====
-dtGet('Bài: đọc (lịch/hủy)', [X(6), Y(4)], 'posts', [{ keyName: 'draft_id', keyValue: btnDraft }], { executeOnce: true }); C('Nút gì?', 'Bài: đọc (lịch/hủy)', 4);
+dtGet('Bài: đọc (lịch/hủy)', [X(6), Y(4)], 'posts', [{ keyName: 'draft_id', keyValue: btnDraft }, { keyName: 'chat_id', keyValue: btnChat }], { executeOnce: true }); C('Nút gì?', 'Bài: đọc (lịch/hủy)', 4);
 jsNode('Bài: đặt lịch / hủy', [X(7), Y(4)], '70-bai-lich-huy.js'); C('Bài: đọc (lịch/hủy)', 'Bài: đặt lịch / hủy');
 IF('Đổi được?', [X(8), Y(4)], '={{ !$json._skip }}'); C('Bài: đặt lịch / hủy', 'Đổi được?');
-dtUpsert('Bài: ghi lịch / hủy', [X(9), Y(3.6)], 'posts', 'draft_id', { draft_id: '={{ $json.draft_id }}', status: '={{ $json.status }}', schedule_ms: '={{ $json.schedule_ms }}', updated_ms: '={{ $json.updated_ms }}' });
+update('Bài: ghi lịch / hủy', [X(9), Y(3.6)], 'posts', {...sameDraft,status:'={{ $json.previous }}',updated_ms:'={{ $json.revision }}'}, { status: '={{ $json.status }}', schedule_ms: '={{ $json.schedule_ms }}', updated_ms: '={{ $json.updated_ms }}' });
 C('Đổi được?', 'Bài: ghi lịch / hủy', 0);
 N('Lịch/hủy: trả lời', 'n8n-nodes-base.code', 2, [X(10), Y(4)], { jsCode: "const j = $('Bài: đặt lịch / hủy').first().json;\nreturn [{ json: { chat_id: j.chat_id || $('TG: đọc nút').first().json.chat_id, reply: j.reply } }];" });
 C('Bài: ghi lịch / hủy', 'Lịch/hủy: trả lời'); C('Đổi được?', 'Lịch/hủy: trả lời', 1); C('Lịch/hủy: trả lời', 'TG: trả lời');
 
 // ===== Lane G: đăng =====
 dtGet('Đăng: bài đã lên lịch', [X(3), Y(6)], 'posts', [{ keyName: 'status', keyValue: 'scheduled' }]); C('Việc gì?', 'Đăng: bài đã lên lịch', 2);
-dtGet('Bài: đọc (đăng)', [X(6), Y(5.2)], 'posts', [{ keyName: 'draft_id', keyValue: btnDraft }], { executeOnce: true }); C('Nút gì?', 'Bài: đọc (đăng)', 3);
+dtGet('Bài: đọc (đăng)', [X(6), Y(5.2)], 'posts', [{ keyName: 'draft_id', keyValue: btnDraft }, { keyName: 'chat_id', keyValue: btnChat }], { executeOnce: true }); C('Nút gì?', 'Bài: đọc (đăng)', 3);
 jsNode('Đăng: chọn bài', [X(7), Y(6)], '60-dang-chon-bai.js'); C('Đăng: bài đã lên lịch', 'Đăng: chọn bài'); C('Bài: đọc (đăng)', 'Đăng: chọn bài');
 IF('Đăng được?', [X(8), Y(6)], '={{ !$json._skip }}'); C('Đăng: chọn bài', 'Đăng được?');
 N('Đăng: trả lời không đăng', 'n8n-nodes-base.code', 2, [X(9), Y(6.8)], { jsCode: "const j = $input.first().json;\nreturn [{ json: { chat_id: j.chat_id, reply: j.reply } }];" });
 C('Đăng được?', 'Đăng: trả lời không đăng', 1); C('Đăng: trả lời không đăng', 'TG: trả lời');
-dtUpsert('Đăng: khóa bài', [X(9), Y(6)], 'posts', 'draft_id', { draft_id: '={{ $json.draft_id }}', status: 'posting', attempts: '={{ Number($json.attempts || 0) + 1 }}', updated_ms: '={{ Date.now() }}' });
+update('Đăng: khóa bài', [X(9), Y(6)], 'posts', {...sameDraft,status:'={{ $json.status }}',updated_ms:'={{ $json.updated_ms }}'}, { status: 'posting', attempts: '={{ Number($json.attempts || 0) + 1 }}', updated_ms: '={{ Date.now() }}' });
 C('Đăng được?', 'Đăng: khóa bài', 0);
 dtGet('Page: lấy token', [X(10), Y(6)], 'pages', [{ keyName: 'page_id', keyValue: "={{ $('Cấu hình').first().json.pageId }}" }], { executeOnce: true }); C('Đăng: khóa bài', 'Page: lấy token');
 jsNode('Đăng: danh sách media', [X(11), Y(6)], '61-dang-danh-sach-media.js'); C('Page: lấy token', 'Đăng: danh sách media');
@@ -212,11 +248,11 @@ C('Ảnh lên đủ?', 'FB: đăng bài', 0);
 N('FB: đăng video', 'n8n-nodes-base.httpRequest', 4.2, [X(14), Y(6.6)], { method: 'POST', url: `={{ 'https://graph-video.facebook.com/' + ${GV} + '/' + ${PG} + '/videos' }}`, sendQuery: true, queryParameters: { parameters: [{ name: 'access_token', value: TOKEN }] }, sendBody: true, contentType: 'multipart-form-data', bodyParameters: { parameters: [{ name: 'description', value: "={{ $('Đăng: chọn bài').first().json.caption }}" }, { parameterType: 'formBinaryData', name: 'source', inputDataFieldName: 'data' }] }, options: { timeout: 600000, response: { response: { neverError: true } } } }, { onError: 'continueRegularOutput' });
 C('R2: tải video đăng', 'FB: đăng video');
 jsNode('Đăng: kết quả', [X(18), Y(6)], '63-dang-ket-qua.js'); C('FB: đăng bài', 'Đăng: kết quả'); C('FB: đăng video', 'Đăng: kết quả'); C('Ảnh lên đủ?', 'Đăng: kết quả', 1); C('Đăng loại gì?', 'Đăng: kết quả', 3);
-dtUpsert('Bài: ghi kết quả đăng', [X(19), Y(6)], 'posts', 'draft_id', { draft_id: '={{ $json.draft_id }}', status: '={{ $json.status }}', fb_post_id: '={{ $json.fb_post_id }}', permalink: '={{ $json.permalink }}', error: '={{ $json.error }}', updated_ms: '={{ $json.updated_ms }}' });
+update('Bài: ghi kết quả đăng', [X(19), Y(6)], 'posts', {...sameDraft,status:'posting'}, { status: '={{ $json.status }}', fb_post_id: '={{ $json.fb_post_id }}', permalink: '={{ $json.permalink }}', error: '={{ $json.error }}', updated_ms: '={{ $json.updated_ms }}' });
 C('Đăng: kết quả', 'Bài: ghi kết quả đăng');
 IF('Theo dõi comment?', [X(20), Y(6)], "={{ $('Đăng: kết quả').first().json.watch }}"); C('Bài: ghi kết quả đăng', 'Theo dõi comment?');
 const R = "$('Đăng: kết quả').first().json";
-dtUpsert('Bài theo dõi: thêm bài mới đăng', [X(21), Y(5.6)], 'watch', 'post_id', { post_id: `={{ ${R}.post_id }}`, page_id: `={{ ${R}.page_id }}`, source: 'content', note: `={{ ${R}.note }}`, last_activity: `={{ ${R}.last_activity }}`, active: '={{ true }}' });
+dtWrite('Bài theo dõi: thêm bài mới đăng', [X(21), Y(5.6)], 'watch', 'post_id', { post_id: `={{ ${R}.post_id }}`, page_id: `={{ ${R}.page_id }}`, source: 'content', note: `={{ ${R}.note }}`, last_activity: `={{ ${R}.last_activity }}`, active: '={{ true }}' });
 C('Theo dõi comment?', 'Bài theo dõi: thêm bài mới đăng', 0);
 N('Đăng: tin báo', 'n8n-nodes-base.code', 2, [X(22), Y(6)], { jsCode: `const j = ${R};\nreturn [{ json: { chat_id: j.chat_id, reply: j.reply, failed: j.status !== 'posted', draft_id: j.draft_id } }];` });
 C('Bài theo dõi: thêm bài mới đăng', 'Đăng: tin báo'); C('Theo dõi comment?', 'Đăng: tin báo', 1);
@@ -240,5 +276,5 @@ const names = new Set(nodes.map(n => n.name));
 for (const [f, o] of Object.entries(conns)) { if (!names.has(f)) throw new Error('Thiếu node nguồn ' + f); for (const outs of o.main) for (const c of outs) if (!names.has(c.node)) throw new Error('Thiếu node đích ' + c.node); }
 if (names.size !== nodes.length) throw new Error('Trùng tên node');
 fs.writeFileSync(path.join(here, 'workflow.json'), JSON.stringify(wf, null, 1) + '\n');
-fs.writeFileSync('/tmp/cs-workflow.min.json', JSON.stringify(wf));
+
 console.log('OK', nodes.length, 'node →', path.relative(root, path.join(here, 'workflow.json')));

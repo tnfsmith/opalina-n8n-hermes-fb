@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (89 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (112 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -11,21 +11,36 @@ Nguồn: `n8n/content-studio/workflow.json` (89 node). Tên node là khóa: code
 | Cấu hình | code | đọc/xử lý | Việc gì? |
 | Việc gì? | switch | đọc/xử lý | TG: đọc tin (nhánh 0), TG: đọc nút (nhánh 1), Đăng: bài đã lên lịch (nhánh 2), Lịch dịp: hôm nay (nhánh 3), Thử: giả lập tư liệu (nhánh 4) |
 | TG: đọc tin | code | đọc/xử lý | Tin loại gì? |
-| Tin loại gì? | switch | đọc/xử lý | TG: tải file (nhánh 0), Tư liệu: ghi ghi chú (nhánh 1), TG: trả lời (nhánh 2), Bỏ tư liệu: lấy tư liệu (nhánh 3) |
+| Tin loại gì? | switch | đọc/xử lý | Tư liệu: tin mới? (nhánh 0), Ghi chú: tin mới? (nhánh 1), TG: trả lời (nhánh 2), Bỏ tư liệu: lấy tư liệu (nhánh 3) |
+| Tư liệu: tin mới? | dataTable | ghi | Tư liệu: giữ chỗ |
+| Tư liệu: giữ chỗ | dataTable | ghi | Đúng dung lượng? |
+| Đúng dung lượng? | if | đọc/xử lý | TG: tải file (nhánh 0), Tư liệu: chốt file (nhánh 1) |
 | TG: tải file | telegram | đọc/xử lý | Tư liệu: gắn thông tin |
 | Tư liệu: gắn thông tin | code | ghi | Tải được file? |
-| Tải được file? | if | đọc/xử lý | Tư liệu: lưu R2 (nhánh 0), Tải lỗi: trả lời (nhánh 1) |
-| Tư liệu: lưu R2 | s3 | ghi | Tư liệu: ghi inbox |
-| Tư liệu: ghi inbox | dataTable | ghi | Tư liệu: báo đã nhận?, Thử: sang soạn bài |
-| Tư liệu: báo đã nhận? | code | ghi | TG: trả lời + nút Soạn bài |
+| Tải được file? | if | đọc/xử lý | Tư liệu: lưu R2 (nhánh 0), Lỗi file Telegram? (nhánh 1) |
+| Tư liệu: lưu R2 | s3 | ghi | Tư liệu thử? |
+| Tư liệu thử? | if | đọc/xử lý | Tư liệu: ghi inbox (nhánh 0), Tư liệu: chốt file (nhánh 1) |
+| Tư liệu: ghi inbox | dataTable | ghi | Thử: sang soạn bài |
+| Tư liệu: chốt file | dataTable | ghi | Tư liệu: đợi album |
+| Lỗi file Telegram? | if | đọc/xử lý | Tư liệu: chốt file |
+| Tư liệu: đợi album | wait | ghi | Tư liệu: đọc album |
+| Tư liệu: đọc album | dataTable | đọc/xử lý | Tư liệu: báo đã nhận? |
+| Tư liệu: báo đã nhận? | code | ghi | Tư liệu: khóa menu |
+| Tư liệu: khóa menu | dataTable | ghi | Tư liệu: nội dung menu |
+| Tư liệu: nội dung menu | code | ghi | Đủ file? |
+| Đủ file? | if | đọc/xử lý | Tư liệu hỗn hợp? (nhánh 0), TG: trả lời (nhánh 1) |
 | Thử: sang soạn bài | code | đọc/xử lý | Soạn: tư liệu của chat |
 | Tư liệu: ghi ghi chú | dataTable | ghi | Ghi chú: trả lời |
+| Ghi chú: tin mới? | dataTable | đọc/xử lý | Tư liệu: ghi ghi chú |
 | Ghi chú: trả lời | code | đọc/xử lý | TG: trả lời + nút Soạn bài |
 | TG: trả lời | telegram | ghi |  |
 | TG: trả lời + nút Soạn bài | telegram | ghi |  |
-| Tải lỗi: trả lời | code | đọc/xử lý | TG: trả lời |
-| Bỏ tư liệu: lấy tư liệu | dataTable | đọc/xử lý | Bỏ tư liệu: đánh dấu, Bỏ tư liệu: trả lời |
-| Bỏ tư liệu: đánh dấu | code | đọc/xử lý | Tư liệu: đánh dấu đã dùng |
+| TG: chọn cách tách | telegram | đọc/xử lý |  |
+| Tư liệu hỗn hợp? | if | đọc/xử lý | TG: chọn cách tách (nhánh 0), TG: trả lời + nút Soạn bài (nhánh 1) |
+| Bỏ tư liệu: lấy tư liệu | dataTable | đọc/xử lý | Bỏ tư liệu: đánh dấu |
+| Bỏ tư liệu: đánh dấu | code | đọc/xử lý | Có dòng để bỏ? |
+| Có dòng để bỏ? | if | đọc/xử lý | Bỏ tư liệu: xác nhận (nhánh 0), Bỏ tư liệu: trả lời (nhánh 1) |
+| Bỏ tư liệu: xác nhận | dataTable | đọc/xử lý | Bỏ tư liệu: trả lời |
 | Bỏ tư liệu: trả lời | code | đọc/xử lý | TG: trả lời |
 | Tư liệu: đánh dấu đã dùng | dataTable | ghi |  |
 | Thử: giả lập tư liệu | code | đọc/xử lý | Thử: tải ảnh mẫu |
@@ -37,16 +52,21 @@ Nguồn: `n8n/content-studio/workflow.json` (89 node). Tên node là khóa: code
 | Bài: đọc (viết lại) | dataTable | đọc/xử lý | Catalog: sản phẩm opalina.vn |
 | Catalog: sản phẩm opalina.vn | httpRequest | đọc/xử lý | Soạn: chuẩn bị |
 | Soạn: chuẩn bị | code | đọc/xử lý | Có tư liệu? |
-| Có tư liệu? | if | đọc/xử lý | Cần đọc ảnh? (nhánh 0), TG: trả lời (nhánh 1) |
+| Có tư liệu? | if | đọc/xử lý | Soạn mới? (nhánh 0), Cần chọn lại? (nhánh 1) |
+| Cần chọn lại? | if | đọc/xử lý | TG: chọn cách tách (nhánh 0), TG: trả lời (nhánh 1) |
+| Soạn mới? | if | đọc/xử lý | Soạn: khóa bộ tư liệu (nhánh 0), Cần đọc ảnh? (nhánh 1) |
+| Soạn: khóa bộ tư liệu | dataTable | đọc/xử lý | Soạn: dữ liệu đã khóa |
+| Soạn: dữ liệu đã khóa | code | đọc/xử lý | Cần đọc ảnh? |
 | Cần đọc ảnh? | if | đọc/xử lý | R2: tải ảnh bìa (nhận mẫu) (nhánh 0), Hermes: viết bài (nhánh 1) |
 | R2: tải ảnh bìa (nhận mẫu) | s3 | đọc/xử lý | Soạn: gắn ảnh |
 | Soạn: gắn ảnh | code | đọc/xử lý | Hermes: viết bài |
 | Hermes: viết bài | httpRequest | đọc/xử lý | Kiểm bài |
-| Kiểm bài | code | đọc/xử lý | Soạn: tư liệu đã dùng, Ảnh: chuẩn bị |
+| Kiểm bài | code | đọc/xử lý | Ảnh: chuẩn bị |
 | Soạn: tư liệu đã dùng | code | đọc/xử lý | Tư liệu: đánh dấu đã dùng |
 | Bài: đọc (đổi ảnh) | dataTable | đọc/xử lý | Ảnh: đổi chế độ |
-| Ảnh: đổi chế độ | code | đọc/xử lý | Ảnh: chuẩn bị |
+| Ảnh: đổi chế độ | code | đọc/xử lý | Đổi được ảnh? |
 | Ảnh: chuẩn bị | code | đọc/xử lý | Sửa ảnh? |
+| Đổi được ảnh? | if | đọc/xử lý | Ảnh: chuẩn bị (nhánh 0), TG: trả lời (nhánh 1) |
 | Sửa ảnh? | if | đọc/xử lý | R2: tải ảnh bìa (nhánh 0), Ảnh: ghi vào bài (nhánh 1) |
 | R2: tải ảnh bìa | s3 | đọc/xử lý | Ảnh: data URL |
 | Ảnh: data URL | code | đọc/xử lý | Ảnh: gọi model (9router) |
@@ -56,13 +76,16 @@ Nguồn: `n8n/content-studio/workflow.json` (89 node). Tên node là khóa: code
 | Ảnh: lấy kết quả | code | đọc/xử lý | Có ảnh mới? |
 | Có ảnh mới? | if | đọc/xử lý | R2: lưu ảnh đã sửa (nhánh 0), Ảnh: ghi vào bài (nhánh 1) |
 | R2: lưu ảnh đã sửa | s3 | ghi | Ảnh: ghi vào bài |
-| Ảnh: ghi vào bài | code | đọc/xử lý | Bài: lưu bản xem trước |
-| Bài: lưu bản xem trước | dataTable | ghi | Xem trước: chuẩn bị |
+| Ảnh: ghi vào bài | code | đọc/xử lý | Bản mới? |
+| Bản mới? | if | đọc/xử lý | Bài: lưu bản xem trước (nhánh 0), Bài: cập nhật nếu chưa đăng (nhánh 1) |
+| Bài: lưu bản xem trước | dataTable | ghi | Soạn: tư liệu đã dùng, Xem trước: chuẩn bị |
+| Bài: cập nhật nếu chưa đăng | dataTable | ghi | Xem trước: chuẩn bị |
 | Xem trước: chuẩn bị | code | đọc/xử lý | Có ảnh xem trước? |
-| Có ảnh xem trước? | if | đọc/xử lý | R2: tải ảnh xem trước (nhánh 0), TG: gửi bài + nút duyệt (nhánh 1) |
+| Có ảnh xem trước? | if | đọc/xử lý | R2: tải ảnh xem trước (nhánh 0), TG: duyệt video hoặc chữ (nhánh 1) |
 | R2: tải ảnh xem trước | s3 | đọc/xử lý | TG: gửi ảnh xem trước |
 | TG: gửi ảnh xem trước | telegram | ghi | TG: gửi bài + nút duyệt |
 | TG: gửi bài + nút duyệt | telegram | ghi |  |
+| TG: duyệt video hoặc chữ | telegram | đọc/xử lý |  |
 | Bài: đọc (lịch/hủy) | dataTable | đọc/xử lý | Bài: đặt lịch / hủy |
 | Bài: đặt lịch / hủy | code | ghi | Đổi được? |
 | Đổi được? | if | đọc/xử lý | Bài: ghi lịch / hủy (nhánh 0), Lịch/hủy: trả lời (nhánh 1) |

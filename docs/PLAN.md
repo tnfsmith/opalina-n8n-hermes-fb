@@ -23,13 +23,16 @@ Cập nhật 21/12/2026. Người quyết: anh Lê Quốc Thái. Người dựng
 | Logo trên ảnh | **Chưa làm** (giai đoạn 3) | Anh yêu cầu không thiết kế quá mức; chữ do AI vẽ hay sai. Nếu làm sẽ chèn PNG logo bằng công cụ xác định, không bằng AI |
 
 ## 3. Kiến trúc
-Xem sơ đồ trong README. Workflow `DCM19IahKqTTl0sT`, 88 node, 4 trigger:
+Xem sơ đồ trong README. Workflow `DCM19IahKqTTl0sT`, số node theo [danh sách sinh từ build](WORKFLOW-NODES.md), 4 trigger:
 - `TG: nhận tin (bot Content)` — tin nhắn và nút bấm.
 - `Lịch: đăng bài đến giờ (5 phút)` — đăng bài `scheduled` tới giờ, mỗi lượt 1 bài.
 - `Lịch: nhắc dịp lễ (8h05)` — nhắc dịp bắt đầu trong ≤ 3 ngày (mỗi dịp 1 lần).
 - `Chạy thử bằng tay` — giả lập tin có ảnh, chạy tới bản nháp.
 
 Trạng thái bản nháp: `review → scheduled → posting → posted | failed`, hoặc `cancelled`. `posting` được ghi **trước** khi gọi Facebook để lượt lịch sau không đăng lại.
+
+### Cập nhật album hỗn hợp
+Một `chat_id + media_group` có một menu. Không mặc định ưu tiên video. Tách thành hai nháp đơn định dạng, duyệt riêng. Không thay đổi đường đăng Graph hoặc workflow CSKH. Xem `DATA.md` và `RUNBOOK.md` để kiểm tra khóa.
 
 ## 4. Giai đoạn
 ### Giai đoạn 1 — MVP (đã dựng 21/12/2026)
