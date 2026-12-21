@@ -1,0 +1,4912 @@
+{
+ "name": "▶️ Opalina: Content Studio Page (Telegram → Facebook)",
+ "nodes": [
+  {
+   "id": "03822140-de17-8dca-3753-4a7bbb282f51",
+   "name": "TG: nhận tin (bot Content)",
+   "type": "n8n-nodes-base.telegramTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "updates": [
+     "message",
+     "callback_query"
+    ],
+    "additionalFields": {}
+   },
+   "webhookId": "413f8ef6-9662-9779-3dd2-3074c2c273f0"
+  },
+  {
+   "id": "00f66ddc-efe3-4ff8-6aa9-59019caa5705",
+   "name": "Lịch: đăng bài đến giờ (5 phút)",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    320
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "7eabbf1e-5866-b8b0-52f8-52a4ef657905",
+   "name": "Lịch: nhắc dịp lễ (8h05)",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    640
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "cronExpression",
+       "expression": "5 8 * * *"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "50c1ec58-c566-f54d-e810-c2c33ef32d6d",
+   "name": "Chạy thử bằng tay",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    960
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "06781c7f-358e-5c0e-e9b0-5e8011b15bac",
+   "name": "Cấu hình",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    240,
+    480
+   ],
+   "parameters": {
+    "jsCode": "// Cấu hình Content Studio. Sửa ở đây, không sửa rải rác trong node khác.\n// Không ghi token/khóa vào đây: token Page lấy từ Data Table fb_pages, khóa model nằm trong credential/node HTTP.\nconst CFG = {\n  pageId: '585501644649938',            // Opalina PEARL\n  graphVersion: 'v27.0',\n  bucket: 'opalina-media',              // R2 tài khoản sp.opalina@gmail.com (credential \"R2 sp.opalina@gmail.com\")\n  // Telegram user id được dùng bot. Rỗng = chưa ai được dùng: bot trả lời id của người nhắn để anh thêm vào đây.\n  allowedUserIds: [],\n  // Chat nhận nhắc dịp lễ mỗi sáng (thường là chat riêng của anh với bot). Rỗng = không nhắc.\n  notifyChatIds: [],\n  imageModel: 'cx/gpt-image-2.6-flare', // chọn 21/12/2026 sau khi so 5 model (docs/IMAGE-MODEL.md)\n  imageFallback: 'cx/gpt-image-2.5',\n  imageQuality: 'medium',               // low | medium | high (high tốn quota hơn, ít khác biệt với ảnh sản phẩm)\n  editCoverOnly: true,                  // chỉ sửa ảnh bìa (ảnh đầu); các ảnh còn lại đăng nguyên gốc\n  postSlots: ['11:30', '20:00'],        // giờ VN cho 2 nút \"Lên lịch\"\n  maxPhotos: 10,\n  hotline: '07 8484 8888',\n  zalo: '0935.23.1818',\n  occasionLeadDays: 7,                  // dịp bắt đầu trong N ngày tới thì nút 🎨 dùng dịp đó\n  dryRunPost: false,                    // true: nút Đăng chỉ giả lập (không gọi Facebook), để thử\n  // \"Chạy thử bằng tay\": ảnh mẫu, mô tả, dịp ('' = không theo dịp). Chạy tới bản nháp, không đăng.\n  testImageUrls: [\n    'https://opalina.vn/wp-content/uploads/2026/07/OPL-RG-GAR-7-scaled.jpg',\n    'https://opalina.vn/wp-content/uploads/2026/07/OPL-RG-GAR-7-2-scaled.jpg'\n  ],\n  testNote: 'nhẫn garnet đỏ 7 li, quà Noel cho bạn gái',\n  testTheme: 'christmas',\n};\nconst ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } };\nlet route = 'test', payload = {};\nif (ran('TG: nhận tin (bot Content)')) {\n  const u = $('TG: nhận tin (bot Content)').first().json || {};\n  if (u.callback_query) { route = 'btn'; payload = { cq: u.callback_query }; }\n  else if (u.message || u.edited_message) { route = 'msg'; payload = { m: u.message || u.edited_message }; }\n  else route = 'ignore';\n} else if (ran('Lịch: đăng bài đến giờ (5 phút)')) route = 'post_due';\nelse if (ran('Lịch: nhắc dịp lễ (8h05)')) route = 'occ';\nreturn [{ json: { ...CFG, route, ...payload, now: Date.now() } }];\n"
+   }
+  },
+  {
+   "id": "ad1a1f67-b459-ce36-879b-4a226a5f0418",
+   "name": "Việc gì?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    480,
+    480
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "07275a41-52c5-6d66-9bda-c6e4dc1c87a5",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "msg",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "msg"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "fcf97e93-1528-71c4-5319-c4fc809edf5e",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "btn",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "btn"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "e076f690-8fb9-4379-1668-32957c65b3f3",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "post_due",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "post_due"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "4936831e-d016-0f77-c60e-a3c555b12e1d",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "occ",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "occ"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "af09d3a0-920b-5377-528e-1dc7a5ad48a5",
+          "leftValue": "={{ $json.route }}",
+          "rightValue": "test",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "test"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "49fd9a04-0ae7-baeb-cd37-17c71f59a7fd",
+   "name": "TG: đọc tin",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    720,
+    -640
+   ],
+   "parameters": {
+    "jsCode": "// Đọc 1 tin Telegram: ảnh, video, file ảnh/video, chữ, link, lệnh. Kiểm người được phép.\nconst cfg = $('Cấu hình').first().json;\nconst m = cfg.m || {};\nconst chat = String(m.chat && m.chat.id || '');\nconst uid = String(m.from && m.from.id || '');\nconst text = String(m.caption || m.text || '').trim();\nconst base = { chat_id: chat, user_id: uid, msg_id: chat + ':' + m.message_id, media_group: String(m.media_group_id || ''), text: text.slice(0, 2000) };\nif (!cfg.allowedUserIds.map(String).includes(uid)) {\n  return [{ json: { ...base, act: 'reply', reply: '⛔ Bot này chỉ dành cho người quản trị Opalina.\\nID Telegram của bạn: ' + uid + '\\nNếu bạn là quản trị, thêm ID này vào allowedUserIds trong node \"Cấu hình\".' } }];\n}\nif (/^\\/(start|help|huongdan)\\b/i.test(text)) {\n  return [{ json: { ...base, act: 'reply', reply:\n    '👋 Content Studio Opalina\\n' +\n    '1) Gửi ảnh/video sản phẩm (gửi nhiều ảnh cùng lúc được), kèm tên mẫu, link opalina.vn hoặc vài dòng mô tả.\\n' +\n    '2) Bấm ✍️ Soạn bài: AI nhận mẫu, viết bài, sửa nhẹ ảnh bìa.\\n' +\n    '3) Xem bản nháp rồi bấm ✅ Đăng ngay / 🕚 / 🕗 Lên lịch, hoặc đổi ảnh, viết lại, hủy.\\n' +\n    'Lệnh: /dip <mã dịp> (vd /dip christmas) để soạn theo dịp lễ, /dip tat để bỏ; /bo để bỏ tư liệu chưa dùng.\\n' +\n    'Video tối đa 20MB (giới hạn tải file của bot Telegram).' } }];\n}\nconst dip = text.match(/^\\/dip\\s*(\\S*)/i);\nif (dip) {\n  const k = (dip[1] || '').toLowerCase();\n  return [{ json: { ...base, act: 'note', kind: 'theme', text: k === 'tat' || k === 'off' ? 'light' : (k || 'auto'),\n    reply: k ? '🎨 Bài tiếp theo sẽ ' + (k === 'tat' || k === 'off' ? 'dùng ảnh nhẹ, không theo dịp.' : 'trang trí theo dịp: ' + k) : '🎨 Bài tiếp theo sẽ trang trí theo dịp đang tới gần.' } }];\n}\nif (/^\\/bo\\b/i.test(text)) return [{ json: { ...base, act: 'drop' } }];\nlet file = null;\nif (m.photo && m.photo.length) { const p = m.photo[m.photo.length - 1]; file = { kind: 'photo', file_id: p.file_id, bytes: p.file_size || 0, mime: 'image/jpeg', ext: 'jpg' }; }\nelse if (m.video) file = { kind: 'video', file_id: m.video.file_id, bytes: m.video.file_size || 0, mime: m.video.mime_type || 'video/mp4', ext: 'mp4' };\nelse if (m.document && /^image\\//.test(m.document.mime_type || '')) file = { kind: 'photo', file_id: m.document.file_id, bytes: m.document.file_size || 0, mime: m.document.mime_type, ext: (m.document.mime_type.split('/')[1] || 'jpg').replace('jpeg', 'jpg') };\nelse if (m.document && /^video\\//.test(m.document.mime_type || '')) file = { kind: 'video', file_id: m.document.file_id, bytes: m.document.file_size || 0, mime: m.document.mime_type, ext: 'mp4' };\nif (file) {\n  if (file.bytes > 20 * 1024 * 1024) return [{ json: { ...base, act: 'reply', reply: '⚠️ File ' + Math.round(file.bytes / 1048576) + 'MB vượt giới hạn 20MB bot Telegram được tải. Nén nhỏ lại rồi gửi lại.' } }];\n  const d = new Date(Date.now() + 7 * 3600e3);\n  const ym = d.getUTCFullYear() + '/' + String(d.getUTCMonth() + 1).padStart(2, '0');\n  return [{ json: { ...base, act: 'media', ...file, r2_key: 'inbox/' + ym + '/' + chat.replace('-', 'g') + '-' + m.message_id + '.' + file.ext } }];\n}\nif (text) return [{ json: { ...base, act: 'note', kind: /https?:\\/\\//i.test(text) ? 'link' : 'text', reply: '📝 Đã ghi. Gửi thêm ảnh/video hoặc bấm ✍️ Soạn bài.' } }];\nreturn [{ json: { ...base, act: 'ignore' } }];\n"
+   }
+  },
+  {
+   "id": "a88f8838-d2f7-54e7-3b74-0c424668b706",
+   "name": "Tin loại gì?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    960,
+    -640
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "dac952cd-406b-6f46-00a5-b4214ccf96ce",
+          "leftValue": "={{ $json.act }}",
+          "rightValue": "media",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "media"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "8cb86538-a63e-bd4e-066d-d8a1dbb71a19",
+          "leftValue": "={{ $json.act }}",
+          "rightValue": "note",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "note"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "91fbdfc8-d92e-5985-b0cc-5b104bbac60c",
+          "leftValue": "={{ $json.act }}",
+          "rightValue": "reply",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "reply"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "d086cf02-4cd5-f814-2333-2da5a8e0d8ea",
+          "leftValue": "={{ $json.act }}",
+          "rightValue": "drop",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "drop"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "33be521d-db13-8c26-6778-3f7c71c9ef6d",
+   "name": "TG: tải file",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1200,
+    -800
+   ],
+   "parameters": {
+    "resource": "file",
+    "fileId": "={{ $json.file_id }}",
+    "download": true,
+    "additionalFields": {}
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "9bc5da23-24f1-ac41-b241-1f14decd5f74",
+   "name": "Tư liệu: gắn thông tin",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1440,
+    -800
+   ],
+   "parameters": {
+    "jsCode": "// Gắn thông tin tin nhắn vào file vừa tải (từ Telegram hoặc từ \"Chạy thử\"), kiểm có file không.\nconst fromTg = (() => { try { return $('TG: đọc tin').isExecuted; } catch (e) { return false; } })();\nreturn $input.all().map((it, i) => {\n  const meta = fromTg ? $('TG: đọc tin').itemMatching(i).json : $('Thử: giả lập tư liệu').itemMatching(i).json;\n  const ok = !!(it.binary && it.binary.data);\n  if (ok) it.binary.data.mimeType = it.binary.data.mimeType && it.binary.data.mimeType !== 'application/octet-stream' ? it.binary.data.mimeType : meta.mime;\n  return { json: { ...meta, ok, reply: ok ? '' : '⚠️ Không tải được file từ Telegram. Gửi lại hoặc gửi file nhỏ hơn 20MB.' }, binary: ok ? it.binary : undefined };\n});\n"
+   }
+  },
+  {
+   "id": "17b4f23d-999f-d50d-116d-f60ac8d4dd58",
+   "name": "Tải được file?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1680,
+    -800
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "fafad4b4-b0a7-8f0e-8612-d2a6862dc85b",
+       "leftValue": "={{ $json.ok }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "2bc257fa-3cbe-b0f6-5b97-9520de7c135f",
+   "name": "Tư liệu: lưu R2",
+   "type": "n8n-nodes-base.s3",
+   "typeVersion": 1,
+   "position": [
+    1920,
+    -800
+   ],
+   "parameters": {
+    "operation": "upload",
+    "bucketName": "opalina-media",
+    "fileName": "={{ $json.r2_key }}",
+    "binaryData": true,
+    "binaryPropertyName": "data",
+    "additionalFields": {}
+   },
+   "credentials": {
+    "s3": {
+     "id": "oT7wtrygM578Xfhn",
+     "name": "R2 sp.opalina@gmail.com"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "f4562dca-5c62-6db1-9fd4-10eca2c49cba",
+   "name": "Tư liệu: ghi inbox",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    2160,
+    -800
+   ],
+   "parameters": {
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "3aln5lmWCPnI10E3",
+     "cachedResultName": "content_inbox"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "msg_id",
+       "keyValue": "={{ $('Tư liệu: gắn thông tin').item.json.msg_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "chat_id": "={{ $('Tư liệu: gắn thông tin').item.json.chat_id }}",
+      "msg_id": "={{ $('Tư liệu: gắn thông tin').item.json.msg_id }}",
+      "kind": "={{ $('Tư liệu: gắn thông tin').item.json.kind }}",
+      "r2_key": "={{ $('Tư liệu: gắn thông tin').item.json.r2_key }}",
+      "mime": "={{ $('Tư liệu: gắn thông tin').item.json.mime }}",
+      "bytes": "={{ $('Tư liệu: gắn thông tin').item.json.bytes || 0 }}",
+      "text": "={{ $('Tư liệu: gắn thông tin').item.json.text }}",
+      "media_group": "={{ $('Tư liệu: gắn thông tin').item.json.media_group }}",
+      "used_by": "",
+      "created_ms": "={{ Date.now() }}"
+     },
+     "matchingColumns": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "schema": [
+      {
+       "id": "chat_id",
+       "displayName": "chat_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "msg_id",
+       "displayName": "msg_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "kind",
+       "displayName": "kind",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "r2_key",
+       "displayName": "r2_key",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "mime",
+       "displayName": "mime",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "bytes",
+       "displayName": "bytes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "text",
+       "displayName": "text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "media_group",
+       "displayName": "media_group",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "used_by",
+       "displayName": "used_by",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "created_ms",
+       "displayName": "created_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "20480c46-f9db-377d-7a59-01f9e69eac34",
+   "name": "Tư liệu: báo đã nhận?",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2400,
+    -800
+   ],
+   "parameters": {
+    "jsCode": "// Báo đã nhận tư liệu: 1 lần cho mỗi album (media_group), không báo khi chạy thử.\nconst sd = $getWorkflowStaticData('global'); sd.mg = sd.mg || {};\nconst now = Date.now(); for (const k of Object.keys(sd.mg)) if (now - sd.mg[k] > 3600e3) delete sd.mg[k];\nconst out = [];\nfor (const it of $('Tư liệu: gắn thông tin').all()) {\n  const j = it.json;\n  if (!j.ok || j.chat_id === 'test') continue;\n  if (j.media_group) { if (sd.mg[j.media_group]) continue; sd.mg[j.media_group] = now; }\n  out.push({ json: { chat_id: j.chat_id, reply: (j.kind === 'video' ? '🎬 Đã nhận video.' : '🖼 Đã nhận ảnh' + (j.media_group ? ' (album)' : '') + '.') + ' Gửi thêm tư liệu/mô tả hoặc bấm ✍️ Soạn bài.' } });\n}\nreturn out;\n"
+   }
+  },
+  {
+   "id": "3be9c44c-0e2a-e8da-df8e-4a1510978245",
+   "name": "Thử: sang soạn bài",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2400,
+    -960
+   ],
+   "parameters": {
+    "jsCode": "// Sau khi lưu tư liệu thử: chạy tiếp bước soạn bài (chỉ với chat \"test\").\nconst rows = $('Tư liệu: gắn thông tin').all().map(i => i.json);\nreturn rows.some(r => r.chat_id === 'test' && r.ok) ? [{ json: { chat_id: 'test' } }] : [];\n"
+   }
+  },
+  {
+   "id": "a920d000-59c8-5211-962b-bca5a3a042f7",
+   "name": "Tư liệu: ghi ghi chú",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    1200,
+    -560
+   ],
+   "parameters": {
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "3aln5lmWCPnI10E3",
+     "cachedResultName": "content_inbox"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "msg_id",
+       "keyValue": "={{ $json.msg_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "chat_id": "={{ $json.chat_id }}",
+      "msg_id": "={{ $json.msg_id }}",
+      "kind": "={{ $json.kind }}",
+      "r2_key": "",
+      "mime": "",
+      "bytes": 0,
+      "text": "={{ $json.text }}",
+      "media_group": "",
+      "used_by": "",
+      "created_ms": "={{ Date.now() }}"
+     },
+     "matchingColumns": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "schema": [
+      {
+       "id": "chat_id",
+       "displayName": "chat_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "msg_id",
+       "displayName": "msg_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "kind",
+       "displayName": "kind",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "r2_key",
+       "displayName": "r2_key",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "mime",
+       "displayName": "mime",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "bytes",
+       "displayName": "bytes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "text",
+       "displayName": "text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "media_group",
+       "displayName": "media_group",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "used_by",
+       "displayName": "used_by",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "created_ms",
+       "displayName": "created_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "651f51fb-bbc7-ed58-a286-5be959e283fb",
+   "name": "Ghi chú: trả lời",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1440,
+    -560
+   ],
+   "parameters": {
+    "jsCode": "const j = $('TG: đọc tin').first().json;\nreturn [{ json: { chat_id: j.chat_id, reply: j.reply } }];"
+   }
+  },
+  {
+   "id": "d8606b0a-0133-3da2-f317-f8dd1ccc70f1",
+   "name": "TG: trả lời",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    2880,
+    -320
+   ],
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.reply }}",
+    "additionalFields": {
+     "appendAttribution": false,
+     "disable_web_page_preview": true
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "39187085-d050-4c5f-21ff-4120c4b4f973",
+   "name": "TG: trả lời + nút Soạn bài",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    2880,
+    -640
+   ],
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.reply }}",
+    "replyMarkup": "inlineKeyboard",
+    "inlineKeyboard": {
+     "rows": [
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "✍️ Soạn bài",
+          "additionalFields": {
+           "callback_data": "c||"
+          }
+         },
+         {
+          "text": "🗑 Bỏ tư liệu",
+          "additionalFields": {
+           "callback_data": "x0||"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "additionalFields": {
+     "appendAttribution": false,
+     "disable_web_page_preview": true
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "54b2f81c-61a4-bb3d-a742-c7bc8a7108ca",
+   "name": "Tải lỗi: trả lời",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1920,
+    -640
+   ],
+   "parameters": {
+    "jsCode": "return $input.all().filter(i => i.json.chat_id !== 'test').map(i => ({ json: { chat_id: i.json.chat_id, reply: i.json.reply } }));"
+   }
+  },
+  {
+   "id": "c76a9ad7-5f31-e907-b3a5-172a31f33c8b",
+   "name": "Bỏ tư liệu: lấy tư liệu",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    1200,
+    -320
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "3aln5lmWCPnI10E3",
+     "cachedResultName": "content_inbox"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "chat_id",
+       "keyValue": "={{ $('TG: đọc nút').isExecuted ? $('TG: đọc nút').first().json.chat_id : ($('TG: đọc tin').isExecuted ? $('TG: đọc tin').first().json.chat_id : 'test') }}"
+      }
+     ]
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true
+  },
+  {
+   "id": "f9690866-93db-2fe1-06c0-376b2a4cfa19",
+   "name": "Bỏ tư liệu: đánh dấu",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1440,
+    -240
+   ],
+   "parameters": {
+    "jsCode": "// /bo hoặc nút 🗑: bỏ mọi tư liệu chưa dùng của chat (đánh dấu used_by = dropped).\nconst ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } };\nconst chat = ran('TG: đọc nút') ? $('TG: đọc nút').first().json.chat_id : $('TG: đọc tin').first().json.chat_id;\nreturn $input.all().map(i => i.json).filter(r => r && r.chat_id === chat && !r.used_by && r.msg_id).map(r => ({ json: { msg_id: r.msg_id, used_by: 'dropped' } }));\n"
+   }
+  },
+  {
+   "id": "ba58c73a-9832-4e1c-9f64-d82c3e39327c",
+   "name": "Bỏ tư liệu: trả lời",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1440,
+    -400
+   ],
+   "parameters": {
+    "jsCode": "const ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } };\nconst chat = ran('TG: đọc nút') ? $('TG: đọc nút').first().json.chat_id : $('TG: đọc tin').first().json.chat_id;\nconst n = $('Bỏ tư liệu: lấy tư liệu').all().map(i => i.json).filter(r => r && r.chat_id === chat && !r.used_by && r.msg_id).length;\nreturn [{ json: { chat_id: chat, reply: n ? '🗑 Đã bỏ ' + n + ' tư liệu chưa dùng.' : 'Không có tư liệu nào chưa dùng.' } }];\n"
+   }
+  },
+  {
+   "id": "6772440c-42ac-43d2-4417-89e34f27492c",
+   "name": "Tư liệu: đánh dấu đã dùng",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    1680,
+    -240
+   ],
+   "parameters": {
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "3aln5lmWCPnI10E3",
+     "cachedResultName": "content_inbox"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "msg_id",
+       "keyValue": "={{ $json.msg_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "msg_id": "={{ $json.msg_id }}",
+      "used_by": "={{ $json.used_by }}"
+     },
+     "matchingColumns": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "schema": [
+      {
+       "id": "chat_id",
+       "displayName": "chat_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "msg_id",
+       "displayName": "msg_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "kind",
+       "displayName": "kind",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "r2_key",
+       "displayName": "r2_key",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "mime",
+       "displayName": "mime",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "bytes",
+       "displayName": "bytes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "text",
+       "displayName": "text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "media_group",
+       "displayName": "media_group",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "used_by",
+       "displayName": "used_by",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "created_ms",
+       "displayName": "created_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": true
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "49ce7b0b-f00e-5265-1a80-448af51213bb",
+   "name": "Thử: giả lập tư liệu",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    720,
+    -1120
+   ],
+   "parameters": {
+    "jsCode": "// \"Chạy thử bằng tay\": giả lập 1 tin Telegram có ảnh (tải từ opalina.vn) + mô tả, rồi chạy tiếp tới bản nháp.\n// Không cần bot Telegram; các node gửi Telegram sẽ báo lỗi (bỏ qua) vì chat \"test\" không tồn tại.\nconst cfg = $('Cấu hình').first().json;\nreturn cfg.testImageUrls.map((url, i) => ({ json: { chat_id: 'test', user_id: 'test', msg_id: 'test:' + Date.now() + '-' + i, media_group: 'test',\n  text: i === 0 ? cfg.testNote : '', act: 'media', kind: 'photo', mime: url.endsWith('.png') ? 'image/png' : 'image/jpeg', bytes: 0, url,\n  r2_key: 'inbox/test/' + Date.now() + '-' + i + (url.endsWith('.png') ? '.png' : '.jpg') } }));\n"
+   }
+  },
+  {
+   "id": "e6b33964-b5e0-78a5-5ef9-c0285f0d39fc",
+   "name": "Thử: tải ảnh mẫu",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    960,
+    -1120
+   ],
+   "parameters": {
+    "url": "={{ $json.url }}",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "file"
+      }
+     },
+     "timeout": 60000
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "61b0114f-ce3a-4e35-5ec4-dff8df2c31a5",
+   "name": "TG: đọc nút",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    720,
+    160
+   ],
+   "parameters": {
+    "jsCode": "// Đọc nút bấm. callback_data: \"<act>|<draft_id>|<arg>\" (≤ 64 byte).\nconst cfg = $('Cấu hình').first().json;\nconst q = cfg.cq || {};\nconst uid = String(q.from && q.from.id || '');\nconst chat = String(q.message && q.message.chat && q.message.chat.id || uid);\nconst [act, draft_id = '', arg = ''] = String(q.data || '').split('|');\nconst ok = cfg.allowedUserIds.map(String).includes(uid);\nconst LABEL = { c: 'Đang soạn bài…', p: 'Đang đăng…', f: 'Đang đăng lại…', s: 'Đã nhận, đang lên lịch…', o: 'Dùng ảnh gốc…', l: 'Đang sửa ảnh nhẹ…', e: 'Đang trang trí theo dịp…', r: 'Đang viết lại…', x: 'Đã hủy bản nháp', x0: 'Đã bỏ tư liệu chưa dùng' };\nreturn [{ json: { act: ok ? act : 'deny', draft_id, arg, chat_id: chat, user_id: uid, query_id: q.id, answer: ok ? (LABEL[act] || 'OK') : 'Bạn không có quyền dùng bot này.' } }];\n"
+   }
+  },
+  {
+   "id": "83db019d-041a-a380-56ae-257aa29ad491",
+   "name": "TG: đáp nút",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    960,
+    160
+   ],
+   "parameters": {
+    "resource": "callback",
+    "operation": "answerQuery",
+    "queryId": "={{ $json.query_id }}",
+    "additionalFields": {
+     "text": "={{ $json.answer }}"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "2c1e264f-3cc5-ae66-c6a3-ab05391d08c4",
+   "name": "Nút gì?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    1200,
+    160
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "dd027f53-34cd-0575-8434-6685bc6248be",
+          "leftValue": "={{ [\"c\"].includes($('TG: đọc nút').first().json.act) }}",
+          "rightValue": true,
+          "operator": {
+           "type": "boolean",
+           "operation": "true",
+           "singleValue": true
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "compose"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "81beda85-caf3-ea90-eac0-27a51e0f3c69",
+          "leftValue": "={{ [\"r\"].includes($('TG: đọc nút').first().json.act) }}",
+          "rightValue": true,
+          "operator": {
+           "type": "boolean",
+           "operation": "true",
+           "singleValue": true
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "rewrite"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "11b04b19-7124-bb57-d2fb-4bef167a8c22",
+          "leftValue": "={{ [\"o\",\"l\",\"e\"].includes($('TG: đọc nút').first().json.act) }}",
+          "rightValue": true,
+          "operator": {
+           "type": "boolean",
+           "operation": "true",
+           "singleValue": true
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "image"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "54d87e1b-d4a6-2234-19ac-12f421a7a779",
+          "leftValue": "={{ [\"p\",\"f\"].includes($('TG: đọc nút').first().json.act) }}",
+          "rightValue": true,
+          "operator": {
+           "type": "boolean",
+           "operation": "true",
+           "singleValue": true
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "post"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "7f7313c5-bb34-8427-5381-dbb49e175400",
+          "leftValue": "={{ [\"s\",\"x\"].includes($('TG: đọc nút').first().json.act) }}",
+          "rightValue": true,
+          "operator": {
+           "type": "boolean",
+           "operation": "true",
+           "singleValue": true
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "schedule"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "56216f56-da5a-1bcf-d639-3265d7299b03",
+          "leftValue": "={{ [\"x0\"].includes($('TG: đọc nút').first().json.act) }}",
+          "rightValue": true,
+          "operator": {
+           "type": "boolean",
+           "operation": "true",
+           "singleValue": true
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "drop"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "c9700c95-ec36-f3f1-d922-79e27bfc4d99",
+   "name": "Soạn: tư liệu của chat",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    1440,
+    0
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "3aln5lmWCPnI10E3",
+     "cachedResultName": "content_inbox"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "chat_id",
+       "keyValue": "={{ $('TG: đọc nút').isExecuted ? $('TG: đọc nút').first().json.chat_id : ($('TG: đọc tin').isExecuted ? $('TG: đọc tin').first().json.chat_id : 'test') }}"
+      }
+     ]
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true
+  },
+  {
+   "id": "b5b3bda3-bad8-6140-e94b-596f02e48ff6",
+   "name": "Bài: đọc (viết lại)",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    1440,
+    160
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "QM4qP8onotrKcV9j",
+     "cachedResultName": "content_posts"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "draft_id",
+       "keyValue": "={{ $('TG: đọc nút').first().json.draft_id }}"
+      }
+     ]
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true
+  },
+  {
+   "id": "128a9238-b998-8610-0cba-5fddc5e4856c",
+   "name": "Catalog: sản phẩm opalina.vn",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1680,
+    80
+   ],
+   "parameters": {
+    "url": "https://opalina.vn/wp-json/wc/store/v1/products",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "per_page",
+       "value": "100"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 30000,
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "executeOnce": true,
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "1f7d0690-e632-d4fd-4cb4-595f6edef8e7",
+   "name": "Soạn: chuẩn bị",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1920,
+    80
+   ],
+   "parameters": {
+    "jsCode": "// ==== build.mjs chèn: OCC, THEME_KIT (sửa data/*.json, không sửa ở đây) ====\nconst PITCH = {\"christmas\":\"Quà Giáng sinh lấp lánh cho người thương, giao kịp trước đêm Noel.\",\"double\":\"Một ngày duy nhất: giá tốt nhất cho các mẫu được chọn.\",\"newyear\":\"Đón năm mới rạng rỡ cùng trang sức Opalina.\",\"tet\":\"Trang sức may mắn đầu năm: lì xì cho mình, quà Tết cho người thương.\",\"valentine\":\"Ngọc trai và đá quý cho người thương, giao tận tay trước ngày lễ.\",\"women83\":\"Món quà lấp lánh dành tặng mẹ, vợ, người yêu và đồng nghiệp.\",\"reunify\":\"Nghỉ lễ dài ngày, săn trang sức ưu đãi ngay trên Telegram.\",\"mother\":\"Ngọc trai dịu dàng như tình mẹ: món quà thay lời cảm ơn.\",\"national\":\"Mừng ngày độc lập, Opalina ưu đãi các mẫu được yêu thích nhất.\",\"midautumn\":\"Ngọc trai sáng như trăng rằm, quà Trung thu ý nghĩa cho gia đình.\",\"women2010\":\"Quà 20/10 tinh tế: bạc S925, ngọc trai biển, đá quý thiên nhiên.\",\"teacher\":\"Món quà tri ân trang nhã dành tặng thầy cô.\",\"culture\":\"Tôn vinh nét đẹp Việt: ngọc trai biển Việt Nam, chế tác thủ công.\",\"blackfriday\":\"Giảm sâu nhất năm, số lượng có hạn: chốt đơn trước khi hết hàng.\",\"supersunday\":\"Chủ nhật của tuần Black Friday: deal vẫn nóng, mua ngay kẻo lỡ.\",\"cybermonday\":\"Ngày cuối mùa sale: đặt online, thanh toán SePay QR hoặc COD.\"};\nconst OCC = [[\"christmas-20261225\",\"christmas\",\"Giáng sinh\",\"major\",\"🎄\",\"20261225\",1796403600,1798217940,\"MERRY CHRISTMAS\"],[\"double-20270101\",\"double\",\"Siêu sale 1.1\",\"double\",\"⚡\",\"20270101\",1798736400,1798822740,\"SIÊU SALE 1.1\"],[\"newyear-20270101\",\"newyear\",\"Năm mới 2027\",\"major\",\"🎆\",\"20270101\",1798218000,1799513940,\"HAPPY NEW YEAR 2027\"],[\"double-20270202\",\"double\",\"Siêu sale 2.2\",\"double\",\"⚡\",\"20270202\",1801501200,1801587540,\"SIÊU SALE 2.2\"],[\"tet-20270206\",\"tet\",\"Tết Nguyên Đán 2027\",\"major\",\"🧧\",\"20270206\",1799514000,1802710740,\"XUÂN SANG LỘC ĐẾN · TẾT 2027\"],[\"valentine-20270214\",\"valentine\",\"Valentine 14/2\",\"major\",\"💝\",\"20270214\",1801933200,1802624340,\"VALENTINE · TRAO YÊU THƯƠNG\"],[\"double-20270303\",\"double\",\"Siêu sale 3.3\",\"double\",\"⚡\",\"20270303\",1804006800,1804093140,\"SIÊU SALE 3.3\"],[\"women83-20270308\",\"women83\",\"Quốc tế Phụ nữ 8/3\",\"major\",\"💐\",\"20270308\",1803834000,1804525140,\"8/3 · TÔN VINH PHÁI ĐẸP\"],[\"double-20270404\",\"double\",\"Siêu sale 4.4\",\"double\",\"⚡\",\"20270404\",1806771600,1806857940,\"SIÊU SALE 4.4\"],[\"reunify-20270430\",\"reunify\",\"Lễ 30/4 – 1/5\",\"major\",\"🎉\",\"20270430\",1808413200,1809190740,\"ĐẠI LỄ 30/4 – 1/5 · SĂN DEAL NGHỈ LỄ\"],[\"double-20270505\",\"double\",\"Siêu sale 5.5\",\"double\",\"⚡\",\"20270505\",1809450000,1809536340,\"SIÊU SALE 5.5\"],[\"mother-20270509\",\"mother\",\"Ngày của Mẹ\",\"major\",\"🌷\",\"20270509\",1809190800,1809881940,\"NGÀY CỦA MẸ · CẢM ƠN MẸ\"],[\"double-20270606\",\"double\",\"Siêu sale 6.6\",\"double\",\"⚡\",\"20270606\",1812214800,1812301140,\"SIÊU SALE 6.6\"],[\"double-20270707\",\"double\",\"Siêu sale 7.7\",\"double\",\"⚡\",\"20270707\",1814893200,1814979540,\"SIÊU SALE 7.7\"],[\"double-20270808\",\"double\",\"Siêu sale 8.8\",\"double\",\"⚡\",\"20270808\",1817658000,1817744340,\"SIÊU SALE 8.8\"],[\"national-20270902\",\"national\",\"Quốc khánh 2/9\",\"major\",\"🇻🇳\",\"20270902\",1819213200,1819904340,\"MỪNG QUỐC KHÁNH 2/9\"],[\"double-20270909\",\"double\",\"Siêu sale 9.9\",\"double\",\"⚡\",\"20270909\",1820422800,1820509140,\"SIÊU SALE 9.9\"],[\"midautumn-20270915\",\"midautumn\",\"Tết Trung thu\",\"major\",\"🏮\",\"20270915\",1820077200,1821027540,\"TRUNG THU · TRĂNG TRÒN SUM VẦY\"],[\"double-20271010\",\"double\",\"Siêu sale 10.10\",\"double\",\"⚡\",\"20271010\",1823101200,1823187540,\"SIÊU SALE 10.10\"],[\"women2010-20271020\",\"women2010\",\"Phụ nữ Việt Nam 20/10\",\"major\",\"🌹\",\"20271020\",1823360400,1824051540,\"20/10 · GỬI TRAO YÊU THƯƠNG\"],[\"double-20271111\",\"double\",\"Siêu sale 11.11\",\"double\",\"⚡\",\"20271111\",1825866000,1825952340,\"SIÊU SALE 11.11\"],[\"teacher-20271120\",\"teacher\",\"Nhà giáo Việt Nam 20/11\",\"major\",\"📚\",\"20271120\",1826038800,1826729940,\"TRI ÂN THẦY CÔ 20/11\"],[\"culture-20271124\",\"culture\",\"Ngày Văn hóa Việt Nam 24/11\",\"major\",\"🪷\",\"20271124\",1826384400,1827075540,\"NGÀY VĂN HÓA VIỆT NAM 24/11\"],[\"blackfriday-20271126\",\"blackfriday\",\"Black Friday\",\"major\",\"🖤\",\"20271126\",1827162000,1827507540,\"BLACK FRIDAY · GIẢM SÂU NHẤT NĂM\"],[\"supersunday-20271128\",\"supersunday\",\"Super Sunday\",\"manual\",\"🌟\",\"20271128\",1827334800,1827421140,\"SUPER SUNDAY · DEAL CUỐI TUẦN\"],[\"cybermonday-20271129\",\"cybermonday\",\"Cyber Monday\",\"manual\",\"💻\",\"20271129\",1827421200,1827507540,\"CYBER MONDAY · CHỐT DEAL ONLINE\"],[\"double-20271212\",\"double\",\"Siêu sale 12.12\",\"double\",\"⚡\",\"20271212\",1828544400,1828630740,\"SIÊU SALE 12.12\"],[\"christmas-20271225\",\"christmas\",\"Giáng sinh\",\"major\",\"🎄\",\"20271225\",1827939600,1829753940,\"MERRY CHRISTMAS\"],[\"double-20280101\",\"double\",\"Siêu sale 1.1\",\"double\",\"⚡\",\"20280101\",1830272400,1830358740,\"SIÊU SALE 1.1\"],[\"newyear-20280101\",\"newyear\",\"Năm mới 2028\",\"major\",\"🎆\",\"20280101\",1829754000,1831049940,\"HAPPY NEW YEAR 2028\"],[\"tet-20280126\",\"tet\",\"Tết Nguyên Đán 2028\",\"major\",\"🧧\",\"20280126\",1831050000,1833296340,\"XUÂN SANG LỘC ĐẾN · TẾT 2028\"],[\"double-20280202\",\"double\",\"Siêu sale 2.2\",\"double\",\"⚡\",\"20280202\",1833037200,1833123540,\"SIÊU SALE 2.2\"],[\"valentine-20280214\",\"valentine\",\"Valentine 14/2\",\"major\",\"💝\",\"20280214\",1833469200,1834160340,\"VALENTINE · TRAO YÊU THƯƠNG\"],[\"double-20280303\",\"double\",\"Siêu sale 3.3\",\"double\",\"⚡\",\"20280303\",1835629200,1835715540,\"SIÊU SALE 3.3\"],[\"women83-20280308\",\"women83\",\"Quốc tế Phụ nữ 8/3\",\"major\",\"💐\",\"20280308\",1835456400,1836147540,\"8/3 · TÔN VINH PHÁI ĐẸP\"],[\"double-20280404\",\"double\",\"Siêu sale 4.4\",\"double\",\"⚡\",\"20280404\",1838394000,1838480340,\"SIÊU SALE 4.4\"],[\"reunify-20280430\",\"reunify\",\"Lễ 30/4 – 1/5\",\"major\",\"🎉\",\"20280430\",1840035600,1840813140,\"ĐẠI LỄ 30/4 – 1/5 · SĂN DEAL NGHỈ LỄ\"],[\"double-20280505\",\"double\",\"Siêu sale 5.5\",\"double\",\"⚡\",\"20280505\",1841072400,1841158740,\"SIÊU SALE 5.5\"],[\"mother-20280514\",\"mother\",\"Ngày của Mẹ\",\"major\",\"🌷\",\"20280514\",1841245200,1841936340,\"NGÀY CỦA MẸ · CẢM ƠN MẸ\"],[\"double-20280606\",\"double\",\"Siêu sale 6.6\",\"double\",\"⚡\",\"20280606\",1843837200,1843923540,\"SIÊU SALE 6.6\"],[\"double-20280707\",\"double\",\"Siêu sale 7.7\",\"double\",\"⚡\",\"20280707\",1846515600,1846601940,\"SIÊU SALE 7.7\"],[\"double-20280808\",\"double\",\"Siêu sale 8.8\",\"double\",\"⚡\",\"20280808\",1849280400,1849366740,\"SIÊU SALE 8.8\"],[\"national-20280902\",\"national\",\"Quốc khánh 2/9\",\"major\",\"🇻🇳\",\"20280902\",1850835600,1851526740,\"MỪNG QUỐC KHÁNH 2/9\"],[\"double-20280909\",\"double\",\"Siêu sale 9.9\",\"double\",\"⚡\",\"20280909\",1852045200,1852131540,\"SIÊU SALE 9.9\"],[\"midautumn-20281003\",\"midautumn\",\"Tết Trung thu\",\"major\",\"🏮\",\"20281003\",1853254800,1854205140,\"TRUNG THU · TRĂNG TRÒN SUM VẦY\"],[\"double-20281010\",\"double\",\"Siêu sale 10.10\",\"double\",\"⚡\",\"20281010\",1854723600,1854809940,\"SIÊU SALE 10.10\"],[\"women2010-20281020\",\"women2010\",\"Phụ nữ Việt Nam 20/10\",\"major\",\"🌹\",\"20281020\",1854982800,1855673940,\"20/10 · GỬI TRAO YÊU THƯƠNG\"],[\"double-20281111\",\"double\",\"Siêu sale 11.11\",\"double\",\"⚡\",\"20281111\",1857488400,1857574740,\"SIÊU SALE 11.11\"],[\"teacher-20281120\",\"teacher\",\"Nhà giáo Việt Nam 20/11\",\"major\",\"📚\",\"20281120\",1857661200,1858352340,\"TRI ÂN THẦY CÔ 20/11\"],[\"blackfriday-20281124\",\"blackfriday\",\"Black Friday\",\"major\",\"🖤\",\"20281124\",1858611600,1858957140,\"BLACK FRIDAY · GIẢM SÂU NHẤT NĂM\"],[\"culture-20281124\",\"culture\",\"Ngày Văn hóa Việt Nam 24/11\",\"major\",\"🪷\",\"20281124\",1858006800,1858697940,\"NGÀY VĂN HÓA VIỆT NAM 24/11\"],[\"supersunday-20281126\",\"supersunday\",\"Super Sunday\",\"manual\",\"🌟\",\"20281126\",1858784400,1858870740,\"SUPER SUNDAY · DEAL CUỐI TUẦN\"],[\"cybermonday-20281127\",\"cybermonday\",\"Cyber Monday\",\"manual\",\"💻\",\"20281127\",1858870800,1858957140,\"CYBER MONDAY · CHỐT DEAL ONLINE\"],[\"double-20281212\",\"double\",\"Siêu sale 12.12\",\"double\",\"⚡\",\"20281212\",1860166800,1860253140,\"SIÊU SALE 12.12\"],[\"christmas-20281225\",\"christmas\",\"Giáng sinh\",\"major\",\"🎄\",\"20281225\",1859562000,1861376340,\"MERRY CHRISTMAS\"]].map(([key, theme, label, kind, icon, date, s, e, title]) => ({ key, theme, label, kind, icon, date, starts_ms: s * 1000, ends_ms: e * 1000, title, pitch: PITCH[theme] || '' }));\nconst THEME_KIT = {\"light\":{\"name\":\"Ảnh nhẹ (mặc định)\",\"scene\":\"a clean warm ivory/cream surface with a subtle soft gradient and a gentle natural shadow; minimal, premium boutique product photo\",\"mood\":\"tinh tế, sang trọng, gần gũi\"},\"tet\":{\"name\":\"Tết Nguyên Đán\",\"scene\":\"Vietnamese Lunar New Year styling at the edges only: a few soft peach/apricot blossom petals (hoa mai vàng hoặc hoa đào), a small red lucky envelope corner, warm red-and-gold bokeh; elegant, not crowded\",\"mood\":\"may mắn, sum vầy, lì xì đầu năm\"},\"valentine\":{\"name\":\"Valentine 14/2\",\"scene\":\"romantic Valentine styling at the edges only: a few soft red rose petals, a tiny satin ribbon, warm pink-gold bokeh; elegant and minimal\",\"mood\":\"lãng mạn, trao yêu thương\"},\"women83\":{\"name\":\"Quốc tế Phụ nữ 8/3\",\"scene\":\"soft spring styling at the edges only: a few pastel tulips or small flowers, light pink bokeh, delicate and feminine\",\"mood\":\"tôn vinh phái đẹp, dịu dàng\"},\"reunify\":{\"name\":\"Lễ 30/4 – 1/5\",\"scene\":\"festive holiday styling at the edges only: subtle red-and-gold confetti bokeh, a hint of summer sunlight; joyful but refined\",\"mood\":\"nghỉ lễ vui tươi, săn deal\"},\"mother\":{\"name\":\"Ngày của Mẹ\",\"scene\":\"gentle Mother's Day styling at the edges only: a few soft pink carnations, a small handwritten-card shape without any letters, warm soft light\",\"mood\":\"biết ơn mẹ, ấm áp\"},\"national\":{\"name\":\"Quốc khánh 2/9\",\"scene\":\"subtle national-day styling at the edges only: soft red-and-gold bokeh with a few tiny golden star sparkles; dignified and elegant (no flags, no text)\",\"mood\":\"tự hào, rộn ràng\"},\"midautumn\":{\"name\":\"Tết Trung thu\",\"scene\":\"Mid-Autumn styling at the edges only: a soft glowing paper lantern out of focus, a hint of a full moon glow, a small mooncake piece; warm golden night light\",\"mood\":\"trăng rằm sum vầy, quà ý nghĩa\"},\"women2010\":{\"name\":\"Phụ nữ Việt Nam 20/10\",\"scene\":\"elegant styling at the edges only: a few red rose petals and soft champagne bokeh, refined and feminine\",\"mood\":\"gửi trao yêu thương, tinh tế\"},\"teacher\":{\"name\":\"Nhà giáo Việt Nam 20/11\",\"scene\":\"graceful styling at the edges only: a small bouquet of white and yellow flowers, an out-of-focus closed book, soft daylight\",\"mood\":\"tri ân thầy cô, trang nhã\"},\"culture\":{\"name\":\"Ngày Văn hóa Việt Nam 24/11\",\"scene\":\"Vietnamese cultural styling at the edges only: a pink lotus flower out of focus, soft silk texture, warm natural light\",\"mood\":\"nét đẹp Việt, thủ công tinh xảo\"},\"double\":{\"name\":\"Siêu sale ngày đôi\",\"scene\":\"energetic sale styling at the edges only: warm golden sparkle bokeh and a few tiny shopping-ribbon accents; product stays calm and premium\",\"mood\":\"deal ngày đôi, nhanh tay\"},\"blackfriday\":{\"name\":\"Black Friday\",\"scene\":\"luxurious dark styling: deep black velvet surface with a few soft gold light sparkles; high-contrast premium look\",\"mood\":\"giảm sâu nhất năm, số lượng có hạn\"},\"supersunday\":{\"name\":\"Super Sunday\",\"scene\":\"bright weekend styling at the edges only: soft golden sparkles, warm sunlight; premium\",\"mood\":\"deal cuối tuần\"},\"cybermonday\":{\"name\":\"Cyber Monday\",\"scene\":\"modern cool styling at the edges only: soft blue-silver bokeh, clean reflective surface; premium\",\"mood\":\"chốt deal online\"},\"christmas\":{\"name\":\"Giáng sinh\",\"scene\":\"Christmas styling at the edges only: a few blurred warm fairy-light bokeh dots, a small sprig of pine with 2-3 tiny red berries, a hint of a gold ribbon; elegant, minimal, premium\",\"mood\":\"quà Giáng sinh lấp lánh, ấm áp\"},\"newyear\":{\"name\":\"Năm mới\",\"scene\":\"New Year styling at the edges only: soft golden firework bokeh, a hint of champagne sparkle; elegant celebration\",\"mood\":\"đón năm mới rạng rỡ\"},\"flash\":{\"name\":\"Flash sale\",\"scene\":\"dynamic styling at the edges only: warm gold sparkle streaks, premium and clean\",\"mood\":\"giờ vàng, giá sốc\"},\"weekly\":{\"name\":\"Deal hot trong tuần\",\"scene\":\"clean premium styling with a few warm gold sparkle accents at the edges\",\"mood\":\"mẫu được săn nhiều trong tuần\"},\"custom\":{\"name\":\"Tùy chỉnh\",\"scene\":\"a clean warm ivory/cream surface with a few soft gold sparkle accents at the edges\",\"mood\":\"ưu đãi đặc biệt\"}};\n// ==== hết phần chèn ====\n// Gom tư liệu (hoặc bài cũ khi \"Viết lại\"), khớp sản phẩm opalina.vn, chọn dịp, dựng lời nhắc Hermes (gọn, ít token).\n// OCC (lịch dịp từ telebot-shop) và THEME_KIT được build.mjs chèn vào đầu node này.\nconst cfg = $('Cấu hình').first().json;\nconst ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } };\nconst now = Date.now();\nconst fold = s => String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();\nconst strip = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\\s+/g, ' ').trim();\nconst vnd = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';\n\n// 1. Danh mục opalina.vn (Woo Store API, công khai)\n// HTTP node tách mảng JSON thành nhiều item (mỗi sản phẩm 1 item); vẫn đỡ trường hợp trả về 1 item chứa mảng.\nconst list = $('Catalog: sản phẩm opalina.vn').all().flatMap(i => Array.isArray(i.json) ? i.json : Array.isArray(i.json && i.json.data) ? i.json.data : [i.json]);\nconst products = list.filter(p => p && p.id && p.name).map(p => {\n  const pr = p.prices || {}, rng = pr.price_range || null;\n  const price = Number(rng && rng.min_amount || pr.price || 0), regular = Number(pr.regular_price || 0);\n  return { id: p.id, name: strip(p.name), link: p.permalink, price, regular: regular > price ? regular : 0, range: !!rng,\n           in_stock: p.is_in_stock !== false, cat: (p.categories || []).map(c => c.name).join(', '),\n           specs: strip(p.short_description).slice(0, 180), image: (p.images && p.images[0] && p.images[0].src) || '' };\n});\n\n// 2. Tư liệu\nlet chat_id, draft_id, media = [], notes = [], theme = '', old = null, rows = [];\nif (ran('Bài: đọc (viết lại)')) {\n  old = $('Bài: đọc (viết lại)').first().json || {};\n  chat_id = old.chat_id; draft_id = old.draft_id;\n  try { media = JSON.parse(old.media_json || '[]'); } catch (e) { media = []; }\n  notes = String(old.notes || '').split('\\n').filter(Boolean);\n  theme = old.theme || '';\n} else {\n  chat_id = ran('TG: đọc nút') ? $('TG: đọc nút').first().json.chat_id : 'test';\n  rows = $('Soạn: tư liệu của chat').all().map(i => i.json).filter(r => r && r.chat_id === chat_id && !r.used_by)\n    .sort((a, b) => (a.created_ms || 0) - (b.created_ms || 0));\n  for (const r of rows) {\n    if (r.kind === 'photo' || r.kind === 'video') { media.push({ key: r.r2_key, kind: r.kind, mime: r.mime }); if (r.text) notes.push(r.text); }\n    else if (r.kind === 'theme') theme = r.text;\n    else if (r.text) notes.push(r.text);\n  }\n  const d = new Date(now + 7 * 3600e3);\n  draft_id = 'D' + String(d.getUTCFullYear()).slice(2) + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0') +\n    String(d.getUTCHours()).padStart(2, '0') + String(d.getUTCMinutes()).padStart(2, '0') + Math.random().toString(36).slice(2, 5);\n}\nif (chat_id === 'test' && cfg.testTheme && !theme) theme = cfg.testTheme;\nnotes = [...new Set(notes)].slice(0, 12);\nmedia = media.slice(0, cfg.maxPhotos + 1);\nconst photos = media.filter(m => m.kind === 'photo'), videos = media.filter(m => m.kind === 'video');\nif (!media.length && !notes.length) {\n  return [{ json: { empty: true, chat_id, reply: '📭 Chưa có tư liệu nào. Gửi ảnh/video sản phẩm và vài dòng mô tả trước, rồi bấm ✍️ Soạn bài.' } }];\n}\n\n// 3. Khớp sản phẩm: link opalina.vn trước, rồi điểm theo từ trong tên.\nconst text = notes.join(' \\n ');\nconst links = [...text.matchAll(/https?:\\/\\/[^\\s]+/gi)].map(x => x[0].replace(/[),.]+$/, ''));\n// Điểm khớp: link opalina.vn đúng +100; mỗi từ trong tên mẫu có trong tư liệu cộng theo độ hiếm (IDF) của từ đó trong danh mục,\n// nên \"garnet\", \"bướm\", \"7li\" nặng hơn \"nhẫn\", \"ngọc trai\". Chắc chắn khi ≥ 3 điểm và hơn mẫu thứ hai ≥ 1 điểm.\nconst norm = t => fold(t).replace(/&#?\\w+;/g, ' ').replace(/(\\d+(?:[.,]\\d+)?)\\s*(li|ly|mm)\\b/g, '$1li');\nconst STOP = new Set(['bac', 's925', 'xi', 'bach', 'kim', 'thien', 'nhien', 'cao', 'cap', 'nu', 'thoi', 'trang', 'kem']);\nconst tok = t => norm(t).replace(/bong tai/g, 'bongtai').replace(/mat day/g, 'matday').replace(/day chuyen/g, 'daychuyen').replace(/vong tay/g, 'vongtay')\n  .split(/[^a-z0-9]+/).filter(w => (w.length >= 3 || /\\d/.test(w)) && !STOP.has(w));\nconst df = {}; for (const p of products) for (const w of new Set(tok(p.name))) df[w] = (df[w] || 0) + 1;\nconst idf = w => Math.log((products.length + 1) / ((df[w] || 0) + 0.5));\nconst words = new Set(tok(text));\nconst scored = products.map(p => {\n  let s = 0;\n  for (const l of links) if (p.link && fold(l).replace(/\\/+$/, '') === fold(p.link).replace(/\\/+$/, '')) s += 100;\n  for (const w of new Set(tok(p.name))) if (words.has(w)) s += idf(w);\n  return { p, s };\n}).filter(x => x.s > 0).sort((a, b) => b.s - a.s);\nif (old && old.product_ids) { const ids = String(old.product_ids).split(',').map(Number); for (const x of products.filter(p => ids.includes(p.id))) scored.unshift({ p: x, s: 1000 }); }\nconst sure = scored.length && scored[0].s >= 3 && (!scored[1] || scored[0].s - scored[1].s >= 1);\nconst shortlist = (scored.length ? scored.slice(0, 6).map(x => x.p) : products).slice(0, 40);\nconst needVision = !sure && photos.length > 0;\n\n// 4. Dịp lễ (danh sách từ telebot-shop)\nconst active = OCC.filter(o => o.kind !== 'manual' && o.ends_ms > now && o.starts_ms - cfg.occasionLeadDays * 86400e3 <= now)\n  .sort((a, b) => (a.kind === 'major' ? 0 : 1) - (b.kind === 'major' ? 0 : 1) || a.starts_ms - b.starts_ms);\nlet occ = null;\nif (theme && theme !== 'light' && theme !== 'auto') occ = OCC.filter(o => o.theme === theme && o.ends_ms > now).sort((a, b) => a.starts_ms - b.starts_ms)[0] || { theme, title: (THEME_KIT[theme] || {}).name || theme, pitch: '' };\nelse if (theme === 'auto') occ = active[0] || null;\nconst image_mode = !photos.length ? 'none' : (occ && THEME_KIT[occ.theme] ? 'event' : (old && old.image_mode) || 'light');\n\n// 5. Lời nhắc Hermes (ngắn gọn)\nconst pLine = p => '- id ' + p.id + ' | ' + p.name + ' | giá ' + (p.price ? (p.range ? 'từ ' : '') + vnd(p.price) : '?') + (p.regular ? ' (gốc ' + vnd(p.regular) + ')' : '') + (p.in_stock ? '' : ' | HẾT HÀNG') + ' | ' + p.link + (p.specs && scored.length ? ' | ' + p.specs : '');\nconst sys = [\n  'Bạn là biên tập viên fanpage Facebook \"Opalina Pearl\" (trang sức bạc S925, ngọc trai, đá quý, Moissanite; website opalina.vn). Nếu có skill opalina-fb-content thì làm theo skill đó.',\n  'Viết 1 bài đăng tiếng Việt cho Page từ tư liệu. Luật:',\n  '1) 50–110 từ. Dòng đầu cuốn hút, rồi 2–4 dòng ngắn: chất liệu, đá, kích thước, cách phối, dịp tặng. Chỉ dùng thông số có trong dữ liệu; thiếu thì không bịa.',\n  '2) Giá: chỉ dùng đúng giá trong danh sách sản phẩm; sản phẩm có \"từ\" thì ghi \"giá từ\". Không có giá thì không nêu giá.',\n  '3) Kết bằng 1 câu kêu gọi nhắn tin Page hoặc xem mẫu trên opalina.vn. Tối đa 4 emoji. Không viết link, số điện thoại, số tài khoản (hệ thống tự thêm).',\n  '4) Cấm: hứa chữa bệnh, cam kết phong thủy chắc chắn, \"rẻ nhất\", \"số 1\", so sánh thương hiệu khác, thông tin không có trong dữ liệu.',\n  '5) Chọn đúng sản phẩm trong danh sách khớp với tư liệu/ảnh. Không chắc thì product_ids rỗng và ghi lý do vào note.',\n  'Chỉ trả về JSON một dòng: {\"product_ids\":[<id>],\"caption\":\"<bài viết, xuống dòng bằng \\\\n>\",\"hashtags\":[\"#Opalina\",\"#...\"],\"confidence\":<0-1>,\"note\":\"<ngắn>\"}'\n].join('\\n');\nconst user = [\n  'Tư liệu từ chủ shop: ' + (notes.length ? notes.join(' | ') : '(không có chữ, chỉ có ảnh)'),\n  'Số ảnh: ' + photos.length + ', số video: ' + videos.length + '.',\n  occ ? 'Dịp: ' + (occ.title || occ.label || occ.theme) + (occ.pitch ? ' — ' + occ.pitch : '') + '. Giọng: ' + ((THEME_KIT[occ.theme] || {}).mood || '') + '.' : 'Không theo dịp lễ.',\n  (sure ? 'Sản phẩm (đã khớp chắc):' : scored.length ? 'Sản phẩm có thể khớp:' : 'Danh mục opalina.vn (chọn mẫu khớp ảnh):'),\n  ...shortlist.map(pLine),\n  old && old.caption ? 'Bài trước (viết bản KHÁC hẳn câu mở đầu và cách diễn đạt): ' + String(old.caption).slice(0, 600) : ''\n].filter(Boolean).join('\\n');\n\nreturn [{ json: {\n  empty: false, chat_id, draft_id, rewrite: !!old, notes: notes.join('\\n'), media, theme: occ ? occ.theme : (theme === 'light' ? 'light' : ''),\n  occasion: occ ? { theme: occ.theme, title: occ.title || occ.label || '', pitch: occ.pitch || '' } : null,\n  image_mode, needVision, cover_key: photos[0] ? photos[0].key : '', used_keys: rows.map(r => r.msg_id),\n  products_short: shortlist.slice(0, 6), sure_id: sure ? scored[0].p.id : null,\n  catalog_by_id: Object.fromEntries(products.map(p => [p.id, { id: p.id, name: p.name, link: p.link, price: p.price, regular: p.regular, range: p.range, in_stock: p.in_stock }])),\n  messages: [{ role: 'system', content: sys }, { role: 'user', content: user }],\n} }];\n"
+   }
+  },
+  {
+   "id": "fdd031ff-b09e-769f-fae9-946fa138fffc",
+   "name": "Có tư liệu?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2160,
+    80
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "868a8426-2eec-279a-e345-ca5b95cae2bf",
+       "leftValue": "={{ !$json.empty }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "cab6eb40-656b-f7d0-3d30-cfbc392b9bcc",
+   "name": "Cần đọc ảnh?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2400,
+    80
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "b3ef4238-79d1-8a2f-c0cf-ed1845b6a320",
+       "leftValue": "={{ $json.needVision }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "551bf925-9460-6e1f-009a-47a1dda6acd0",
+   "name": "R2: tải ảnh bìa (nhận mẫu)",
+   "type": "n8n-nodes-base.s3",
+   "typeVersion": 1,
+   "position": [
+    2640,
+    0
+   ],
+   "parameters": {
+    "operation": "download",
+    "bucketName": "opalina-media",
+    "fileKey": "={{ $json.cover_key }}",
+    "binaryPropertyName": "data"
+   },
+   "credentials": {
+    "s3": {
+     "id": "oT7wtrygM578Xfhn",
+     "name": "R2 sp.opalina@gmail.com"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "0396e343-b62a-e4ed-2445-868ef0de2e25",
+   "name": "Soạn: gắn ảnh",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2880,
+    0
+   ],
+   "parameters": {
+    "jsCode": "// Chỉ khi chưa khớp chắc sản phẩm: gửi kèm ảnh bìa để Hermes nhận mẫu (ảnh base64, vì Hermes không tải được link R2 riêng).\nconst j = $('Soạn: chuẩn bị').first().json;\nconst it = $input.first();\nlet messages = j.messages;\nif (it.binary && it.binary.data) {\n  const buf = await this.helpers.getBinaryDataBuffer(0, 'data');\n  if (buf.length < 6 * 1024 * 1024) {\n    const url = 'data:' + (it.binary.data.mimeType || 'image/jpeg') + ';base64,' + buf.toString('base64');\n    messages = [messages[0], { role: 'user', content: [{ type: 'text', text: messages[1].content }, { type: 'image_url', image_url: { url } }] }];\n  }\n}\nreturn [{ json: { ...j, messages } }];\n"
+   }
+  },
+  {
+   "id": "5b1db5a1-9161-e3a1-1cd2-e15d4f2e1c9c",
+   "name": "Hermes: viết bài",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3120,
+    80
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://192.168.1.7:8642/p/opalina_cskh/v1/chat/completions",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ model: \"opalina_cskh\", messages: $json.messages, temperature: 0.7, max_tokens: 900 }) }}",
+    "options": {
+     "timeout": 240000,
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "tuJpNj3yx6R2ApM3",
+     "name": "Hermes Opalina CSKH (profile opalina_cskh)"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "45a26539-c440-d5b2-d229-00167bd7f7aa",
+   "name": "Kiểm bài",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    3360,
+    80
+   ],
+   "parameters": {
+    "jsCode": "// Kiểm bài Hermes viết (guardrails) rồi dựng dòng content_posts. Hermes lỗi/không trả JSON thì dùng bài mẫu từ dữ liệu sản phẩm.\nconst cfg = $('Cấu hình').first().json;\nconst j = $('Soạn: chuẩn bị').first().json;\nconst res = $input.first().json || {};\nconst vnd = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';\nlet out = null, src = 'hermes', warn = [];\ntry {\n  const c = String(res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content || '');\n  const m = c.match(/\\{[\\s\\S]*\\}/);\n  if (m) out = JSON.parse(m[0]);\n} catch (e) { out = null; }\nif (!out || !out.caption) { src = 'mẫu'; warn.push('Hermes không trả bài (' + String(res.error && (res.error.message || res.error) || res.message || 'không rõ').slice(0, 120) + '), dùng bài mẫu.'); out = { product_ids: j.sure_id ? [j.sure_id] : [], caption: '', hashtags: [], confidence: 0, note: '' }; }\n\n// Sản phẩm: chỉ nhận id có trong danh mục\nconst ids = (Array.isArray(out.product_ids) ? out.product_ids : []).map(Number).filter(id => j.catalog_by_id[id]).slice(0, 3);\nif (!ids.length && j.sure_id) ids.push(j.sure_id);\nconst prods = ids.map(id => j.catalog_by_id[id]);\nconst main = prods[0] || null;\nif (!main) warn.push('Chưa nhận ra mẫu trên opalina.vn: bài không có giá và link sản phẩm. Gửi thêm tên mẫu/link rồi bấm Viết lại nếu cần.');\nif (main && !main.in_stock) warn.push('Mẫu ' + main.name + ' đang HẾT HÀNG trên web.');\n\nlet cap = String(out.caption || '').replace(/\\r/g, '').trim();\nif (!cap) {\n  const o = j.occasion;\n  cap = (o && o.title ? '✨ ' + o.title + '\\n' : '') +\n    (main ? main.name + '\\n' + (main.price ? (main.range ? 'Giá từ ' : 'Giá ') + vnd(main.price) + '\\n' : '') : 'Mẫu mới từ Opalina ✨\\n') +\n    (o && o.pitch ? o.pitch + '\\n' : '') + 'Nhắn tin cho Page để được tư vấn và giữ mẫu nhé!';\n}\n// Guardrails\ncap = cap.replace(/https?:\\/\\/[^\\s)]+/gi, u => /^https?:\\/\\/(www\\.)?opalina\\.vn\\b/i.test(u) ? u : '');                 // chỉ link opalina.vn\ncap = cap.replace(/(\\+?84|0)[\\s.\\-]?\\d{2,3}[\\s.\\-]?\\d{3}[\\s.\\-]?\\d{3,4}/g, '');                                       // số điện thoại (footer tự thêm)\ncap = cap.replace(/\\b(stk|số tài khoản|tài khoản ngân hàng|vietcombank|techcombank|mbbank)\\b[^\\n]*/gi, '');                  // thông tin chuyển khoản\nconst BAN = [/chữa (khỏi|bệnh|lành)/i, /trị (bệnh|dứt)/i, /cam kết (100|tuyệt đối)/i, /rẻ nhất/i, /số\\s?1\\b/i, /tốt nhất (thị trường|việt nam)/i, /đảm bảo (giàu|phát tài|may mắn)/i];\nconst lines = cap.split('\\n').filter(l => { const bad = BAN.some(r => r.test(l)); if (bad) warn.push('Đã bỏ câu vi phạm: \"' + l.slice(0, 60) + '\"'); return !bad; });\ncap = lines.join('\\n');\n// Giá: mọi số tiền trong bài phải là giá thật của mẫu; sai thì thay bằng giá đúng, không có mẫu thì bỏ\nconst allowed = new Set(prods.flatMap(p => [p.price, p.regular]).filter(Boolean));\ncap = cap.replace(/(\\d{1,3}(?:[.,]\\d{3})+|\\d+(?:[.,]\\d+)?\\s?(?:k|tr|triệu))\\s?(đ|₫|vnđ|vnd|đồng)?/gi, (s, num, unit) => {\n  if (!/(đ|₫|vnd|đồng|k|tr|triệu)/i.test(s)) return s;\n  let v = /tr|triệu/i.test(num) ? parseFloat(num.replace(',', '.')) * 1e6 : /k/i.test(num) ? parseFloat(num) * 1e3 : Number(num.replace(/[.,]/g, ''));\n  if (allowed.has(Math.round(v))) return vnd(Math.round(v));\n  if (main && main.price) { warn.push('Sửa giá ' + s.trim() + ' → ' + vnd(main.price)); return vnd(main.price); }\n  warn.push('Bỏ giá không kiểm được: ' + s.trim()); return '';\n});\ncap = cap.replace(/[ \\t]+\\n/g, '\\n').replace(/\\n{3,}/g, '\\n\\n').replace(/[ \\t]{2,}/g, ' ').trim();\nconst unaccent = t => String(t).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');\nlet tags = (Array.isArray(out.hashtags) ? out.hashtags : []).map(t => '#' + unaccent(t).replace(/^#+/, '').replace(/[^A-Za-z0-9_]/g, '')).filter(t => t.length > 2);\nif (!tags.some(t => /^#opalina$/i.test(t))) tags.unshift('#Opalina');\ntags = [...new Set(tags)].slice(0, 5);\nconst footer = (main ? '\\n\\n🛍 Xem mẫu: ' + main.link : '\\n\\n🛍 opalina.vn') + '\\n☎ Hotline ' + cfg.hotline + ' · Zalo ' + cfg.zalo;\nconst caption = (cap + footer + '\\n' + tags.join(' ')).slice(0, 2200);\n\nreturn [{ json: {\n  draft_id: j.draft_id, chat_id: j.chat_id, status: 'review', theme: j.theme || '', image_mode: j.image_mode,\n  product_ids: ids.join(','), product_json: JSON.stringify(prods.map(p => ({ id: p.id, name: p.name, price: p.price, link: p.link }))),\n  caption, media_json: JSON.stringify(j.media), notes: j.notes, schedule_ms: 0, fb_post_id: '', permalink: '', error: '', attempts: 0,\n  created_ms: Date.now(), updated_ms: Date.now(),\n  _warn: warn, _src: src, _conf: Number(out.confidence || 0), _note: String(out.note || '').slice(0, 200),\n  _occasion: j.occasion, _used: j.used_keys,\n} }];\n"
+   }
+  },
+  {
+   "id": "932ec982-8728-bbe4-305a-0d2eb9281d30",
+   "name": "Soạn: tư liệu đã dùng",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    3600,
+    -80
+   ],
+   "parameters": {
+    "jsCode": "// Đánh dấu tư liệu đã dùng cho bản nháp (mỗi dòng inbox 1 item, upsert theo msg_id).\nconst p = $('Kiểm bài').first().json;\nreturn (p._used || []).map(msg_id => ({ json: { msg_id, used_by: p.draft_id } }));\n"
+   }
+  },
+  {
+   "id": "707a50df-34ca-02d3-9c75-6c8ec2efbf08",
+   "name": "Bài: đọc (đổi ảnh)",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    1440,
+    320
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "QM4qP8onotrKcV9j",
+     "cachedResultName": "content_posts"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "draft_id",
+       "keyValue": "={{ $('TG: đọc nút').first().json.draft_id }}"
+      }
+     ]
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true
+  },
+  {
+   "id": "7f9b465d-b57d-d00f-df1f-44b569e706de",
+   "name": "Ảnh: đổi chế độ",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1680,
+    320
+   ],
+   "parameters": {
+    "jsCode": "// ==== build.mjs chèn: OCC, THEME_KIT (sửa data/*.json, không sửa ở đây) ====\nconst PITCH = {\"christmas\":\"Quà Giáng sinh lấp lánh cho người thương, giao kịp trước đêm Noel.\",\"double\":\"Một ngày duy nhất: giá tốt nhất cho các mẫu được chọn.\",\"newyear\":\"Đón năm mới rạng rỡ cùng trang sức Opalina.\",\"tet\":\"Trang sức may mắn đầu năm: lì xì cho mình, quà Tết cho người thương.\",\"valentine\":\"Ngọc trai và đá quý cho người thương, giao tận tay trước ngày lễ.\",\"women83\":\"Món quà lấp lánh dành tặng mẹ, vợ, người yêu và đồng nghiệp.\",\"reunify\":\"Nghỉ lễ dài ngày, săn trang sức ưu đãi ngay trên Telegram.\",\"mother\":\"Ngọc trai dịu dàng như tình mẹ: món quà thay lời cảm ơn.\",\"national\":\"Mừng ngày độc lập, Opalina ưu đãi các mẫu được yêu thích nhất.\",\"midautumn\":\"Ngọc trai sáng như trăng rằm, quà Trung thu ý nghĩa cho gia đình.\",\"women2010\":\"Quà 20/10 tinh tế: bạc S925, ngọc trai biển, đá quý thiên nhiên.\",\"teacher\":\"Món quà tri ân trang nhã dành tặng thầy cô.\",\"culture\":\"Tôn vinh nét đẹp Việt: ngọc trai biển Việt Nam, chế tác thủ công.\",\"blackfriday\":\"Giảm sâu nhất năm, số lượng có hạn: chốt đơn trước khi hết hàng.\",\"supersunday\":\"Chủ nhật của tuần Black Friday: deal vẫn nóng, mua ngay kẻo lỡ.\",\"cybermonday\":\"Ngày cuối mùa sale: đặt online, thanh toán SePay QR hoặc COD.\"};\nconst OCC = [[\"christmas-20261225\",\"christmas\",\"Giáng sinh\",\"major\",\"🎄\",\"20261225\",1796403600,1798217940,\"MERRY CHRISTMAS\"],[\"double-20270101\",\"double\",\"Siêu sale 1.1\",\"double\",\"⚡\",\"20270101\",1798736400,1798822740,\"SIÊU SALE 1.1\"],[\"newyear-20270101\",\"newyear\",\"Năm mới 2027\",\"major\",\"🎆\",\"20270101\",1798218000,1799513940,\"HAPPY NEW YEAR 2027\"],[\"double-20270202\",\"double\",\"Siêu sale 2.2\",\"double\",\"⚡\",\"20270202\",1801501200,1801587540,\"SIÊU SALE 2.2\"],[\"tet-20270206\",\"tet\",\"Tết Nguyên Đán 2027\",\"major\",\"🧧\",\"20270206\",1799514000,1802710740,\"XUÂN SANG LỘC ĐẾN · TẾT 2027\"],[\"valentine-20270214\",\"valentine\",\"Valentine 14/2\",\"major\",\"💝\",\"20270214\",1801933200,1802624340,\"VALENTINE · TRAO YÊU THƯƠNG\"],[\"double-20270303\",\"double\",\"Siêu sale 3.3\",\"double\",\"⚡\",\"20270303\",1804006800,1804093140,\"SIÊU SALE 3.3\"],[\"women83-20270308\",\"women83\",\"Quốc tế Phụ nữ 8/3\",\"major\",\"💐\",\"20270308\",1803834000,1804525140,\"8/3 · TÔN VINH PHÁI ĐẸP\"],[\"double-20270404\",\"double\",\"Siêu sale 4.4\",\"double\",\"⚡\",\"20270404\",1806771600,1806857940,\"SIÊU SALE 4.4\"],[\"reunify-20270430\",\"reunify\",\"Lễ 30/4 – 1/5\",\"major\",\"🎉\",\"20270430\",1808413200,1809190740,\"ĐẠI LỄ 30/4 – 1/5 · SĂN DEAL NGHỈ LỄ\"],[\"double-20270505\",\"double\",\"Siêu sale 5.5\",\"double\",\"⚡\",\"20270505\",1809450000,1809536340,\"SIÊU SALE 5.5\"],[\"mother-20270509\",\"mother\",\"Ngày của Mẹ\",\"major\",\"🌷\",\"20270509\",1809190800,1809881940,\"NGÀY CỦA MẸ · CẢM ƠN MẸ\"],[\"double-20270606\",\"double\",\"Siêu sale 6.6\",\"double\",\"⚡\",\"20270606\",1812214800,1812301140,\"SIÊU SALE 6.6\"],[\"double-20270707\",\"double\",\"Siêu sale 7.7\",\"double\",\"⚡\",\"20270707\",1814893200,1814979540,\"SIÊU SALE 7.7\"],[\"double-20270808\",\"double\",\"Siêu sale 8.8\",\"double\",\"⚡\",\"20270808\",1817658000,1817744340,\"SIÊU SALE 8.8\"],[\"national-20270902\",\"national\",\"Quốc khánh 2/9\",\"major\",\"🇻🇳\",\"20270902\",1819213200,1819904340,\"MỪNG QUỐC KHÁNH 2/9\"],[\"double-20270909\",\"double\",\"Siêu sale 9.9\",\"double\",\"⚡\",\"20270909\",1820422800,1820509140,\"SIÊU SALE 9.9\"],[\"midautumn-20270915\",\"midautumn\",\"Tết Trung thu\",\"major\",\"🏮\",\"20270915\",1820077200,1821027540,\"TRUNG THU · TRĂNG TRÒN SUM VẦY\"],[\"double-20271010\",\"double\",\"Siêu sale 10.10\",\"double\",\"⚡\",\"20271010\",1823101200,1823187540,\"SIÊU SALE 10.10\"],[\"women2010-20271020\",\"women2010\",\"Phụ nữ Việt Nam 20/10\",\"major\",\"🌹\",\"20271020\",1823360400,1824051540,\"20/10 · GỬI TRAO YÊU THƯƠNG\"],[\"double-20271111\",\"double\",\"Siêu sale 11.11\",\"double\",\"⚡\",\"20271111\",1825866000,1825952340,\"SIÊU SALE 11.11\"],[\"teacher-20271120\",\"teacher\",\"Nhà giáo Việt Nam 20/11\",\"major\",\"📚\",\"20271120\",1826038800,1826729940,\"TRI ÂN THẦY CÔ 20/11\"],[\"culture-20271124\",\"culture\",\"Ngày Văn hóa Việt Nam 24/11\",\"major\",\"🪷\",\"20271124\",1826384400,1827075540,\"NGÀY VĂN HÓA VIỆT NAM 24/11\"],[\"blackfriday-20271126\",\"blackfriday\",\"Black Friday\",\"major\",\"🖤\",\"20271126\",1827162000,1827507540,\"BLACK FRIDAY · GIẢM SÂU NHẤT NĂM\"],[\"supersunday-20271128\",\"supersunday\",\"Super Sunday\",\"manual\",\"🌟\",\"20271128\",1827334800,1827421140,\"SUPER SUNDAY · DEAL CUỐI TUẦN\"],[\"cybermonday-20271129\",\"cybermonday\",\"Cyber Monday\",\"manual\",\"💻\",\"20271129\",1827421200,1827507540,\"CYBER MONDAY · CHỐT DEAL ONLINE\"],[\"double-20271212\",\"double\",\"Siêu sale 12.12\",\"double\",\"⚡\",\"20271212\",1828544400,1828630740,\"SIÊU SALE 12.12\"],[\"christmas-20271225\",\"christmas\",\"Giáng sinh\",\"major\",\"🎄\",\"20271225\",1827939600,1829753940,\"MERRY CHRISTMAS\"],[\"double-20280101\",\"double\",\"Siêu sale 1.1\",\"double\",\"⚡\",\"20280101\",1830272400,1830358740,\"SIÊU SALE 1.1\"],[\"newyear-20280101\",\"newyear\",\"Năm mới 2028\",\"major\",\"🎆\",\"20280101\",1829754000,1831049940,\"HAPPY NEW YEAR 2028\"],[\"tet-20280126\",\"tet\",\"Tết Nguyên Đán 2028\",\"major\",\"🧧\",\"20280126\",1831050000,1833296340,\"XUÂN SANG LỘC ĐẾN · TẾT 2028\"],[\"double-20280202\",\"double\",\"Siêu sale 2.2\",\"double\",\"⚡\",\"20280202\",1833037200,1833123540,\"SIÊU SALE 2.2\"],[\"valentine-20280214\",\"valentine\",\"Valentine 14/2\",\"major\",\"💝\",\"20280214\",1833469200,1834160340,\"VALENTINE · TRAO YÊU THƯƠNG\"],[\"double-20280303\",\"double\",\"Siêu sale 3.3\",\"double\",\"⚡\",\"20280303\",1835629200,1835715540,\"SIÊU SALE 3.3\"],[\"women83-20280308\",\"women83\",\"Quốc tế Phụ nữ 8/3\",\"major\",\"💐\",\"20280308\",1835456400,1836147540,\"8/3 · TÔN VINH PHÁI ĐẸP\"],[\"double-20280404\",\"double\",\"Siêu sale 4.4\",\"double\",\"⚡\",\"20280404\",1838394000,1838480340,\"SIÊU SALE 4.4\"],[\"reunify-20280430\",\"reunify\",\"Lễ 30/4 – 1/5\",\"major\",\"🎉\",\"20280430\",1840035600,1840813140,\"ĐẠI LỄ 30/4 – 1/5 · SĂN DEAL NGHỈ LỄ\"],[\"double-20280505\",\"double\",\"Siêu sale 5.5\",\"double\",\"⚡\",\"20280505\",1841072400,1841158740,\"SIÊU SALE 5.5\"],[\"mother-20280514\",\"mother\",\"Ngày của Mẹ\",\"major\",\"🌷\",\"20280514\",1841245200,1841936340,\"NGÀY CỦA MẸ · CẢM ƠN MẸ\"],[\"double-20280606\",\"double\",\"Siêu sale 6.6\",\"double\",\"⚡\",\"20280606\",1843837200,1843923540,\"SIÊU SALE 6.6\"],[\"double-20280707\",\"double\",\"Siêu sale 7.7\",\"double\",\"⚡\",\"20280707\",1846515600,1846601940,\"SIÊU SALE 7.7\"],[\"double-20280808\",\"double\",\"Siêu sale 8.8\",\"double\",\"⚡\",\"20280808\",1849280400,1849366740,\"SIÊU SALE 8.8\"],[\"national-20280902\",\"national\",\"Quốc khánh 2/9\",\"major\",\"🇻🇳\",\"20280902\",1850835600,1851526740,\"MỪNG QUỐC KHÁNH 2/9\"],[\"double-20280909\",\"double\",\"Siêu sale 9.9\",\"double\",\"⚡\",\"20280909\",1852045200,1852131540,\"SIÊU SALE 9.9\"],[\"midautumn-20281003\",\"midautumn\",\"Tết Trung thu\",\"major\",\"🏮\",\"20281003\",1853254800,1854205140,\"TRUNG THU · TRĂNG TRÒN SUM VẦY\"],[\"double-20281010\",\"double\",\"Siêu sale 10.10\",\"double\",\"⚡\",\"20281010\",1854723600,1854809940,\"SIÊU SALE 10.10\"],[\"women2010-20281020\",\"women2010\",\"Phụ nữ Việt Nam 20/10\",\"major\",\"🌹\",\"20281020\",1854982800,1855673940,\"20/10 · GỬI TRAO YÊU THƯƠNG\"],[\"double-20281111\",\"double\",\"Siêu sale 11.11\",\"double\",\"⚡\",\"20281111\",1857488400,1857574740,\"SIÊU SALE 11.11\"],[\"teacher-20281120\",\"teacher\",\"Nhà giáo Việt Nam 20/11\",\"major\",\"📚\",\"20281120\",1857661200,1858352340,\"TRI ÂN THẦY CÔ 20/11\"],[\"blackfriday-20281124\",\"blackfriday\",\"Black Friday\",\"major\",\"🖤\",\"20281124\",1858611600,1858957140,\"BLACK FRIDAY · GIẢM SÂU NHẤT NĂM\"],[\"culture-20281124\",\"culture\",\"Ngày Văn hóa Việt Nam 24/11\",\"major\",\"🪷\",\"20281124\",1858006800,1858697940,\"NGÀY VĂN HÓA VIỆT NAM 24/11\"],[\"supersunday-20281126\",\"supersunday\",\"Super Sunday\",\"manual\",\"🌟\",\"20281126\",1858784400,1858870740,\"SUPER SUNDAY · DEAL CUỐI TUẦN\"],[\"cybermonday-20281127\",\"cybermonday\",\"Cyber Monday\",\"manual\",\"💻\",\"20281127\",1858870800,1858957140,\"CYBER MONDAY · CHỐT DEAL ONLINE\"],[\"double-20281212\",\"double\",\"Siêu sale 12.12\",\"double\",\"⚡\",\"20281212\",1860166800,1860253140,\"SIÊU SALE 12.12\"],[\"christmas-20281225\",\"christmas\",\"Giáng sinh\",\"major\",\"🎄\",\"20281225\",1859562000,1861376340,\"MERRY CHRISTMAS\"]].map(([key, theme, label, kind, icon, date, s, e, title]) => ({ key, theme, label, kind, icon, date, starts_ms: s * 1000, ends_ms: e * 1000, title, pitch: PITCH[theme] || '' }));\nconst THEME_KIT = {\"light\":{\"name\":\"Ảnh nhẹ (mặc định)\",\"scene\":\"a clean warm ivory/cream surface with a subtle soft gradient and a gentle natural shadow; minimal, premium boutique product photo\",\"mood\":\"tinh tế, sang trọng, gần gũi\"},\"tet\":{\"name\":\"Tết Nguyên Đán\",\"scene\":\"Vietnamese Lunar New Year styling at the edges only: a few soft peach/apricot blossom petals (hoa mai vàng hoặc hoa đào), a small red lucky envelope corner, warm red-and-gold bokeh; elegant, not crowded\",\"mood\":\"may mắn, sum vầy, lì xì đầu năm\"},\"valentine\":{\"name\":\"Valentine 14/2\",\"scene\":\"romantic Valentine styling at the edges only: a few soft red rose petals, a tiny satin ribbon, warm pink-gold bokeh; elegant and minimal\",\"mood\":\"lãng mạn, trao yêu thương\"},\"women83\":{\"name\":\"Quốc tế Phụ nữ 8/3\",\"scene\":\"soft spring styling at the edges only: a few pastel tulips or small flowers, light pink bokeh, delicate and feminine\",\"mood\":\"tôn vinh phái đẹp, dịu dàng\"},\"reunify\":{\"name\":\"Lễ 30/4 – 1/5\",\"scene\":\"festive holiday styling at the edges only: subtle red-and-gold confetti bokeh, a hint of summer sunlight; joyful but refined\",\"mood\":\"nghỉ lễ vui tươi, săn deal\"},\"mother\":{\"name\":\"Ngày của Mẹ\",\"scene\":\"gentle Mother's Day styling at the edges only: a few soft pink carnations, a small handwritten-card shape without any letters, warm soft light\",\"mood\":\"biết ơn mẹ, ấm áp\"},\"national\":{\"name\":\"Quốc khánh 2/9\",\"scene\":\"subtle national-day styling at the edges only: soft red-and-gold bokeh with a few tiny golden star sparkles; dignified and elegant (no flags, no text)\",\"mood\":\"tự hào, rộn ràng\"},\"midautumn\":{\"name\":\"Tết Trung thu\",\"scene\":\"Mid-Autumn styling at the edges only: a soft glowing paper lantern out of focus, a hint of a full moon glow, a small mooncake piece; warm golden night light\",\"mood\":\"trăng rằm sum vầy, quà ý nghĩa\"},\"women2010\":{\"name\":\"Phụ nữ Việt Nam 20/10\",\"scene\":\"elegant styling at the edges only: a few red rose petals and soft champagne bokeh, refined and feminine\",\"mood\":\"gửi trao yêu thương, tinh tế\"},\"teacher\":{\"name\":\"Nhà giáo Việt Nam 20/11\",\"scene\":\"graceful styling at the edges only: a small bouquet of white and yellow flowers, an out-of-focus closed book, soft daylight\",\"mood\":\"tri ân thầy cô, trang nhã\"},\"culture\":{\"name\":\"Ngày Văn hóa Việt Nam 24/11\",\"scene\":\"Vietnamese cultural styling at the edges only: a pink lotus flower out of focus, soft silk texture, warm natural light\",\"mood\":\"nét đẹp Việt, thủ công tinh xảo\"},\"double\":{\"name\":\"Siêu sale ngày đôi\",\"scene\":\"energetic sale styling at the edges only: warm golden sparkle bokeh and a few tiny shopping-ribbon accents; product stays calm and premium\",\"mood\":\"deal ngày đôi, nhanh tay\"},\"blackfriday\":{\"name\":\"Black Friday\",\"scene\":\"luxurious dark styling: deep black velvet surface with a few soft gold light sparkles; high-contrast premium look\",\"mood\":\"giảm sâu nhất năm, số lượng có hạn\"},\"supersunday\":{\"name\":\"Super Sunday\",\"scene\":\"bright weekend styling at the edges only: soft golden sparkles, warm sunlight; premium\",\"mood\":\"deal cuối tuần\"},\"cybermonday\":{\"name\":\"Cyber Monday\",\"scene\":\"modern cool styling at the edges only: soft blue-silver bokeh, clean reflective surface; premium\",\"mood\":\"chốt deal online\"},\"christmas\":{\"name\":\"Giáng sinh\",\"scene\":\"Christmas styling at the edges only: a few blurred warm fairy-light bokeh dots, a small sprig of pine with 2-3 tiny red berries, a hint of a gold ribbon; elegant, minimal, premium\",\"mood\":\"quà Giáng sinh lấp lánh, ấm áp\"},\"newyear\":{\"name\":\"Năm mới\",\"scene\":\"New Year styling at the edges only: soft golden firework bokeh, a hint of champagne sparkle; elegant celebration\",\"mood\":\"đón năm mới rạng rỡ\"},\"flash\":{\"name\":\"Flash sale\",\"scene\":\"dynamic styling at the edges only: warm gold sparkle streaks, premium and clean\",\"mood\":\"giờ vàng, giá sốc\"},\"weekly\":{\"name\":\"Deal hot trong tuần\",\"scene\":\"clean premium styling with a few warm gold sparkle accents at the edges\",\"mood\":\"mẫu được săn nhiều trong tuần\"},\"custom\":{\"name\":\"Tùy chỉnh\",\"scene\":\"a clean warm ivory/cream surface with a few soft gold sparkle accents at the edges\",\"mood\":\"ưu đãi đặc biệt\"}};\n// ==== hết phần chèn ====\n// Nút 🖼/✨/🎨: đổi chế độ ảnh của bản nháp. OCC và THEME_KIT do build.mjs chèn vào đầu node.\nconst cfg = $('Cấu hình').first().json;\nconst b = $('TG: đọc nút').first().json;\nconst row = $input.first().json || {};\nif (!row.draft_id) return [{ json: { _stop: true, chat_id: b.chat_id, reply: 'Không tìm thấy bản nháp ' + b.draft_id + '.' } }];\nconst now = Date.now(); const warn = [];\nlet mode = b.act === 'o' ? 'original' : b.act === 'l' ? 'light' : 'event';\nlet theme = row.theme || '';\nif (mode === 'event' && !(theme && theme !== 'light' && THEME_KIT[theme])) {\n  const o = OCC.filter(o => o.kind !== 'manual' && o.ends_ms > now && o.starts_ms - cfg.occasionLeadDays * 86400e3 <= now)\n    .sort((a, b) => (a.kind === 'major' ? 0 : 1) - (b.kind === 'major' ? 0 : 1) || a.starts_ms - b.starts_ms)[0];\n  if (o && THEME_KIT[o.theme]) theme = o.theme;\n  else { mode = 'light'; warn.push('Không có dịp lễ nào trong ' + cfg.occasionLeadDays + ' ngày tới. Dùng ảnh nhẹ; muốn theo dịp khác thì gửi /dip <mã> rồi soạn lại.'); }\n}\nreturn [{ json: { ...row, image_mode: mode, theme, updated_ms: now, _warn: warn } }];\n"
+   }
+  },
+  {
+   "id": "8ad198fc-4fee-4f51-54d5-9a3fde28acdf",
+   "name": "Ảnh: chuẩn bị",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    3600,
+    240
+   ],
+   "parameters": {
+    "jsCode": "// ==== build.mjs chèn: THEME_KIT (sửa data/*.json, không sửa ở đây) ====\nconst THEME_KIT = {\"light\":{\"name\":\"Ảnh nhẹ (mặc định)\",\"scene\":\"a clean warm ivory/cream surface with a subtle soft gradient and a gentle natural shadow; minimal, premium boutique product photo\",\"mood\":\"tinh tế, sang trọng, gần gũi\"},\"tet\":{\"name\":\"Tết Nguyên Đán\",\"scene\":\"Vietnamese Lunar New Year styling at the edges only: a few soft peach/apricot blossom petals (hoa mai vàng hoặc hoa đào), a small red lucky envelope corner, warm red-and-gold bokeh; elegant, not crowded\",\"mood\":\"may mắn, sum vầy, lì xì đầu năm\"},\"valentine\":{\"name\":\"Valentine 14/2\",\"scene\":\"romantic Valentine styling at the edges only: a few soft red rose petals, a tiny satin ribbon, warm pink-gold bokeh; elegant and minimal\",\"mood\":\"lãng mạn, trao yêu thương\"},\"women83\":{\"name\":\"Quốc tế Phụ nữ 8/3\",\"scene\":\"soft spring styling at the edges only: a few pastel tulips or small flowers, light pink bokeh, delicate and feminine\",\"mood\":\"tôn vinh phái đẹp, dịu dàng\"},\"reunify\":{\"name\":\"Lễ 30/4 – 1/5\",\"scene\":\"festive holiday styling at the edges only: subtle red-and-gold confetti bokeh, a hint of summer sunlight; joyful but refined\",\"mood\":\"nghỉ lễ vui tươi, săn deal\"},\"mother\":{\"name\":\"Ngày của Mẹ\",\"scene\":\"gentle Mother's Day styling at the edges only: a few soft pink carnations, a small handwritten-card shape without any letters, warm soft light\",\"mood\":\"biết ơn mẹ, ấm áp\"},\"national\":{\"name\":\"Quốc khánh 2/9\",\"scene\":\"subtle national-day styling at the edges only: soft red-and-gold bokeh with a few tiny golden star sparkles; dignified and elegant (no flags, no text)\",\"mood\":\"tự hào, rộn ràng\"},\"midautumn\":{\"name\":\"Tết Trung thu\",\"scene\":\"Mid-Autumn styling at the edges only: a soft glowing paper lantern out of focus, a hint of a full moon glow, a small mooncake piece; warm golden night light\",\"mood\":\"trăng rằm sum vầy, quà ý nghĩa\"},\"women2010\":{\"name\":\"Phụ nữ Việt Nam 20/10\",\"scene\":\"elegant styling at the edges only: a few red rose petals and soft champagne bokeh, refined and feminine\",\"mood\":\"gửi trao yêu thương, tinh tế\"},\"teacher\":{\"name\":\"Nhà giáo Việt Nam 20/11\",\"scene\":\"graceful styling at the edges only: a small bouquet of white and yellow flowers, an out-of-focus closed book, soft daylight\",\"mood\":\"tri ân thầy cô, trang nhã\"},\"culture\":{\"name\":\"Ngày Văn hóa Việt Nam 24/11\",\"scene\":\"Vietnamese cultural styling at the edges only: a pink lotus flower out of focus, soft silk texture, warm natural light\",\"mood\":\"nét đẹp Việt, thủ công tinh xảo\"},\"double\":{\"name\":\"Siêu sale ngày đôi\",\"scene\":\"energetic sale styling at the edges only: warm golden sparkle bokeh and a few tiny shopping-ribbon accents; product stays calm and premium\",\"mood\":\"deal ngày đôi, nhanh tay\"},\"blackfriday\":{\"name\":\"Black Friday\",\"scene\":\"luxurious dark styling: deep black velvet surface with a few soft gold light sparkles; high-contrast premium look\",\"mood\":\"giảm sâu nhất năm, số lượng có hạn\"},\"supersunday\":{\"name\":\"Super Sunday\",\"scene\":\"bright weekend styling at the edges only: soft golden sparkles, warm sunlight; premium\",\"mood\":\"deal cuối tuần\"},\"cybermonday\":{\"name\":\"Cyber Monday\",\"scene\":\"modern cool styling at the edges only: soft blue-silver bokeh, clean reflective surface; premium\",\"mood\":\"chốt deal online\"},\"christmas\":{\"name\":\"Giáng sinh\",\"scene\":\"Christmas styling at the edges only: a few blurred warm fairy-light bokeh dots, a small sprig of pine with 2-3 tiny red berries, a hint of a gold ribbon; elegant, minimal, premium\",\"mood\":\"quà Giáng sinh lấp lánh, ấm áp\"},\"newyear\":{\"name\":\"Năm mới\",\"scene\":\"New Year styling at the edges only: soft golden firework bokeh, a hint of champagne sparkle; elegant celebration\",\"mood\":\"đón năm mới rạng rỡ\"},\"flash\":{\"name\":\"Flash sale\",\"scene\":\"dynamic styling at the edges only: warm gold sparkle streaks, premium and clean\",\"mood\":\"giờ vàng, giá sốc\"},\"weekly\":{\"name\":\"Deal hot trong tuần\",\"scene\":\"clean premium styling with a few warm gold sparkle accents at the edges\",\"mood\":\"mẫu được săn nhiều trong tuần\"},\"custom\":{\"name\":\"Tùy chỉnh\",\"scene\":\"a clean warm ivory/cream surface with a few soft gold sparkle accents at the edges\",\"mood\":\"ưu đãi đặc biệt\"}};\n// ==== hết phần chèn ====\n// Quyết định có gọi model ảnh không (có ảnh bìa, chế độ light/event, chưa có bản sửa cùng chế độ).\n// THEME_KIT do build.mjs chèn vào đầu node.\nconst cfg = $('Cấu hình').first().json;\nconst row = { ...$input.first().json };\nif (row._stop) return [{ json: { ...row, _edit: false } }];\nlet media = []; try { media = JSON.parse(row.media_json || '[]'); } catch (e) { media = []; }\nconst ci = media.findIndex(m => m.kind === 'photo');\nconst mode = row.image_mode || 'none';\nconst tkey = mode === 'event' ? (row.theme || 'light') : 'light';\nconst cacheKey = mode === 'event' ? 'event_' + tkey : mode;\nconst kit = THEME_KIT[tkey] || THEME_KIT.light;\nconst cached = ci >= 0 && media[ci].edits && media[ci].edits[cacheKey];\nconst edit = ci >= 0 && (mode === 'light' || mode === 'event') && !cached;\n// Giữ bố cục gốc: ảnh đeo trên người thì giữ người và dáng, chỉ làm đẹp nền/ánh sáng (21/12: ảnh đeo thực tế bị model dựng lại thành ảnh trải phẳng).\nconst prompt = 'Lightly retouch this jewelry photo for the Opalina Facebook Page. Keep the jewelry EXACTLY identical: same shape, stones, colors, ' +\n  'silver/platinum metal tone, size, number of pieces, chain and every detail; do not redesign, re-color, duplicate, crop off or hide any part of it. ' +\n  'Keep the original composition, camera angle and framing; if a person is wearing the jewelry, keep the person and pose unchanged. ' +\n  'Background and styling: ' + kit.scene + '. Balance exposure and white balance, keep the natural sparkle, jewelry in sharp focus. ' +\n  'Do not add text, letters, logos, watermarks, hands or people.';\nconst d = new Date(Date.now() + 7 * 3600e3);\nreturn [{ json: { ...row, _media: media, _ci: ci, _cacheKey: cacheKey, _edit: edit, _cover: ci >= 0 ? media[ci].key : '',\n  _prompt: prompt, _model: cfg.imageModel, _fallback: cfg.imageFallback, _quality: cfg.imageQuality,\n  _editKey: 'edited/' + d.getUTCFullYear() + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + row.draft_id + '-' + cacheKey + '.jpg' } }];\n"
+   }
+  },
+  {
+   "id": "50972e2b-28ba-7f32-335b-239ccb655ed5",
+   "name": "Sửa ảnh?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    3840,
+    240
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "156f9feb-f54f-a3e4-9fe0-084048d965a0",
+       "leftValue": "={{ $json._edit }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "e86d5a23-0a1c-f53c-3504-3ed52e308e45",
+   "name": "R2: tải ảnh bìa",
+   "type": "n8n-nodes-base.s3",
+   "typeVersion": 1,
+   "position": [
+    4080,
+    160
+   ],
+   "parameters": {
+    "operation": "download",
+    "bucketName": "opalina-media",
+    "fileKey": "={{ $json._cover }}",
+    "binaryPropertyName": "data"
+   },
+   "credentials": {
+    "s3": {
+     "id": "oT7wtrygM578Xfhn",
+     "name": "R2 sp.opalina@gmail.com"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "d5ea71e5-46b6-8f76-4b0f-f52bcf4d4baa",
+   "name": "Ảnh: data URL",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    4320,
+    160
+   ],
+   "parameters": {
+    "jsCode": "// Ảnh bìa → data URL cho model ảnh 9router (cx/gpt-image-*: trường \"image\").\nconst j = $('Ảnh: chuẩn bị').first().json;\nconst it = $input.first();\nif (!it.binary || !it.binary.data) return [{ json: { ...j, image: '' } }];\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\n// Kích thước ảnh gốc (PNG/JPEG) để giữ hướng ảnh: dọc 1024x1536, ngang 1536x1024, còn lại vuông.\nfunction dims(b) {\n  if (b.length > 24 && b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)];\n  if (b[0] === 0xff && b[1] === 0xd8) { let i = 2; while (i < b.length - 9) { if (b[i] !== 0xff) { i++; continue; } const m = b[i + 1], len = b.readUInt16BE(i + 2);\n    if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + len; } }\n  return [0, 0];\n}\nconst [w, h] = dims(buf);\nconst size = w && h ? (h / w > 1.2 ? '1024x1536' : w / h > 1.2 ? '1536x1024' : '1024x1024') : '1024x1024';\nreturn [{ json: { model: j._model, fallback: j._fallback, prompt: j._prompt, quality: j._quality, size, src_w: w, src_h: h,\n  image: 'data:' + (it.binary.data.mimeType || 'image/jpeg') + ';base64,' + buf.toString('base64') } }];\n"
+   }
+  },
+  {
+   "id": "6374c2cf-16ef-a57b-db4c-313017a7ffb1",
+   "name": "Ảnh: gọi model (9router)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    4560,
+    160
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://192.168.1.201:20128/v1/images/generations?response_format=b64_json",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "__COPY_9ROUTER_AUTH__"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ model: $('Ảnh: data URL').first().json.model, prompt: $('Ảnh: data URL').first().json.prompt, image: $('Ảnh: data URL').first().json.image, size: $('Ảnh: data URL').first().json.size, quality: $('Ảnh: data URL').first().json.quality, output_format: \"jpeg\", response_format: \"b64_json\" }) }}",
+    "options": {
+     "timeout": 240000,
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "589360bd-8870-cd08-fa70-ab5da9e3e22f",
+   "name": "Model trả ảnh?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    4800,
+    160
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "42f3a556-7a53-51b5-5631-444f2eb6e703",
+       "leftValue": "={{ !!($json.data && $json.data[0] && $json.data[0].b64_json) }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "3dafc65a-85b8-8866-082b-91c70a193437",
+   "name": "Ảnh: gọi model dự phòng",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    5040,
+    256
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://192.168.1.201:20128/v1/images/generations?response_format=b64_json",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "__COPY_9ROUTER_AUTH__"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ model: $('Ảnh: data URL').first().json.fallback, prompt: $('Ảnh: data URL').first().json.prompt, image: $('Ảnh: data URL').first().json.image, size: $('Ảnh: data URL').first().json.size, quality: $('Ảnh: data URL').first().json.quality, output_format: \"jpeg\", response_format: \"b64_json\" }) }}",
+    "options": {
+     "timeout": 240000,
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "b76b000d-adeb-86c4-3e42-bf23fea608f7",
+   "name": "Ảnh: lấy kết quả",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    5280,
+    160
+   ],
+   "parameters": {
+    "jsCode": "// Lấy ảnh model trả về (model chính hoặc dự phòng). Không có ảnh thì giữ ảnh gốc và ghi cảnh báo.\nconst j = $('Ảnh: chuẩn bị').first().json;\nconst r = $input.first().json || {};\nconst b64 = r.data && r.data[0] && r.data[0].b64_json;\nif (!b64) {\n  const why = String(r.error && (r.error.message || r.error) || r.message || 'không có ảnh').slice(0, 160);\n  return [{ json: { _ok: false, _why: why } }];\n}\nconst bin = await this.helpers.prepareBinaryData(Buffer.from(b64, 'base64'), j._editKey.split('/').pop(), 'image/jpeg');\nreturn [{ json: { _ok: true, _key: j._editKey }, binary: { data: bin } }];\n"
+   }
+  },
+  {
+   "id": "bd770e78-cd06-2247-0aa2-d2020677d79e",
+   "name": "Có ảnh mới?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    5520,
+    160
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "f425e87c-f19a-442a-ae2a-9b5560a91ef2",
+       "leftValue": "={{ $json._ok }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "e2045547-f798-16f4-dfb9-c61cf1a2b046",
+   "name": "R2: lưu ảnh đã sửa",
+   "type": "n8n-nodes-base.s3",
+   "typeVersion": 1,
+   "position": [
+    5760,
+    96
+   ],
+   "parameters": {
+    "operation": "upload",
+    "bucketName": "opalina-media",
+    "fileName": "={{ $json._key }}",
+    "binaryData": true,
+    "binaryPropertyName": "data",
+    "additionalFields": {}
+   },
+   "credentials": {
+    "s3": {
+     "id": "oT7wtrygM578Xfhn",
+     "name": "R2 sp.opalina@gmail.com"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "5b2d1ac7-c4d8-e98d-5a51-85355f7230b7",
+   "name": "Ảnh: ghi vào bài",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    6000,
+    240
+   ],
+   "parameters": {
+    "jsCode": "// Ghi kết quả sửa ảnh vào media_json (cache theo chế độ: light, event_<dịp>).\nconst j = $('Ảnh: chuẩn bị').first().json;\nconst ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } };\nconst media = j._media || [];\nconst warn = [...(j._warn || [])];\nif (ran('Ảnh: lấy kết quả')) {\n  const r = $('Ảnh: lấy kết quả').first().json;\n  const saved = ran('R2: lưu ảnh đã sửa') && !($('R2: lưu ảnh đã sửa').first().json || {}).error;\n  if (r._ok && saved && j._ci >= 0) { media[j._ci].edits = { ...(media[j._ci].edits || {}), [j._cacheKey]: r._key }; }\n  else { warn.push('Không sửa được ảnh (' + (r._why || 'lỗi lưu R2') + '): bản nháp dùng ảnh gốc.'); }\n}\nconst row = { ...j, media_json: JSON.stringify(media), updated_ms: Date.now(), _warn: warn };\nfor (const k of Object.keys(row)) if (/^_(media|ci|edit|cover|prompt|model|fallback|quality|editKey)$/.test(k)) delete row[k];\nreturn [{ json: row }];\n"
+   }
+  },
+  {
+   "id": "eab8fb2a-9f60-68ae-e752-d098804d0548",
+   "name": "Bài: lưu bản xem trước",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    6240,
+    240
+   ],
+   "parameters": {
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "QM4qP8onotrKcV9j",
+     "cachedResultName": "content_posts"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "draft_id",
+       "keyValue": "={{ $json.draft_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "draft_id": "={{ $json.draft_id }}",
+      "chat_id": "={{ $json.chat_id }}",
+      "status": "={{ $json.status }}",
+      "theme": "={{ $json.theme }}",
+      "image_mode": "={{ $json.image_mode }}",
+      "product_ids": "={{ $json.product_ids }}",
+      "product_json": "={{ $json.product_json }}",
+      "caption": "={{ $json.caption }}",
+      "media_json": "={{ $json.media_json }}",
+      "notes": "={{ $json.notes }}",
+      "schedule_ms": "={{ $json.schedule_ms }}",
+      "fb_post_id": "={{ $json.fb_post_id }}",
+      "permalink": "={{ $json.permalink }}",
+      "error": "={{ $json.error }}",
+      "attempts": "={{ $json.attempts }}",
+      "created_ms": "={{ $json.created_ms }}",
+      "updated_ms": "={{ $json.updated_ms }}"
+     },
+     "matchingColumns": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "schema": [
+      {
+       "id": "draft_id",
+       "displayName": "draft_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "chat_id",
+       "displayName": "chat_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "theme",
+       "displayName": "theme",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "image_mode",
+       "displayName": "image_mode",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "product_ids",
+       "displayName": "product_ids",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "product_json",
+       "displayName": "product_json",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "caption",
+       "displayName": "caption",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "media_json",
+       "displayName": "media_json",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "notes",
+       "displayName": "notes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "schedule_ms",
+       "displayName": "schedule_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "fb_post_id",
+       "displayName": "fb_post_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "permalink",
+       "displayName": "permalink",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "error",
+       "displayName": "error",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "attempts",
+       "displayName": "attempts",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "created_ms",
+       "displayName": "created_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "updated_ms",
+       "displayName": "updated_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "af0ea119-9b0d-3ac7-53f0-4d8c62abe7ba",
+   "name": "Xem trước: chuẩn bị",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    6480,
+    240
+   ],
+   "parameters": {
+    "jsCode": "// Dựng tin xem trước + chọn ảnh xem trước (bản sửa đúng chế độ, không có thì ảnh gốc).\nconst j = $('Ảnh: ghi vào bài').first().json;\nlet media = []; try { media = JSON.parse(j.media_json || '[]'); } catch (e) {}\nconst cover = media.find(m => m.kind === 'photo');\nconst ck = j._cacheKey || (j.image_mode === 'event' ? 'event_' + (j.theme || 'light') : j.image_mode);\nconst previewKey = cover ? ((j.image_mode === 'light' || j.image_mode === 'event') && cover.edits && cover.edits[ck] || cover.key) : '';\nconst nP = media.filter(m => m.kind === 'photo').length, nV = media.filter(m => m.kind === 'video').length;\nlet prods = []; try { prods = JSON.parse(j.product_json || '[]'); } catch (e) {}\nconst MODE = { light: 'ảnh bìa sửa nhẹ', event: 'ảnh bìa theo dịp ' + (j.theme || ''), original: 'ảnh gốc', none: nV ? 'video' : 'không ảnh' };\nconst head = '📝 BẢN NHÁP ' + j.draft_id + '\\n' +\n  (prods.length ? '🏷 ' + prods.map(p => p.name).join(' + ') : '🏷 (chưa nhận ra mẫu)') + '\\n' +\n  '🖼 ' + nP + ' ảnh' + (nV ? ', ' + nV + ' video (đăng video, ' + (nP ? 'ảnh không đăng kèm' : '') + ')' : '') + ' · ' + (MODE[j.image_mode] || j.image_mode) + '\\n' +\n  ((j._warn || []).length ? '⚠️ ' + j._warn.join('\\n⚠️ ') + '\\n' : '') +\n  '────────\\n';\nconst text = (head + j.caption).slice(0, 4000);\nreturn [{ json: { chat_id: j.chat_id, draft_id: j.draft_id, preview_key: previewKey, text,\n  photo_caption: '👆 Ảnh bìa (' + (MODE[j.image_mode] || '') + ') · ' + j.draft_id } }];\n"
+   }
+  },
+  {
+   "id": "166f2c61-1172-87d5-d7ee-d9afd0ccd497",
+   "name": "Có ảnh xem trước?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    6720,
+    240
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "d5036af2-8ae7-e034-56e5-9f7711a0b16d",
+       "leftValue": "={{ !!$json.preview_key }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "4fc0660b-f80a-a6af-2197-1cd2f936cd35",
+   "name": "R2: tải ảnh xem trước",
+   "type": "n8n-nodes-base.s3",
+   "typeVersion": 1,
+   "position": [
+    6960,
+    160
+   ],
+   "parameters": {
+    "operation": "download",
+    "bucketName": "opalina-media",
+    "fileKey": "={{ $json.preview_key }}",
+    "binaryPropertyName": "data"
+   },
+   "credentials": {
+    "s3": {
+     "id": "oT7wtrygM578Xfhn",
+     "name": "R2 sp.opalina@gmail.com"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "ae29de6a-85b7-d717-8561-29b3a9ff05ea",
+   "name": "TG: gửi ảnh xem trước",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    7200,
+    160
+   ],
+   "parameters": {
+    "operation": "sendPhoto",
+    "chatId": "={{ $('Xem trước: chuẩn bị').first().json.chat_id }}",
+    "binaryData": true,
+    "binaryPropertyName": "data",
+    "additionalFields": {
+     "caption": "={{ $('Xem trước: chuẩn bị').first().json.photo_caption }}"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "db1e9195-e2e9-8d4a-dcc4-27b9417cae8b",
+   "name": "TG: gửi bài + nút duyệt",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    7440,
+    240
+   ],
+   "parameters": {
+    "chatId": "={{ $('Xem trước: chuẩn bị').first().json.chat_id }}",
+    "text": "={{ $('Xem trước: chuẩn bị').first().json.text }}",
+    "replyMarkup": "inlineKeyboard",
+    "inlineKeyboard": {
+     "rows": [
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "✅ Đăng ngay",
+          "additionalFields": {
+           "callback_data": "={{ 'p|' + $('Xem trước: chuẩn bị').first().json.draft_id }}"
+          }
+         },
+         {
+          "text": "🕚 11:30",
+          "additionalFields": {
+           "callback_data": "={{ 's|' + $('Xem trước: chuẩn bị').first().json.draft_id + '|1' }}"
+          }
+         },
+         {
+          "text": "🕗 20:00",
+          "additionalFields": {
+           "callback_data": "={{ 's|' + $('Xem trước: chuẩn bị').first().json.draft_id + '|2' }}"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "🖼 Ảnh gốc",
+          "additionalFields": {
+           "callback_data": "={{ 'o|' + $('Xem trước: chuẩn bị').first().json.draft_id }}"
+          }
+         },
+         {
+          "text": "✨ Ảnh nhẹ",
+          "additionalFields": {
+           "callback_data": "={{ 'l|' + $('Xem trước: chuẩn bị').first().json.draft_id }}"
+          }
+         },
+         {
+          "text": "🎨 Ảnh dịp lễ",
+          "additionalFields": {
+           "callback_data": "={{ 'e|' + $('Xem trước: chuẩn bị').first().json.draft_id }}"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "♻️ Viết lại",
+          "additionalFields": {
+           "callback_data": "={{ 'r|' + $('Xem trước: chuẩn bị').first().json.draft_id }}"
+          }
+         },
+         {
+          "text": "❌ Hủy",
+          "additionalFields": {
+           "callback_data": "={{ 'x|' + $('Xem trước: chuẩn bị').first().json.draft_id }}"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "additionalFields": {
+     "appendAttribution": false,
+     "disable_web_page_preview": true
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "694d24ce-d893-a3af-812d-1280da0864af",
+   "name": "Bài: đọc (lịch/hủy)",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    1440,
+    640
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "QM4qP8onotrKcV9j",
+     "cachedResultName": "content_posts"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "draft_id",
+       "keyValue": "={{ $('TG: đọc nút').first().json.draft_id }}"
+      }
+     ]
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true
+  },
+  {
+   "id": "83569c46-8e6d-1c20-649a-4cde15ac4b87",
+   "name": "Bài: đặt lịch / hủy",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1680,
+    640
+   ],
+   "parameters": {
+    "jsCode": "// Nút 🕚/🕗 (lên lịch theo giờ VN) và ❌ (hủy bản nháp).\nconst cfg = $('Cấu hình').first().json;\nconst b = $('TG: đọc nút').first().json;\nconst row = $input.first().json || {};\nif (!row.draft_id) return [{ json: { _skip: true, chat_id: b.chat_id, reply: 'Không tìm thấy bản nháp ' + b.draft_id + '.' } }];\nif (['posted', 'posting'].includes(row.status)) return [{ json: { _skip: true, chat_id: b.chat_id, reply: 'Bản nháp ' + row.draft_id + ' đã/đang đăng, không đổi được.' } }];\nif (b.act === 'x') return [{ json: { ...row, status: 'cancelled', schedule_ms: 0, updated_ms: Date.now(), _skip: false, reply: '🗑 Đã hủy bản nháp ' + row.draft_id + '.' } }];\nconst slot = cfg.postSlots[Number(b.arg || 1) - 1] || cfg.postSlots[0];\nconst [h, m] = slot.split(':').map(Number);\nconst VN = 7 * 3600e3, now = Date.now(), d = new Date(now + VN);\nlet t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h, m) - VN;\nif (t < now + 5 * 60e3) t += 86400e3;\nconst show = new Date(t + VN);\nconst label = slot + ' ' + String(show.getUTCDate()).padStart(2, '0') + '/' + String(show.getUTCMonth() + 1).padStart(2, '0');\nreturn [{ json: { ...row, status: 'scheduled', schedule_ms: t, updated_ms: now, _skip: false, reply: '🗓 Đã lên lịch ' + row.draft_id + ' lúc ' + label + ' (giờ VN). Muốn đổi thì bấm giờ khác hoặc ❌ Hủy.' } }];\n"
+   }
+  },
+  {
+   "id": "10c1d994-6f43-8a0b-77ad-21d4437ac675",
+   "name": "Đổi được?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1920,
+    640
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "726db834-0448-a860-b078-d2f8416ee42f",
+       "leftValue": "={{ !$json._skip }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "bd3d55b5-5e54-3a90-8d9d-39e98b795d18",
+   "name": "Bài: ghi lịch / hủy",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    2160,
+    576
+   ],
+   "parameters": {
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "QM4qP8onotrKcV9j",
+     "cachedResultName": "content_posts"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "draft_id",
+       "keyValue": "={{ $json.draft_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "draft_id": "={{ $json.draft_id }}",
+      "status": "={{ $json.status }}",
+      "schedule_ms": "={{ $json.schedule_ms }}",
+      "updated_ms": "={{ $json.updated_ms }}"
+     },
+     "matchingColumns": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "schema": [
+      {
+       "id": "draft_id",
+       "displayName": "draft_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "chat_id",
+       "displayName": "chat_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "theme",
+       "displayName": "theme",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "image_mode",
+       "displayName": "image_mode",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "product_ids",
+       "displayName": "product_ids",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "product_json",
+       "displayName": "product_json",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "caption",
+       "displayName": "caption",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "media_json",
+       "displayName": "media_json",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "notes",
+       "displayName": "notes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "schedule_ms",
+       "displayName": "schedule_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "fb_post_id",
+       "displayName": "fb_post_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "permalink",
+       "displayName": "permalink",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "error",
+       "displayName": "error",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "attempts",
+       "displayName": "attempts",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "created_ms",
+       "displayName": "created_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "updated_ms",
+       "displayName": "updated_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "efa8ccf7-400d-6b91-4d25-0936bda8e658",
+   "name": "Lịch/hủy: trả lời",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2400,
+    640
+   ],
+   "parameters": {
+    "jsCode": "const j = $('Bài: đặt lịch / hủy').first().json;\nreturn [{ json: { chat_id: j.chat_id || $('TG: đọc nút').first().json.chat_id, reply: j.reply } }];"
+   }
+  },
+  {
+   "id": "8d707b37-0c46-d5ad-5d75-3572672bd4f8",
+   "name": "Đăng: bài đã lên lịch",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    720,
+    960
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "QM4qP8onotrKcV9j",
+     "cachedResultName": "content_posts"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "status",
+       "keyValue": "scheduled"
+      }
+     ]
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true
+  },
+  {
+   "id": "0efdf387-bd96-2ba0-1590-446548d06ee0",
+   "name": "Bài: đọc (đăng)",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    1440,
+    832
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "QM4qP8onotrKcV9j",
+     "cachedResultName": "content_posts"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "draft_id",
+       "keyValue": "={{ $('TG: đọc nút').first().json.draft_id }}"
+      }
+     ]
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true
+  },
+  {
+   "id": "5e6b01bd-da64-bfb1-1b8c-e14a12be88fd",
+   "name": "Đăng: chọn bài",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1680,
+    960
+   ],
+   "parameters": {
+    "jsCode": "// Chọn bài để đăng: nút ✅/🔁 (đúng bản nháp) hoặc lịch 5 phút (bài đã lên lịch tới giờ, cũ nhất trước, mỗi lượt 1 bài).\nconst ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } };\nconst now = Date.now();\nif (ran('Bài: đọc (đăng)')) {\n  const b = $('TG: đọc nút').first().json;\n  const row = $input.first().json || {};\n  if (!row.draft_id) return [{ json: { _skip: true, chat_id: b.chat_id, reply: 'Không tìm thấy bản nháp ' + b.draft_id + '.' } }];\n  if (!['review', 'scheduled', 'failed'].includes(row.status)) return [{ json: { _skip: true, chat_id: b.chat_id, reply: 'Bản nháp ' + row.draft_id + ' đang ở trạng thái \"' + row.status + '\", không đăng lại.' } }];\n  return [{ json: { ...row, _skip: false } }];\n}\nconst due = $input.all().map(i => i.json).filter(r => r && r.status === 'scheduled' && Number(r.schedule_ms) > 0 && Number(r.schedule_ms) <= now)\n  .sort((a, b) => a.schedule_ms - b.schedule_ms);\nreturn due.length ? [{ json: { ...due[0], _skip: false } }] : [];\n"
+   }
+  },
+  {
+   "id": "0e8afe81-2686-0ade-6135-6472e850b20c",
+   "name": "Đăng được?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1920,
+    960
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "9edbc313-9bdd-05f8-c364-34b7f5bc3567",
+       "leftValue": "={{ !$json._skip }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "d9f194ad-8f10-a1e9-112f-e5e751951eef",
+   "name": "Đăng: trả lời không đăng",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2160,
+    1088
+   ],
+   "parameters": {
+    "jsCode": "const j = $input.first().json;\nreturn [{ json: { chat_id: j.chat_id, reply: j.reply } }];"
+   }
+  },
+  {
+   "id": "0b1820f8-644b-bfee-9667-432b03607321",
+   "name": "Đăng: khóa bài",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    2160,
+    960
+   ],
+   "parameters": {
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "QM4qP8onotrKcV9j",
+     "cachedResultName": "content_posts"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "draft_id",
+       "keyValue": "={{ $json.draft_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "draft_id": "={{ $json.draft_id }}",
+      "status": "posting",
+      "attempts": "={{ Number($json.attempts || 0) + 1 }}",
+      "updated_ms": "={{ Date.now() }}"
+     },
+     "matchingColumns": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "schema": [
+      {
+       "id": "draft_id",
+       "displayName": "draft_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "chat_id",
+       "displayName": "chat_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "theme",
+       "displayName": "theme",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "image_mode",
+       "displayName": "image_mode",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "product_ids",
+       "displayName": "product_ids",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "product_json",
+       "displayName": "product_json",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "caption",
+       "displayName": "caption",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "media_json",
+       "displayName": "media_json",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "notes",
+       "displayName": "notes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "schedule_ms",
+       "displayName": "schedule_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "fb_post_id",
+       "displayName": "fb_post_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "permalink",
+       "displayName": "permalink",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "error",
+       "displayName": "error",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "attempts",
+       "displayName": "attempts",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "created_ms",
+       "displayName": "created_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "updated_ms",
+       "displayName": "updated_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "211ca593-5c2a-147a-0c2a-f6c9afa2b230",
+   "name": "Page: lấy token",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    2400,
+    960
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "q4nyA0Hw0I5zHTXI",
+     "cachedResultName": "fb_pages"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "page_id",
+       "keyValue": "={{ $('Cấu hình').first().json.pageId }}"
+      }
+     ]
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true
+  },
+  {
+   "id": "7dc66506-a68b-a3bf-5ef9-2ecfe2f9cc4f",
+   "name": "Đăng: danh sách media",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2640,
+    960
+   ],
+   "parameters": {
+    "jsCode": "// Danh sách media sẽ đăng: có video thì đăng 1 video (Facebook không cho trộn video với ảnh trong 1 bài qua API);\n// không thì tối đa 10 ảnh, ảnh bìa dùng bản đã sửa theo chế độ đang chọn.\nconst cfg = $('Cấu hình').first().json;\nconst row = $('Đăng: chọn bài').first().json;\nlet media = []; try { media = JSON.parse(row.media_json || '[]'); } catch (e) {}\nif (cfg.dryRunPost) return [{ json: { kind: 'dry' } }];\nconst v = media.find(m => m.kind === 'video');\nif (v) return [{ json: { kind: 'video', key: v.key } }];\nconst ck = row.image_mode === 'event' ? 'event_' + (row.theme || 'light') : row.image_mode;\nconst photos = media.filter(m => m.kind === 'photo').slice(0, cfg.maxPhotos).map((m, i) => ({\n  kind: 'photo', idx: i, key: (i === 0 && (row.image_mode === 'light' || row.image_mode === 'event') && m.edits && m.edits[ck]) || m.key }));\nreturn photos.length ? photos.map(p => ({ json: p })) : [{ json: { kind: 'text' } }];\n"
+   }
+  },
+  {
+   "id": "db1a3d0c-be1a-0742-d680-cc49b9ffb7fc",
+   "name": "Đăng loại gì?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    2880,
+    960
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "76b0abe8-dc9c-f50d-9af6-60ec13d34763",
+          "leftValue": "={{ $json.kind }}",
+          "rightValue": "photo",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "photo"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "4474a5fa-ada4-c5c8-1fb1-3c7f833b87f7",
+          "leftValue": "={{ $json.kind }}",
+          "rightValue": "video",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "video"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "04439e84-2f2d-6fd1-b8b3-79696a01b345",
+          "leftValue": "={{ $json.kind }}",
+          "rightValue": "text",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "text"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "42bf701d-7b01-fec0-cba3-ba056c94dbbb",
+          "leftValue": "={{ $json.kind }}",
+          "rightValue": "dry",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "dry"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "c79d7b92-acb3-45cc-824f-24a1a73b203b",
+   "name": "R2: tải ảnh đăng",
+   "type": "n8n-nodes-base.s3",
+   "typeVersion": 1,
+   "position": [
+    3120,
+    864
+   ],
+   "parameters": {
+    "operation": "download",
+    "bucketName": "opalina-media",
+    "fileKey": "={{ $json.key }}",
+    "binaryPropertyName": "data"
+   },
+   "credentials": {
+    "s3": {
+     "id": "oT7wtrygM578Xfhn",
+     "name": "R2 sp.opalina@gmail.com"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "eca933de-71ca-a280-fe43-1b60383228f1",
+   "name": "R2: tải video đăng",
+   "type": "n8n-nodes-base.s3",
+   "typeVersion": 1,
+   "position": [
+    3120,
+    1056
+   ],
+   "parameters": {
+    "operation": "download",
+    "bucketName": "opalina-media",
+    "fileKey": "={{ $json.key }}",
+    "binaryPropertyName": "data"
+   },
+   "credentials": {
+    "s3": {
+     "id": "oT7wtrygM578Xfhn",
+     "name": "R2 sp.opalina@gmail.com"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "b6adf27f-f263-b680-c7e0-be794d5fd30f",
+   "name": "FB: tải ảnh lên (ẩn)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3360,
+    864
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ 'https://graph.facebook.com/' + $('Cấu hình').first().json.graphVersion + '/' + $('Cấu hình').first().json.pageId + '/photos' }}",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "access_token",
+       "value": "={{ $('Page: lấy token').first().json.access_token }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "contentType": "multipart-form-data",
+    "bodyParameters": {
+     "parameters": [
+      {
+       "name": "published",
+       "value": "false"
+      },
+      {
+       "parameterType": "formBinaryData",
+       "name": "source",
+       "inputDataFieldName": "data"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 120000,
+     "batching": {
+      "batch": {
+       "batchSize": 1,
+       "batchInterval": 300
+      }
+     },
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "90f35bbb-6621-770b-a3ad-c4ba1cc9c2a7",
+   "name": "FB: gom ảnh",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    3600,
+    864
+   ],
+   "parameters": {
+    "jsCode": "// Gom id ảnh đã tải lên (ẩn) để đăng 1 bài nhiều ảnh. Có ảnh lỗi thì dừng, không đăng bài thiếu ảnh.\nconst row = $('Đăng: chọn bài').first().json;\nconst ids = [], errs = [];\nfor (const it of $input.all()) {\n  const j = it.json || {};\n  if (j.kind === 'text') continue;\n  if (j.id) ids.push(j.id); else errs.push(String(j.error && (j.error.message || j.error) || 'tải ảnh lên lỗi').slice(0, 200));\n}\nreturn [{ json: { _ok: !errs.length, _errors: errs, body: { message: row.caption, published: true, ...(ids.length ? { attached_media: ids.map(id => ({ media_fbid: id })) } : {}) } } }];\n"
+   }
+  },
+  {
+   "id": "85dae224-0560-01a2-8ba8-7b2cb6f10bc3",
+   "name": "Ảnh lên đủ?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    3840,
+    864
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "19442c97-38e8-5777-2597-e500ae60a0c6",
+       "leftValue": "={{ $json._ok }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "c46aa694-9eb2-4b60-b36c-349d9d5202f6",
+   "name": "FB: đăng bài",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    4080,
+    832
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ 'https://graph.facebook.com/' + $('Cấu hình').first().json.graphVersion + '/' + $('Cấu hình').first().json.pageId + '/feed' }}",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "access_token",
+       "value": "={{ $('Page: lấy token').first().json.access_token }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json.body) }}",
+    "options": {
+     "timeout": 60000,
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "b3afb520-e497-7fdb-6211-6a669e5a7173",
+   "name": "FB: đăng video",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3360,
+    1056
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ 'https://graph-video.facebook.com/' + $('Cấu hình').first().json.graphVersion + '/' + $('Cấu hình').first().json.pageId + '/videos' }}",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "access_token",
+       "value": "={{ $('Page: lấy token').first().json.access_token }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "contentType": "multipart-form-data",
+    "bodyParameters": {
+     "parameters": [
+      {
+       "name": "description",
+       "value": "={{ $('Đăng: chọn bài').first().json.caption }}"
+      },
+      {
+       "parameterType": "formBinaryData",
+       "name": "source",
+       "inputDataFieldName": "data"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 600000,
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "6d0170cd-4f50-4b7d-6d41-2529bb6d0f23",
+   "name": "Đăng: kết quả",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    4320,
+    960
+   ],
+   "parameters": {
+    "jsCode": "// Kết quả đăng → cập nhật content_posts, thêm vào fb_watch_posts (để luồng CSKH quét comment), báo Telegram.\nconst cfg = $('Cấu hình').first().json;\nconst row = $('Đăng: chọn bài').first().json;\nconst ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } };\nlet id = '', err = '';\nif (ran('FB: đăng video')) { const r = $('FB: đăng video').first().json || {}; id = r.id || ''; err = r.error ? (r.error.message || JSON.stringify(r.error)) : ''; }\nelse if (ran('FB: đăng bài')) { const r = $('FB: đăng bài').first().json || {}; id = r.id || r.post_id || ''; err = r.error ? (r.error.message || JSON.stringify(r.error)) : ''; }\nelse if (ran('FB: gom ảnh') && !$('FB: gom ảnh').first().json._ok) err = 'Tải ảnh lên Facebook lỗi: ' + $('FB: gom ảnh').first().json._errors.join('; ');\nelse if (cfg.dryRunPost) { id = 'DRYRUN-' + row.draft_id; }\nif (!id && !err) err = 'Facebook không trả id bài.';\nconst ok = !!id && !err;\nconst permalink = ok && !id.startsWith('DRYRUN') ? 'https://www.facebook.com/' + id : '';\nreturn [{ json: {\n  draft_id: row.draft_id, chat_id: row.chat_id, status: ok ? 'posted' : 'failed', fb_post_id: id, permalink,\n  error: String(err).slice(0, 500), attempts: Number(row.attempts || 0), updated_ms: Date.now(),\n  watch: ok && !cfg.dryRunPost, page_id: cfg.pageId, post_id: id, source: 'content', note: 'Content Studio ' + row.draft_id,\n  last_activity: new Date().toISOString(), active: true,\n  reply: ok ? '✅ Đã đăng ' + row.draft_id + (permalink ? '\\n' + permalink : ' (chạy thử, không đăng thật)') + '\\nComment dưới bài sẽ được luồng CSKH tự trả lời.'\n            : '❌ Đăng ' + row.draft_id + ' lỗi: ' + String(err).slice(0, 300) + '\\nKiểm tra Page trước khi bấm Thử lại (tránh đăng trùng).',\n} }];\n"
+   }
+  },
+  {
+   "id": "b7c99101-ef9b-ad90-b7d5-5c94b54a0f84",
+   "name": "Bài: ghi kết quả đăng",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    4560,
+    960
+   ],
+   "parameters": {
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "QM4qP8onotrKcV9j",
+     "cachedResultName": "content_posts"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "draft_id",
+       "keyValue": "={{ $json.draft_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "draft_id": "={{ $json.draft_id }}",
+      "status": "={{ $json.status }}",
+      "fb_post_id": "={{ $json.fb_post_id }}",
+      "permalink": "={{ $json.permalink }}",
+      "error": "={{ $json.error }}",
+      "updated_ms": "={{ $json.updated_ms }}"
+     },
+     "matchingColumns": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "schema": [
+      {
+       "id": "draft_id",
+       "displayName": "draft_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "chat_id",
+       "displayName": "chat_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "theme",
+       "displayName": "theme",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "image_mode",
+       "displayName": "image_mode",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "product_ids",
+       "displayName": "product_ids",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "product_json",
+       "displayName": "product_json",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "caption",
+       "displayName": "caption",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "media_json",
+       "displayName": "media_json",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "notes",
+       "displayName": "notes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "schedule_ms",
+       "displayName": "schedule_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "fb_post_id",
+       "displayName": "fb_post_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "permalink",
+       "displayName": "permalink",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "error",
+       "displayName": "error",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "attempts",
+       "displayName": "attempts",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "created_ms",
+       "displayName": "created_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "updated_ms",
+       "displayName": "updated_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "7d3dd0c4-7559-e0c2-7739-5af5f81eea55",
+   "name": "Theo dõi comment?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    4800,
+    960
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "66e257fe-0840-edfb-d9d6-c9bbf491156f",
+       "leftValue": "={{ $('Đăng: kết quả').first().json.watch }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "c6da1f32-c152-6c7a-6669-14f5baf5e033",
+   "name": "Bài theo dõi: thêm bài mới đăng",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    5040,
+    896
+   ],
+   "parameters": {
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "GQO3ZP6chLCa0tMB",
+     "cachedResultName": "fb_watch_posts"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "post_id",
+       "keyValue": "={{ $('Đăng: kết quả').first().json.post_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "post_id": "={{ $('Đăng: kết quả').first().json.post_id }}",
+      "page_id": "={{ $('Đăng: kết quả').first().json.page_id }}",
+      "source": "content",
+      "note": "={{ $('Đăng: kết quả').first().json.note }}",
+      "last_activity": "={{ $('Đăng: kết quả').first().json.last_activity }}",
+      "active": "={{ true }}"
+     },
+     "matchingColumns": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "schema": [
+      {
+       "id": "post_id",
+       "displayName": "post_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "page_id",
+       "displayName": "page_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "source",
+       "displayName": "source",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "note",
+       "displayName": "note",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "last_activity",
+       "displayName": "last_activity",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "active",
+       "displayName": "active",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "boolean",
+       "readOnly": false,
+       "removed": false
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "8cc7c67b-32ab-3ce4-6be0-be33a79bde59",
+   "name": "Đăng: tin báo",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    5280,
+    960
+   ],
+   "parameters": {
+    "jsCode": "const j = $('Đăng: kết quả').first().json;\nreturn [{ json: { chat_id: j.chat_id, reply: j.reply, failed: j.status !== 'posted', draft_id: j.draft_id } }];"
+   }
+  },
+  {
+   "id": "83819be8-5454-9540-211b-7c6d9af04064",
+   "name": "Đăng lỗi?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    5520,
+    960
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "0577ac8a-3375-5621-3e82-3130d9d10edc",
+       "leftValue": "={{ $json.failed }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "84be929a-d0e8-1baf-ec52-e6ec180675bc",
+   "name": "TG: báo đăng lỗi",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    5760,
+    896
+   ],
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.reply }}",
+    "replyMarkup": "inlineKeyboard",
+    "inlineKeyboard": {
+     "rows": [
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "🔁 Thử đăng lại",
+          "additionalFields": {
+           "callback_data": "={{ 'f|' + $json.draft_id }}"
+          }
+         },
+         {
+          "text": "❌ Hủy",
+          "additionalFields": {
+           "callback_data": "={{ 'x|' + $json.draft_id }}"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "additionalFields": {
+     "appendAttribution": false,
+     "disable_web_page_preview": true
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "bf42d9de-4c71-8c8e-244a-360c670299c2",
+   "name": "Lịch dịp: hôm nay",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    720,
+    1280
+   ],
+   "parameters": {
+    "jsCode": "// ==== build.mjs chèn: OCC (sửa data/*.json, không sửa ở đây) ====\nconst PITCH = {\"christmas\":\"Quà Giáng sinh lấp lánh cho người thương, giao kịp trước đêm Noel.\",\"double\":\"Một ngày duy nhất: giá tốt nhất cho các mẫu được chọn.\",\"newyear\":\"Đón năm mới rạng rỡ cùng trang sức Opalina.\",\"tet\":\"Trang sức may mắn đầu năm: lì xì cho mình, quà Tết cho người thương.\",\"valentine\":\"Ngọc trai và đá quý cho người thương, giao tận tay trước ngày lễ.\",\"women83\":\"Món quà lấp lánh dành tặng mẹ, vợ, người yêu và đồng nghiệp.\",\"reunify\":\"Nghỉ lễ dài ngày, săn trang sức ưu đãi ngay trên Telegram.\",\"mother\":\"Ngọc trai dịu dàng như tình mẹ: món quà thay lời cảm ơn.\",\"national\":\"Mừng ngày độc lập, Opalina ưu đãi các mẫu được yêu thích nhất.\",\"midautumn\":\"Ngọc trai sáng như trăng rằm, quà Trung thu ý nghĩa cho gia đình.\",\"women2010\":\"Quà 20/10 tinh tế: bạc S925, ngọc trai biển, đá quý thiên nhiên.\",\"teacher\":\"Món quà tri ân trang nhã dành tặng thầy cô.\",\"culture\":\"Tôn vinh nét đẹp Việt: ngọc trai biển Việt Nam, chế tác thủ công.\",\"blackfriday\":\"Giảm sâu nhất năm, số lượng có hạn: chốt đơn trước khi hết hàng.\",\"supersunday\":\"Chủ nhật của tuần Black Friday: deal vẫn nóng, mua ngay kẻo lỡ.\",\"cybermonday\":\"Ngày cuối mùa sale: đặt online, thanh toán SePay QR hoặc COD.\"};\nconst OCC = [[\"christmas-20261225\",\"christmas\",\"Giáng sinh\",\"major\",\"🎄\",\"20261225\",1796403600,1798217940,\"MERRY CHRISTMAS\"],[\"double-20270101\",\"double\",\"Siêu sale 1.1\",\"double\",\"⚡\",\"20270101\",1798736400,1798822740,\"SIÊU SALE 1.1\"],[\"newyear-20270101\",\"newyear\",\"Năm mới 2027\",\"major\",\"🎆\",\"20270101\",1798218000,1799513940,\"HAPPY NEW YEAR 2027\"],[\"double-20270202\",\"double\",\"Siêu sale 2.2\",\"double\",\"⚡\",\"20270202\",1801501200,1801587540,\"SIÊU SALE 2.2\"],[\"tet-20270206\",\"tet\",\"Tết Nguyên Đán 2027\",\"major\",\"🧧\",\"20270206\",1799514000,1802710740,\"XUÂN SANG LỘC ĐẾN · TẾT 2027\"],[\"valentine-20270214\",\"valentine\",\"Valentine 14/2\",\"major\",\"💝\",\"20270214\",1801933200,1802624340,\"VALENTINE · TRAO YÊU THƯƠNG\"],[\"double-20270303\",\"double\",\"Siêu sale 3.3\",\"double\",\"⚡\",\"20270303\",1804006800,1804093140,\"SIÊU SALE 3.3\"],[\"women83-20270308\",\"women83\",\"Quốc tế Phụ nữ 8/3\",\"major\",\"💐\",\"20270308\",1803834000,1804525140,\"8/3 · TÔN VINH PHÁI ĐẸP\"],[\"double-20270404\",\"double\",\"Siêu sale 4.4\",\"double\",\"⚡\",\"20270404\",1806771600,1806857940,\"SIÊU SALE 4.4\"],[\"reunify-20270430\",\"reunify\",\"Lễ 30/4 – 1/5\",\"major\",\"🎉\",\"20270430\",1808413200,1809190740,\"ĐẠI LỄ 30/4 – 1/5 · SĂN DEAL NGHỈ LỄ\"],[\"double-20270505\",\"double\",\"Siêu sale 5.5\",\"double\",\"⚡\",\"20270505\",1809450000,1809536340,\"SIÊU SALE 5.5\"],[\"mother-20270509\",\"mother\",\"Ngày của Mẹ\",\"major\",\"🌷\",\"20270509\",1809190800,1809881940,\"NGÀY CỦA MẸ · CẢM ƠN MẸ\"],[\"double-20270606\",\"double\",\"Siêu sale 6.6\",\"double\",\"⚡\",\"20270606\",1812214800,1812301140,\"SIÊU SALE 6.6\"],[\"double-20270707\",\"double\",\"Siêu sale 7.7\",\"double\",\"⚡\",\"20270707\",1814893200,1814979540,\"SIÊU SALE 7.7\"],[\"double-20270808\",\"double\",\"Siêu sale 8.8\",\"double\",\"⚡\",\"20270808\",1817658000,1817744340,\"SIÊU SALE 8.8\"],[\"national-20270902\",\"national\",\"Quốc khánh 2/9\",\"major\",\"🇻🇳\",\"20270902\",1819213200,1819904340,\"MỪNG QUỐC KHÁNH 2/9\"],[\"double-20270909\",\"double\",\"Siêu sale 9.9\",\"double\",\"⚡\",\"20270909\",1820422800,1820509140,\"SIÊU SALE 9.9\"],[\"midautumn-20270915\",\"midautumn\",\"Tết Trung thu\",\"major\",\"🏮\",\"20270915\",1820077200,1821027540,\"TRUNG THU · TRĂNG TRÒN SUM VẦY\"],[\"double-20271010\",\"double\",\"Siêu sale 10.10\",\"double\",\"⚡\",\"20271010\",1823101200,1823187540,\"SIÊU SALE 10.10\"],[\"women2010-20271020\",\"women2010\",\"Phụ nữ Việt Nam 20/10\",\"major\",\"🌹\",\"20271020\",1823360400,1824051540,\"20/10 · GỬI TRAO YÊU THƯƠNG\"],[\"double-20271111\",\"double\",\"Siêu sale 11.11\",\"double\",\"⚡\",\"20271111\",1825866000,1825952340,\"SIÊU SALE 11.11\"],[\"teacher-20271120\",\"teacher\",\"Nhà giáo Việt Nam 20/11\",\"major\",\"📚\",\"20271120\",1826038800,1826729940,\"TRI ÂN THẦY CÔ 20/11\"],[\"culture-20271124\",\"culture\",\"Ngày Văn hóa Việt Nam 24/11\",\"major\",\"🪷\",\"20271124\",1826384400,1827075540,\"NGÀY VĂN HÓA VIỆT NAM 24/11\"],[\"blackfriday-20271126\",\"blackfriday\",\"Black Friday\",\"major\",\"🖤\",\"20271126\",1827162000,1827507540,\"BLACK FRIDAY · GIẢM SÂU NHẤT NĂM\"],[\"supersunday-20271128\",\"supersunday\",\"Super Sunday\",\"manual\",\"🌟\",\"20271128\",1827334800,1827421140,\"SUPER SUNDAY · DEAL CUỐI TUẦN\"],[\"cybermonday-20271129\",\"cybermonday\",\"Cyber Monday\",\"manual\",\"💻\",\"20271129\",1827421200,1827507540,\"CYBER MONDAY · CHỐT DEAL ONLINE\"],[\"double-20271212\",\"double\",\"Siêu sale 12.12\",\"double\",\"⚡\",\"20271212\",1828544400,1828630740,\"SIÊU SALE 12.12\"],[\"christmas-20271225\",\"christmas\",\"Giáng sinh\",\"major\",\"🎄\",\"20271225\",1827939600,1829753940,\"MERRY CHRISTMAS\"],[\"double-20280101\",\"double\",\"Siêu sale 1.1\",\"double\",\"⚡\",\"20280101\",1830272400,1830358740,\"SIÊU SALE 1.1\"],[\"newyear-20280101\",\"newyear\",\"Năm mới 2028\",\"major\",\"🎆\",\"20280101\",1829754000,1831049940,\"HAPPY NEW YEAR 2028\"],[\"tet-20280126\",\"tet\",\"Tết Nguyên Đán 2028\",\"major\",\"🧧\",\"20280126\",1831050000,1833296340,\"XUÂN SANG LỘC ĐẾN · TẾT 2028\"],[\"double-20280202\",\"double\",\"Siêu sale 2.2\",\"double\",\"⚡\",\"20280202\",1833037200,1833123540,\"SIÊU SALE 2.2\"],[\"valentine-20280214\",\"valentine\",\"Valentine 14/2\",\"major\",\"💝\",\"20280214\",1833469200,1834160340,\"VALENTINE · TRAO YÊU THƯƠNG\"],[\"double-20280303\",\"double\",\"Siêu sale 3.3\",\"double\",\"⚡\",\"20280303\",1835629200,1835715540,\"SIÊU SALE 3.3\"],[\"women83-20280308\",\"women83\",\"Quốc tế Phụ nữ 8/3\",\"major\",\"💐\",\"20280308\",1835456400,1836147540,\"8/3 · TÔN VINH PHÁI ĐẸP\"],[\"double-20280404\",\"double\",\"Siêu sale 4.4\",\"double\",\"⚡\",\"20280404\",1838394000,1838480340,\"SIÊU SALE 4.4\"],[\"reunify-20280430\",\"reunify\",\"Lễ 30/4 – 1/5\",\"major\",\"🎉\",\"20280430\",1840035600,1840813140,\"ĐẠI LỄ 30/4 – 1/5 · SĂN DEAL NGHỈ LỄ\"],[\"double-20280505\",\"double\",\"Siêu sale 5.5\",\"double\",\"⚡\",\"20280505\",1841072400,1841158740,\"SIÊU SALE 5.5\"],[\"mother-20280514\",\"mother\",\"Ngày của Mẹ\",\"major\",\"🌷\",\"20280514\",1841245200,1841936340,\"NGÀY CỦA MẸ · CẢM ƠN MẸ\"],[\"double-20280606\",\"double\",\"Siêu sale 6.6\",\"double\",\"⚡\",\"20280606\",1843837200,1843923540,\"SIÊU SALE 6.6\"],[\"double-20280707\",\"double\",\"Siêu sale 7.7\",\"double\",\"⚡\",\"20280707\",1846515600,1846601940,\"SIÊU SALE 7.7\"],[\"double-20280808\",\"double\",\"Siêu sale 8.8\",\"double\",\"⚡\",\"20280808\",1849280400,1849366740,\"SIÊU SALE 8.8\"],[\"national-20280902\",\"national\",\"Quốc khánh 2/9\",\"major\",\"🇻🇳\",\"20280902\",1850835600,1851526740,\"MỪNG QUỐC KHÁNH 2/9\"],[\"double-20280909\",\"double\",\"Siêu sale 9.9\",\"double\",\"⚡\",\"20280909\",1852045200,1852131540,\"SIÊU SALE 9.9\"],[\"midautumn-20281003\",\"midautumn\",\"Tết Trung thu\",\"major\",\"🏮\",\"20281003\",1853254800,1854205140,\"TRUNG THU · TRĂNG TRÒN SUM VẦY\"],[\"double-20281010\",\"double\",\"Siêu sale 10.10\",\"double\",\"⚡\",\"20281010\",1854723600,1854809940,\"SIÊU SALE 10.10\"],[\"women2010-20281020\",\"women2010\",\"Phụ nữ Việt Nam 20/10\",\"major\",\"🌹\",\"20281020\",1854982800,1855673940,\"20/10 · GỬI TRAO YÊU THƯƠNG\"],[\"double-20281111\",\"double\",\"Siêu sale 11.11\",\"double\",\"⚡\",\"20281111\",1857488400,1857574740,\"SIÊU SALE 11.11\"],[\"teacher-20281120\",\"teacher\",\"Nhà giáo Việt Nam 20/11\",\"major\",\"📚\",\"20281120\",1857661200,1858352340,\"TRI ÂN THẦY CÔ 20/11\"],[\"blackfriday-20281124\",\"blackfriday\",\"Black Friday\",\"major\",\"🖤\",\"20281124\",1858611600,1858957140,\"BLACK FRIDAY · GIẢM SÂU NHẤT NĂM\"],[\"culture-20281124\",\"culture\",\"Ngày Văn hóa Việt Nam 24/11\",\"major\",\"🪷\",\"20281124\",1858006800,1858697940,\"NGÀY VĂN HÓA VIỆT NAM 24/11\"],[\"supersunday-20281126\",\"supersunday\",\"Super Sunday\",\"manual\",\"🌟\",\"20281126\",1858784400,1858870740,\"SUPER SUNDAY · DEAL CUỐI TUẦN\"],[\"cybermonday-20281127\",\"cybermonday\",\"Cyber Monday\",\"manual\",\"💻\",\"20281127\",1858870800,1858957140,\"CYBER MONDAY · CHỐT DEAL ONLINE\"],[\"double-20281212\",\"double\",\"Siêu sale 12.12\",\"double\",\"⚡\",\"20281212\",1860166800,1860253140,\"SIÊU SALE 12.12\"],[\"christmas-20281225\",\"christmas\",\"Giáng sinh\",\"major\",\"🎄\",\"20281225\",1859562000,1861376340,\"MERRY CHRISTMAS\"]].map(([key, theme, label, kind, icon, date, s, e, title]) => ({ key, theme, label, kind, icon, date, starts_ms: s * 1000, ends_ms: e * 1000, title, pitch: PITCH[theme] || '' }));\n// ==== hết phần chèn ====\n// Mỗi sáng: nhắc dịp lễ sắp tới (lịch từ telebot-shop, build.mjs chèn OCC). Mỗi dịp nhắc 1 lần lúc còn ≤ 3 ngày tới ngày bắt đầu.\nconst cfg = $('Cấu hình').first().json;\nif (!cfg.notifyChatIds.length) return [];\nconst sd = $getWorkflowStaticData('global'); sd.occ = sd.occ || {};\nconst now = Date.now();\nconst soon = OCC.filter(o => o.kind !== 'manual' && !sd.occ[o.key] && o.ends_ms > now && o.starts_ms <= now + 3 * 86400e3);\nif (!soon.length) return [];\nconst dd = ms => { const d = new Date(ms + 7 * 3600e3); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); };\nconst lines = soon.slice(0, 5).map(o => o.icon + ' ' + o.label + ' (ngày ' + o.date.slice(6, 8) + '/' + o.date.slice(4, 6) + ', chạy ' + dd(o.starts_ms) + '–' + dd(o.ends_ms) + ')\\n   ' + o.title + '\\n   Soạn theo dịp: gửi /dip ' + o.theme + ' rồi gửi ảnh sản phẩm.');\nfor (const o of soon) sd.occ[o.key] = now;\nfor (const k of Object.keys(sd.occ)) if (now - sd.occ[k] > 400 * 86400e3) delete sd.occ[k];\nconst text = '📅 Dịp bán hàng sắp tới (lịch Đẩy sales của telebot):\\n' + lines.join('\\n') + '\\nTrong 7 ngày trước dịp, bản nháp có nút 🎨 Ảnh dịp để trang trí ảnh bìa đúng dịp.';\nreturn cfg.notifyChatIds.map(c => ({ json: { chat_id: String(c), reply: text } }));\n"
+   }
+  },
+  {
+   "id": "ac06a7f4-fac2-988e-9567-37dc81309920",
+   "name": "Ghi chú: Content Studio",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -720,
+    -1120
+   ],
+   "parameters": {
+    "content": "## Content Studio · Opalina PEARL\nGửi ảnh/video + mô tả cho bot Telegram → ✍️ Soạn bài → Hermes viết bài (skill opalina-fb-content), model ảnh 9router sửa nhẹ ảnh bìa (cx/gpt-image-2.6-flare) → bản nháp có nút → ✅ Đăng ngay / 🕚🕗 Lên lịch / 🖼✨🎨 đổi ảnh / ♻️ viết lại / ❌ hủy.\n\n- Tư liệu: R2 bucket **opalina-media** (credential R2 sp.opalina@gmail.com): `inbox/…` ảnh gốc, `edited/…` ảnh đã sửa.\n- Bảng: **content_inbox** (tư liệu), **content_posts** (bản nháp và bài), **fb_pages** (token Page), **fb_watch_posts** (bài mới đăng → luồng CSKH quét comment).\n- Dịp lễ: lịch Đẩy sales của telebot-shop (chèn sẵn vào code node, cập nhật bằng scripts/gen-occasions.mjs).\n- Nguồn sự thật: repo **opalina-n8n-hermes-fb** (code/*.js + build.mjs). Sửa ở repo rồi build, không sửa tay trong n8n.\n- Chạy thử: nút **Chạy thử bằng tay** = giả lập 1 tin có ảnh opalina.vn, chạy tới bản nháp (không đăng).\n- Cần anh làm 1 lần: bot Telegram riêng + credential, credential 9router, allowedUserIds/notifyChatIds trong Cấu hình. Xem docs/RUNBOOK.md.\n",
+    "width": 620,
+    "height": 900
+   }
+  }
+ ],
+ "connections": {
+  "TG: nhận tin (bot Content)": {
+   "main": [
+    [
+     {
+      "node": "Cấu hình",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lịch: đăng bài đến giờ (5 phút)": {
+   "main": [
+    [
+     {
+      "node": "Cấu hình",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lịch: nhắc dịp lễ (8h05)": {
+   "main": [
+    [
+     {
+      "node": "Cấu hình",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Chạy thử bằng tay": {
+   "main": [
+    [
+     {
+      "node": "Cấu hình",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cấu hình": {
+   "main": [
+    [
+     {
+      "node": "Việc gì?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Việc gì?": {
+   "main": [
+    [
+     {
+      "node": "TG: đọc tin",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "TG: đọc nút",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Đăng: bài đã lên lịch",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Lịch dịp: hôm nay",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Thử: giả lập tư liệu",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "TG: đọc tin": {
+   "main": [
+    [
+     {
+      "node": "Tin loại gì?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Tin loại gì?": {
+   "main": [
+    [
+     {
+      "node": "TG: tải file",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Tư liệu: ghi ghi chú",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "TG: trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Bỏ tư liệu: lấy tư liệu",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "TG: tải file": {
+   "main": [
+    [
+     {
+      "node": "Tư liệu: gắn thông tin",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Tư liệu: gắn thông tin": {
+   "main": [
+    [
+     {
+      "node": "Tải được file?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Tải được file?": {
+   "main": [
+    [
+     {
+      "node": "Tư liệu: lưu R2",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Tải lỗi: trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Tư liệu: lưu R2": {
+   "main": [
+    [
+     {
+      "node": "Tư liệu: ghi inbox",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Tư liệu: ghi inbox": {
+   "main": [
+    [
+     {
+      "node": "Tư liệu: báo đã nhận?",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Thử: sang soạn bài",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Tư liệu: ghi ghi chú": {
+   "main": [
+    [
+     {
+      "node": "Ghi chú: trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Tư liệu: báo đã nhận?": {
+   "main": [
+    [
+     {
+      "node": "TG: trả lời + nút Soạn bài",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ghi chú: trả lời": {
+   "main": [
+    [
+     {
+      "node": "TG: trả lời + nút Soạn bài",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Tải lỗi: trả lời": {
+   "main": [
+    [
+     {
+      "node": "TG: trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bỏ tư liệu: lấy tư liệu": {
+   "main": [
+    [
+     {
+      "node": "Bỏ tư liệu: đánh dấu",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Bỏ tư liệu: trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bỏ tư liệu: đánh dấu": {
+   "main": [
+    [
+     {
+      "node": "Tư liệu: đánh dấu đã dùng",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bỏ tư liệu: trả lời": {
+   "main": [
+    [
+     {
+      "node": "TG: trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Thử: giả lập tư liệu": {
+   "main": [
+    [
+     {
+      "node": "Thử: tải ảnh mẫu",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Thử: tải ảnh mẫu": {
+   "main": [
+    [
+     {
+      "node": "Tư liệu: gắn thông tin",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "TG: đọc nút": {
+   "main": [
+    [
+     {
+      "node": "TG: đáp nút",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "TG: đáp nút": {
+   "main": [
+    [
+     {
+      "node": "Nút gì?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Nút gì?": {
+   "main": [
+    [
+     {
+      "node": "Soạn: tư liệu của chat",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Bài: đọc (viết lại)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Bài: đọc (đổi ảnh)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Bài: đọc (đăng)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Bài: đọc (lịch/hủy)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Bỏ tư liệu: lấy tư liệu",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Thử: sang soạn bài": {
+   "main": [
+    [
+     {
+      "node": "Soạn: tư liệu của chat",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Soạn: tư liệu của chat": {
+   "main": [
+    [
+     {
+      "node": "Catalog: sản phẩm opalina.vn",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài: đọc (viết lại)": {
+   "main": [
+    [
+     {
+      "node": "Catalog: sản phẩm opalina.vn",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Catalog: sản phẩm opalina.vn": {
+   "main": [
+    [
+     {
+      "node": "Soạn: chuẩn bị",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Soạn: chuẩn bị": {
+   "main": [
+    [
+     {
+      "node": "Có tư liệu?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Có tư liệu?": {
+   "main": [
+    [
+     {
+      "node": "Cần đọc ảnh?",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "TG: trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cần đọc ảnh?": {
+   "main": [
+    [
+     {
+      "node": "R2: tải ảnh bìa (nhận mẫu)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Hermes: viết bài",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "R2: tải ảnh bìa (nhận mẫu)": {
+   "main": [
+    [
+     {
+      "node": "Soạn: gắn ảnh",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Soạn: gắn ảnh": {
+   "main": [
+    [
+     {
+      "node": "Hermes: viết bài",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Hermes: viết bài": {
+   "main": [
+    [
+     {
+      "node": "Kiểm bài",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Kiểm bài": {
+   "main": [
+    [
+     {
+      "node": "Soạn: tư liệu đã dùng",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Ảnh: chuẩn bị",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Soạn: tư liệu đã dùng": {
+   "main": [
+    [
+     {
+      "node": "Tư liệu: đánh dấu đã dùng",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài: đọc (đổi ảnh)": {
+   "main": [
+    [
+     {
+      "node": "Ảnh: đổi chế độ",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ảnh: đổi chế độ": {
+   "main": [
+    [
+     {
+      "node": "Ảnh: chuẩn bị",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ảnh: chuẩn bị": {
+   "main": [
+    [
+     {
+      "node": "Sửa ảnh?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Sửa ảnh?": {
+   "main": [
+    [
+     {
+      "node": "R2: tải ảnh bìa",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ảnh: ghi vào bài",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "R2: tải ảnh bìa": {
+   "main": [
+    [
+     {
+      "node": "Ảnh: data URL",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ảnh: data URL": {
+   "main": [
+    [
+     {
+      "node": "Ảnh: gọi model (9router)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ảnh: gọi model (9router)": {
+   "main": [
+    [
+     {
+      "node": "Model trả ảnh?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Model trả ảnh?": {
+   "main": [
+    [
+     {
+      "node": "Ảnh: lấy kết quả",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ảnh: gọi model dự phòng",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ảnh: gọi model dự phòng": {
+   "main": [
+    [
+     {
+      "node": "Ảnh: lấy kết quả",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ảnh: lấy kết quả": {
+   "main": [
+    [
+     {
+      "node": "Có ảnh mới?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Có ảnh mới?": {
+   "main": [
+    [
+     {
+      "node": "R2: lưu ảnh đã sửa",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ảnh: ghi vào bài",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "R2: lưu ảnh đã sửa": {
+   "main": [
+    [
+     {
+      "node": "Ảnh: ghi vào bài",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ảnh: ghi vào bài": {
+   "main": [
+    [
+     {
+      "node": "Bài: lưu bản xem trước",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài: lưu bản xem trước": {
+   "main": [
+    [
+     {
+      "node": "Xem trước: chuẩn bị",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Xem trước: chuẩn bị": {
+   "main": [
+    [
+     {
+      "node": "Có ảnh xem trước?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Có ảnh xem trước?": {
+   "main": [
+    [
+     {
+      "node": "R2: tải ảnh xem trước",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "TG: gửi bài + nút duyệt",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "R2: tải ảnh xem trước": {
+   "main": [
+    [
+     {
+      "node": "TG: gửi ảnh xem trước",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "TG: gửi ảnh xem trước": {
+   "main": [
+    [
+     {
+      "node": "TG: gửi bài + nút duyệt",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài: đọc (lịch/hủy)": {
+   "main": [
+    [
+     {
+      "node": "Bài: đặt lịch / hủy",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài: đặt lịch / hủy": {
+   "main": [
+    [
+     {
+      "node": "Đổi được?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đổi được?": {
+   "main": [
+    [
+     {
+      "node": "Bài: ghi lịch / hủy",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Lịch/hủy: trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài: ghi lịch / hủy": {
+   "main": [
+    [
+     {
+      "node": "Lịch/hủy: trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lịch/hủy: trả lời": {
+   "main": [
+    [
+     {
+      "node": "TG: trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đăng: bài đã lên lịch": {
+   "main": [
+    [
+     {
+      "node": "Đăng: chọn bài",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài: đọc (đăng)": {
+   "main": [
+    [
+     {
+      "node": "Đăng: chọn bài",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đăng: chọn bài": {
+   "main": [
+    [
+     {
+      "node": "Đăng được?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đăng được?": {
+   "main": [
+    [
+     {
+      "node": "Đăng: khóa bài",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Đăng: trả lời không đăng",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đăng: trả lời không đăng": {
+   "main": [
+    [
+     {
+      "node": "TG: trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đăng: khóa bài": {
+   "main": [
+    [
+     {
+      "node": "Page: lấy token",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Page: lấy token": {
+   "main": [
+    [
+     {
+      "node": "Đăng: danh sách media",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đăng: danh sách media": {
+   "main": [
+    [
+     {
+      "node": "Đăng loại gì?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đăng loại gì?": {
+   "main": [
+    [
+     {
+      "node": "R2: tải ảnh đăng",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "R2: tải video đăng",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "FB: gom ảnh",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Đăng: kết quả",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "R2: tải ảnh đăng": {
+   "main": [
+    [
+     {
+      "node": "FB: tải ảnh lên (ẩn)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FB: tải ảnh lên (ẩn)": {
+   "main": [
+    [
+     {
+      "node": "FB: gom ảnh",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FB: gom ảnh": {
+   "main": [
+    [
+     {
+      "node": "Ảnh lên đủ?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ảnh lên đủ?": {
+   "main": [
+    [
+     {
+      "node": "FB: đăng bài",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Đăng: kết quả",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "R2: tải video đăng": {
+   "main": [
+    [
+     {
+      "node": "FB: đăng video",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FB: đăng bài": {
+   "main": [
+    [
+     {
+      "node": "Đăng: kết quả",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FB: đăng video": {
+   "main": [
+    [
+     {
+      "node": "Đăng: kết quả",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đăng: kết quả": {
+   "main": [
+    [
+     {
+      "node": "Bài: ghi kết quả đăng",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài: ghi kết quả đăng": {
+   "main": [
+    [
+     {
+      "node": "Theo dõi comment?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Theo dõi comment?": {
+   "main": [
+    [
+     {
+      "node": "Bài theo dõi: thêm bài mới đăng",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Đăng: tin báo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài theo dõi: thêm bài mới đăng": {
+   "main": [
+    [
+     {
+      "node": "Đăng: tin báo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đăng: tin báo": {
+   "main": [
+    [
+     {
+      "node": "Đăng lỗi?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đăng lỗi?": {
+   "main": [
+    [
+     {
+      "node": "TG: báo đăng lỗi",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "TG: trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lịch dịp: hôm nay": {
+   "main": [
+    [
+     {
+      "node": "TG: trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "binaryMode": "separate",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "saveManualExecutions": true,
+  "callerPolicy": "workflowsFromSameOwner"
+ },
+ "pinData": {}
+}

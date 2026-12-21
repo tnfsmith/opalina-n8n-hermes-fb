@@ -1,0 +1,23 @@
+{
+  "_doc": "Bộ trang trí ảnh theo dịp. Khóa = theme của telebot-shop (src/campaigns.js THEMES). scene: chỉ mô tả bối cảnh quanh sản phẩm (tiếng Anh cho model ảnh). mood: giọng bài viết (tiếng Việt). Sửa file này rồi chạy `node n8n/content-studio/build.mjs` để cập nhật workflow.",
+  "light": {"name": "Ảnh nhẹ (mặc định)", "scene": "a clean warm ivory/cream surface with a subtle soft gradient and a gentle natural shadow; minimal, premium boutique product photo", "mood": "tinh tế, sang trọng, gần gũi"},
+  "tet": {"name": "Tết Nguyên Đán", "scene": "Vietnamese Lunar New Year styling at the edges only: a few soft peach/apricot blossom petals (hoa mai vàng hoặc hoa đào), a small red lucky envelope corner, warm red-and-gold bokeh; elegant, not crowded", "mood": "may mắn, sum vầy, lì xì đầu năm"},
+  "valentine": {"name": "Valentine 14/2", "scene": "romantic Valentine styling at the edges only: a few soft red rose petals, a tiny satin ribbon, warm pink-gold bokeh; elegant and minimal", "mood": "lãng mạn, trao yêu thương"},
+  "women83": {"name": "Quốc tế Phụ nữ 8/3", "scene": "soft spring styling at the edges only: a few pastel tulips or small flowers, light pink bokeh, delicate and feminine", "mood": "tôn vinh phái đẹp, dịu dàng"},
+  "reunify": {"name": "Lễ 30/4 – 1/5", "scene": "festive holiday styling at the edges only: subtle red-and-gold confetti bokeh, a hint of summer sunlight; joyful but refined", "mood": "nghỉ lễ vui tươi, săn deal"},
+  "mother": {"name": "Ngày của Mẹ", "scene": "gentle Mother's Day styling at the edges only: a few soft pink carnations, a small handwritten-card shape without any letters, warm soft light", "mood": "biết ơn mẹ, ấm áp"},
+  "national": {"name": "Quốc khánh 2/9", "scene": "subtle national-day styling at the edges only: soft red-and-gold bokeh with a few tiny golden star sparkles; dignified and elegant (no flags, no text)", "mood": "tự hào, rộn ràng"},
+  "midautumn": {"name": "Tết Trung thu", "scene": "Mid-Autumn styling at the edges only: a soft glowing paper lantern out of focus, a hint of a full moon glow, a small mooncake piece; warm golden night light", "mood": "trăng rằm sum vầy, quà ý nghĩa"},
+  "women2010": {"name": "Phụ nữ Việt Nam 20/10", "scene": "elegant styling at the edges only: a few red rose petals and soft champagne bokeh, refined and feminine", "mood": "gửi trao yêu thương, tinh tế"},
+  "teacher": {"name": "Nhà giáo Việt Nam 20/11", "scene": "graceful styling at the edges only: a small bouquet of white and yellow flowers, an out-of-focus closed book, soft daylight", "mood": "tri ân thầy cô, trang nhã"},
+  "culture": {"name": "Ngày Văn hóa Việt Nam 24/11", "scene": "Vietnamese cultural styling at the edges only: a pink lotus flower out of focus, soft silk texture, warm natural light", "mood": "nét đẹp Việt, thủ công tinh xảo"},
+  "double": {"name": "Siêu sale ngày đôi", "scene": "energetic sale styling at the edges only: warm golden sparkle bokeh and a few tiny shopping-ribbon accents; product stays calm and premium", "mood": "deal ngày đôi, nhanh tay"},
+  "blackfriday": {"name": "Black Friday", "scene": "luxurious dark styling: deep black velvet surface with a few soft gold light sparkles; high-contrast premium look", "mood": "giảm sâu nhất năm, số lượng có hạn"},
+  "supersunday": {"name": "Super Sunday", "scene": "bright weekend styling at the edges only: soft golden sparkles, warm sunlight; premium", "mood": "deal cuối tuần"},
+  "cybermonday": {"name": "Cyber Monday", "scene": "modern cool styling at the edges only: soft blue-silver bokeh, clean reflective surface; premium", "mood": "chốt deal online"},
+  "christmas": {"name": "Giáng sinh", "scene": "Christmas styling at the edges only: a few blurred warm fairy-light bokeh dots, a small sprig of pine with 2-3 tiny red berries, a hint of a gold ribbon; elegant, minimal, premium", "mood": "quà Giáng sinh lấp lánh, ấm áp"},
+  "newyear": {"name": "Năm mới", "scene": "New Year styling at the edges only: soft golden firework bokeh, a hint of champagne sparkle; elegant celebration", "mood": "đón năm mới rạng rỡ"},
+  "flash": {"name": "Flash sale", "scene": "dynamic styling at the edges only: warm gold sparkle streaks, premium and clean", "mood": "giờ vàng, giá sốc"},
+  "weekly": {"name": "Deal hot trong tuần", "scene": "clean premium styling with a few warm gold sparkle accents at the edges", "mood": "mẫu được săn nhiều trong tuần"},
+  "custom": {"name": "Tùy chỉnh", "scene": "a clean warm ivory/cream surface with a few soft gold sparkle accents at the edges", "mood": "ưu đãi đặc biệt"}
+}

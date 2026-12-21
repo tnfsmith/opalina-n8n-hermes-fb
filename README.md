@@ -1,0 +1,50 @@
+# opalina-n8n-hermes-fb · Content Studio cho Page Opalina PEARL
+
+Đăng bài Facebook hằng ngày cho Page **Opalina PEARL** (id `585501644649938`) bằng **n8n + Hermes Agent + model ảnh Codex (9router) + R2**. Chủ shop chỉ gửi ảnh/video và vài dòng mô tả qua bot Telegram; hệ thống nhận ra mẫu trên opalina.vn, viết bài, sửa nhẹ ảnh bìa (hoặc trang trí theo dịp lễ), gửi bản nháp có nút để duyệt, rồi đăng ngay hoặc theo lịch.
+
+Repo này là **nguồn sự thật** cho Content Studio. Workflow trong n8n được dựng từ code ở đây (`n8n/content-studio/build.mjs`). Luồng **trả lời comment** (CSKH) vẫn ở repo `tnfsmith/opalina-fb-cskh` (workflow `AdVljr01b4n7vC8U`); hai luồng nối với nhau qua Data Table `fb_watch_posts`: bài Content Studio vừa đăng được thêm vào đó để CSKH quét comment.
+
+```
+Telegram (bot Content riêng)          n8n "Opalina: Content Studio Page" (DCM19IahKqTTl0sT)
+ ảnh/video/link/mô tả ──────────────▶ lưu R2 opalina-media/inbox/… + Data Table content_inbox
+ ✍️ Soạn bài ───────────────────────▶ Woo Store API opalina.vn (danh mục, giá, link)
+                                      ├─ Hermes opalina_cskh + skill opalina-fb-content → caption JSON
+                                      ├─ guardrails: giá thật, chỉ link opalina.vn, bỏ câu cấm, thêm hotline/Zalo/hashtag
+                                      └─ 9router cx/gpt-image-2.6-flare (dự phòng cx/gpt-image-2.5) → ảnh bìa sửa nhẹ / theo dịp → R2 edited/…
+ bản nháp + nút ◀──────────────────── Data Table content_posts (status review)
+ ✅ Đăng ngay / 🕚 11:30 / 🕗 20:00 ─▶ Graph API v27.0: ảnh ẩn → /feed attached_media, hoặc /videos
+                                      → fb_watch_posts (CSKH trả lời comment) → báo Telegram
+ lịch dịp lễ (telebot-shop, Đẩy sales) → nhắc mỗi sáng 8:05, nút 🎨 Ảnh dịp lễ trong 7 ngày trước dịp
+```
+
+## Đọc theo thứ tự
+1. [`docs/PLAN.md`](docs/PLAN.md) – kiến trúc, quyết định, các giai đoạn, tiêu chí nghiệm thu.
+2. [`AGENTS.md`](AGENTS.md) – luật cho agent khác: sửa ở đâu, build/đẩy thế nào, điều cấm.
+3. [`STATUS.md`](STATUS.md) – đang ở đâu, việc còn lại, việc chỉ anh Thái làm.
+4. [`docs/RUNBOOK.md`](docs/RUNBOOK.md) – vận hành hằng ngày, cài đặt lần đầu, xử lý sự cố.
+5. [`docs/DATA.md`](docs/DATA.md) – bảng dữ liệu, R2, credential, ID.
+6. [`docs/IMAGE-MODEL.md`](docs/IMAGE-MODEL.md) – vì sao chọn `cx/gpt-image-2.6-flare`, kết quả thử.
+7. [`docs/WORKFLOW-NODES.md`](docs/WORKFLOW-NODES.md) – danh sách node (sinh tự động).
+
+## Cấu trúc
+| Đường dẫn | Nội dung |
+|---|---|
+| `n8n/content-studio/code/*.js` | Code của từng Code node (sửa ở đây) |
+| `n8n/content-studio/build.mjs` | Dựng `workflow.json`: node, dây nối, credential, chèn lịch dịp + bộ trang trí |
+| `n8n/content-studio/workflow.json` | Workflow đã dựng, **không chứa khóa** (khóa 9router là chỗ giữ `__COPY_9ROUTER_AUTH__`) |
+| `n8n/content-studio/STICKY.md` | Ghi chú hiện trên canvas n8n |
+| `hermes/skills/opalina-fb-content/` | Skill Hermes viết bài (giọng thương hiệu, luật, ví dụ) |
+| `hermes/skills/opalina-event-visual/` | Skill Hermes làm ảnh theo dịp (prompt, bộ trang trí, lịch dịp) |
+| `hermes/install.sh` | Cài 2 skill vào Hermes |
+| `data/theme-kit.json` | Bộ trang trí ảnh theo dịp (khóa = theme của telebot-shop) |
+| `data/occasions.json` | Lịch dịp sinh từ telebot-shop |
+| `scripts/gen-occasions.mjs` | Sinh lại lịch dịp từ repo telebot-shop |
+| `scripts/gen-node-doc.mjs` | Sinh `docs/WORKFLOW-NODES.md` |
+| `scripts/n8n-push.js` | Dán vào Console tab n8n để tạo/cập nhật workflow từ `workflow.json` |
+
+## Lệnh hay dùng
+```bash
+node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs   # sau mỗi lần sửa code/data
+node scripts/gen-occasions.mjs ../telebot-shop > data/occasions.json   # khi telebot đổi lịch, hoặc đầu mỗi năm
+grep -rnE 'EAA[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9._-]{20,}|sk-[A-Za-z0-9]{20,}' . --exclude-dir=.git   # phải rỗng trước khi commit
+```
