@@ -3,6 +3,7 @@
 Cập nhật: 21/12/2026 ~18:30 (giờ VN), Claude (claude.ai, phiên Content Studio).
 
 ## Đang giữ việc
+Hermes | album Telegram, tách bài, caption và ảnh | 21/12/2026 23:38 VN
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
 
 ## Từng phần
