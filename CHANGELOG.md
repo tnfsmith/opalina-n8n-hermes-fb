@@ -24,3 +24,4 @@
 - Exec 931920: bật tạm `dryRunPost: true`, đặt bản nháp thử thành `scheduled` quá giờ → khóa `posting` (attempts 1) → `posted` với id `DRYRUN-…`, các cột khác giữ nguyên (upsert từng phần không xóa cột). Đã trả `dryRunPost: false`. versionId cuối: `727b7f50-69ea-445b-b141-482b1601a25c`.
 - Dọn: xóa workflow tạm `nPUVxG2ciHpyi17L`, xóa Data Table `content_occasions`.
 - Repo `tnfsmith/opalina-n8n-hermes-fb` chưa có và phiên này không tạo được repo (GitHub 403) → đẩy tạm nhánh `content-studio` của `tnfsmith/opalina-fb-cskh`, thư mục `content-studio/`.
+- 18:30: anh tạo repo `opalina-n8n-hermes-fb`, bot + credential "Telegram Opalina Content Bot" (8 node), Publish (versionId `dd178260-1687-4a50-bf90-238f56f495cc`). Mã chuyển từ nhánh tạm sang repo này. `hermes/install.sh` chỉ cài vào thư mục skills của đúng profile.
