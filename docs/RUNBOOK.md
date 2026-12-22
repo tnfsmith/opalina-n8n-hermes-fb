@@ -83,6 +83,7 @@ Thử đăng không lên Facebook: đặt `dryRunPost: true` trong Cấu hình.
 |---|---|---|
 | Bot im lặng | Executions có lượt mới không? Workflow đã Publish? Credential Telegram đúng bot? | Nếu không có lượt: `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` (anh tự gõ, không dán token vào chat); Publish lại |
 | "Bot này chỉ dành cho quản trị" | ID chưa có trong `allowedUserIds` | Thêm ID |
+| "Tải tư liệu chưa đủ" | Một file trong album rớt mạng khi tải từ Telegram hoặc khi lưu R2. Bot đã tự thử 3 lần | `/bo`, gửi lại cả bộ. File đã lưu rồi thì bot dùng lại, không lưu thêm |
 | "Không tải được file" | File > 20MB (giới hạn Bot API) | Nén video hoặc gửi ảnh |
 | Bài không có giá/link, cảnh báo "Chưa nhận ra mẫu" | Mẫu chưa có trên opalina.vn, hoặc mô tả quá chung | Trả lời tin nháp bằng mô tả kèm đúng link sản phẩm opalina.vn |
 | "Đang dùng bài dự phòng" | Cả `9router: viết bài` và `Hermes: viết bài` đều lỗi? Xem execution | Bài mẫu vẫn đăng được; sửa Hermes rồi ♻️ |

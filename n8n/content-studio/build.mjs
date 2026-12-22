@@ -72,7 +72,9 @@ const KB = rows => ({ replyMarkup: 'inlineKeyboard', inlineKeyboard: { rows: row
 // Node Telegram của n8n mặc định gửi kiểu Markdown: một dấu _ hoặc * lẻ (như @opalinasell_bot) là mất chữ hoặc mất cả tin. Gửi kiểu HTML và đổi & < > thành ký tự an toàn.
 const thoat = t => t.replace(/^=\{\{([\s\S]*)\}\}$/, (_, e) => `={{ String(${e.trim()}).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}`);
 const tgSend = (name, pos, chat, text, keyboard) => N(name, 'n8n-nodes-base.telegram', 1.2, pos, { chatId: chat, text: thoat(text), ...(keyboard ? KB(keyboard) : {}), additionalFields: { appendAttribution: false, disable_web_page_preview: true, parse_mode: 'HTML' } }, { onError: 'continueRegularOutput', ...tgCred() });
-const s3Up = (name, pos, key) => N(name, 'n8n-nodes-base.s3', 1, pos, { operation: 'upload', bucketName: BUCKET, fileName: key, binaryData: true, binaryPropertyName: 'data', additionalFields: {} }, { credentials: CRED.r2, onError: 'continueRegularOutput' });
+// Rớt mạng thoáng qua (20:37 22/12: một ảnh trong album đứt kết nối, cả bộ bị báo thiếu): tự thử lại, hết lượt mới báo lỗi.
+const THU_LAI = { retryOnFail: true, maxTries: 3, waitBetweenTries: 1500 };
+const s3Up = (name, pos, key) => N(name, 'n8n-nodes-base.s3', 1, pos, { operation: 'upload', bucketName: BUCKET, fileName: key, binaryData: true, binaryPropertyName: 'data', additionalFields: {} }, { credentials: CRED.r2, onError: 'continueRegularOutput', ...THU_LAI });
 const s3Down = (name, pos, key, extra = {}) => N(name, 'n8n-nodes-base.s3', 1, pos, { operation: 'download', bucketName: BUCKET, fileKey: key, binaryPropertyName: 'data' }, { credentials: CRED.r2, onError: 'continueRegularOutput', ...extra });
 const IF = (name, pos, leftExpr) => N(name, 'n8n-nodes-base.if', 2.2, pos, { conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: uid(name + 'c'), leftValue: leftExpr, rightValue: true, operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, options: {} });
 const SW = (name, pos, expr, keys) => N(name, 'n8n-nodes-base.switch', 3.2, pos, { rules: { values: keys.map(k => ({ conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'strict', version: 2 }, conditions: [{ id: uid(name + k), leftValue: expr, rightValue: k, operator: { type: 'string', operation: 'equals' } }], combinator: 'and' }, renameOutput: true, outputKey: k })) }, options: {} });
@@ -99,7 +101,7 @@ unseen('Tư liệu: tin mới?', [X(4),Y(-8)]); C('Tin loại gì?', 'Tư liệu
 dtWrite('Tư liệu: giữ chỗ', [X(5), Y(-8)], 'inbox', 'msg_id', {chat_id:CHAT,msg_id:'={{ $json.msg_id }}',kind:'={{ $json.kind }}',r2_key:'={{ $json.r2_key }}',mime:'={{ $json.mime }}',bytes:'={{ $json.bytes }}',text:'={{ $json.text }}',media_group:'={{ $json.media_group }}',used_by:'uploading',created_ms:'={{ Date.now() }}'});
 C('Tư liệu: tin mới?', 'Tư liệu: giữ chỗ');
 IF('Đúng dung lượng?', [X(6),Y(-8)], "={{ !$('TG: đọc tin').first().json.tooBig }}"); C('Tư liệu: giữ chỗ','Đúng dung lượng?');
-N('TG: tải file', 'n8n-nodes-base.telegram', 1.2, [X(5), Y(-5)], { resource: 'file', fileId: "={{ $('TG: đọc tin').first().json.file_id }}", download: true, additionalFields: {} }, { onError: 'continueRegularOutput', ...tgCred() });
+N('TG: tải file', 'n8n-nodes-base.telegram', 1.2, [X(5), Y(-5)], { resource: 'file', fileId: "={{ $('TG: đọc tin').first().json.file_id }}", download: true, additionalFields: {} }, { onError: 'continueRegularOutput', ...THU_LAI, ...tgCred() });
 C('Đúng dung lượng?', 'TG: tải file', 0);
 jsNode('Tư liệu: gắn thông tin', [X(6), Y(-5)], '11-tu-lieu-gan.js'); C('TG: tải file', 'Tư liệu: gắn thông tin');
 IF('Tải được file?', [X(7), Y(-5)], '={{ $json.ok }}'); C('Tư liệu: gắn thông tin', 'Tải được file?');

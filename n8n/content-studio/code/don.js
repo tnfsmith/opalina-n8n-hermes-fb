@@ -31,7 +31,7 @@ function raKho({ posts, inbox, files, now, giu }) {
   for (const r of inbox) {
     if (r.kind === 'focus') continue;
     const thu = r.chat_id === 'test', u = String(r.used_by || ''), t = Number(r.created_ms) || now, file = ['photo', 'video'].includes(r.kind);
-    const nhom = thu ? 'test' : ['upload_error', 'error_menu', 'uploading'].includes(u) ? 'loi' : u === 'dropped' ? 'bo' : /^D/.test(u) ? 'khongchon' : 'chuasoan';
+    const nhom = thu ? 'test' : ['upload_error', 'uploading'].includes(u) ? 'loi' : u === 'dropped' ? 'bo' : /^D/.test(u) ? 'khongchon' : 'chuasoan';
     if (file) them(r.r2_key, nhom, t, /^D/.test(u) ? u : '');
     else if (now - t > (thu ? giu.rac : giu.chu) * NGAY) tinHet++;
   }

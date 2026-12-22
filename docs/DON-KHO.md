@@ -25,7 +25,7 @@ Anh Thái duyệt cách làm ngày 22/12/2026 lúc 20:31 (giờ VN). **Bản hi�
 |---|---|---|
 | Bìa đã thử, không chọn | 30 ngày từ lần sửa bài cuối | `bo` |
 | Bài đã hủy; bài bỏ khỏi kho | 30 ngày từ lúc hủy/bỏ | `bo` |
-| Ảnh, clip chưa soạn, đã `/bo`, hoặc không chọn vào bài | 30 ngày từ lúc gửi | `bo` |
+| Ảnh, clip chưa soạn (kể cả bộ bị báo thiếu), đã `/bo`, hoặc không chọn vào bài | 30 ngày từ lúc gửi | `bo` |
 | Đồ chạy thử, file tải lỗi, file không bài nào nhắc tới | 7 ngày | `rac` |
 | Dòng chữ đã dùng xong trong `content_inbox` | 60 ngày | `chu` |
 | Bản nháp bỏ quên | sau 60 ngày bot **chỉ nhắc**, không tính là rác | `nhap` |
