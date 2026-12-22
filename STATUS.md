@@ -4,6 +4,7 @@ Cập nhật: 22/12/2026 09:03 (giờ VN), Hermes.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
+- Claude (claude.ai/code) | bìa ghép + logo, đăng sản phẩm lên website, skill; nhánh `claude/project-thread-jg6gip` | 22/12 10:41
 
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
