@@ -49,7 +49,7 @@ Thay hẳn luật cũ (cộng thêm 30%, in 23%). Áp dụng cho mọi bài, k�
 - Chỉ gõ `3tr6` là đổi giá, giữ phần trăm; chỉ gõ `40%` là đổi phần trăm, giữ giá.
 - Giá gốc nên là giá Opalina đã bán thật. Mức giảm trên 50% phải nhắc chủ shop kiểm lại.
 - Trong `caption` không viết giá, phần trăm, số tiền giảm, link, số điện thoại, hashtag. n8n tự in dòng ưu đãi ở đầu bài và kênh mua hàng ở cuối bài.
-- `uu_dai`: một câu dưới 20 từ nói vì sao nên lấy ngay dịp này, không số. Không có ưu đãi thì để rỗng và cả bài không nhắc giảm giá.
+- `uu_dai`: một câu dưới 20 từ nói vì sao nên lấy ngay dịp này, không số, không nhắc lại tên nhãn vì dòng đầu bài đã in. Không có ưu đãi thì để rỗng và cả bài không nhắc giảm giá.
 - `km`: chép lại nhãn, phần trăm, giá khách trả đọc được trong ghi chú để n8n đối chiếu. Không có thì rỗng và 0, không đoán.
 - Nhãn tri ân, tạ ơn, ngày đôi, black friday có bìa theo đúng tên. "Hot" không phải giảm giá. Bảng tính mẫu: cuối `references/de-bai-n8n.md`.
 
