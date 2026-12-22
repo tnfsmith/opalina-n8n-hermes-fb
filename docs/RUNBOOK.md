@@ -68,7 +68,7 @@ build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại
 1. opalina.vn/wp-admin → Người dùng → Hồ sơ (tài khoản có quyền Quản lý cửa hàng) → **Mật khẩu ứng dụng** → tên "n8n Content Studio" → Thêm. Chép mật khẩu (chỉ hiện một lần), không dán vào chat hay repo.
 2. n8n → Credentials → New → **WordPress API** → URL `https://opalina.vn`, Username = tên đăng nhập WP, Password = mật khẩu ứng dụng → tên **WordPress opalina.vn** → Save.
 3. Đẩy workflow bằng `scripts/n8n-push.js` (`csPush('DCM19IahKqTTl0sT')`). Kết quả có dòng `website: Đã nối WordPress…`: script đã gắn credential vào 6 node `WP: …` và bật `webReady: true`. Nếu ghi `CHƯA nối`, các node `WP: …` bị tắt để vẫn Publish được; bot vẫn soạn và xem trước bài web nhưng chưa đăng. Script giữ nguyên `dryRunPost`, `allowedUserIds`, `notifyChatIds` đang chạy.
-4. Thử trước: đặt `dryRunPost: true`, bấm 📥 Lưu nháp WP với một mẫu thử, xem sản phẩm nháp trong wp-admin rồi xóa, trả `dryRunPost` như cũ.
+4. Thử lần đầu: giữ `dryRunPost: false`, bấm **📥 Lưu nháp WP** với một mẫu, mở link wp-admin trong tin trả lời để xem. Khách chưa thấy bản nháp. Ổn thì bấm ✅ Đăng lên web, không thì xóa nháp trong wp-admin. `dryRunPost: true` chỉ giả lập, **không ghi gì lên WordPress**, và đánh dấu bài web thử là đã đăng, nên muốn đăng thật mẫu đó phải soạn từ bản nháp mới.
 
 **Dùng:**
 - Bản nháp Facebook có mẫu chưa có trên web → bot gửi thêm tin "🌐 Soạn bài website". Hoặc gửi `/web <ID nháp> <loại, đá thiên nhiên hay nhân tạo, mấy li, bạc S925 xi gì, giá gốc, giá bán>`.

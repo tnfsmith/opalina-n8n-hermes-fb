@@ -310,3 +310,9 @@ test('Skill Hermes chép đúng prompt ảnh đang chạy, có đủ 3 skill tro
   const scene=p._prompt.match(/Background and styling: (.*?)\. Balance/)[1];assert.equal(p._prompt,head.replace('<SCENE>',scene).replace('<ART DIRECTION> ',art+' '),mode);}
  const inst=fs.readFileSync(new URL('../hermes/install.sh',import.meta.url),'utf8');for(const s of fs.readdirSync(new URL('../hermes/skills/',import.meta.url)))assert.match(inst,new RegExp('for s in .*'+s));
 });
+test('Logo đọc được trên mọi nền bìa: tương phản tối thiểu 4,5:1',()=>{
+ const lin=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4,L=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]),hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+ const logo=art.loadLogo(LOGO),avg=v=>{const s=[0,0,0];let n=0;for(let p=0;p<v.rgba.length;p+=4)if(v.rgba[p+3]>200){n++;for(let k=0;k<3;k++)s[k]+=v.rgba[p+k];}return s.map(x=>x/n);};
+ const low=[];for(const [t,v] of Object.entries(KIT)){if(t==='_doc')continue;for(const [tone,bg] of [['sang',v.dark[0]],['toi',v.light[1]]]){const [a,b]=[L(avg(logo[tone])),L(hex(bg))].sort((x,y)=>y-x),r=(a+.05)/(b+.05);if(r<4.5)low.push(t+' '+tone+' '+r.toFixed(1));}}
+ assert.deepEqual(low,[]);
+});
