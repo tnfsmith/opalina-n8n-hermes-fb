@@ -1,0 +1,726 @@
+{
+ "name": "Opalina: Content Dashboard (ra lệnh)",
+ "nodes": [
+  {
+   "id": "a901a50c-ac38-cef1-3739-ce514f15e263",
+   "name": "Cổng lệnh",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2.1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "opalina-dashboard-lenh",
+    "authentication": "headerAuth",
+    "responseMode": "lastNode",
+    "responseData": "firstEntryJson",
+    "options": {}
+   },
+   "webhookId": "c415d1b1-c943-8bdf-1736-ebad2750ff11"
+  },
+  {
+   "id": "06e50a7a-018c-eb9d-a092-998a74c0c3b2",
+   "name": "Đọc yêu cầu",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    240,
+    0
+   ],
+   "parameters": {
+    "jsCode": "const LENH = {\"v\":{\"ten\":\"Tính lại giá và dựng lại bìa\",\"phut\":20},\"km\":{\"ten\":\"Đổi giá, ưu đãi\",\"arg\":\"^(p[1-9]\\\\d?|tat|an|sale|hot|flash|sieu|uudai|doi|bf|trian|taon|khai)?$\",\"chu\":160,\"phut\":20},\"sl\":{\"ten\":\"Sửa lời bài\",\"chu\":2200,\"phut\":20},\"r\":{\"ten\":\"Viết lại\",\"arg\":\"^(auto|editor|stylist|gift|sell|daily|event:[a-z0-9]{2,20})$\",\"chu\":600,\"phut\":25},\"o\":{\"ten\":\"Dùng ảnh gốc có logo\",\"phut\":10},\"l\":{\"ten\":\"Tạo ảnh nhấn\",\"phut\":20},\"e\":{\"ten\":\"Tạo ảnh dịp lễ\",\"phut\":20},\"g\":{\"ten\":\"Dựng bìa ghép\",\"arg\":\"^(tapchi|lehoi)?$\",\"phut\":10},\"tt\":{\"ten\":\"Đổi trang trí\",\"arg\":\"^[a-z0-9]{2,20}$\",\"phut\":20},\"z\":{\"ten\":\"Lấy lại bản trước\",\"phut\":20},\"kn\":{\"ten\":\"Dùng lại thành nháp mới\",\"phut\":20},\"u\":{\"ten\":\"Gỡ lịch\",\"phut\":20},\"s\":{\"ten\":\"Hẹn giờ đăng\",\"arg\":\"^20\\\\d{10}$\",\"phut\":3},\"x\":{\"ten\":\"Hủy bài\",\"phut\":3},\"kl\":{\"ten\":\"Lưu vào kho\",\"phut\":3},\"kx\":{\"ten\":\"Bỏ khỏi kho\",\"phut\":3},\"p\":{\"ten\":\"Đăng Facebook\",\"phut\":15},\"f\":{\"ten\":\"Thử đăng lại\",\"phut\":15}};\n// ==== hết phần build.mjs chèn (data/lenh-web.json) ====\n// Soát hình thức yêu cầu trước khi đọc bảng. Khóa trong header chỉ nằm ở node cổng, không đi tiếp sang bot.\nconst b = $input.first().json.body || {}, chu = v => typeof v === 'string' ? v : '', loi = l => [{ json: { viec: '', id: '-', loi: l } }];\nconst MA = /^D[A-Za-z0-9]{2,40}$/, id = chu(b.id);\nif (b.viec === 'hoi') return id && !MA.test(id) ? loi('khong_thay') : [{ json: { viec: 'hoi', id: id || '-' } }];\nif (b.viec !== 'lenh') return loi('viec_la');\nconst L = Object.hasOwn(LENH, chu(b.act)) ? LENH[b.act] : null, arg = chu(b.arg), noi = chu(b.chu).trim();\nif (!L || !(L.arg ? new RegExp(L.arg).test(arg) : arg === '') || noi.length > (L.chu || 0)) return loi('lenh_la');\nif (!MA.test(id)) return loi('khong_thay');\nif (!/^[0-9a-f-]{36}$/.test(chu(b.ma)) || !Number.isSafeInteger(b.rev)) return loi('lenh_la');\nreturn [{ json: { viec: 'lenh', ma: b.ma, act: b.act, id, arg, chu: noi, rev: b.rev, ten: chu(b.ten).slice(0, 40), email: chu(b.email).slice(0, 120) } }];\n"
+   }
+  },
+  {
+   "id": "0434757a-7790-c531-da03-4c51cd14deca",
+   "name": "Lệnh: đọc",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    480,
+    0
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "__BANG_CONTENT_LENH__",
+     "cachedResultName": "content_lenh"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "draft_id",
+       "keyValue": "={{ $('Đọc yêu cầu').first().json.id }}"
+      }
+     ]
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true
+  },
+  {
+   "id": "779c86e0-efef-707d-7328-b8940064a2d6",
+   "name": "Bài: đọc",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    720,
+    0
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "QM4qP8onotrKcV9j",
+     "cachedResultName": "content_posts"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "draft_id",
+       "keyValue": "={{ $('Đọc yêu cầu').first().json.id }}"
+      }
+     ]
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true
+  },
+  {
+   "id": "3e2ed0d5-a6bb-3738-82fd-ca64aae9b188",
+   "name": "Xét lệnh",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    960,
+    0
+   ],
+   "parameters": {
+    "jsCode": "const LENH = {\"v\":{\"ten\":\"Tính lại giá và dựng lại bìa\",\"phut\":20},\"km\":{\"ten\":\"Đổi giá, ưu đãi\",\"arg\":\"^(p[1-9]\\\\d?|tat|an|sale|hot|flash|sieu|uudai|doi|bf|trian|taon|khai)?$\",\"chu\":160,\"phut\":20},\"sl\":{\"ten\":\"Sửa lời bài\",\"chu\":2200,\"phut\":20},\"r\":{\"ten\":\"Viết lại\",\"arg\":\"^(auto|editor|stylist|gift|sell|daily|event:[a-z0-9]{2,20})$\",\"chu\":600,\"phut\":25},\"o\":{\"ten\":\"Dùng ảnh gốc có logo\",\"phut\":10},\"l\":{\"ten\":\"Tạo ảnh nhấn\",\"phut\":20},\"e\":{\"ten\":\"Tạo ảnh dịp lễ\",\"phut\":20},\"g\":{\"ten\":\"Dựng bìa ghép\",\"arg\":\"^(tapchi|lehoi)?$\",\"phut\":10},\"tt\":{\"ten\":\"Đổi trang trí\",\"arg\":\"^[a-z0-9]{2,20}$\",\"phut\":20},\"z\":{\"ten\":\"Lấy lại bản trước\",\"phut\":20},\"kn\":{\"ten\":\"Dùng lại thành nháp mới\",\"phut\":20},\"u\":{\"ten\":\"Gỡ lịch\",\"phut\":20},\"s\":{\"ten\":\"Hẹn giờ đăng\",\"arg\":\"^20\\\\d{10}$\",\"phut\":3},\"x\":{\"ten\":\"Hủy bài\",\"phut\":3},\"kl\":{\"ten\":\"Lưu vào kho\",\"phut\":3},\"kx\":{\"ten\":\"Bỏ khỏi kho\",\"phut\":3},\"p\":{\"ten\":\"Đăng Facebook\",\"phut\":15},\"f\":{\"ten\":\"Thử đăng lại\",\"phut\":15}};\n// ==== hết phần build.mjs chèn (data/lenh-web.json) ====\n// Cổng lệnh của content.opalina.vn. Node này chỉ xét: nhận hay từ chối, và trả tình trạng các lệnh. Mọi việc sửa bài do workflow của bot làm.\n// Vào: { viec: 'hoi', id? } = tình trạng lệnh của một bài (không có id: chỉ hỏi cổng có mở không);\n//      { viec: 'lenh', ma, act, id, arg, chu, rev, ten, email } = ra lệnh. rev = mốc sửa (updated_ms) của bản người bấm đang xem.\nconst q = $('Đọc yêu cầu').first().json, luc = Date.now(), so = v => Number(v) || 0;\nconst bai = $('Bài: đọc').all().map(i => i.json).find(r => r.draft_id === q.id && r.chat_id !== 'test'), web = /^web_/.test(bai?.status || '');\nconst tra = o => [{ json: { _chay: false, tra: { luc, ...o } } }];\nif (q.loi) return tra({ ok: false, loi: q.loi });\nconst HAN = l => (LENH[l.act]?.phut || 20) * 60e3;\nconst ds = $('Lệnh: đọc').all().map(i => i.json).filter(l => l.ma_lenh && l.draft_id === q.id).sort((a, b) => so(b.created_ms) - so(a.created_ms));\nconst cu = l => {\n  let tt = l.trang_thai, chu = String(l.ket_qua || ''), xong = so(l.updated_ms);\n  // Hai người cùng bấm đăng: lượt sau bị khóa ở bước giành bài nên không có kết quả riêng. Bài đã đăng hay lỗi thì lệnh đăng cũng đã xong.\n  if (tt === 'cho' && ['p', 'f'].includes(l.act) && bai && ['posted', 'failed'].includes(bai.status) && so(bai.updated_ms) > so(l.created_ms) && luc - so(l.created_ms) > 20e3) { tt = bai.status === 'posted' ? 'xong' : 'loi'; chu = bai.status === 'posted' ? 'Bài đã lên Page.' : String(bai.error || ''); xong = so(bai.updated_ms); }\n  if (tt === 'cho' && luc - so(l.created_ms) > HAN(l)) { tt = 'mat'; chu = 'Quá lâu chưa có kết quả, lượt chạy có thể đã hỏng. Xem lại bài trước khi bấm lại.'; }\n  return { ma: l.ma_lenh, act: l.act, viec: LENH[l.act]?.ten || l.act, ten: l.ten || '', tt, chu, bai: l.bai_moi || '', luc: so(l.created_ms), xong };\n};\nif (q.viec === 'hoi') return tra({ ok: true, bai: bai ? { tt: bai.status, sua: so(bai.updated_ms) } : null, lenh: ds.slice(0, 20).map(cu) });\n\nconst trung = ds.find(l => l.ma_lenh === q.ma); if (trung) return tra({ ok: true, trung: true, lenh: cu(trung) });\nif (!bai || web) return tra({ ok: false, loi: 'khong_thay' });\nif (so(bai.updated_ms) !== q.rev) return tra({ ok: false, loi: 'ban_moi' });\nif (bai.status === 'posting') return tra({ ok: false, loi: 'dang_dang' });\nif (ds.map(cu).some(l => l.tt === 'cho')) return tra({ ok: false, loi: 'dang_ban' });\nreturn [{ json: { _chay: true, ma_lenh: q.ma, draft_id: q.id, act: q.act, arg: q.arg, ten: q.ten, email: q.email, trang_thai: 'cho', ket_qua: '', bai_moi: '', created_ms: luc, updated_ms: luc,\n  lenh: { ma: q.ma, act: q.act, id: q.id, arg: q.arg, chu: q.chu, rev: q.rev, chat: String(bai.chat_id) } } }];\n"
+   }
+  },
+  {
+   "id": "daa4067a-ea9c-6b2d-faae-6e92696e23cd",
+   "name": "Cho chạy?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1200,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "968afb2c-da80-4f13-8ad1-64134ba04edd",
+       "leftValue": "={{ $json._chay }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "0265a8ae-a0b7-e781-1620-5f4a3b6fe0e9",
+   "name": "Lệnh: ghi sổ",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    1440,
+    0
+   ],
+   "parameters": {
+    "operation": "insert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "__BANG_CONTENT_LENH__",
+     "cachedResultName": "content_lenh"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": []
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "ma_lenh": "={{ $json.ma_lenh }}",
+      "draft_id": "={{ $json.draft_id }}",
+      "act": "={{ $json.act }}",
+      "arg": "={{ $json.arg }}",
+      "ten": "={{ $json.ten }}",
+      "email": "={{ $json.email }}",
+      "trang_thai": "={{ $json.trang_thai }}",
+      "ket_qua": "={{ $json.ket_qua }}",
+      "bai_moi": "={{ $json.bai_moi }}",
+      "created_ms": "={{ $json.created_ms }}",
+      "updated_ms": "={{ $json.updated_ms }}"
+     },
+     "matchingColumns": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "schema": [
+      {
+       "id": "ma_lenh",
+       "displayName": "ma_lenh",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "draft_id",
+       "displayName": "draft_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "act",
+       "displayName": "act",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "arg",
+       "displayName": "arg",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "ten",
+       "displayName": "ten",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "email",
+       "displayName": "email",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "trang_thai",
+       "displayName": "trang_thai",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "ket_qua",
+       "displayName": "ket_qua",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "bai_moi",
+       "displayName": "bai_moi",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "created_ms",
+       "displayName": "created_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "updated_ms",
+       "displayName": "updated_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "3f06c7d6-ddf4-0e82-5106-1f85b896da79",
+   "name": "Lệnh: gói cho bot",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1680,
+    0
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: $('Xét lệnh').first().json.lenh }];"
+   }
+  },
+  {
+   "id": "6903a61b-6a1b-d99b-e66e-2be7a86f8503",
+   "name": "Gọi bot",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.3,
+   "position": [
+    1920,
+    0
+   ],
+   "parameters": {
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "DCM19IahKqTTl0sT"
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "ma": "={{ $json.ma }}",
+      "act": "={{ $json.act }}",
+      "id": "={{ $json.id }}",
+      "arg": "={{ $json.arg }}",
+      "chu": "={{ $json.chu }}",
+      "rev": "={{ $json.rev }}",
+      "chat": "={{ $json.chat }}"
+     },
+     "matchingColumns": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "schema": [
+      {
+       "id": "ma",
+       "displayName": "ma",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "act",
+       "displayName": "act",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "id",
+       "displayName": "id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "arg",
+       "displayName": "arg",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "chu",
+       "displayName": "chu",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      },
+      {
+       "id": "rev",
+       "displayName": "rev",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "number",
+       "removed": false
+      },
+      {
+       "id": "chat",
+       "displayName": "chat",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "canBeUsedToMatch": true,
+       "type": "string",
+       "removed": false
+      }
+     ]
+    },
+    "mode": "each",
+    "options": {
+     "waitForSubWorkflow": false
+    }
+   },
+   "onError": "continueErrorOutput"
+  },
+  {
+   "id": "920b435e-b528-9b52-1ee8-c5e80bf9a374",
+   "name": "Lệnh: ghi không gọi được",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    2160,
+    0
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "__BANG_CONTENT_LENH__",
+     "cachedResultName": "content_lenh"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "ma_lenh",
+       "condition": "eq",
+       "keyValue": "={{ $('Xét lệnh').first().json.ma_lenh }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "trang_thai": "loi",
+      "ket_qua": "Không gọi được workflow của bot nên chưa làm gì. Kiểm tra workflow Content Studio có đang bật không.",
+      "updated_ms": "={{ Date.now() }}"
+     },
+     "matchingColumns": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "schema": [
+      {
+       "id": "ma_lenh",
+       "displayName": "ma_lenh",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "draft_id",
+       "displayName": "draft_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "act",
+       "displayName": "act",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "arg",
+       "displayName": "arg",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "ten",
+       "displayName": "ten",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "email",
+       "displayName": "email",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "trang_thai",
+       "displayName": "trang_thai",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "ket_qua",
+       "displayName": "ket_qua",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "bai_moi",
+       "displayName": "bai_moi",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "created_ms",
+       "displayName": "created_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "updated_ms",
+       "displayName": "updated_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "d039bc80-2012-2b45-e2ee-2b9a3f0de1d2",
+   "name": "Trả lời",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2400,
+    0
+   ],
+   "parameters": {
+    "jsCode": "const x = $('Xét lệnh').first().json;\nreturn [{ json: !x._chay ? x.tra : $('Lệnh: ghi không gọi được').isExecuted ? { ok: false, luc: Date.now(), loi: 'bot_tat' } : { ok: true, luc: Date.now(), ma: x.ma_lenh } }];"
+   }
+  }
+ ],
+ "connections": {
+  "Cổng lệnh": {
+   "main": [
+    [
+     {
+      "node": "Đọc yêu cầu",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đọc yêu cầu": {
+   "main": [
+    [
+     {
+      "node": "Lệnh: đọc",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lệnh: đọc": {
+   "main": [
+    [
+     {
+      "node": "Bài: đọc",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài: đọc": {
+   "main": [
+    [
+     {
+      "node": "Xét lệnh",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Xét lệnh": {
+   "main": [
+    [
+     {
+      "node": "Cho chạy?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cho chạy?": {
+   "main": [
+    [
+     {
+      "node": "Lệnh: ghi sổ",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lệnh: ghi sổ": {
+   "main": [
+    [
+     {
+      "node": "Lệnh: gói cho bot",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lệnh: gói cho bot": {
+   "main": [
+    [
+     {
+      "node": "Gọi bot",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gọi bot": {
+   "main": [
+    [
+     {
+      "node": "Trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Lệnh: ghi không gọi được",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lệnh: ghi không gọi được": {
+   "main": [
+    [
+     {
+      "node": "Trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "none",
+  "saveManualExecutions": false,
+  "saveExecutionProgress": false,
+  "callerPolicy": "workflowsFromSameOwner"
+ },
+ "pinData": {}
+}

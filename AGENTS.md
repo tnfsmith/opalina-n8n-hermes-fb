@@ -27,7 +27,7 @@
 - Dọn kho: đọc docs/DON-KHO.md trước khi đụng tới. **Không xóa file R2 hay dòng bảng, không thêm node xóa khi chưa có lời anh Thái.** File dùng chung giữa nhiều bài, chỉ được đếm theo file bằng `raKho` (`code/don.js`). Chỗ nào mới lưu khóa R2 thì phải khai vào `raKho` trong cùng commit.
 - Bài viết: đề bài trong `code/30-soan-chuan-bi.js` chép sang skill bằng `node scripts/gen-fb-skill.mjs` (cùng lệnh này sinh bảng giá mẫu, `dip-le.md`, `kieu-trang-tri.md`, `occasions.md`); luật trong `hermes/skills/opalina-fb-content/SKILL.md` và guardrails trong `code/32-kiem-bai.js` phải khớp nhau. Sửa một bên thì sửa bên kia.
 
-- Dashboard (`dashboard/`, docs/DASHBOARD.md) dùng lại `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js` qua workflow đọc `n8n/content-dashboard`. Sửa các tệp đó thì build và đẩy lại cả workflow đọc. Giai đoạn 1 chỉ xem: không thêm đường ghi khi anh Thái chưa duyệt giai đoạn sau.
+- Dashboard (`dashboard/`, docs/DASHBOARD.md) dùng lại `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js` qua workflow đọc `n8n/content-dashboard`. Sửa các tệp đó thì build và đẩy lại cả workflow đọc. Lệnh từ web đi qua `data/lenh-web.json` → cổng `workflow-lenh.json` → `Dash: nhận lệnh` của bot; không viết đường sửa bài thứ hai. Node Telegram mới nằm sau `Nút gì?` phải có cửa `Dash? …` phía trước, nút mới muốn có trên web thì thêm vào `lenh-web.json` và `VIEC` trong `dashboard/public/nut.js` (test kiểm cả ba). Bài website và tải ảnh lên chưa có trên web, chờ anh Thái duyệt giai đoạn 3, 4.
 
 ## Sau khi làm
 1. `node n8n/content-studio/build.mjs && node n8n/content-dashboard/build.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs`, rồi `node --test scripts/test-studio.mjs`.

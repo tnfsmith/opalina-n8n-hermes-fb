@@ -1,6 +1,7 @@
 // Nhớ bài đang mở để chữ gõ thẳng sau đó áp vào đúng bài. Một dòng mỗi chat trong content_inbox: msg_id "<chat>:focus", text = mã bài, media_group = việc vừa bấm.
 // used_by "focus" nên các bước gom ảnh, /bo, soạn bài không bao giờ đụng tới dòng này.
 const ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } }, now = Date.now();
+if ($('Cấu hình').first().json.dash) return []; // web mở bài khác không làm đổi bài đang mở trên Telegram
 let chat = '', id = '', viec = '';
 if (ran('Xem trước: chuẩn bị')) { const x = $('Xem trước: chuẩn bị').all().map(i => i.json).find(r => r.draft_id && r.kb !== 'bao'); if (x) { chat = x.chat_id; id = x.draft_id; viec = 'xem'; } }
 else if (ran('Web: xem trước')) { const x = $('Web: xem trước').first().json; chat = x.chat_id; id = x.draft_id; viec = 'webxem'; }

@@ -1,6 +1,6 @@
 # Dashboard content.opalina.vn
 
-Giai đoạn 1: **chỉ xem**. Anh Thái duyệt ngày 22/12/2026 theo phương án thêm mật khẩu riêng sau Google. Plan đủ năm giai đoạn: https://claude.ai/artifact/8DppwqaMfTnt6cssHFG18G
+Giai đoạn 1 (xem) live từ 22/12/2026, theo phương án thêm mật khẩu riêng sau Google. Giai đoạn 2 (sửa, hẹn giờ, đăng bài Facebook từ web) đã dựng và chạy thử, **chưa bật**: xem mục Giai đoạn 2. Plan đủ năm giai đoạn: https://claude.ai/artifact/8DppwqaMfTnt6cssHFG18G
 
 ## Chạy thế nào
 ```
@@ -11,7 +11,7 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 ```
 - `dashboard/`: mã Worker (`src/`), giao diện (`public/`), bài kiểm tra (`test/`). Màu, chữ, thanh bên theo trang quản trị telebot-shop.
 - `n8n/content-dashboard/`: workflow chỉ đọc. Chèn thẳng `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js` của bot, nên giá, chữ, bìa khớp `/kho`, `/lich` (có test so trực tiếp với node `Kho: dựng trang`).
-- Workflow của bot `DCM19IahKqTTl0sT` không bị sửa. Gỡ dashboard thì bot chạy như cũ.
+- Tắt cổng ra lệnh thì trang tự về chỉ xem. Gỡ cả dashboard thì bot vẫn chạy như cũ.
 
 ## Đang chạy (22/12/2026)
 - Worker `opalina-content` ở tài khoản Cloudflare giữ opalina.vn, tự build từ nhánh `main` (Root `/dashboard`, không có build command, tắt Preview builds). D1 `opalina-content-db`.
@@ -24,8 +24,8 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 2. Worker kiểm lại chữ ký Access (`iss`, `aud`, `exp`, `nbf`, RS256) ở mọi yêu cầu, kể cả tệp giao diện. Thiếu cấu hình hay Access bị gỡ thì trang đóng.
 3. Tên và mật khẩu riêng (PBKDF2, khóa 15 phút khi sai 5 lần). Phiên gắn với đúng email Google đã mở nó.
 4. `workers_dev` và `preview_urls` tắt, không có địa chỉ vòng.
-5. Không có đường nào ghi vào bài viết, n8n hay R2. Token Facebook, WordPress, Telegram, 9router không lên Worker.
-6. Workflow đọc không lưu lượt chạy, vì dữ liệu vào của webhook có header chứa khóa.
+5. Đường ghi duy nhất là `POST /api/lenh`: cần cả Google, mật khẩu, header riêng và `sec-fetch-site: same-origin`; chỉ nhận lệnh có trong `data/lenh-web.json`; tối đa 30 lệnh mỗi phút một tài khoản. Worker không ghi vào R2. Token Facebook, WordPress, Telegram, 9router không lên Worker.
+6. Hai workflow của dashboard không lưu lượt chạy, vì dữ liệu vào của webhook có header chứa khóa.
 
 ## Cài đặt lần đầu
 Đúng thứ tự này. **Tên miền gắn sau cùng**, khi Access đã có. Khóa do chủ shop tạo và dán thẳng vào Cloudflare, n8n; không gửi qua chat, không ghi vào repo.
@@ -55,6 +55,34 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 - Số bài ở Kho mẫu, Lịch đăng khớp `/kho`, `/lich` của từng người dùng.
 - Mở một bài có bìa và một clip: ảnh, clip hiện đúng thứ tự.
 
+## Giai đoạn 2: ra lệnh từ web
+```
+Nút trên web → POST /api/lenh (Worker: soát, ghi sổ D1 `lenh`) → "Opalina: Content Dashboard (ra lệnh)" (cổng: soát lại, ghi bảng content_lenh)
+             → Execute Workflow, không chờ → bot: Dash: nhận lệnh → TG: đọc nút → đúng nhánh nút của Telegram → Dash: ghi kết quả
+Web hỏi GET /api/lenh/<mã bài> vài giây một lần tới khi có kết quả rồi đọc lại bài
+```
+- **Bot vẫn là bên làm.** Web gửi cùng mã nút với Telegram (`km`, `r`, `g`, `tt`, `s`, `p`…), nên kết quả giống nhau. Riêng `sl` (sửa thẳng lời bài) chỉ có trên web. Danh sách lệnh nằm một chỗ: `data/lenh-web.json`.
+- **Không ghi đè, không đăng trùng.** Lệnh mang `rev` = `updated_ms` của bản đang xem; bài đã đổi thì dừng. Mỗi lần bấm có một mã, D1 chỉ cho đi một lần. Một bài chỉ chạy một lệnh từ web một lúc. Bước giành bài trước khi đăng của bot giữ nguyên. Lỗi mạng sau khi Facebook đã nhận bài thì vẫn phải mở Page xem trước khi thử lại, nên nút Thử đăng lại bắt tích xác nhận.
+- **Telegram** chỉ nhận tin bài đã đăng hoặc đăng lỗi. Lệnh từ web không đổi "bài đang mở" của bot.
+- **Sổ lệnh:** D1 `lenh` (tên, email, lệnh, bài, giờ, cổng có nhận không) và `content_lenh` (kết quả từng lệnh). Chưa có việc tự xóa sổ.
+- Bài website, soạn bài mới từ ảnh: vẫn làm trên bot (giai đoạn 3, 4).
+
+### Bật (cần lời anh Thái)
+Không cần khóa hay biến mới trên Cloudflare. Đúng thứ tự:
+1. `scripts/n8n-push.js` với workflow của bot: tạo bảng `content_lenh`, đẩy bản mới. Publish bot. Thử một nút trên Telegram.
+2. `scripts/n8n-push-dashboard.js` với `n8n/content-dashboard/workflow.json`, Publish.
+3. Merge PR: Worker tự triển khai. Nút chưa hiện vì cổng còn tắt.
+4. `scripts/n8n-push-dashboard.js` với `n8n/content-dashboard/workflow-lenh.json`, Publish. Nút hiện trong vòng một phút.
+
+### Quay lui
+- Chỉ bỏ nút trên web: tắt workflow "Opalina: Content Dashboard (ra lệnh)". Có hiệu lực ngay, bot không đổi.
+- Bot có gì lạ: tắt cổng ra lệnh, rồi Publish lại bản `14c9794b` trong lịch sử phiên bản n8n của bot. Bảng `content_lenh` để nguyên, bản cũ không đọc tới.
+
+### Nghiệm thu giai đoạn 2
+- Cùng một lệnh từ web và Telegram ra cùng kết quả.
+- Bấm đăng hai lần, hoặc web và Telegram cùng bấm: chỉ một bài trên Page.
+- Sửa bài trên Telegram rồi bấm ở trang web chưa tải lại: web báo có bản mới, không ghi đè.
+
 ## Sửa và triển khai
 - `cd dashboard && npm ci && npm test`. Test chạy Worker thật trong máy với Access, n8n, R2 giả; không gọi ra Internet.
 - Đổi `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js`, `theme-kit.json` thì build lại **cả hai** workflow (`node n8n/content-dashboard/build.mjs`) và đẩy lại cả hai, nếu không giá trên web lệch với bot.
@@ -68,4 +96,7 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 | Workflow … chưa bật | Chưa Publish workflow đọc |
 | n8n từ chối khóa | `N8N_READ_KEY` khác credential trên n8n |
 | Không kết nối được n8n | Máy n8n tắt, mất mạng |
+| Đang ở chế độ chỉ xem | Chưa Publish cổng ra lệnh |
+| Workflow của bot trên n8n đang tắt | Bot chưa Publish, hoặc bản bot cũ chưa có node `Dash: nhận lệnh` |
+| Không rõ kết quả | Lượt chạy bị ngắt giữa chừng (n8n khởi động lại). Mở lại bài xem trạng thái rồi mới bấm tiếp |
 | Chưa tải được ảnh | Tệp không còn trong R2, hoặc khóa R2 sai hay hết hạn |

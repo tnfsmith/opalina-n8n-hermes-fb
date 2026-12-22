@@ -53,8 +53,8 @@ Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài
 | `n8n/content-studio/code/*.js` | Code của từng Code node (sửa ở đây) |
 | `n8n/content-studio/build.mjs` | Dựng `workflow.json`: node, dây nối, credential, chèn lịch dịp + bộ trang trí |
 | `n8n/content-studio/workflow.json` | Workflow đã dựng, **không chứa khóa** (khóa 9router là chỗ giữ `__COPY_9ROUTER_AUTH__`) |
-| `dashboard/` | Worker Cloudflare của content.opalina.vn (giai đoạn 1: chỉ xem) |
-| `n8n/content-dashboard/` | Workflow n8n chỉ đọc cho dashboard, dùng lại code của bot |
+| `dashboard/` | Worker Cloudflare của content.opalina.vn: xem, sửa, hẹn giờ, đăng bài Facebook |
+| `n8n/content-dashboard/` | Hai workflow n8n cho dashboard: cổng đọc và cổng ra lệnh, dùng lại code của bot |
 | `n8n/content-studio/STICKY.md` | Ghi chú hiện trên canvas n8n |
 | `hermes/skills/opalina-fb-content/` | Skill Hermes viết bài (giọng thương hiệu, luật, ví dụ) |
 | `hermes/skills/opalina-event-visual/` | Skill Hermes làm ảnh theo dịp (prompt, bộ trang trí, lịch dịp) |

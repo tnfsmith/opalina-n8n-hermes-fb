@@ -1,5 +1,11 @@
 // Đọc nút bấm. callback_data: "<act>|<draft_id>|<arg>" (≤ 64 byte).
 const cfg = $('Cấu hình').first().json;
+if (cfg.dash) {
+  // Lệnh từ dashboard: người bấm đã qua Google, mật khẩu và khóa riêng; chat_id lấy từ chính dòng bài. Chỉ nhận lệnh có trong data/lenh-web.json.
+  const w=cfg.dash, L=Object.hasOwn(LENH,w.act) ? LENH[w.act] : null, arg=String(w.arg||''), chu=String(w.chu||'').trim();
+  if (!L || !/^D[A-Za-z0-9]{2,40}$/.test(w.id) || !w.chat || !(L.arg ? new RegExp(L.arg).test(arg) : arg==='') || chu.length>(L.chu||0)) return [];
+  return [{json:{act:w.act,draft_id:w.id,arg,brief:chu,chat_id:String(w.chat),user_id:'web',query_id:'',answer:''}}];
+}
 if (cfg.route==='msg') {
   // Gõ thẳng (không bấm trả lời): "Ghi chú: ghép đúng bộ" đã tìm ra bài đang mở và việc cần làm.
   const g=$('Ghi chú: ghép đúng bộ').isExecuted ? $('Ghi chú: ghép đúng bộ').first().json : {}, m=g.act==='revise' ? g : $('TG: đọc tin').first().json;
