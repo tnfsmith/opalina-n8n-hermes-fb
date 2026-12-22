@@ -114,7 +114,7 @@ Anh Thái yêu cầu 20:20: dọn tài nguyên thừa trong bảng dữ liệu v
 **Đã kiểm trên trang thật:** chưa đăng nhập thì mọi đường dẫn (cả `/app.js`, `/api/ds`) bị chuyển sang Google; webhook đọc trả 403 khi thiếu hoặc sai khóa và không lưu lượt chạy. Web hiện 11 bài, bằng đúng 20 dòng trong bảng trừ 9 dòng chạy thử. Mở cả 11 bài: mọi ảnh và clip tải được. Xem đủ Tổng quan, Bài viết, một bài đã đăng, Lịch, Kho, Dịp lễ, Bài website.
 **Chưa kiểm:** email ngoài danh sách; màn Bài website với dữ liệu thật (chưa có bài web nào).
 
-## 22/12/2026 22:40 VN — Claude (claude.ai/code) · dashboard giai đoạn 2: sửa, hẹn giờ, đăng bài từ web (chưa bật)
+## 22/12/2026 22:40 VN — Claude (claude.ai/code) · dashboard giai đoạn 2: sửa, hẹn giờ, đăng bài từ web
 **Vì sao:** anh Thái chọn "Làm giai đoạn 2" lúc 21:49: dựng trên bản nháp, chạy thử không đăng thật, bot giữ nguyên tới khi anh cho bật.
 **Đổi gì:**
 - Bot (238 → 262 node): thêm `Dash: nhận lệnh` (Execute Workflow Trigger), các cửa `Dash? …` trước node gửi Telegram, `Dash: kết quả` ghi bảng `content_lenh`. Đường đăng Facebook không đổi. Lệnh Telegram đi đúng dây cũ, chỉ thêm một cửa kiểm.
@@ -122,4 +122,10 @@ Anh Thái yêu cầu 20:20: dọn tài nguyên thừa trong bảng dữ liệu v
 - Cổng `n8n/content-dashboard/workflow-lenh.json`, danh sách lệnh `data/lenh-web.json`, Worker `src/lenh.js`, giao diện `public/nut.js`.
 - `Gọi bot` phải để chế độ `each`: ở `once` kèm nhánh lỗi, n8n 2.50 làm rỗng mảng vừa đưa đi nên bot chạy mà không có lệnh.
 **Đã kiểm:** 67/67 test workflow, 25/25 test Worker. n8n 2.50.18 cục bộ với Telegram, Facebook, R2, model giả: 14 lệnh so web với Telegram ra cùng dòng dữ liệu (kiểu trang trí tự chọn khác nhau vì suy từ mã bài); bấm đăng ba lần liền và web cùng Telegram bấm đăng: đều một bài; bài vừa sửa ở Telegram thì web dừng; gõ "3tr 30%" trên Telegram vẫn vào bài đang mở; sai khóa 403; bot tắt thì báo và không đổi gì. Trang thật bằng Chromium trên máy tính và cỡ điện thoại, kể cả máy đặt múi giờ khác.
-**Chưa kiểm:** n8n thật, Facebook thật. Bản live của bot vẫn `14c9794b`.
+**Lúc viết mục này:** chưa kiểm n8n thật, Facebook thật; bản live của bot vẫn `14c9794b`.
+
+## 22/12/2026 22:35 VN — Claude (claude.ai/code) · bật dashboard giai đoạn 2
+**Vì sao:** anh Thái chọn "Bật giai đoạn 2" lúc 22:23.
+**Đã làm:** đẩy và Publish bot `f89b7f8b` (262 node; trước khi đẩy bản live khớp repo, sau khi đẩy đọc lại khớp từng node, Cấu hình và credential giữ nguyên), tạo bảng `content_lenh` `RVhdKrdfMHdLV1bn`; Publish workflow đọc `0ceda843`; merge PR #7, Worker tự triển khai; tạo và Publish cổng ra lệnh `3kNg0DVbPRs2RBSh` (`2622aa71`).
+**Đã kiểm trên trang thật:** gọi cổng thiếu khóa và sai khóa đều 403. Dùng lại một mẫu đã đăng thành nháp `D2612222230c3677`, đổi giá "3tr 30%" (giá gốc 4.290.000đ), đổi sang bìa tạp chí, sửa lời, viết lại bằng AI, rồi hủy: 6 lệnh đều xong (944253, 944264, 944285, 944298, 944309, 944341), lâu nhất 36 giây. Lượt chạy lưu lại không chứa khóa. Lịch 5 phút của bot chạy tốt trên bản mới. Số bài đã đăng không đổi.
+**Chưa kiểm:** hẹn giờ và đăng Facebook thật từ web; chưa có tin Telegram nào gửi vào bản mới.

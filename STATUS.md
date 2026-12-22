@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 22/12/2026 21:00 (giờ VN), Claude.
+Cập nhật: 22/12/2026 22:40 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -8,7 +8,7 @@ Cập nhật: 22/12/2026 21:00 (giờ VN), Claude.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`14c9794b`** (238 node, `webReady: true`, `dryRunPost: false`), Publish 20:57 22/12 theo lời anh Thái. Bản trước: `ab8aaebf` | Anh dùng thử trên Telegram | Anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`f89b7f8b`** (262 node, `webReady: true`, `dryRunPost: false`), Publish 22:28 22/12 theo lời anh Thái. Bản trước: `14c9794b` | Anh dùng thử trên Telegram | Anh Thái |
 | Bot Telegram Content | Credential giữ nguyên, gắn đủ 26 node trên bản mới | | |
 | `allowedUserIds`, `notifyChatIds` | Đã có người dùng, chưa bật nhắc dịp; không đổi | Tùy nhu cầu | Anh Thái |
 | R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được. Không đặt lifecycle theo tuổi file (docs/DON-KHO.md) | | |
@@ -21,8 +21,8 @@ Cập nhật: 22/12/2026 21:00 (giờ VN), Claude.
 | Giá, gõ thẳng vào bài đang mở, kênh mua hàng, kho mẫu, hẹn giờ | ✅ Live, luật giá số 2 (RUNBOOK §B2–B4) | | |
 | Đăng sản phẩm lên opalina.vn | ✅ Live, credential "WordPress opalina.vn" đã gắn. Chưa đăng thử sản phẩm thật nào | Thử một mẫu bằng 📥 Lưu nháp WP. Lắc tay chưa đăng được vì web chưa có danh mục Lắc Tay | Anh Thái |
 | Đăng Facebook | Đã thử hai đường chọn file tới tải R2 ở bản QA cách ly, không gọi Graph | Kiểm tra thật sau khi chủ shop duyệt | Anh Thái |
-| Dashboard content.opalina.vn, giai đoạn 1 (chỉ xem) | ✅ Live từ 22/12/2026: Worker `opalina-content` tự triển khai từ `main`, workflow đọc `AZl29nIQmdXptwSB` (Publish `25ae5d52`). Không sửa workflow của bot | | |
-| Dashboard giai đoạn 2 (sửa, hẹn giờ, đăng Facebook từ web) | Đã dựng, chạy thử đủ trên n8n cục bộ với Facebook giả. **Chưa đẩy lên n8n thật, chưa merge** | Bật theo docs/DASHBOARD.md mục Giai đoạn 2 | Anh Thái |
+| Dashboard content.opalina.vn, giai đoạn 1 (chỉ xem) | ✅ Live từ 22/12/2026: Worker `opalina-content` tự triển khai từ `main`, workflow đọc `AZl29nIQmdXptwSB` (Publish `0ceda843`, bản trước `25ae5d52`) | | |
+| Dashboard giai đoạn 2 (sửa, hẹn giờ, đăng Facebook từ web) | ✅ Live 22:30 22/12: cổng ra lệnh `3kNg0DVbPRs2RBSh` (Publish `2622aa71`). Đã thử trên một bản nháp ở trang thật. Chưa hẹn giờ hay đăng bài thật từ web | Bài đầu tiên đăng từ web: mở Page xem lại | Anh Thái |
 | Lịch dịp | 109 dịp từ telebot (12/2026 → 12/2030) + 12 dịp âm lịch tự thêm (`data/occasions-them.json`), workflow nhúng 2 năm | Chạy lại `gen-occasions` đầu 2028 | |
 
 ## Việc còn lại (ưu tiên)

@@ -1,6 +1,6 @@
 # Dashboard content.opalina.vn
 
-Giai đoạn 1 (xem) live từ 22/12/2026, theo phương án thêm mật khẩu riêng sau Google. Giai đoạn 2 (sửa, hẹn giờ, đăng bài Facebook từ web) đã dựng và chạy thử, **chưa bật**: xem mục Giai đoạn 2. Plan đủ năm giai đoạn: https://claude.ai/artifact/8DppwqaMfTnt6cssHFG18G
+Giai đoạn 1 (xem) live từ 22/12/2026, theo phương án thêm mật khẩu riêng sau Google. Giai đoạn 2 (sửa, hẹn giờ, đăng bài Facebook từ web) live từ 22:30 cùng ngày: xem mục Giai đoạn 2. Plan đủ năm giai đoạn: https://claude.ai/artifact/8DppwqaMfTnt6cssHFG18G
 
 ## Chạy thế nào
 ```
@@ -16,7 +16,7 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 ## Đang chạy (22/12/2026)
 - Worker `opalina-content` ở tài khoản Cloudflare giữ opalina.vn, tự build từ nhánh `main` (Root `/dashboard`, không có build command, tắt Preview builds). D1 `opalina-content-db`.
 - Access: ứng dụng `Opalina content dashboard`, policy `Opalina content - Google emails`, chỉ Google, tắt đăng nhập qua Cloudflare One Client.
-- n8n: workflow `AZl29nIQmdXptwSB`, credential `Opalina Dashboard (đọc)`.
+- n8n: workflow đọc `AZl29nIQmdXptwSB`, workflow ra lệnh `3kNg0DVbPRs2RBSh`, bảng `content_lenh` `RVhdKrdfMHdLV1bn`, credential `Opalina Dashboard (đọc)`.
 - Khóa phải để loại **Secret**. Lỡ lưu loại Text thì bấm Edit, đổi Type sang Secret rồi Deploy, giá trị giữ nguyên.
 
 ## Các lớp bảo vệ
@@ -67,7 +67,7 @@ Web hỏi GET /api/lenh/<mã bài> vài giây một lần tới khi có kết qu
 - **Sổ lệnh:** D1 `lenh` (tên, email, lệnh, bài, giờ, cổng có nhận không) và `content_lenh` (kết quả từng lệnh). Chưa có việc tự xóa sổ.
 - Bài website, soạn bài mới từ ảnh: vẫn làm trên bot (giai đoạn 3, 4).
 
-### Bật (cần lời anh Thái)
+### Bật (đã làm 22/12/2026; đẩy bản mới sau này cũng theo thứ tự này, cần lời anh Thái)
 Không cần khóa hay biến mới trên Cloudflare. Đúng thứ tự:
 1. `scripts/n8n-push.js` với workflow của bot: tạo bảng `content_lenh`, đẩy bản mới. Publish bot. Thử một nút trên Telegram.
 2. `scripts/n8n-push-dashboard.js` với `n8n/content-dashboard/workflow.json`, Publish.
