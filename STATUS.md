@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 22/12/2026 11:09 (giờ VN), Claude.
+Cập nhật: 22/12/2026 11:49 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -8,7 +8,7 @@ Cập nhật: 22/12/2026 11:09 (giờ VN), Claude.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | **Đã Publish `fb343593`**, 137 node; mã nguồn `103f317`. Đã xác minh phiên bản live và các trigger | | |
+| Workflow `DCM19IahKqTTl0sT` | Live vẫn là **`fb343593`** (137 node, mã nguồn `103f317`). **Bản nháp `9fc0d65b`** (184 node, có Post Website, `webReady: true`, `dryRunPost: false`) đã lưu lên n8n, chưa Publish | Cài skill mới, rồi bấm Publish | Anh Thái |
 | Bot Telegram Content | Credential giữ nguyên, gắn đủ 13 node trên bản live | Kiểm thử menu sau Publish | Anh Thái |
 | `allowedUserIds`, `notifyChatIds` | Đã có người dùng, chưa bật nhắc dịp; không đổi | Tùy nhu cầu | Anh Thái |
 | R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được | Lifecycle `inbox/test/` 7 ngày | Anh Thái |
@@ -21,7 +21,7 @@ Cập nhật: 22/12/2026 11:09 (giờ VN), Claude.
 | Lịch dịp | 109 dịp từ telebot (12/2026 → 12/2030), workflow nhúng 2 năm | Chạy lại `gen-occasions` đầu 2028 | |
 
 ## Việc còn lại (ưu tiên)
-0. PR #1 (nhánh `claude/project-thread-jg6gip`): anh duyệt PR, tạo credential WordPress, đẩy `workflow.json` (184 node, tên mới "… + Post Website") bằng `scripts/n8n-push.js`, cài 3 skill, Publish; thử một bìa ghép, và một bài web bằng nút 📥 Lưu nháp WP (RUNBOOK §H bước 4).
+0. PR #1 đã merge, bản nháp `9fc0d65b` đã nằm trên n8n với credential "WordPress opalina.vn". Còn: cài 3 skill trên máy Hermes, Publish, thử một bìa ghép và một bài web bằng nút 📥 Lưu nháp WP (RUNBOOK §H bước 4).
 1. Trên Telegram thật: gửi một album không caption; trả lời 1–2 dòng khi được hỏi, kiểm menu và chọn Tách hai bài. Thử Viết lại, chọn giọng hoặc dịp, kiểm từng nháp trước khi bấm đăng. Nháp cũ thiếu thông tin: Reply tin nháp hoặc dùng `/sua`. Không đăng nháp chữ tạo nhầm.
 2. Đối chiếu `activeVersionId` với CHANGELOG trước lần triển khai sau. Xem RUNBOOK §G.
 3. Chuyển khóa 9router sang credential Header Auth (cần anh đồng ý; cùng việc 2 của repo opalina-fb-cskh).
@@ -32,5 +32,5 @@ Cập nhật: 22/12/2026 11:09 (giờ VN), Claude.
 - Giờ đăng mặc định 11:30 và 20:00 có hợp không (`postSlots`).
 
 ## Ghi chú bàn giao
-- 22/12, Claude → mọi agent: bản live vẫn là `fb343593` (137 node), chưa đẩy bản mới lên n8n (phiên cloud không vào được n8n.ainextbrain.com). Không sửa workflow CSKH. Các điểm web đang tự mâu thuẫn, đã né trong bài mới: FAQ bông tai ghi đổi trả 7 ngày trong khi tab chính sách loại trừ bông tai; combo ghi "rẻ hơn 10%" nhưng giá là cộng thẳng; một FAQ ngọc trai ghi tự nhiên trong khi là nuôi cấy; chưa có danh mục Lắc Tay.
+- 22/12, Claude → mọi agent: bản live vẫn là `fb343593`; bản nháp `9fc0d65b` đã lưu, chờ anh Publish. Không sửa workflow CSKH. Các điểm web đang tự mâu thuẫn, đã né trong bài mới: FAQ bông tai ghi đổi trả 7 ngày trong khi tab chính sách loại trừ bông tai; combo ghi "rẻ hơn 10%" nhưng giá là cộng thẳng; một FAQ ngọc trai ghi tự nhiên trong khi là nuôi cấy; chưa có danh mục Lắc Tay.
 - 21/12, Claude → mọi agent: workflow CSKH `AdVljr01b4n7vC8U` **không bị sửa** trong phiên này (chỉ đọc header 9router để chép khi đẩy Content Studio). Content Studio ghi vào `fb_watch_posts` với `source = content`.

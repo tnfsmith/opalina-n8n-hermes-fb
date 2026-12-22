@@ -39,7 +39,7 @@
     for (const k of ['allowedUserIds', 'notifyChatIds']) { const v = keep(k); if (v && !/\[\s*\]/.test(v)) cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(new RegExp(k + ':\\s*\\[[^\\]]*\\]'), v); }
     // dryRunPost là công tắc của anh Thái: luôn giữ đúng giá trị đang chạy
     const dry = (curCfg.match(/dryRunPost: (true|false)/) || [])[1]; if (dry) cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(/dryRunPost: (true|false)/, 'dryRunPost: ' + dry);
-    const r = await fetch('/rest/workflows/' + targetId, { ...H, method: 'PATCH', body: JSON.stringify({ name: wf.name, nodes: wf.nodes, connections: wf.connections, settings: wf.settings, versionId: cur.versionId }) });
+    const r = await fetch('/rest/workflows/' + targetId, { ...H, method: 'PATCH', body: JSON.stringify({ name: wf.name, nodes: wf.nodes, connections: wf.connections, settings: { ...cur.settings, ...wf.settings }, versionId: cur.versionId }) });
     const j = await r.json(); return { patched: r.status, versionId: j.data?.versionId, err: j.message, replaced, keptTelegram: !!tg, dryRunPost: dry, nodes: wf.nodes.length, website };
   };
   return 'Chọn file workflow.json ở ô góc trên, rồi gọi csPush(...)';
