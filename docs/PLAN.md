@@ -6,7 +6,7 @@ Cập nhật 21/12/2026. Người quyết: anh Lê Quốc Thái. Người dựng
 - Mỗi ngày có bài trên Page Opalina PEARL mà chủ shop chỉ tốn 1–2 phút: gửi ảnh/video + vài chữ, bấm duyệt.
 - Bài đúng sản phẩm, đúng giá opalina.vn, đúng luật quảng cáo; ảnh đẹp nhưng **sản phẩm giữ nguyên**.
 - Gần các dịp bán hàng (lịch "Đẩy sales" của telebot-shop) thì ảnh và giọng bài theo dịp.
-- Tốn ít token: chỉ gọi model ảnh cho ảnh bìa, chỉ gửi ảnh cho Hermes khi chữ không đủ nhận mẫu, cache ảnh đã sửa.
+- Tốn ít token: chỉ gọi model ảnh cho ảnh bìa, đọc tối đa hai ảnh gốc để chọn góc viết, nhận mẫu và đánh giá ghép bìa, cache ảnh đã sửa.
 - Không lỗi âm thầm: mọi bước lỗi đều có đường lùi (bài mẫu, ảnh gốc) và báo lại trên Telegram; không đăng trùng.
 
 ## 2. Quyết định chính (và lý do)

@@ -6,7 +6,7 @@ if (media.length > 1 && media.some(m=>m.kind==='video')) throw new Error('Không
 if (cfg.dryRunPost) return [{ json: { kind: 'dry' } }];
 const v = media.find(m => m.kind === 'video');
 if (v) return [{ json: { kind: 'video', key: v.key } }];
-const ck = row.image_mode === 'event' ? 'event_' + (row.theme || 'light') : row.image_mode;
+const ck = ['event','pair'].includes(row.image_mode) ? row.image_mode+'_' + (row.theme || 'light') : row.image_mode;
 const photos = media.filter(m => m.kind === 'photo').slice(0, cfg.maxPhotos).map((m, i) => ({
-  kind: 'photo', idx: i, key: (i === 0 && (row.image_mode === 'light' || row.image_mode === 'event') && m.edits && m.edits[ck]) || m.key }));
+  kind: 'photo', idx: i, key: (i === 0 && (['pair','light','event'].includes(row.image_mode)) && m.edits && m.edits[ck]) || m.key }));
 return photos.length ? photos.map(p => ({ json: p })) : [{ json: { kind: 'text' } }];

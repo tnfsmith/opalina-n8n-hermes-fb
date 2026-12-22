@@ -12,18 +12,20 @@
 
 ## B. Dùng hằng ngày
 1. Gửi một album cho một mẫu: tối đa 10 ảnh và 1 video; mỗi file ≤ 20 MB. Để mô tả chung trong caption album. Gửi cùng một lượt, không tách tin nếu muốn một menu. Dùng `/dip` trước nếu cần.
-2. Bot chờ 4 giây sau khi lưu từng file và đọc lại trạng thái cả bộ. Album ảnh hoặc clip đơn có **Soạn bài**. Nếu có cả hai, bot hỏi một lần:
+2. Bot chờ 4 giây sau khi lưu từng file và đọc lại trạng thái cả bộ. Thiếu mô tả: giữ bộ và hỏi 1–2 dòng, chưa hiện nút soạn. Trả lời tin “Bộ #…” bằng tên mẫu, đặc điểm, khách muốn hướng tới, dịp hoặc link sản phẩm. Ví dụ: “Lắc tay bạc S925 xi bạch kim, xà cừ đen và ngọc biển 8 li. Quà Noel cho người thích sơ mi trắng, ghép 2 ảnh.” Nếu chờ nhiều bộ, dùng `/mota 23 Mô tả…` (23 là số bộ hiển thị). Album ảnh hoặc clip đơn đủ mô tả có **Soạn bài**. Nếu có cả hai, bot hỏi một lần:
    - **Chỉ bài ảnh**: giữ ảnh đúng thứ tự Telegram, bìa theo chế độ chọn; không đăng clip.
    - **Chỉ video**: giữ clip, không gắn ảnh; không hiện nút chỉnh ảnh.
    - **Tách hai bài · duyệt riêng**: một nháp album, một nháp video (ID thêm `V`), hai caption khác nhau. Không có lựa chọn đăng chung hai định dạng trong một bài. Chọn một định dạng cũng đóng bộ tư liệu, phần không chọn không lẫn vào bài sau.
 3. Đối chiếu số lượng trước khi bấm. Mỗi nháp duyệt, hẹn giờ hoặc hủy riêng. Không bấm **Đăng ngay** trên nháp video nếu chỉ muốn đăng ảnh. Hai bài cùng giờ sẽ lần lượt đi theo các lượt lịch, không cùng một lượt.
    - **Đăng ngay** · **11:30** · **20:00** (giờ VN gần nhất còn tới).
-   - Bài ảnh: **Ảnh gốc** · **Ảnh nhấn** · **Ảnh dịp lễ**. Kiểm màu, số hạt, khóa dây, người đeo; nếu lệch chọn gốc. Chỉ bìa được chỉnh.
+   - Bài ảnh: **Ảnh gốc** · **Ảnh nhấn** · **Ảnh dịp lễ** · **Ghép 2 ảnh làm bìa** (cần ít nhất 2 ảnh). Kiểm màu, số hạt, khóa dây, người đeo; nếu lệch chọn gốc. Chỉ bìa được chỉnh.
    - **Viết lại** / đổi ảnh chỉ dành cho `review`. Không mở lại bài đã đăng. Nháp cũ lẫn ảnh và video: hủy rồi gửi lại album.
 4. Đăng xong bot gửi link bài. Comment dưới bài được luồng CSKH trả lời (bài tự vào `fb_watch_posts`).
 - Theo dịp: gửi `/dip christmas` (mã: tet, valentine, women83, reunify, mother, national, midautumn, women2010, teacher, culture, double, blackfriday, christmas, newyear) **trước** khi gửi ảnh. `/dip tat` để bỏ. `/dip` không mã = dịp gần nhất.
-- `/bo` bỏ tư liệu trống của cả chat; nút Bỏ tư liệu của album gắn với bộ đang chọn. Ghi chú chữ và `/dip` chưa dùng được dùng chung trong chat, nên soạn xong một mẫu rồi mới gửi ghi chú cho mẫu khác. `/help` xem hướng dẫn.
-- Viết lại chỉ dùng ghi chú đã lưu trong nháp. Muốn thay dữ kiện, hủy rồi gửi lại đủ bộ. Không có mẫu catalog hợp lệ thì không thêm giá hoặc link sản phẩm, kể cả khi caption có giá viết tắt.
+- `/bo` bỏ tư liệu trống của chat; nút Bỏ tư liệu gắn với bộ chọn. Ghi chú gửi trước chỉ ghép với bộ kế tiếp trong 30 phút. Ghi chú gửi sau dùng số bộ; nếu đang chờ nhiều bộ, trả lời đúng tin hoặc dùng `/mota`. Không cần gửi lại tư liệu.
+- **Viết lại** mở menu: Tự chọn theo mẫu, Tạp chí, Gợi ý phối đồ, Quà tặng, Bán hàng, Đời thường (bỏ lễ), Chọn dịp cho bài và bìa. **Theo lịch 7 ngày** chỉ chọn dịp lớn; không có thì dùng bài thường. Không tự áp lễ cho mọi mẫu. Có thể yêu cầu trong mô tả như “quà Noel”, “không ghép”, “giữ nguyên ảnh gốc”.
+- Thay toàn bộ mô tả: Reply **tin bản nháp của bot** hoặc gửi `/sua <ID nháp> <mô tả mới>`. Áp dụng ngay cho nháp `review` đó, không sửa bài khác. Nếu thiếu thông tin, bot yêu cầu bổ sung. Nháp cũ chưa có mô tả phải bổ sung trước khi đăng. Nếu viết lại lỗi, giữ bản cũ. Không có mẫu catalog hợp lệ thì không thêm giá hoặc link sản phẩm.
+- Nếu có hai góc bổ trợ nhau, Hermes có thể đề xuất bìa ghép. Nút ghép buộc dùng hai ảnh đầu, ảnh đầu làm chính. Không thay ảnh nếu bài chỉ có clip. Bìa ghép thay vị trí ảnh đầu trong album, ảnh thứ hai vẫn được đăng riêng; kiểm cả hai góc trước khi duyệt.
 
 ## C. Chạy thử (không đăng)
 n8n → workflow → nút Execute → chọn **From Chạy thử bằng tay**. Giả lập tin có ảnh `testImageUrls` + `testNote` (+ `testTheme`), chạy tới bản nháp, lưu `content_posts` với `chat_id = test`. Hai node Telegram gửi sẽ báo lỗi vì chat "test" không có thật: bình thường. Xem kết quả ở node `Xem trước: chuẩn bị`.
@@ -35,7 +37,7 @@ Thử đăng không lên Facebook: đặt `dryRunPost: true` trong Cấu hình.
 | Bot im lặng | Executions có lượt mới không? Workflow đã Publish? Credential Telegram đúng bot? | Nếu không có lượt: `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` (anh tự gõ, không dán token vào chat); Publish lại |
 | "Bot này chỉ dành cho quản trị" | ID chưa có trong `allowedUserIds` | Thêm ID |
 | "Không tải được file" | File > 20MB (giới hạn Bot API) | Nén video hoặc gửi ảnh |
-| Bài không có giá/link, cảnh báo "Chưa nhận ra mẫu" | Mẫu chưa có trên opalina.vn, hoặc mô tả quá chung | Hủy và gửi lại kèm đúng link opalina.vn của mẫu |
+| Bài không có giá/link, cảnh báo "Chưa nhận ra mẫu" | Mẫu chưa có trên opalina.vn, hoặc mô tả quá chung | Trả lời tin nháp bằng mô tả kèm đúng link sản phẩm opalina.vn |
 | "Hermes không trả bài, dùng bài mẫu" | Hermes 192.168.1.7 sống? Execution node `Hermes: viết bài` | Bài mẫu vẫn đăng được; sửa Hermes rồi ♻️ |
 | "Không sửa được ảnh" | Node `Ảnh: gọi model…` lỗi quota/429 | Bản nháp dùng ảnh gốc; thử ✨ sau; đổi `imageModel`/`imageFallback` trong Cấu hình |
 | "Đăng … lỗi" | `error` trong `content_posts`; token Page (`fb_pages`), quyền `pages_manage_posts` | **Mở Page xem bài đã lên chưa** rồi mới 🔁 Thử lại (tránh trùng). Token hỏng: chạy "Danh sách Page: làm mới" ở workflow CSKH |

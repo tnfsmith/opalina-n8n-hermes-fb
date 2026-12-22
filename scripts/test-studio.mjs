@@ -107,3 +107,85 @@ test('Mọi node có đường tới từ trigger, không tham chiếu tên cũ'
  }
  assert.deepEqual(Object.keys(nodes).filter(k=>!seen.has(k)),[]);
 });
+
+const bare=rows.map(r=>({...r,text:''}));
+const message=(text,more={})=>({chat_id,kind:'text',msg_id:'7:99',text,...more});
+const note=(m,all)=>call('Ghi chú: ghép đúng bộ',{'TG: đọc tin':[m]},all)[0];
+const draft={...legacy, fb_post_id:'',status:'review',image_mode:'light',notes:rows[0].text,updated_ms:123,media_json:JSON.stringify([{kind:'photo',key:'one'},{kind:'photo',key:'two'}])};
+test('Ảnh, video, album không mô tả: một câu hỏi, không soạn dù bấm nút cũ',()=>{
+ for(const group of [bare,[bare[0]],[{...bare[0],kind:'video'}]]){
+  const a=notify(group);assert.equal(a.length,1);assert.equal(a[0].needsBrief,true);assert.match(a[0].reply,/1–2 dòng/);
+  const j=compose(group.length===3?'split':'',group);assert.equal(j.empty,true);assert.equal(j.messages,undefined);
+ }
+ for(const text of ['🎁', 'ok', 'viết bài', 'Noel', 'gửi bài nhé', 'https://example.com/abc'])assert.ok(notify([{...bare[0],text}])[0].needsBrief);
+ assert.ok(!notify([{...bare[0],text:'https://opalina.vn/san-pham/lac-tay/'}])[0].needsBrief);
+});
+test('Mô tả sau album: tìm đúng bộ, không tạo nháp chữ, không nuốt album khác',()=>{
+ const waiting=bare.map((r,i)=>({...r,used_by:i?'':'menu'}));const m=message(rows[0].text);
+ const rec=note(m,waiting);assert.equal(rec.anchor,6);assert.equal(rec.mixed,true);assert.equal(rec.media_group,'brief:6');
+ const filled=[...waiting,{...rec,id:20,used_by:''}];assert.match(compose('split',filled).notes,/xà cừ/);
+ const other={...waiting[0],id:22,media_group:'second',msg_id:'7:66'};
+ assert.equal(note(m,[...waiting,other]).skip,true);assert.equal(note({...m,anchor:'22'},[...waiting,other]).anchor,22);
+ assert.equal(compose('photo',[...waiting,{...rec,id:20,media_group:'brief:22'}]).empty,true);
+ assert.equal(note(message('🎄'),waiting).skip,true);assert.equal(note({...m,anchor:'99'},waiting).skip,true);
+});
+test('Viết lại chỉ mở lựa chọn, đọc hai ảnh và văn mẫu; không làm mất ID hoặc nguồn gốc',()=>{
+ const pick=(arg,r=draft)=>call('Viết lại: chọn giọng',{[btn]:[{chat_id,draft_id:'D1',act:'r',arg}]},[r])[0];
+ assert.equal(pick('').route,'styles');assert.equal(pick('gift').route,'rewrite');assert.equal(pick('gift',legacy).route,'stop');
+ assert.equal(pick('gift',{...draft,notes:''}).route,'stop');
+ const rewrite=(arg,r=draft)=>call(prep,{...button(arg,'r'),'Bài: đọc (viết lại)':[r],'Catalog: sản phẩm opalina.vn':catalog,'Thư viện: bài Opalina':[{title:{rendered:'Nét riêng từ thư viện'},excerpt:{rendered:'Cách phối cùng áo lụa.'}}]})[0];
+ const j=rewrite('gift');assert.equal(j.draft_id,'D1');assert.equal(j.revision,123);assert.deepEqual(j.vision_keys,['one','two']);assert.match(j.messages[1].content,/Nét riêng từ thư viện/);assert.match(j.messages[1].content,/người nhận/);
+ assert.equal(rewrite('daily',{...draft,theme:'christmas',image_mode:'event'}).theme,'light');
+ assert.equal(rewrite('event',{...draft,theme:'christmas'}).theme,'christmas');
+});
+test('Bìa ghép đúng ở xem trước và đăng, giữ ảnh phụ gốc, không ghép video',()=>{
+ const [mode]=call('Ảnh: đổi chế độ',button('','g'),[draft]);assert.equal(mode.image_mode,'pair');
+ const [plan]=call('Ảnh: chuẩn bị',{},[mode]);assert.equal(plan._pair,true);assert.equal(plan._keys.length,2);
+ const m=JSON.parse(draft.media_json);m[0].edits={pair_light:'pair.jpg'};
+ const pair={...mode,theme:'light',media_json:JSON.stringify(m)};
+ assert.equal(call('Xem trước: chuẩn bị',{'Ảnh: ghi vào bài':[pair]},[pair])[0].preview_key,'pair.jpg');
+ assert.deepEqual(call('Đăng: danh sách media',{'Đăng: chọn bài':[pair]}).map(x=>x.key),['pair.jpg','two']);
+ assert.equal(call('Ảnh: đổi chế độ',button('','g'),[{...draft,media_json:'[{"kind":"photo","key":"one"}]'}])[0]._stop,true);
+});
+
+test('Reply hoặc /sua giữ đúng ID, từ chối người lạ và nháp đã đóng',()=>{
+ const msg=(text,more={})=>call('TG: đọc tin',{'Cấu hình':[{...cfg,m:{text,chat:{id:7},message_id:81,from:{id:7},...more}}]})[0];
+ const typed=msg('/sua D2612220818i11 Lắc tay xà cừ tặng mẹ');assert.equal(typed.act,'revise');assert.equal(typed.draft_id,'D2612220818i11');
+ assert.equal(msg('Lắc tay ngọc biển',{reply_to_message:{from:{is_bot:true},text:'Đã nhận. Bộ #6 · Anh gửi thêm 1–2 dòng'}}).anchor,'6');
+ assert.equal(msg('Nhẫn Garnet',{reply_to_message:{from:{is_bot:true},text:'📝 BẢN NHÁP D2612220818i11'}}).act,'revise');
+ assert.equal(msg('/sua D123 Lắc tay',{from:{id:9}}).act,'reply');assert.equal(msg('/mota 6 Nhẫn Garnet').anchor,'6');
+ const row={...draft,notes:'',draft_id:typed.draft_id};
+ assert.equal(call('Đăng: chọn bài',{'Bài: đọc (đăng)':[row],...button('','p')},[row])[0]._skip,true);
+ assert.equal(call('Bài: đặt lịch / hủy',button('1','s'),[row])[0]._skip,true);
+ assert.equal(call('Bài: đặt lịch / hủy',button('','x'),[row])[0].status,'cancelled');
+ assert.equal(call('Viết lại: chọn giọng',{[btn]:[{...typed,act:'r',arg:'auto'}]},[row])[0].route,'rewrite');
+});
+test('Đề xuất bìa cần 2 ảnh đọc được, không vượt lệnh không ghép',()=>{
+ const model={choices:[{message:{content:JSON.stringify({caption:'Mẫu lắc tay xà cừ.',pair_ok:true})}}]};
+ for(const [suffix,seen,expected] of [['',2,'pair'],['',1,'light'],['. Không ghép',2,'light'],['. Giữ nguyên ảnh gốc',2,'original']]){
+  const j=compose('photo',rows.map((r,i)=>i?r:{...r,text:r.text+suffix}));
+  const [result]=call('Kiểm bài',{[prep]:[j],'Soạn: gắn ảnh':[{seen}]},[model]);assert.equal(result.image_mode,expected);
+ }
+ const j=compose('photo');j.rewrite=true;
+ assert.equal(call('Kiểm bài',{[prep]:[j]},[{}])[0]._reject,true);
+});
+test('Mô tả trước, ghi chú trong lúc tải, điều hướng và cache theo dịp',()=>{
+ const start={...message('Bông tai Topaz tặng mẹ'),media_group:'',id:4,used_by:''};
+ assert.equal(compose('split',[...bare,start]).empty,false);
+ const pending=note(start,bare.map((r,i)=>i?r:{...r,used_by:'uploading'}));assert.equal(pending.silent,true);
+ assert.equal(notify([...bare,{...pending,id:90,used_by:''}]).filter(i=>i.needsBrief).length,0);
+ const row={...draft,theme:'christmas',image_mode:'pair'};
+ assert.equal(call('Ảnh: chuẩn bị',{},[row])[0]._cacheKey,'pair_christmas');
+ assert.equal(call('Ảnh: chuẩn bị',{},[{...row,theme:'valentine'}])[0]._cacheKey,'pair_valentine');
+ assert.equal(w.connections['Thiếu mô tả?'].main[0][0].node,'TG: xin mô tả');
+ assert.equal(w.connections['Viết lại: bước nào?'].main[0][0].node,'TG: chọn giọng');
+ assert.equal(nodes['Bài: cập nhật nếu chưa đăng'].columns.value.notes,'={{ $json.notes }}');
+});
+test('Ghi chú cũ không áp lên bộ mới, nháp video tách chỉ tham chiếu ảnh khi viết lại',()=>{
+ const oldText={...message('Bông tai cũ'),media_group:'',id:2,created_ms:1};
+ assert.equal(compose('photo',[oldText,...bare.map(r=>({...r,created_ms:3600000}))]).empty,true);
+ const split=compose('split');assert.deepEqual(split.split_video.referencePhotos,['file0','file1']);
+ const video={...draft,media_json:JSON.stringify([split.split_video]),image_mode:'none'};
+ const [j]=call(prep,{...button('gift','r'),'Bài: đọc (viết lại)':[video]});assert.deepEqual(j.vision_keys,['file0','file1']);assert.equal(j.image_mode,'none');
+ assert.deepEqual(call('Đăng: danh sách media',{'Đăng: chọn bài':[video]}),[{kind:'video',key:'file2'}]);
+});

@@ -4,7 +4,7 @@
 | Bảng | id | Dùng bởi | Cột |
 |---|---|---|---|
 | `content_inbox` | `3aln5lmWCPnI10E3` | Content Studio | chat_id, msg_id (khóa, dạng `chat:message_id`), kind (photo/video/text/link/theme), r2_key, mime, bytes, text, media_group, used_by (xem vòng đời bên dưới), created_ms |
-| `content_posts` | `QM4qP8onotrKcV9j` | Content Studio | draft_id (khóa, `DyyMMddHHmmi<id>`; thêm `V` cho video tách riêng), chat_id, status (review/scheduled/posting/posted/failed/cancelled), theme, image_mode (light/event/original/none), product_ids, product_json, caption, media_json, notes, schedule_ms, fb_post_id, permalink, error, attempts, created_ms, updated_ms |
+| `content_posts` | `QM4qP8onotrKcV9j` | Content Studio | draft_id (khóa, `DyyMMddHHmmi<id>`; thêm `V` cho video tách riêng), chat_id, status (review/scheduled/posting/posted/failed/cancelled), theme, image_mode (light/event/pair/original/none), product_ids, product_json, caption, media_json, notes, schedule_ms, fb_post_id, permalink, error, attempts, created_ms, updated_ms |
 | `fb_pages` | `q4nyA0Hw0I5zHTXI` | CSKH ghi, Content Studio đọc | page_id, name, access_token (token Page), enabled, note |
 | `fb_watch_posts` | `GQO3ZP6chLCa0tMB` | Content Studio thêm bài mới; CSKH quét comment | post_id, page_id, source (`content`), note, last_activity, active |
 
@@ -37,3 +37,8 @@ Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload mu
 - `msg_id` chặn gửi lại cùng update; `media_group` giữ nguyên chuỗi Telegram, không ép số. Dòng `uploading` được ghi trước khi tải. Sau tải, `used_by` thành chuỗi rỗng hoặc `upload_error`. Không gửi trong khi còn dòng đang tải. Lượt cuối theo `created_ms` rồi `id` cập nhật có điều kiện dòng đầu thành `menu` hoặc `error_menu`.
 - Callback `c|<id dòng neo>|photo`, `video` hoặc `split` (đối số thứ ba); `x0|<id>` bỏ bộ. Khi soạn, dòng neo thành `busy:<draft_id>`, chỉ đóng toàn bộ bằng ID nháp gốc sau khi lưu đủ. `dropped` = bỏ. Không tạo bảng/cột mới. Mỗi bài chỉ có ảnh, một video hoặc chữ.
 - `content_posts`: tách thành hai dòng khác ID, khác caption và lịch. Khóa đăng bằng `update` có điều kiện `draft_id + chat_id + status + updated_ms`, không dùng upsert. Nút sửa chỉ cập nhật dữ liệu bản `review`, không ghi đè `fb_post_id` hoặc `status`. Chưa có cam kết exactly-once cho lỗi mạng sau khi Facebook nhận bài; luôn kiểm Page trước lần thử lại.
+
+## Mô tả, thư viện và bìa ghép
+- Không đổi schema. Chữ bổ sung ghi `media_group = brief:<id dòng neo>` cùng `chat_id`; không coi tên dịp là mô tả. `/sua` và Reply nháp là thao tác thay ghi chú của nháp đang chờ duyệt, không ghi thành bài chữ. `notes` lưu sau khi viết thành công và còn đúng `updated_ms`.
+- `r|<draft_id>|<kiểu>` gọi các giọng trong `code/styles.js`; `dates` mở menu, `event:<mã>` chọn dịp. `g|<draft_id>` ghép bìa. Dữ liệu giọng tham khảo từ mô tả Woo và trích đoạn `https://opalina.vn/wp-json/wp/v2/posts`, giới hạn hai mẫu và hai đoạn, không dùng làm nguồn giá/thông số. Không huấn luyện model. Hai ảnh gốc đầu gửi vision với tổng dung lượng tối đa 6 MiB, nếu thiếu sẽ cảnh báo. `referencePhotos` trong đối tượng video của bộ hỗn hợp chỉ dành cho vision, không phải media đăng.
+- `pair_<theme>` hoặc `pair_light` trong `edits` của ảnh đầu. Edit Image v2 chuẩn hóa hướng từng ảnh thành PNG, ghép hai lớp riêng lên nền SVG bằng Composite, xuất JPEG, không chuyển ảnh qua model vẽ lại. Không nhúng file ảnh dạng data URL trong SVG (có thể chỉ render nền). Xem trước và đăng đọc cùng khóa R2. Nếu lỗi quay về bản gốc. Với ảnh tỉ lệ cực đoan nên chọn bìa đơn.

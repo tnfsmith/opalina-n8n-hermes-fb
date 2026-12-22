@@ -1,7 +1,7 @@
 ---
 name: opalina-event-visual
 description: Chỉnh ảnh bìa trang sức Opalina, giữ đúng sản phẩm.
-version: 1.1.0
+version: 1.2.0
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
@@ -23,7 +23,12 @@ Dùng cho bìa bài ảnh, album hoặc ảnh theo dịp. Không biến ảnh đ
 
 Bản prompt n8n đang dùng: `n8n/content-studio/code/41-anh-chuan-bi.js` (sửa ở đó và ở đây cho giống nhau).
 
-## Gọi model
+## Bìa ghép hai góc
+- Nếu có hai ảnh cùng mẫu, ưu tiên ảnh đeo làm ảnh chính, ảnh toàn cảnh làm ảnh phụ. Hỏi lại khi không đủ dữ kiện để xác định mẫu. Không dùng thumbnail video, không ghép hai mẫu khác nhau. Ảnh trùng góc hoặc không đạt thì giữ bìa đơn.
+- Bìa ghép dùng Edit Image v2 của n8n ghép chính hai ảnh nguồn, không gửi cho model vẽ lại trang sức. Giữ nguyên tỷ lệ, không cắt, không chồng hai góc. Nền ngà và nét kim mảnh ngày thường; xanh thông và nhánh thông cho Noel, đỏ son cho Tết, hồng rượu cho Valentine. Chỉ trang trí khoảng trống. Xem `code/45-bia-ghep.js` trong thư mục workflow.
+- Ghép thay bìa khi xem trước và đăng; những ảnh sau giữ nguyên. Không xóa file gốc. Có thể về Ảnh gốc, Ảnh nhấn hoặc Ảnh dịp lễ. Lỗi ghép thì báo và dùng ảnh gốc. Đối chiếu cả hai góc trước khi duyệt.
+
+## Gọi model cho bìa đơn
 `POST http://192.168.1.201:20128/v1/images/generations?response_format=b64_json` (header Authorization của 9router)
 ```json
 {"model":"cx/gpt-image-2.6-flare","prompt":"<PROMPT>","image":"data:image/jpeg;base64,<ẢNH GỐC>","size":"1024x1024 | 1024x1536 (ảnh dọc) | 1536x1024 (ảnh ngang)","quality":"high","output_format":"jpeg","response_format":"b64_json"}

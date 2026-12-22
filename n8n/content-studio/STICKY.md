@@ -1,4 +1,6 @@
 ## Content Studio · Opalina PEARL
+Thiếu mô tả: chờ 1–2 dòng trước khi soạn. Reply đúng bộ hoặc `/mota <số bộ> <mô tả>`. Viết lại: chọn giọng, dịp hoặc `/sua <ID nháp> <mô tả>`. Bìa ghép dùng hai ảnh gốc, không vẽ lại sản phẩm.
+
 Album có ảnh và video: 1 menu chọn **Chỉ bài ảnh / Chỉ video / Tách hai bài**. Tách tạo hai bản nháp độc lập, mỗi bài phải duyệt riêng. Chỉ bài ảnh sửa bìa. Không đăng từ bản nháp cũ trộn định dạng. Bài đã đăng không thể mở lại bằng Viết lại.
 
 - Tư liệu: R2 bucket **opalina-media** (credential R2 sp.opalina@gmail.com): `inbox/…` ảnh gốc, `edited/…` ảnh đã sửa.

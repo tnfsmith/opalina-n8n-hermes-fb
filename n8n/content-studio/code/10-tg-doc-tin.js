@@ -12,14 +12,15 @@ if (/^\/(start|help|huongdan)\b/i.test(text)) {
   return [{ json: { ...base, act: 'reply', reply:
     '👋 Content Studio Opalina\n' +
     '1) Gửi ảnh/video sản phẩm (gửi nhiều ảnh cùng lúc được), kèm tên mẫu, link opalina.vn hoặc vài dòng mô tả.\n' +
-    '2) Bấm ✍️ Soạn bài. Có cả ảnh và clip: chọn Bài ảnh, Video hoặc Tách hai bài, rồi duyệt riêng từng bài.\n' +
+    '2) Nếu thiếu mô tả, gửi 1–2 dòng tên mẫu, chất liệu và người nhận. Sau đó bấm Soạn bài. Có cả ảnh và clip: chọn Bài ảnh, Video hoặc Tách hai bài, rồi duyệt riêng từng bài.\n' +
     '3) Xem bản nháp rồi bấm ✅ Đăng ngay / 🕚 / 🕗 Lên lịch, hoặc đổi ảnh, viết lại, hủy.\n' +
     'Lệnh: /dip <mã dịp> (vd /dip christmas) để soạn theo dịp lễ, /dip tat để bỏ; /bo để bỏ tư liệu chưa dùng.\n' +
-    'Video tối đa 20MB (giới hạn tải file của bot Telegram).' } }];
+    'Viết lại: chọn giọng hoặc dịp. /sua <ID nháp> <mô tả mới> để thay thông tin. Video tối đa 20 MB.' } }];
 }
 const dip = text.match(/^\/dip\s*(\S*)/i);
 if (dip) {
   const k = (dip[1] || '').toLowerCase();
+  if (k && !['tat','off','auto'].includes(k) && !Object.hasOwn(THEME_KIT,k)) return [{json:{...base,act:'reply',reply:'Mã dịp chưa có. Dùng /dip để chọn theo lịch, /dip christmas cho Noel, /dip tat để bỏ.'}}];
   return [{ json: { ...base, act: 'note', kind: 'theme', text: k === 'tat' || k === 'off' ? 'light' : (k || 'auto'),
     reply: k ? '🎨 Bài tiếp theo sẽ ' + (k === 'tat' || k === 'off' ? 'dùng ảnh nhấn, không theo dịp.' : 'trang trí theo dịp: ' + k) : '🎨 Bài tiếp theo sẽ trang trí theo dịp đang tới gần.' } }];
 }
@@ -35,5 +36,13 @@ if (file) {
   const ym = d.getUTCFullYear() + '/' + String(d.getUTCMonth() + 1).padStart(2, '0');
   return [{ json: { ...base, act: 'media', ...file, tooBig: file.bytes > 20 * 1024 * 1024, r2_key: 'inbox/' + ym + '/' + chat.replace('-', 'g') + '-' + m.message_id + '.' + file.ext } }];
 }
-if (text) return [{ json: { ...base, act: 'note', kind: /https?:\/\//i.test(text) ? 'link' : 'text', reply: '📝 Đã ghi. Gửi thêm ảnh/video hoặc bấm ✍️ Soạn bài.' } }];
+const quoted=m.reply_to_message?.from?.is_bot ? String(m.reply_to_message.text||'') : '';
+const revise=quoted.match(/(?:BẢN NHÁP |\/sua )(D[a-z0-9]{2,35})\b/i)?.[1];
+if (revise && text && !text.startsWith('/')) return [{json:{...base,act:'revise',draft_id:revise,brief:text.slice(0,1000)}}];
+const fix = text.match(/^\/sua\s+(D[A-Za-z0-9]{2,35})\s+([\s\S]+)/i);
+if (fix) return [{json:{...base,act:'revise',draft_id:fix[1],brief:fix[2].trim().slice(0,1000)}}];
+const desc = text.match(/^\/mota\s+#?(\d+)\s+([\s\S]+)/i);
+if (/^\/(sua|mota)\b/i.test(text) && !desc) return [{json:{...base,act:'reply',reply:'Dùng /mota <số bộ> <mô tả> hoặc /sua <ID nháp> <mô tả mới>.'}}];
+const ref = quoted.match(/Bộ #(\d+)/i)?.[1];
+if (text) return [{ json: { ...base,anchor:desc?.[1] || ref || '',text:(desc?.[2]||text).slice(0,2000),act: 'note', kind: /https?:\/\//i.test(text) ? 'link' : 'text', reply: '📝 Đã ghi. Gửi thêm ảnh/video hoặc bấm ✍️ Soạn bài.' } }];
 return [{ json: { ...base, act: 'ignore' } }];

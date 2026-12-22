@@ -9,10 +9,13 @@ try {
   const m = c.match(/\{[\s\S]*\}/);
   if (m) out = JSON.parse(m[0]);
 } catch (e) { out = null; }
-if (!out || !out.caption) { src = 'mẫu'; warn.push('Hermes không trả bài (' + String(res.error && (res.error.message || res.error) || res.message || 'không rõ').slice(0, 120) + '), dùng bài mẫu.'); out = { product_ids: j.sure_id ? [j.sure_id] : [], caption: '', hashtags: [], confidence: 0, note: '' }; }
+if (!out || typeof out.caption!=='string' || !out.caption.trim()) { src = 'mẫu'; warn.push('Hermes không trả bài (' + String(res.error && (res.error.message || res.error) || res.message || 'không rõ').slice(0, 120) + '), dùng bài mẫu.'); out = { product_ids: j.sure_id ? [j.sure_id] : [], caption: '', hashtags: [], confidence: 0, note: '' }; }
 
+if ($('Soạn: gắn ảnh').isExecuted && $('Soạn: gắn ảnh').first().json.seen < j.vision_keys.length) warn.push('Không đọc đủ ảnh. Kiểm tra mô tả và thông số.');
+const autoPair=j.allowPair && j.media.length===2 && j.media.every(m=>m.kind==='photo') && j.media[0].key!==j.media[1].key &&
+  $('Soạn: gắn ảnh').isExecuted && $('Soạn: gắn ảnh').first().json.seen===2 && out.pair_ok===true;
 // Sản phẩm: chỉ nhận id có trong danh mục
-const ids = (Array.isArray(out.product_ids) ? out.product_ids : []).map(Number).filter(id => j.catalog_by_id[id]).slice(0, 3);
+const ids = (Array.isArray(out.product_ids) && Number(out.confidence)>=0.8 ? out.product_ids : []).map(Number).filter(id => j.catalog_by_id[id]).slice(0, 3);
 if (!ids.length && j.sure_id && src === 'mẫu') ids.push(j.sure_id);
 const prods = ids.map(id => j.catalog_by_id[id]);
 const main = prods[0] || null;
@@ -43,19 +46,21 @@ function copy(raw,video) {
 const unaccent = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
 let tags = (Array.isArray(out.hashtags) ? out.hashtags : []).map(t => '#' + unaccent(t).replace(/^#+/, '').replace(/[^A-Za-z0-9_]/g, '')).filter(t => t.length > 2);
 if (!tags.some(t => /^#opalina$/i.test(t))) tags.unshift('#Opalina');
-tags = [...new Set(tags)].slice(0, 5);
+tags = [...new Set(tags)].slice(0,5);
+for (const tag of ['#OpalinaPearl','#TrangSuc']) if (tags.length<3 && !tags.includes(tag)) tags.push(tag);
 const footer = (main ? '\n\n🛍 Xem mẫu: ' + main.link : '\n\n🛍 opalina.vn') + '\n☎ Hotline ' + cfg.hotline + ' · Zalo ' + cfg.zalo;
 const price = main?.price ? '\n\nGiá ' + (main.range ? 'từ ' : '') + vnd(main.price) : '';
 const suffix = price + footer + '\n' + tags.join(' ');
 const format = (value,video) => copy(value,video).slice(0,2200-suffix.length) + suffix;
 const caption = format(out.caption,j.media[0]?.kind==='video');
+if (j.rewrite && (src==='mẫu' || !String(out.caption).trim())) return [{json:{_reject:true,chat_id:j.chat_id,reply:'Chưa viết lại được. Bản cũ vẫn giữ nguyên, anh thử lại sau nhé.'}}];
 const videoText = j.split_video ? format(out.video_caption === out.caption ? '' : out.video_caption,true) : '';
 
 return [{ json: {
-  draft_id: j.draft_id, chat_id: j.chat_id, status: 'review', theme: j.theme || '', image_mode: j.image_mode,
+  draft_id: j.draft_id, chat_id: j.chat_id, status: 'review', theme: j.theme || '', image_mode: autoPair?'pair':j.image_mode,
   product_ids: ids.join(','), product_json: JSON.stringify(prods.map(p => ({ id: p.id, name: p.name, price: p.price, link: p.link }))),
   caption, media_json: JSON.stringify(j.media), notes: j.notes, schedule_ms: 0, fb_post_id: '', permalink: '', error: '', attempts: 0,
   created_ms: Date.now(), updated_ms: Date.now(),
-  _videoText: videoText, _split: j.split_video, _revision:j.revision, _warn: warn, _src: src, _conf: Number(out.confidence || 0), _note: String(out.note || '').slice(0, 200),
+  _style:j.style, _videoText: videoText, _split: j.split_video, _revision:j.revision, _warn: warn, _src: src, _conf: Number(out.confidence || 0), _note: String(out.note || '').slice(0, 200),
   _occasion: j.occasion, _used: j.used_keys,
 } }];

@@ -1,15 +1,43 @@
+// Tách mô tả sản phẩm khỏi emoji, lời nhắn xã giao và tên dịp.
+function hasBrief(value) {
+  const t=String(value || '').trim();
+  if (/https?:\/\/(?:www\.)?opalina\.vn\/(?:san-pham|product)\/[^\s/?#]+/i.test(t)) return true;
+  const words=t.replace(/https?:\/\/\S+/gi,' ').toLowerCase().normalize('NFC');
+  if (/\b(?:s925|[a-z]{2,6}-[a-z0-9-]*\d[a-z0-9-]*)\b/i.test(words)) return true;
+  if (/(nhẫn|lắc|vòng|bông tai|hoa tai|khuyên|dây chuyền|mặt dây|mặt đá|chuỗi|ngọc|xà cừ|moissanite|garnet|topaz|citrine|thạch anh|kim cương|trang sức|cài áo|trâm|charm|kiềng|mã mẫu|đá quý|ruby|sapphire|bạc|ngọc trai|vàng (trắng|hồng|\d+))/.test(words)) return true;
+  if (/\b(?:lac tay|vong tay|nhan bac|nhan nu|bong tai|day chuyen|ngoc trai|xa cu|mat day|vong co|lac chan|nhan da)\b/i.test(words)) return true;
+  const left=words.replace(/giáng sinh|noel|valentine|tết|năm mới|sinh nhật|mừng|ưu đãi|khuyến mãi|quà tặng|quà cho|ngày lễ|viết|soạn|đăng|gửi|làm|bài|post|nội dung|ảnh|video|clip|giúp|nhé|nha|cho|mình|anh|chị|em|ok|đẹp|hay|lại|phong cách|sang trọng|tinh tế|theo dịp|khách hàng/giu,' ');
+  return /(?:\d+(?:[.,]\d+)?\s*(?:li|ly|mm|cm|k|ct)\b|mạ |xi |đính |mắt xích|đá |hạt |bạch kim|vàng tây|mặt cỏ|cỏ bốn lá|cỏ 4 lá|pearl|bracelet|earring|necklace|pendant|ring\b)/iu.test(left);
+}
+const isFile = r => ['photo','video'].includes(r.kind);
+const free = r => !r.used_by || r.used_by==='menu';
+function briefQuestion(id) {
+  return `Bộ #${id} · Anh gửi thêm 1–2 dòng: tên mẫu, chất liệu hoặc điểm nổi bật. Có thể thêm người nhận, dịp và giọng bài.\nVí dụ: Lắc tay bạc S925, xà cừ đen và ngọc biển 8 li. Quà Noel cho nàng thích sơ mi trắng.\nGửi ngay trong chat hoặc trả lời tin này. Không cần gửi lại ảnh.`;
+}
+function menuFor(rows,anchor) {
+  const p=rows.filter(r=>r.kind==='photo').length, v=rows.filter(r=>r.kind==='video').length;
+  const needsBrief=!rows.some(r=>r.kind!=='theme' && hasBrief(r.text));
+  const mixed=!!(p && v);
+  const count=[p && p+' ảnh',v && v+' video'].filter(Boolean).join(' và ');
+  return {anchor,needsBrief,mixed,reply:'Đã nhận '+count+'. '+(needsBrief?briefQuestion(anchor):`Bộ #${anchor} · `+(mixed?'Chọn định dạng. Nếu tách, anh duyệt từng bài riêng.':'Bấm Soạn bài để xem bản nháp.'))};
+}
 // id = dòng neo mà menu Telegram đã hiển thị; không lấy nhầm album khác cùng chat.
 function selectInbox(all, chat, anchor) {
   const rows = all.filter(r => r.chat_id === chat && r.msg_id);
-  const free = r => !r.used_by || r.used_by === 'menu';
-  const media = r => ['photo','video'].includes(r.kind);
+  const media = isFile;
   const key = rows.find(r => String(r.id) === anchor);
   if (anchor && (!key || !free(key))) return [];
   const groups = new Set(rows.filter(r => free(r) && media(r)).map(r => r.media_group || ''));
   const group = key && media(key) ? key.media_group : groups.size === 1 ? [...groups][0] : null;
   if (group == null && groups.size > 1) return [];
-  const own = rows.filter(r => media(r) && (r.media_group || '') === (group || ''));
+  const own = rows.filter(r => media(r) && (free(r) || ['uploading','upload_error','error_menu'].includes(r.used_by) || String(r.used_by).startsWith('busy:')) && (r.media_group || '') === (group || ''));
   if (own.some(r => r.used_by === 'uploading' || ['upload_error','error_menu'].includes(r.used_by) || String(r.used_by).startsWith('busy:'))) return [];
-  return rows.filter(r => free(r) && (!media(r) || own.includes(r)))
+  const anchors = new Set(own.filter(free).map(r=>'brief:'+r.id));
+  // Chữ gửi trước chỉ đi với bộ kế tiếp, không nhập chung từ album khác hay từ hôm trước.
+  const first = rows.filter(media).filter(r=>free(r)||r.used_by==='uploading'||String(r.used_by).startsWith('busy:')).sort((a,b)=>a.id-b.id)[0];
+  const prior = r => !first ? (!anchor || r===key || r.kind==='theme') :
+    own.includes(first) && r.id < first.id && first.created_ms-(r.created_ms || 0) < 30*60e3;
+  return rows.filter(r => free(r) && (media(r) ? own.includes(r) :
+    r.media_group?.startsWith('brief:') ? anchors.has(r.media_group) : !r.media_group || !first ? prior(r) : r.media_group===group))
     .sort((a,b) => Number(a.msg_id.split(':').pop()) - Number(b.msg_id.split(':').pop()) || a.id-b.id);
 }

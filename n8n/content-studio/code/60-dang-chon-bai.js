@@ -13,4 +13,5 @@ try { media=JSON.parse(row.media_json); } catch {}
 if (!Array.isArray(media) || media.some(m=>!m?.key || !['photo','video'].includes(m.kind)) ||
     (media.some(m=>m.kind==='video') && media.length!==1) || media.length>$('Cấu hình').first().json.maxPhotos)
   return stop('Bản nháp '+row.draft_id+' có tư liệu lỗi hoặc lẫn ảnh và video. Hủy và gửi lại để chọn định dạng.');
+if (media.length && row.status==='review' && !hasBrief(row.notes)) return stop('Bài thiếu mô tả. Gửi /sua '+row.draft_id+' và 1–2 dòng thông tin sản phẩm.');
 return [{json:{...row,_skip:false}}];

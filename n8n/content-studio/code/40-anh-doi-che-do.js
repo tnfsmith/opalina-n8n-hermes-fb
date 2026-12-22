@@ -5,8 +5,13 @@ const row = $input.first().json || {};
 if (!row.draft_id || row.chat_id!==b.chat_id || row.status!=='review' || row.fb_post_id || row.image_mode==='none')
   return [{json:{_stop:true,chat_id:b.chat_id,reply:'Chỉ đổi ảnh cho bài ảnh đang chờ duyệt.'}}];
 const now = Date.now(); const warn = [];
-let mode = b.act === 'o' ? 'original' : b.act === 'l' ? 'light' : 'event';
+let mode = b.act==='g' ? 'pair' : b.act === 'o' ? 'original' : b.act === 'l' ? 'light' : 'event';
 let theme = row.theme || '';
+if (mode==='pair') {
+  let photos=[]; try { photos=JSON.parse(row.media_json).filter(m=>m.kind==='photo'); } catch {}
+  if (photos.length<2 || photos[0].key===photos[1].key) return [{json:{_stop:true,chat_id:b.chat_id,reply:'Bìa ghép cần hai ảnh gốc khác nhau.'}}];
+  if (!theme) theme=OCC.find(o=>o.kind==='major' && o.ends_ms>now && o.starts_ms-now<=cfg.occasionLeadDays*86400e3 && THEME_KIT[o.theme])?.theme || 'light';
+}
 if (mode === 'event' && !(theme && theme !== 'light' && THEME_KIT[theme])) {
   const o = OCC.filter(o => o.kind !== 'manual' && o.ends_ms > now && o.starts_ms - cfg.occasionLeadDays * 86400e3 <= now)
     .sort((a, b) => (a.kind === 'major' ? 0 : 1) - (b.kind === 'major' ? 0 : 1) || a.starts_ms - b.starts_ms)[0];

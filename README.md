@@ -17,6 +17,9 @@ Telegram (bot Content riêng)          n8n "Opalina: Content Studio Page" (DCM19
  lịch dịp lễ (telebot-shop, Đẩy sales) → nhắc mỗi sáng 8:05, nút 🎨 Ảnh dịp lễ trong 7 ngày trước dịp
 ```
 
+## Khi gửi thiếu mô tả hoặc muốn sửa bài
+Bot giữ bộ ảnh/video và hỏi 1–2 dòng. Trả lời đúng tin của bot, không gửi lại album. **Viết lại** cho chọn kiểu kể và dịp. Reply nháp hoặc `/sua <ID nháp> <mô tả mới>` để thay dữ kiện. Bìa ghép dùng hai ảnh gốc với khung theo dịp, không vẽ lại sản phẩm. [Cách sử dụng](docs/RUNBOOK.md#b-dùng-hằng-ngày).
+
 ## Album Telegram có cả ảnh và video
 Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài · duyệt riêng**. Tách tạo hai ID và hai caption, không tự đăng. Chỉ sửa ảnh bìa; các ảnh khác giữ gốc. Clip dùng `/videos`, không chuyển album thành Reel. Bản đã đăng không mở lại bằng Viết lại. Chi tiết: [Sổ tay](docs/RUNBOOK.md#b-dùng-hằng-ngày) và [trạng thái](STATUS.md).
 
