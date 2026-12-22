@@ -15,6 +15,16 @@ export function chayLenh(body, tt) {
   if (!r._chay) return r.tra;
   const { lenh, _chay, ...dong } = r; tt.soLenh.push(dong); tt.botNhan.push(lenh); return { ok: true, luc: Date.now(), ma: dong.ma_lenh };
 }
+// Cổng soạn bài: chạy đúng mã các node Đọc yêu cầu, Xét, Lệnh: dựng; bảng content_inbox giả nằm ở tt.tuLieu.
+const wfSoan = JSON.parse(fs.readFileSync(new URL("../../n8n/content-dashboard/workflow-soan.json", import.meta.url))), codeSoan = t => wfSoan.nodes.find(n => n.name === t).parameters.jsCode;
+export function chaySoan(body, tt) {
+  const q = new Function("$input", codeSoan("Đọc yêu cầu"))({ first: () => ({ json: { body } }) })[0].json, ra = { "Đọc yêu cầu": [q], "Tư liệu: đọc": tt.tuLieu.length ? tt.tuLieu : [{}], "Lệnh: đọc": tt.soLenh.length ? tt.soLenh : [{}] };
+  const $ = k => ({ isExecuted: k in ra, first: () => ({ json: ra[k][0] }), all: () => ra[k].map(json => ({ json })) }), x = new Function("$", codeSoan("Xét"))($)[0].json;
+  if (!x._chay) return x.tra; ra["Xét"] = [x];
+  if (x._dong.length) { let id = Math.max(0, ...tt.tuLieu.map(r => r.id)); ra["Tư liệu: thêm"] = x._dong.map(d => ({ id: ++id, ...d })); tt.tuLieu.push(...ra["Tư liệu: thêm"]); }
+  if (tt.dutSauGhi) { tt.dutSauGhi = false; throw new Error("đứt"); }
+  const { lenh, ...dong } = new Function("$", codeSoan("Lệnh: dựng"))($)[0].json; tt.soLenh.push(dong); tt.botNhan.push(lenh); return { ok: true, luc: Date.now(), ma: dong.ma_lenh, bo: lenh.id };
+}
 const H = 3600e3, N = 24 * H, nay = Date.now(), anh = (n, edits) => Array.from({ length: n }, (_, i) => ({ key: `inbox/2026/12/7-${10 + i}.jpg`, kind: "photo", mime: "image/jpeg", ...(i ? {} : { edits }) }));
 export const ud = { ma: "sale", ten: "SALE", icon: "🔥", thu: 3e6, goc: 429e4, giam: 30, pct: 30, tiet_kiem: 129e4, to: "tien", den: "", luat: 2 };
 export const bai = (draft_id, status, o = {}) => {

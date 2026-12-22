@@ -4,7 +4,7 @@ const m=$('TG: đọc tin').first().json, now=Date.now(), GIO=3600e3;
 const all=$('Ghi chú: đọc bộ').all().map(i=>i.json).filter(r=>r.chat_id===m.chat_id && r.msg_id);
 const bai=$input.all().map(i=>i.json).filter(r=>r.draft_id && r.chat_id===m.chat_id);
 const fail=reply=>[{json:{chat_id:m.chat_id,skip:true,reply}}];
-const media=all.filter(r=>isFile(r) && (free(r)||r.used_by==='uploading'));
+const an=anTrenTele(all), media=all.filter(r=>isFile(r) && !an(r) && (free(r)||r.used_by==='uploading'));
 const groups=new Map();
 for (const r of media) {
   const prev=groups.get(r.media_group);
@@ -45,7 +45,7 @@ if (!key) {
 const own=media.filter(r=>r.media_group===key.media_group);
 const anchor=own.find(r=>r.used_by==='menu')?.id || key.id;
 const bound={...m,anchor,media_group:'brief:'+anchor};
-const valid=own.some(r=>hasBrief(r.text)) || all.some(r=>free(r) && r.media_group===bound.media_group && r.kind!=='theme' && hasBrief(r.text));
+const valid=own.some(r=>hasBrief(r.text)) || all.some(r=>free(r) && (r.media_group===bound.media_group || laWeb(r) && r.media_group===key.media_group) && r.kind!=='theme' && hasBrief(r.text));
 if (!valid && m.kind!=='theme' && !hasBrief(m.text)) return fail(briefQuestion(anchor));
 const pending=own.some(r=>r.used_by==='uploading') || !own.some(r=>r.used_by==='menu');
 const menu=menuFor([...own,bound],anchor);

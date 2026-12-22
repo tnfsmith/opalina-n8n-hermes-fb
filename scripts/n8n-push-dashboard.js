@@ -1,4 +1,4 @@
-// Đẩy hai workflow của content.opalina.vn lên n8n.ainextbrain.com: workflow.json (chỉ đọc) và workflow-lenh.json (ra lệnh), mỗi lần một tệp.
+// Đẩy ba workflow của content.opalina.vn lên n8n.ainextbrain.com: workflow.json (chỉ đọc), workflow-lenh.json (ra lệnh) và workflow-soan.json (soạn bài), mỗi lần một tệp.
 // Dán vào Console của tab n8n đang đăng nhập, chọn tệp ở ô góc trên trái, rồi gọi: await cdPush()
 // Cổng ra lệnh cần bảng content_lenh: chạy scripts/n8n-push.js cho workflow của bot trước (script đó tạo bảng), Publish bot xong mới Publish cổng ra lệnh.
 // Có sẵn workflow cùng tên thì cập nhật, chưa có thì tạo. Script không Publish và không sửa workflow của bot, chỉ đọc node "Cấu hình" của bot để chép
@@ -14,7 +14,7 @@
     const wf = JSON.parse(window.__cdText), nut = t => wf.nodes.find(n => n.name === t);
     const cred = (await goi('credentials')).find(c => c.type === 'httpHeaderAuth' && c.name === 'Opalina Dashboard (đọc)');
     if (!cred) return { err: 'Chưa có credential Header Auth tên "Opalina Dashboard (đọc)". Tạo trước rồi chạy lại, chưa đẩy gì.' };
-    (nut('Cổng đọc') || nut('Cổng lệnh')).credentials = { httpHeaderAuth: { id: cred.id, name: cred.name } };
+    (nut('Cổng đọc') || nut('Cổng lệnh') || nut('Cổng soạn')).credentials = { httpHeaderAuth: { id: cred.id, name: cred.name } };
     const LE = '__BANG_CONTENT_LENH__', canBang = wf.nodes.filter(n => n.parameters.dataTableId?.value === LE);
     if (canBang.length) {
       const d = await goi('projects/' + projectId + '/data-tables?take=250&filter=' + encodeURIComponent(JSON.stringify({ name: 'content_lenh' }))), t = (d.data || d).find(x => x.name === 'content_lenh');

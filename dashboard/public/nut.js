@@ -8,7 +8,7 @@ async function hoiCong() { try { const v = (await api("lenh")).bat; if (v !== ba
 const dongHo = l => { const s = Math.max(0, Math.round((Date.now() - l.luc) / 1000)); return s < 60 ? s + " giây" : Math.floor(s / 60) + " phút " + p2(s % 60) + " giây"; };
 function veChay() {
   const o = $("dang-lam"); o.hidden = !CHAY.size;
-  o.replaceChildren(...[...CHAY.values()].map(l => el("a", { href: lienKet(l.id) }, el("span", { class: "spin", "aria-hidden": "true" }), el("span", {}, l.viec + " · " + l.ten), el("span", { class: "muted" }, dongHo(l)))));
+  o.replaceChildren(...[...CHAY.values()].map(l => el("a", { href: l.href || lienKet(l.id) }, el("span", { class: "spin", "aria-hidden": "true" }), el("span", {}, l.viec + (l.ten ? " · " + l.ten : "")), el("span", { class: "muted" }, dongHo(l)))));
 }
 setInterval(() => { if (CHAY.size) veChay(); }, 1000);
 const maMoi = () => crypto.randomUUID();
@@ -95,17 +95,22 @@ function dongGia({ nhan, pct, gia, den }) {
   const n = docGia(gia), p = Number(pct) || 0, d = /^\d{4}-(\d\d)-(\d\d)$/.exec(den || "");
   return [nhan || (p ? "sale" : ""), p ? p + "%" : "", n ? n / 1e3 + "k" : "", d ? "đến " + d[2] + "/" + d[1] : ""].filter(Boolean).join(" ");
 }
+// Bốn ô giá dùng chung cho bài đã có và bộ mới. docOGia trả dòng giá để gửi bot, "" nếu bỏ trống, null nếu gõ sai (đã báo).
+function khungGia(u) {
+  const den = /^(\d\d?)\/(\d\d?)/.exec(u.den || ""), x = ngayVN(Date.now()), nam = den && Date.UTC(x.y, den[2] - 1, +den[1]) < Date.now() - 60 * NGAY ? x.y + 1 : x.y;
+  return [el("div", { class: "luoi-nhap" }, el("label", {}, "Giá khách trả", el("input", { name: "gia", inputmode: "text", autocomplete: "off", placeholder: "3tr, 890k…", value: u.thu ? tien(u.thu) : "" })), el("label", {}, "Giảm (%)", el("input", { name: "pct", type: "number", min: "1", max: "90", step: "1", inputmode: "numeric", value: u.pct || "" })),
+      el("label", {}, "Nhãn", el("select", { name: "nhan" }, el("option", { value: "" }, "Không nhãn"), NHAN.map(([k, t], i) => el("option", { value: k, selected: NHAN_MA[u.ma] === i }, t)))), el("label", {}, "Đến ngày", el("input", { name: "den", type: "date", value: den ? nam + "-" + p2(den[2]) + "-" + p2(den[1]) : "" }))), el("p", { class: "note goi-y" })];
+}
+function docOGia(f) {
+  const v = { nhan: f.nhan.value, pct: f.pct.value, gia: f.gia.value, den: f.den.value };
+  if (v.gia.trim() && !docGia(v.gia)) { f.gia.focus(); bao("Chưa hiểu giá này. Gõ như 3tr, 890k hoặc 3.000.000.", true); return null; }
+  return v.nhan || v.pct || v.gia.trim() ? dongGia(v) : "";
+}
+function goiYGia(f) { const n = docGia(f.gia.value), p = Number(f.pct.value) || 0; f.querySelector(".goi-y").textContent = n && p > 0 && p < 95 ? "Khách trả " + tien(n) + ", giá gốc khoảng " + tien(Math.round(n / (1 - p / 100) / 1e4) * 1e4) + "." : n ? "Khách trả " + tien(n) + "." : p ? "Không ghi giá thì bot lấy giá trên opalina.vn, nếu mẫu đã có trên web." : ""; }
 function hopGia(b) {
-  const u = b.ud || {}, goiY = el("p", { class: "note" }), den = /^(\d\d?)\/(\d\d?)/.exec(u.den || ""), x = ngayVN(Date.now()), nam = den && Date.UTC(x.y, den[2] - 1, +den[1]) < Date.now() - 60 * NGAY ? x.y + 1 : x.y;
-  const f = el("form", { oninput: () => xem(), onsubmit: ev => {
-    ev.preventDefault(); const v = { nhan: f.nhan.value, pct: f.pct.value, gia: f.gia.value, den: f.den.value };
-    if (v.gia.trim() && !docGia(v.gia)) return bao("Chưa hiểu giá này. Gõ như 3tr, 890k hoặc 3.000.000.", true);
-    const d = dongGia(v); if (!v.nhan && !v.pct && !v.gia.trim()) return bao("Nhập giá, phần trăm giảm hoặc chọn nhãn.", true); lam(b, "km", "", d); } },
-    el("div", { class: "luoi-nhap" }, el("label", {}, "Giá khách trả", el("input", { name: "gia", inputmode: "text", autocomplete: "off", placeholder: "3tr, 890k…", value: u.thu ? tien(u.thu) : "" })), el("label", {}, "Giảm (%)", el("input", { name: "pct", type: "number", min: "1", max: "90", step: "1", inputmode: "numeric", value: u.pct || "" })),
-      el("label", {}, "Nhãn", el("select", { name: "nhan" }, el("option", { value: "" }, "Không nhãn"), NHAN.map(([k, t], i) => el("option", { value: k, selected: NHAN_MA[u.ma] === i }, t)))), el("label", {}, "Đến ngày", el("input", { name: "den", type: "date", value: den ? nam + "-" + p2(den[2]) + "-" + p2(den[1]) : "" }))),
-    goiY, el("div", { class: "actions" }, el("button", { class: "primary" }, "Áp giá"), el("button", { type: "button", onclick: () => lam(b, "km", "an") }, "Ẩn giá"), el("button", { type: "button", onclick: () => lam(b, "km", "tat") }, "Tắt ưu đãi")));
-  const xem = () => { const n = docGia(f.gia.value), p = Number(f.pct.value) || 0; goiY.textContent = n && p > 0 && p < 95 ? "Khách trả " + tien(n) + ", giá gốc khoảng " + tien(Math.round(n / (1 - p / 100) / 1e4) * 1e4) + "." : n ? "Khách trả " + tien(n) + "." : p ? "Không ghi giá thì bot lấy giá trên opalina.vn, nếu mẫu đã có trên web." : ""; };
-  xem(); return f;
+  const f = el("form", { oninput: () => goiYGia(f), onsubmit: ev => { ev.preventDefault(); const d = docOGia(f); if (d === "") bao("Nhập giá, phần trăm giảm hoặc chọn nhãn.", true); else if (d) lam(b, "km", "", d); } },
+    khungGia(b.ud || {}), el("div", { class: "actions" }, el("button", { class: "primary" }, "Áp giá"), el("button", { type: "button", onclick: () => lam(b, "km", "an") }, "Ẩn giá"), el("button", { type: "button", onclick: () => lam(b, "km", "tat") }, "Tắt ưu đãi")));
+  goiYGia(f); return f;
 }
 
 // ===== Lời bài =====

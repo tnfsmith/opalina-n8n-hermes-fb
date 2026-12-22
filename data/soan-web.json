@@ -1,0 +1,19 @@
+{
+  "_doc": "Soạn bài mới từ content.opalina.vn. Một nguồn cho ba nơi: Worker (dashboard/src/soan.js), cổng soạn bài trên n8n (n8n/content-dashboard/code/soan*.js) và node TG: đọc nút của bot. loai: loại tệp nhận và số byte tối đa (clip dưới mức 100 MB một lượt tải của Cloudflare). lenh: act trùng mã nút của bot, riêng mb (gửi menu của bộ sang Telegram) chỉ có trên web; các lệnh này đi với số bộ tư liệu, không đi với mã bài, nên để riêng khỏi lenh-web.json.",
+  "anh": 10,
+  "clip": 1,
+  "mo_ta": 1500,
+  "gia": 160,
+  "loai": {
+    "jpg": { "kind": "photo", "mime": "image/jpeg", "toi_da": 10000000 },
+    "png": { "kind": "photo", "mime": "image/png", "toi_da": 10000000 },
+    "webp": { "kind": "photo", "mime": "image/webp", "toi_da": 10000000 },
+    "mp4": { "kind": "video", "mime": "video/mp4", "toi_da": 99000000 },
+    "mov": { "kind": "video", "mime": "video/quicktime", "toi_da": 99000000 }
+  },
+  "lenh": {
+    "c": { "ten": "Soạn bài", "arg": "^(photo|video|split)?$", "phut": 25 },
+    "mb": { "ten": "Gửi sang Telegram", "phut": 3 },
+    "x0": { "ten": "Bỏ bộ tư liệu", "phut": 3 }
+  }
+}

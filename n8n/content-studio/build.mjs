@@ -21,13 +21,14 @@ const PITCH = Object.fromEntries(OCC.map(o => [o.theme, o.pitch]));
 const COVER = ['cover-kit', 'cover-font', 'logo'].map(f => { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/' + f + '.json'), 'utf8')); delete d._doc; return JSON.stringify(d); });
 const WEB = (() => { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/web-standard.json'), 'utf8')); delete d._doc; return JSON.stringify(d); })();
 const LENH = (() => { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/lenh-web.json'), 'utf8')); delete d._doc; return d; })();
+const LENH_BO = JSON.parse(fs.readFileSync(path.join(root, 'data/soan-web.json'), 'utf8')).lenh;
 // Mỗi tệp dùng chung chỉ chèn một lần, đúng thứ tự phụ thuộc. Khóa → tệp cần có.
 const CAN = { uuDai: ['uu-dai'], bai: ['uu-dai', 'bai'], gio: ['gio'], web: ['uu-dai', 'web-chuan'], kieu: ['kieu'], bia: ['kieu', 'bia'], suaBai: ['uu-dai', 'gio', 'kieu', 'sua-bai'], veBia: ['uu-dai', 'bia', 've-bia', 'hoa-tiet'], styles: ['styles'], inbox: ['inbox'], don: ['uu-dai', 'bai', 'kieu', 'bia', 'don'], dash: ['dash'], luatChu: ['luat-chu'] };
 const THU_TU = ['dash', 'uu-dai', 'bai', 'gio', 'web-chuan', 'kieu', 'bia', 'sua-bai', 've-bia', 'hoa-tiet', 'styles', 'inbox', 'luat-chu', 'don'];
 const SAU = { 'web-chuan': `\nconst WEB = ${WEB};`, 'hoa-tiet': `\nconst COVER_KIT = ${COVER[0]};\nconst COVER_FONT = ${COVER[1]};\nconst LOGO = ${COVER[2]};` };
 const inject = (src, what) => { const co = new Set(what.flatMap(k => CAN[k] || [])); return THU_TU.filter(f => co.has(f)).map(f => code(f + '.js') + (SAU[f] || '') + '\n').join('') + '// ==== build.mjs chèn: ' + what.join(', ') + ' (sửa data/*.json, không sửa ở đây) ====\n' +
   (what.includes('OCC') ? 'const PITCH = ' + JSON.stringify(PITCH) + ';\nconst OCC = ' + JSON.stringify(OCC_ROWS) + '.map(([key, theme, label, kind, icon, date, s, e, title]) => ({ key, theme, label, kind, icon, date, starts_ms: s * 1000, ends_ms: e * 1000, title, pitch: PITCH[theme] || \'\' }));\n' : '') +
-  (what.some(k => /^THEME_KIT/.test(k)) ? 'const THEME_KIT = ' + JSON.stringify(what.includes('THEME_KIT+') ? KIT : KIT_GON) + ';\n' : '') + (what.includes('LENH') ? 'const LENH = ' + JSON.stringify(LENH) + ';\n' : '') + '// ==== hết phần chèn ====\n' + src; };
+  (what.some(k => /^THEME_KIT/.test(k)) ? 'const THEME_KIT = ' + JSON.stringify(what.includes('THEME_KIT+') ? KIT : KIT_GON) + ';\n' : '') + (what.includes('LENH') ? 'const LENH = ' + JSON.stringify(LENH) + ';\nconst LENH_BO = ' + JSON.stringify(LENH_BO) + ';\n' : '') + '// ==== hết phần chèn ====\n' + src; };
 
 // ---- ID có sẵn trong n8n.ainextbrain.com (project Personal) ----
 const T = { // Data Tables
@@ -178,10 +179,17 @@ N('TG: đáp nút', 'n8n-nodes-base.telegram', 1.2, [X(4), Y(1)], { resource: 'c
 C('Tin loại gì?','TG: đọc nút',4);
 IF('Cần đáp nút?',[X(3),Y(2)],'={{ !!$json.query_id }}');C('TG: đọc nút','Cần đáp nút?');C('Cần đáp nút?','TG: đáp nút');C('Cần đáp nút?','Nút gì?',1);
 N('Nút gì?', 'n8n-nodes-base.switch', 3.2, [X(5), Y(1)], { rules: { values: [
-  ['compose', ['c']], ['rewrite', ['r']], ['image', ['o', 'l', 'e', 'g', 'tt']], ['post', ['p', 'f']], ['schedule', ['s', 'x', 'sd']], ['drop', ['x0']], ['web', ['w']], ['webpost', ['wp', 'wd', 'wx']], ['sua', ['km', 'z', 'kn', 'v', 'u', 'sl']], ['kho', ['k']], ['luu', ['kl', 'kx']], ['webxem', ['wv']],
+  ['compose', ['c']], ['rewrite', ['r']], ['image', ['o', 'l', 'e', 'g', 'tt']], ['post', ['p', 'f']], ['schedule', ['s', 'x', 'sd']], ['drop', ['x0']], ['web', ['w']], ['webpost', ['wp', 'wd', 'wx']], ['sua', ['km', 'z', 'kn', 'v', 'u', 'sl']], ['kho', ['k']], ['luu', ['kl', 'kx']], ['webxem', ['wv']], ['menubo', ['mb']],
 ].map(([k, acts]) => ({ conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: uid('btn' + k), leftValue: `={{ ${JSON.stringify(acts)}.includes($('TG: đọc nút').first().json.act) }}`, rightValue: true, operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, renameOutput: true, outputKey: k })) }, options: {} });
 C('TG: đáp nút', 'Nút gì?');
 C('Nút gì?', 'Bỏ tư liệu: lấy tư liệu', 5);
+// Bộ tải từ web, bấm "Gửi sang Telegram": gửi đúng menu mà bộ ảnh gửi qua Telegram vẫn có, từ đó soạn tiếp trên bot như thường.
+dtGet('Bộ: đọc tư liệu', [X(6), Y(-9.5)], 'inbox', [{ keyName: 'chat_id', keyValue: btnChat }], { executeOnce: true }); C('Nút gì?', 'Bộ: đọc tư liệu', 12);
+jsNode('Bộ: dựng menu', [X(7), Y(-9.5)], '16-menu-bo-web.js', { inject: ['inbox'] }); C('Bộ: đọc tư liệu', 'Bộ: dựng menu');
+IF('Bộ: gửi được?', [X(8), Y(-9.5)], '={{ !$json.dong }}'); C('Bộ: dựng menu', 'Bộ: gửi được?'); C('Bộ: gửi được?', 'TG: trả lời', 1);
+update('Bộ: khóa menu', [X(9), Y(-9.5)], 'inbox', { id: '={{ $json.anchor }}', used_by: '={{ $json.state }}' }, { used_by: 'menu' }, { alwaysOutputData: true }); C('Bộ: gửi được?', 'Bộ: khóa menu');
+IF('Bộ: giành được?', [X(10), Y(-9.5)], '={{ !!$json.id }}'); C('Bộ: khóa menu', 'Bộ: giành được?');
+N('Bộ: nội dung menu', 'n8n-nodes-base.code', 2, [X(11), Y(-9.5)], { jsCode: "return $('Bộ: dựng menu').all();" }); C('Bộ: giành được?', 'Bộ: nội dung menu'); C('Bộ: nội dung menu', 'Thiếu mô tả?');
 
 // ===== Lane C: soạn bài =====
 dtGet('Soạn: tư liệu của chat', [X(6), Y(0)], 'inbox', [{ keyName: 'chat_id', keyValue: anyChat }], { executeOnce: true });
@@ -456,16 +464,17 @@ dtWrite('Nhớ: ghi', [X(7), Y(22)], 'inbox', 'msg_id', { chat_id: CHAT, msg_id:
 // Riêng tin đăng xong hoặc đăng lỗi vẫn gửi Telegram (anh Thái duyệt 22/12/2026), kể cả khi bấm đăng trên web.
 jsNode('Dash: kết quả', [X(34), Y(5)], '120-dash-ket-qua.js');
 update('Dash: ghi kết quả', [X(35), Y(5)], 'lenh', { ma_lenh: '={{ $json.ma_lenh }}' }, Object.fromEntries(['trang_thai', 'ket_qua', 'bai_moi', 'updated_ms'].map(k => [k, `={{ $json.${k} }}`]))); C('Dash: kết quả', 'Dash: ghi kết quả');
+for (const n of ['TG: xin mô tả', 'TG: chọn cách tách', 'TG: trả lời + nút Soạn bài']) C(n, 'Dash: kết quả'); // menu của bộ gửi từ web: báo về web sau khi Telegram đã nhận. Không phải lệnh từ web thì node này không làm gì
 {
   const den = new Set(), hang = ['Nút gì?']; while (hang.length) { const t = hang.pop(); if (den.has(t)) continue; den.add(t); for (const o of conns[t]?.main || []) for (const c of o) hang.push(c.node); }
   for (const n of nodes.filter(n => n.type === 'n8n-nodes-base.telegram' && den.has(n.name))) {
-    const cua = 'Dash? ' + n.name, sau = (conns[n.name]?.main[0] || []).map(c => c.node), chan = "={{ !!$('Cấu hình').first().json.dash && !$('Đăng: kết quả').isExecuted }}";
+    const cua = 'Dash? ' + n.name, sau = (conns[n.name]?.main[0] || []).map(c => c.node), chan = "={{ !!$('Cấu hình').first().json.dash && !$('Đăng: kết quả').isExecuted && !$('Bộ: nội dung menu').isExecuted }}"; // tin đăng xong và menu của bộ gửi từ web là hai thứ vẫn cần tới Telegram
     for (const o of Object.values(conns)) for (const out of o.main) for (const c of out) if (c.node === n.name) c.node = cua;
     IF(cua, [n.position[0] - 90, n.position[1] - 70], chan);
     for (const t of sau.length ? sau : ['Dash: kết quả']) C(cua, t, 0); C(cua, n.name, 1); // tin có bước sau (ảnh rồi tới bài kèm nút) thì đi tiếp bước đó
   }
 }
-C('Đăng: tin báo', 'Dash: kết quả');
+C('Đăng: tin báo', 'Dash: kết quả'); C('Bộ: giành được?', 'Dash: kết quả', 1);
 
 // ===== Ghi chú =====
 const note = (name, pos, w, h, content) => nodes.push({ id: uid(name), name, type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: pos, parameters: { content, width: w, height: h } });

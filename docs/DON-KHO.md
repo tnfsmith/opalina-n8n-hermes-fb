@@ -45,6 +45,7 @@ Anh Thái duyệt cách làm ngày 22/12/2026 lúc 20:31 (giờ VN). **Bản hi�
 - Node S3 của n8n luôn liệt kê với dấu phân cách `/`, tức chỉ một cấp thư mục. Vì vậy phải đọc từng thư mục tháng (`code/97-don-thu-muc.js`), từ 12/2026.
 - Khi chạy nhiều item một lượt, node S3 giữ lại dấu trang của item trước nên thiếu file. Phải đọc từng thư mục qua `Dọn: từng thư mục` (Split In Batches), đừng bỏ vòng lặp này.
 - Thêm nơi mới có trỏ tới file R2 (cột mới, bảng mới, dashboard) thì phải thêm vào `raKho` **trước** khi dùng, nếu không file đó sẽ bị coi là mồ côi. Dashboard không tự liệt kê hay xóa R2 theo luật riêng.
+- Tệp tải từ web (giai đoạn 3 của dashboard) vẫn chỉ được trỏ tới từ `content_inbox`, nên `raKho` đã thấy đủ. Tải dở rồi bỏ thì tệp chưa có dòng nào, được xếp vào nhóm không bài nào nhắc tới, giữ 7 ngày. Worker không lưu khóa R2 ở D1.
 - **Không đặt lifecycle theo tuổi file** cho `inbox/20…` và `edited/` trên R2: ảnh gốc của bài cũ vẫn được ♻️ dùng lại. R2 không có lịch sử phiên bản, xóa là mất.
 
 ## Giai đoạn 2 (chưa làm, chờ lời anh Thái)

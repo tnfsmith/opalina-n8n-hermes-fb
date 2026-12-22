@@ -129,3 +129,17 @@ Anh Thái yêu cầu 20:20: dọn tài nguyên thừa trong bảng dữ liệu v
 **Đã làm:** đẩy và Publish bot `f89b7f8b` (262 node; trước khi đẩy bản live khớp repo, sau khi đẩy đọc lại khớp từng node, Cấu hình và credential giữ nguyên), tạo bảng `content_lenh` `RVhdKrdfMHdLV1bn`; Publish workflow đọc `0ceda843`; merge PR #7, Worker tự triển khai; tạo và Publish cổng ra lệnh `3kNg0DVbPRs2RBSh` (`2622aa71`).
 **Đã kiểm trên trang thật:** gọi cổng thiếu khóa và sai khóa đều 403. Dùng lại một mẫu đã đăng thành nháp `D2612222230c3677`, đổi giá "3tr 30%" (giá gốc 4.290.000đ), đổi sang bìa tạp chí, sửa lời, viết lại bằng AI, rồi hủy: 6 lệnh đều xong (944253, 944264, 944285, 944298, 944309, 944341), lâu nhất 36 giây. Lượt chạy lưu lại không chứa khóa. Lịch 5 phút của bot chạy tốt trên bản mới. Số bài đã đăng không đổi.
 **Chưa kiểm:** hẹn giờ và đăng Facebook thật từ web; chưa có tin Telegram nào gửi vào bản mới.
+
+## 23/12/2026 02:00 VN — Claude (claude.ai/code) · dashboard giai đoạn 3: soạn bài mới từ web (chưa bật)
+**Vì sao:** anh Thái đặt lịch làm giai đoạn 3 lúc 1:21 ngày 23/12. Dựng và chạy thử trên n8n riêng, bot và trang thật chưa đổi.
+
+**Đổi gì**
+- Trang: màn Soạn bài mới (thả ảnh, clip, xếp thứ tự, mô tả, giá, dịp, bài ảnh/bài video/tách hai bài), danh sách bộ đang chờ kể cả bộ gửi từ Telegram. Worker nhận tệp và chuyển thẳng lên R2 bằng khóa ghi riêng.
+- n8n: workflow thứ ba "Opalina: Content Dashboard (soạn bài)" (15 node). Hai workflow cũ của dashboard không đổi.
+- Bot (262 → 270 node, kể cả ghi chú): nhận lệnh theo số bộ, nhánh gửi menu của bộ web sang Telegram, bộ web chưa gửi sang chat thì không bị chữ gõ, `/dip`, `/bo` đụng tới. Chữ bổ sung cho bộ xếp theo lúc ghi để dòng sau thắng dòng trước.
+
+**Đã thử (n8n thật chạy trong máy; Telegram, Facebook, R2, AI là bản giả):** cùng bộ từ web và từ Telegram ra cùng bài; web soạn bộ Telegram và ngược lại; ảnh trùng hai chiều không lưu lần hai; tách hai bài; clip 90 MB lên kho và đăng; rớt mạng giữa chừng và mất câu trả lời đều chỉ ra một bộ; 14 lệnh của giai đoạn 2 vẫn khớp Telegram. Màn hình thử ở máy tính, điện thoại, nền tối.
+
+**Chưa thử:** R2 thật với khóa ghi, ảnh HEIC từ iPhone, AI viết bài thật từ bộ web.
+
+**Quay lui:** docs/DASHBOARD.md, mục Giai đoạn 3.
