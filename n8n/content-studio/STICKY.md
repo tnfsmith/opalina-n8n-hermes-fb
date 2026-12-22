@@ -1,5 +1,7 @@
 ## Content Studio · Opalina PEARL
-Thiếu mô tả: chờ 1–2 dòng trước khi soạn. Reply đúng bộ hoặc `/mota <số bộ> <mô tả>`. Viết lại: chọn giọng, dịp hoặc `/sua <ID nháp> <mô tả>`. Bìa ghép dùng hai ảnh gốc, không vẽ lại sản phẩm.
+Thiếu mô tả: chờ 1–2 dòng trước khi soạn. Reply đúng bộ hoặc `/mota <số bộ> <mô tả>`. Viết lại: chọn giọng, dịp hoặc `/sua <ID nháp> <mô tả>`. Bìa ghép (🧩 thiệp, 📰 tạp chí, 🎉 lễ hội) là ảnh bìa mới vẽ từ 2–5 ảnh gốc theo dịp, đăng kèm đủ ảnh gốc. Bìa nào cũng có logo Opalina ở góc trống.
+
+🌐 Post Website: mẫu chưa có trên opalina.vn → nút Soạn bài website hoặc `/web <ID>`. Bài dựng theo `data/web-standard.json`, tạo nháp WooCommerce trước, đủ mới công khai. Cần credential WordPress API "WordPress opalina.vn" (RUNBOOK §H); chưa có thì các node WP: … bị tắt và `webReady: false`.
 
 Album có ảnh và video: 1 menu chọn **Chỉ bài ảnh / Chỉ video / Tách hai bài**. Tách tạo hai bản nháp độc lập, mỗi bài phải duyệt riêng. Chỉ bài ảnh sửa bìa. Không đăng từ bản nháp cũ trộn định dạng. Bài đã đăng không thể mở lại bằng Viết lại.
 

@@ -1,0 +1,230 @@
+// ==== ve-bia.js: bộ vẽ điểm ảnh cho bìa (không cần thư viện, không gọi model, không vẽ lại sản phẩm) ====
+// Lý do tự vẽ: Edit Image của n8n (GraphicsMagick) dựng SVG không có chuyển sắc, bóng mờ, chữ. Ảnh vào là BMP, ảnh ra là PNG không nén.
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+const lum = (r, g, b) => .299 * r + .587 * g + .114 * b;
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// --- BMP vào, PNG ra ---
+function readBmp(b) {
+  if (b.length < 54 || b[0] !== 0x42 || b[1] !== 0x4d) return null;
+  const off = b.readUInt32LE(10), w = b.readInt32LE(18), hs = b.readInt32LE(22), h = Math.abs(hs), bits = b.readUInt16LE(28), comp = b.readUInt32LE(30);
+  if (!(w > 0 && h > 0) || w * h > 4e7 || ![8, 24, 32].includes(bits) || ![0, 3].includes(comp)) return null;
+  const stride = (w * bits + 31 >> 5) * 4, swap = comp === 3 && b.readUInt32LE(54) === 255 ? 2 : 0, d = new Uint8Array(w * h * 3), pal = 14 + b.readUInt32LE(14), n = bits / 8;
+  if (b.length < off + stride * h) return null;
+  for (let y = 0; y < h; y++) {
+    let p = off + (hs > 0 ? h - 1 - y : y) * stride, q = y * w * 3;
+    for (let x = 0; x < w; x++, p += n, q += 3) { const s = n === 1 ? pal + b[p] * 4 : p; d[q + swap] = b[s + 2]; d[q + 1] = b[s + 1]; d[q + 2 - swap] = b[s]; }
+  }
+  return { w, h, d };
+}
+function writePng({ w, h, d }) {
+  const T = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ c >>> 1 : c >>> 1; T[n] = c >>> 0; }
+  const chunk = (type, data) => {
+    const o = Buffer.alloc(data.length + 12); o.writeUInt32BE(data.length, 0); o.write(type, 4, 'latin1'); data.copy(o, 8);
+    let c = 0xffffffff; for (let i = 4; i < data.length + 8; i++) c = T[(c ^ o[i]) & 255] ^ c >>> 8;
+    o.writeUInt32BE((c ^ 0xffffffff) >>> 0, data.length + 8); return o;
+  };
+  const row = w * 3 + 1, raw = Buffer.alloc(row * h);
+  for (let y = 0; y < h; y++) raw.set(d.subarray(y * w * 3, (y + 1) * w * 3), y * row + 1);
+  let a = 1, b = 0; for (let i = 0; i < raw.length;) { const e = Math.min(i + 3800, raw.length); for (; i < e; i++) { a += raw[i]; b += a; } a %= 65521; b %= 65521; }
+  const blocks = Math.ceil(raw.length / 65535), z = Buffer.alloc(raw.length + blocks * 5 + 6); z[0] = 0x78; z[1] = 1; let p = 2;
+  for (let i = 0; i < raw.length; i += 65535) { const n = Math.min(65535, raw.length - i); z[p] = i + n >= raw.length ? 1 : 0; z.writeUInt16LE(n, p + 1); z.writeUInt16LE(~n & 0xffff, p + 3); raw.copy(z, p + 5, i, i + n); p += 5 + n; }
+  z.writeUInt32BE(((b << 16 >>> 0) + a) >>> 0, p);
+  const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 2;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', z), chunk('IEND', Buffer.alloc(0))]);
+}
+
+// --- Vẽ ---
+const canvas = (w, h) => ({ w, h, d: new Uint8Array(w * h * 3) });
+function px(c, x, y, r, g, b, a) { const i = (y * c.w + x) * 3, d = c.d; d[i] += (r - d[i]) * a; d[i + 1] += (g - d[i + 1]) * a; d[i + 2] += (b - d[i + 2]) * a; }
+function eachPx(c, x0, y0, x1, y1, f) { x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(c.w, Math.ceil(x1)); y1 = Math.min(c.h, Math.ceil(y1)); for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) f(x, y); }
+function backdrop(c, a, b, cx, cy, reach) { // sáng ở (cx,cy), đậm dần ra mép, có hạt mịn chống sọc màu
+  const R = rng(7), D = reach * Math.hypot(c.w, c.h);
+  for (let y = 0, i = 0; y < c.h; y++) for (let x = 0; x < c.w; x++, i += 3) { const t = smooth(Math.hypot(x - cx * c.w, (y - cy * c.h) * .82) / D), n = (R() - .5) * 3; for (let k = 0; k < 3; k++) c.d[i + k] = clamp(b[k] + (a[k] - b[k]) * t + n, 0, 255); }
+}
+function glow(c, x, y, r, col, a) { eachPx(c, x - r, y - r, x + r, y + r, (i, j) => { const q = 1 - ((i - x) ** 2 + (j - y) ** 2) / (r * r); if (q > 0) px(c, i, j, ...col, a * q * q); }); }
+function bokeh(c, x, y, r, col, a) { eachPx(c, x - r, y - r, x + r, y + r, (i, j) => { const q = Math.hypot(i - x, j - y) / r; if (q < 1) px(c, i, j, ...col, a * (.55 + .45 * smooth((q - .7) / .25)) * smooth((1 - q) / .12)); }); }
+function shadow(c, x, y, w, h, blur, a) { const e = (v, lo, hi) => smooth((v - lo + blur) / (2 * blur)) * smooth((hi - v + blur) / (2 * blur)); eachPx(c, x - blur, y - blur, x + w + blur, y + h + blur, (i, j) => px(c, i, j, 12, 8, 6, a * e(i, x, x + w) * e(j, y, y + h))); }
+
+// Đa giác khử răng cưa (tích lũy diện tích có dấu). paint: [r,g,b] hoặc hàm (x,y) => [r,g,b].
+function fill(c, polys, paint, alpha = 1) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of polys) for (const [x, y] of p) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  x0 = Math.floor(x0) - 1; y0 = Math.floor(y0) - 1; const w = Math.ceil(x1) - x0 + 3, h = Math.ceil(y1) - y0 + 2; if (!(w > 0 && h > 0) || w * h > 9e6) return;
+  const A = new Float32Array(w * h);
+  const edge = (ax, ay, bx, by) => {
+    if (ay === by) return; let s = 1; if (ay > by) { [ax, ay, bx, by] = [bx, by, ax, ay]; s = -1; } const m = (bx - ax) / (by - ay); let x = ax;
+    for (let y = Math.floor(ay), ye = Math.ceil(by); y < ye; y++) {
+      const dy = Math.min(y + 1, by) - Math.max(y, ay), xn = x + m * dy, d = dy * s, lo = Math.min(x, xn), hi = Math.max(x, xn), i0 = Math.floor(lo), i1 = Math.ceil(hi), o = y * w;
+      if (i1 <= i0 + 1) { const f = .5 * (lo + hi) - i0; A[o + i0] += d * (1 - f); A[o + i0 + 1] += d * f; }
+      else { const k = 1 / (hi - lo); let done = 0; for (let i = i0; i < i1; i++) { const l = Math.max(lo, i), r = Math.min(hi, i + 1), part = (r - l) * k, f = .5 * (l + r) - i; A[o + i] += d * part * (1 - f); A[o + i + 1] += d * part * f; } }
+      x = xn;
+    }
+  };
+  for (const p of polys) for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; edge(a[0] - x0, a[1] - y0, b[0] - x0, b[1] - y0); }
+  const fn = typeof paint === 'function';
+  for (let y = 0; y < h; y++) { const Y = y + y0; let s = 0; for (let x = 0; x < w; x++) { s += A[y * w + x]; const v = Math.min(1, Math.abs(s)) * alpha, X = x + x0; if (v > .004 && X >= 0 && Y >= 0 && X < c.w && Y < c.h) { const k = fn ? paint(X, Y) : paint; px(c, X, Y, k[0], k[1], k[2], v); } } }
+}
+const disc = (x, y, rx, ry = rx, rot = 0, n = 28) => Array.from({ length: n }, (_, i) => { const t = i / n * 2 * Math.PI, u = rx * Math.cos(t), v = ry * Math.sin(t); return [x + u * Math.cos(rot) - v * Math.sin(rot), y + u * Math.sin(rot) + v * Math.cos(rot)]; });
+const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+// Nét có bề rộng thay đổi: w0 → w1 (cùng chiều quay để cộng dồn không khoét lỗ).
+function ribbon(pts, w0, w1 = w0) {
+  const L = [], R = []; for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, q = (w0 + (w1 - w0) * i / (pts.length - 1)) / 2, nx = -(b[1] - a[1]) / l * q, ny = (b[0] - a[0]) / l * q; L.push([pts[i][0] + nx, pts[i][1] + ny]); R.push([pts[i][0] - nx, pts[i][1] - ny]); }
+  return L.concat(R.reverse());
+}
+const bez = (a, b, c, d, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [0, 1].map(k => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]); });
+const place = (polys, x, y, s, rot = 0, flip = 1) => { const C = Math.cos(rot) * s, S = Math.sin(rot) * s; return polys.map(p => p.map(([u, v]) => [x + (u * C - v * S) * flip, y + u * S + v * C])); };
+// Ánh nhũ kim: dải sáng tối chạy chéo.
+const foil = (c1, c2, span = 260) => (x, y) => { const t = ((x + y * .6) / span % 1 + 1) % 1; return mix(c1, c2, .5 + .5 * Math.cos(t * 2 * Math.PI) * (t < .5 ? 1 : .6)); };
+
+// --- Chữ (nét vector dựng sẵn trong cover-font.json) ---
+function glyphPolys(path) {
+  const out = []; let cur = null, x = 0, y = 0; const t = path.match(/[MLQCZ]|-?\d+/g) || []; let i = 0, op = '';
+  const n = () => Number(t[i++]);
+  while (i < t.length) {
+    if (/[MLQCZ]/.test(t[i])) op = t[i++];
+    if (op === 'Z') { cur = null; continue; }
+    if (op === 'M') { x = n(); y = n(); cur = [[x, y]]; out.push(cur); op = 'L'; }
+    else if (op === 'L') { x = n(); y = n(); cur.push([x, y]); }
+    else if (op === 'Q') { const a = n(), b = n(), c = n(), d = n(); for (let k = 1; k <= 6; k++) { const q = k / 6, u = 1 - q; cur.push([u * u * x + 2 * u * q * a + q * q * c, u * u * y + 2 * u * q * b + q * q * d]); } x = c; y = d; }
+    else { const p = [n(), n(), n(), n(), n(), n()]; cur.push(...bez([x, y], [p[0], p[1]], [p[2], p[3]], [p[4], p[5]], 8).slice(1)); x = p[4]; y = p[5]; }
+  }
+  return out;
+}
+function measure(font, text, size, track = 0) { const k = size / 500; return [...text].reduce((s, ch) => s + (font[ch] ? font[ch][0] * k : size * .28) + track, -track); }
+function write(c, font, text, cx, y, size, paint, alpha = 1, track = 0) {
+  const k = size / 500; let x = cx - measure(font, text, size, track) / 2;
+  for (const ch of text) { const g = font[ch]; if (g && g[1]) fill(c, place(glyphPolys(g[1]), x, y, k), paint, alpha); x += (g ? g[0] * k : size * .28) + track; }
+}
+
+// --- Ảnh sản phẩm: chỉ thu phóng đều hai chiều, không cắt, không đổi màu ---
+function resample(im, w, h) {
+  const o = canvas(w, h), sx = im.w / w, sy = im.h / h;
+  if (sx <= 1 && sy <= 1) { for (let y = 0, q = 0; y < h; y++) { const v = clamp((y + .5) * sy - .5, 0, im.h - 1), y0 = v | 0, y1 = Math.min(im.h - 1, y0 + 1), fy = v - y0; for (let x = 0; x < w; x++) { const u = clamp((x + .5) * sx - .5, 0, im.w - 1), x0 = u | 0, x1 = Math.min(im.w - 1, x0 + 1), fx = u - x0; for (let k = 0; k < 3; k++, q++) { const a = im.d[(y0 * im.w + x0) * 3 + k], b = im.d[(y0 * im.w + x1) * 3 + k], e = im.d[(y1 * im.w + x0) * 3 + k], f = im.d[(y1 * im.w + x1) * 3 + k]; o.d[q] = (a + (b - a) * fx) * (1 - fy) + (e + (f - e) * fx) * fy + .5; } } } return o; }
+  const t = new Float32Array(w * im.h * 3); // trung bình diện tích theo ngang rồi dọc
+  for (let x = 0; x < w; x++) { const a = x * sx, b = Math.min(im.w, a + sx); for (let i = a | 0; i < b; i++) { const f = (Math.min(b, i + 1) - Math.max(a, i)) / (b - a); for (let y = 0; y < im.h; y++) { const s = (y * im.w + i) * 3, q = (y * w + x) * 3; t[q] += im.d[s] * f; t[q + 1] += im.d[s + 1] * f; t[q + 2] += im.d[s + 2] * f; } } }
+  const r = new Float32Array(w * 3);
+  for (let y = 0; y < h; y++) { r.fill(0); const a = y * sy, b = Math.min(im.h, a + sy); for (let j = a | 0; j < b; j++) { const f = (Math.min(b, j + 1) - Math.max(a, j)) / (b - a), s = j * w * 3; for (let i = 0; i < r.length; i++) r[i] += t[s + i] * f; } const q = y * w * 3; for (let i = 0; i < r.length; i++) o.d[q + i] = r[i] + .5; }
+  return o;
+}
+function paste(c, im, x, y) { for (let j = 0; j < im.h; j++) if (y + j >= 0 && y + j < c.h) for (let i = 0; i < im.w; i++) if (x + i >= 0 && x + i < c.w) { const s = (j * im.w + i) * 3, q = ((y + j) * c.w + x + i) * 3; c.d[q] = im.d[s]; c.d[q + 1] = im.d[s + 1]; c.d[q + 2] = im.d[s + 2]; } }
+// Dán có xoay nhẹ quanh tâm (kiểu lễ hội), viền trắng pad quanh ảnh như ảnh in.
+function pasteTilt(c, im, cx, cy, rot, pad, foot) {
+  const C = Math.cos(rot), S = Math.sin(rot), W = im.w / 2 + pad, H0 = im.h / 2 + pad, H1 = im.h / 2 + foot, R = Math.hypot(W, H1) + 40;
+  eachPx(c, cx - R, cy - R, cx + R, cy + R, (x, y) => { // bóng đổ
+    const u = (x - cx - 6) * C + (y - cy - 14) * S, v = -(x - cx - 6) * S + (y - cy - 14) * C, e = 22, a = smooth((W - Math.abs(u) + e) / (2 * e)) * smooth((v + H0 + e) / (2 * e)) * smooth((H1 - v + e) / (2 * e)); if (a > 0) px(c, x, y, 10, 6, 6, a * .42); });
+  eachPx(c, cx - R, cy - R, cx + R, cy + R, (x, y) => {
+    const u = (x - cx) * C + (y - cy) * S, v = -(x - cx) * S + (y - cy) * C, a = clamp(W - Math.abs(u) + .5) * clamp(v + H0 + .5) * clamp(H1 - v + .5); if (a <= 0) return;
+    const X = u + im.w / 2 - .5, Y = v + im.h / 2 - .5, k = clamp(Math.min(X, im.w - 1 - X, Y, im.h - 1 - Y) + 1); let p = [253, 251, 247];
+    if (k > 0) { const xx = clamp(X, 0, im.w - 1), yy = clamp(Y, 0, im.h - 1), x0 = xx | 0, y0 = yy | 0, x1 = Math.min(im.w - 1, x0 + 1), y1 = Math.min(im.h - 1, y0 + 1), fx = xx - x0, fy = yy - y0, g = (i, j, n) => im.d[(j * im.w + i) * 3 + n]; p = [0, 1, 2].map(n => { const t = (g(x0, y0, n) * (1 - fx) + g(x1, y0, n) * fx) * (1 - fy) + (g(x0, y1, n) * (1 - fx) + g(x1, y1, n) * fx) * fy; return p[n] + (t - p[n]) * k; }); }
+    px(c, x, y, ...p, a); });
+}
+
+// --- Bố cục không cắt ảnh: mỗi khối có bề rộng = a·cao + b, ghép hàng/cột cho các mép thẳng nhau ---
+const leaf = (r, i) => ({ a: r, b: 0, set: (x, y, w, h, o) => { o[i] = { x, y, w, h }; } });
+const hbox = (k, g) => ({ a: k.reduce((s, c) => s + c.a, 0), b: k.reduce((s, c) => s + c.b, 0) + g * (k.length - 1), set: (x, y, w, h, o) => { for (const c of k) { const cw = c.a * h + c.b; c.set(x, y, cw, h, o); x += cw + g; } } });
+const vbox = (k, g) => { const s = k.reduce((t, c) => t + 1 / c.a, 0), a = 1 / s; return { a, b: (k.reduce((t, c) => t + c.b / c.a, 0) - g * (k.length - 1)) * a, set: (x, y, w, h, o) => { for (const c of k) { const ch = (w - c.b) / c.a; c.set(x, y, w, ch, o); y += ch + g; } } }; };
+function arrange(ratios, W, H, g) {
+  const L = ratios.map(leaf), [p, ...q] = L, n = L.length;
+  const tries = n === 1 ? [p] : n === 2 ? [hbox(L, g), vbox(L, g)] : [hbox([p, vbox(q, g)], g), vbox([p, hbox(q, g)], g), ...(n === 4 ? [vbox([hbox(L.slice(0, 2), g), hbox(L.slice(2), g)], g)] : []), ...(n === 5 ? [vbox([hbox(L.slice(0, 2), g), hbox(L.slice(2), g)], g), hbox([vbox(L.slice(0, 2), g), vbox(L.slice(2), g)], g)] : [])];
+  let best = null;
+  for (const t of tries) { let h = H, w = t.a * h + t.b; if (w > W) { w = W; h = (w - t.b) / t.a; } if (!(h > 0)) continue; const o = []; t.set((W - w) / 2, (H - h) / 2, w, h, o); if (o.some(r => !(r.w > 40 && r.h > 40))) continue; const area = o.reduce((s, r) => s + r.w * r.h, 0) + .35 * o[0].w * o[0].h; if (!best || area > best.area) best = { area, o, w, h }; }
+  return best;
+}
+
+// --- Họa tiết theo dịp: chỉ vẽ trên nền, trước khi dán ảnh, nên không bao giờ đè sản phẩm ---
+const GOLD = [hex('#a8762f'), hex('#fff0c2')];
+function ball(c, x, y, r, col) { fill(c, [disc(x, y, r)], (i, j) => { const d = Math.hypot(i - x + r * .35, j - y + r * .4) / (r * 1.6); return mix(mix(col, [255, 255, 255], .45), mix(col, [0, 0, 0], .45), smooth(d)); }); fill(c, [disc(x - r * .36, y - r * .42, r * .2, r * .12, -.6)], [255, 255, 255], .75); }
+function star4(c, x, y, r, col, a = 1) { fill(c, [Array.from({ length: 16 }, (_, i) => { const t = i / 16 * 2 * Math.PI, q = i % 4 ? (i % 2 ? .16 : .12) : 1; return [x + Math.sin(t) * r * q, y - Math.cos(t) * r * q]; })], col, a); glow(c, x, y, r * .8, Array.isArray(col) ? col : GOLD[1], a * .4); }
+function star5(x, y, r, rot = 0) { return Array.from({ length: 10 }, (_, i) => { const t = i / 10 * 2 * Math.PI + rot, q = i % 2 ? .42 : 1; return [x + Math.sin(t) * r * q, y - Math.cos(t) * r * q]; }); }
+function pine(c, x, y, len, rot, R, tone = 0) { // một cành thông có lá kim, cong nhẹ
+  const sp = bez([0, 0], [len * .3, -len * .08], [len * .7, -len * .02], [len, len * .12]), greens = ['#0f3d2c', '#1f6146', '#3b8a63', '#7fb58f'].map(hex), T = q => place([q], x, y, 1, rot);
+  fill(c, T(ribbon(sp, len * .03, len * .008)), hex('#5a4028'));
+  for (let l = 0; l < 3; l++) for (let i = 1; i < sp.length; i++) for (const s of [-1, 1]) for (let k = 0; k < 2; k++) { const [a, b] = sp[i], g = len * (.15 + .12 * R()) * (1.15 - i / sp.length * .5), t = s * (.55 + .45 * R()), e = [a + Math.cos(t) * g, b + Math.sin(t) * g]; fill(c, T(ribbon([[a, b], [(a + e[0]) / 2 + 2, (b + e[1]) / 2 + s * 2], e], len * .012, 1)), mix(greens[l], greens[l + 1], R() * .8), .95); }
+}
+function petalFlower(c, x, y, r, n, c1, c2, rot, core) { // hoa nhiều cánh, cánh chuyển sắc
+  for (let i = 0; i < n; i++) { const t = rot + i / n * 2 * Math.PI, p = place([[...bez([0, 0], [r * .62, -r * .55], [r * 1.02, -r * .5], [r, 0], 12), ...bez([r, 0], [r * 1.02, r * .5], [r * .62, r * .55], [0, 0], 12)]], x, y, 1, t); fill(c, p, (u, v) => mix(c1, c2, smooth(Math.hypot(u - x, v - y) / r)), .97); fill(c, place([ribbon([[r * .2, 0], [r * .8, 0]], 1.6, .6)], x, y, 1, t), c1, .5); }
+  for (let i = 0; i < 9; i++) { const t = i * .698 + rot, q = r * .34; fill(c, [ribbon([[x, y], [x + Math.cos(t) * q, y + Math.sin(t) * q]], 1.6, 1.2)], core, .9); fill(c, [disc(x + Math.cos(t) * q, y + Math.sin(t) * q, r * .045)], core); } fill(c, [disc(x, y, r * .11)], core);
+}
+function leafShape(c, x, y, len, rot, c1, c2) { const p = [...bez([0, 0], [len * .3, -len * .26], [len * .75, -len * .2], [len, 0], 14), ...bez([len, 0], [len * .75, len * .2], [len * .3, len * .26], [0, 0], 14)]; fill(c, place([p], x, y, 1, rot), (u, v) => mix(c1, c2, clamp(((u - x) * Math.cos(rot) + (v - y) * Math.sin(rot)) / len))); fill(c, place([ribbon([[0, 0], [len * .92, 0]], 2, .6)], x, y, 1, rot), c2, .6); }
+function rose(c, x, y, r, c1, c2, rot) { for (let l = 0; l < 4; l++) { const n = 6 - l, q = r * (1 - l * .22); for (let i = 0; i < n; i++) { const t = rot + l * .6 + i / n * 2 * Math.PI, u = x + Math.cos(t) * q * .5, v = y + Math.sin(t) * q * .5; fill(c, [disc(u, v, q * .62, q * .5, t)], (a, b) => mix(c2, c1, smooth(Math.hypot(a - x, b - y) / q * .95)), 1); fill(c, [ribbon(Array.from({ length: 9 }, (_, k) => { const w = t - .9 + k * .22; return [x + Math.cos(w) * q * .98, y + Math.sin(w) * q * .98]; }), 1, 1.8)], c2, .35); } } fill(c, [disc(x, y, r * .16)], c2); }
+function lotus(c, x, y, r, c1, c2) { for (const [k, s] of [[1, .95], [.78, 1.08], [.5, 1.16], [.2, 1.2]]) for (const d of [-1, 1]) { const t = -Math.PI / 2 + d * k * 1.15, L = r * s; fill(c, place([[...bez([0, 0], [L * .25, -L * .3], [L * .75, -L * .22], [L, 0], 12), ...bez([L, 0], [L * .75, L * .22], [L * .25, L * .3], [0, 0], 12)]], x, y, 1, t), (u, v) => mix(c2, c1, smooth(Math.hypot(u - x, v - y) / L)), .96); fill(c, place([ribbon([[L * .1, 0], [L * .95, 0]], 1.4, .5)], x, y, 1, t), c1, .5); } }
+function lantern(c, x, y, r, col, gold) { fill(c, [ribbon([[x, y - r * 3], [x, y - r]], 2)], gold); glow(c, x, y, r * 2.6, [255, 196, 110], .45); fill(c, [disc(x, y, r, r * .86, 0, 40)], (u, v) => mix([255, 214, 130], col, smooth(Math.hypot((u - x) / r, (v - y) / r) * 1.05))); for (const k of [-.62, -.25, .25, .62]) fill(c, [ribbon(bez([x, y - r * .86], [x + r * k * 1.5, y - r * .5], [x + r * k * 1.5, y + r * .5], [x, y + r * .86], 16), 1.6)], gold, .65); for (const s of [-1, 1]) fill(c, [rect(x - r * .36, y + s * r * .86 - 5, r * .72, 10)], foil(...GOLD, 60)); for (let i = -2; i <= 2; i++) fill(c, [ribbon([[x + i * 5, y + r * .9], [x + i * 7, y + r * 1.8]], 2.4, 1)], col); }
+function burst(c, x, y, r, col, R) { for (let i = 0; i < 26; i++) { const t = i / 26 * 2 * Math.PI, q = r * (.72 + .28 * R()); fill(c, [ribbon([[x + Math.cos(t) * r * .2, y + Math.sin(t) * r * .2], [x + Math.cos(t) * q, y + Math.sin(t) * q + r * .06]], .8, 3)], col, .85); glow(c, x + Math.cos(t) * q, y + Math.sin(t) * q + r * .06, 9, GOLD[1], .9); } glow(c, x, y, r * .7, GOLD[1], .35); }
+function bow(c, x, y, r, c1, c2) { for (const s of [-1, 1]) { fill(c, place([[...bez([0, 0], [r * .5, r * .2], [r * .95, r * 1.3], [r * .6, r * 1.5], 14), ...bez([r * .35, r * 1.45], [r * .5, r], [r * .2, r * .4], [0, 0], 14)]], x, y, 1, 0, s), (u, v) => mix(c1, c2, clamp((v - y) / r / 1.4))); fill(c, place([[...bez([0, 0], [r * .4, -r * .9], [r * 1.35, -r * .75], [r * 1.15, 0], 16), ...bez([r * 1.15, 0], [r, r * .55], [r * .4, r * .35], [0, 0], 16)]], x, y, 1, 0, s), (u, v) => mix(c2, c1, smooth(Math.abs(u - x) / r))); fill(c, place([ribbon(bez([r * .12, 0], [r * .4, -r * .3], [r * .7, -r * .3], [r * .95, -r * .1], 12), 3, 1)], x, y, 1, 0, s), c1, .7); } fill(c, [disc(x, y, r * .2, r * .24)], (u, v) => mix(c2, c1, clamp((v - y + r * .2) / r / .5))); }
+
+// Trang trí hai góc đối nhau: (0,0) là góc trên trái, (1,1) là góc dưới phải; k = độ lớn; rich = kiểu lễ hội.
+function decorate(c, deco, accent, k, rich, R, dark) {
+  const W = c.w, H = c.h, g = foil(...GOLD, 220), at = [[0, 0, 1], [W, H, -1]], acc = hex(accent), light = mix(acc, [255, 255, 255], .72), deep = mix(acc, [30, 0, 0], .35);
+  const leafs = [hex('#2f5d43'), hex('#86ab84')], corner = f => { for (const [x, y, s] of at) f((u, v) => [x + s * u * k, y + s * v * k], s > 0 ? 0 : Math.PI, s); };
+  if (deco === 'thong') { corner((p, r) => { for (const [u, v, l, t] of [[-30, 60, 330, .12], [40, -30, 330, 1.35], [-20, 10, 300, .72], [120, 10, 210, .35], [10, 130, 210, 1.05]]) pine(c, ...p(u, v), l * k, t + r, R); for (const [u, v, q] of [[88, 96, 30], [168, 62, 19], [60, 176, 21]]) ball(c, ...p(u, v), q * k, u === 168 ? hex('#d9a441') : hex('#b3202c')); for (const [u, v] of [[128, 128], [142, 140], [126, 146]]) ball(c, ...p(u, v), 9 * k, hex('#d43a3f')); }); }
+  if (deco === 'maidao') corner((p, r) => { fill(c, [ribbon(bez(p(-20, 40), p(120, 70), p(210, 30), p(390, 74)), 13 * k, 2)], hex('#4b2a1e')); fill(c, [ribbon(bez(p(40, -20), p(60, 120), p(40, 220), p(86, 380)), 12 * k, 2)], hex('#4b2a1e')); for (const [u, v, q, t] of [[92, 84, 58, 0], [208, 52, 42, 1], [62, 214, 44, 1], [306, 70, 30, 0], [88, 330, 30, 0], [160, 128, 30, 1]]) petalFlower(c, ...p(u, v), q * k, 5, t ? hex('#e8697f') : hex('#e6a51c'), t ? hex('#ffd9dd') : hex('#ffe58a'), u, hex('#b3541e')); for (const [u, v] of [[258, 44], [350, 78], [70, 278], [94, 372]]) ball(c, ...p(u, v), 9 * k, hex('#ef8a97')); });
+  if (deco === 'hong') corner((p, r) => { for (const [u, v, t] of [[150, 50, .1], [60, 160, 1.4], [190, 110, .5], [100, 200, 1.05]]) leafShape(c, ...p(u, v), 110 * k, t + r, ...leafs); for (const [u, v, q] of [[78, 74, 74], [190, 48, 48], [54, 190, 50]]) rose(c, ...p(u, v), q * k, mix(light, acc, .35), deep, u); for (let i = 0; i < 6; i++) { const [x, y] = p(120 + R() * 260, 90 + R() * 210); fill(c, [disc(x, y, 15 * k, 9 * k, R() * 6)], mix(acc, light, R()), .8); } });
+  if (deco === 'hoa') corner((p, r) => { for (const [u, v, t] of [[130, 60, .15], [70, 130, 1.35], [190, 40, .3], [50, 190, 1.2], [150, 120, .75]]) leafShape(c, ...p(u, v), 128 * k, t + r, ...leafs); for (const [u, v, q, n] of [[86, 82, 74, 8], [204, 62, 50, 7], [62, 206, 52, 7], [168, 150, 32, 6]]) petalFlower(c, ...p(u, v), q * k, n, mix(acc, [255, 255, 255], .12), light, u, hex('#e2ad3d')); });
+  if (deco === 'sen') corner((p, r, s) => { fill(c, [disc(...p(70, 150), 170 * k, 60 * k, .1)], (x, y) => mix(leafs[0], leafs[1], clamp((x / W + y / H) / 2)), .9); lotus(c, ...p(130, s > 0 ? 190 : 60), 118 * k, hex('#fbe3ea'), hex('#d8527f')); lotus(c, ...p(300, s > 0 ? 100 : 40), 58 * k, hex('#fdeef2'), hex('#e0809f')); });
+  if (deco === 'trang') { glow(c, W * .915, H * .085, 280 * k, [255, 226, 160], .6); fill(c, [disc(W * .915, H * .085, 100 * k, 100 * k, 0, 60)], (x, y) => mix([255, 249, 222], [246, 208, 128], smooth(Math.hypot(x - W * .885, y - H * .065) / (170 * k)))); lantern(c, 92 * k, 206 * k, 52 * k, hex('#c0362c'), GOLD[1]); lantern(c, 210 * k, 122 * k, 34 * k, hex('#d9772b'), GOLD[1]); for (const [x, y, s] of [[W * .1, H * .94, 1.3], [W * .88, H * .95, 1.2]]) for (let i = 0; i < 4; i++) fill(c, [ribbon(Array.from({ length: 26 }, (_, j) => { const t = j / 25 * 4.6, q = (46 - i * 11) * s * k; return [x + i * 14 + (t < Math.PI ? -Math.cos(t) * q : q + (t - Math.PI) * 20), y - (t < Math.PI ? Math.sin(t) * q : 0)]; }), 3)], g, .8); }
+  if (deco === 'phaohoa') { for (const [x, y, r] of [[.1, .08, 150], [.9, .11, 190], [.95, .9, 130], [.05, .93, 170]]) burst(c, x * W, y * H, r * k, g, R); }
+  if (deco === 'sao') { corner(p => { for (const [u, v, q] of [[74, 74, 50], [170, 48, 26], [52, 168, 28], [140, 138, 16]]) { const [x, y] = p(u, v); fill(c, [star5(x + 3, y + 5, q * k, .2)], [60, 0, 0], .35); fill(c, [star5(x, y, q * k, .2)], g); } }); for (const t of [0, 1, 2]) for (const [x, y, s] of at) fill(c, [ribbon(bez([x, y + s * (250 + t * 22) * k], [x + s * 130 * k, y + s * (190 + t * 26) * k], [x + s * 180 * k, y + s * (120 + t * 10) * k], [x + s * (330 + t * 26) * k, y]), 5 - t)], g, .75); }
+  if (deco === 'ruybang') { corner((p, r, s) => { fill(c, [[p(0, 170), p(0, 236), p(236, 0), p(170, 0)]], (x, y) => mix(acc, deep, .5 + .5 * Math.sin((x - y) / 60))); for (const e of [176, 230]) fill(c, [ribbon([p(0, e), p(e, 0)], 3)], g); }); bow(c, 104 * k, 104 * k, 74 * k, ...(dark ? [GOLD[1], hex('#b98a3c')] : [light, deep])); }
+  if (deco === 'la') corner((p, r) => { for (const [a, b, d, e] of [[p(-20, 60), p(130, 70), p(230, 50), p(360, 96)], [p(60, -20), p(70, 130), p(50, 230), p(96, 360)]]) { const st = bez(a, b, d, e, 9); fill(c, [ribbon(st, 3, 1)], g); st.forEach(([x, y], i) => { if (!i) return; const q = st[i - 1], t = Math.atan2(y - q[1], x - q[0]); for (const s of [-1, 1]) leafShape(c, x, y, (52 - i * 3) * k, t + s * .75, ...GOLD); }); } });
+  // Lớp hạt: tuyết, cánh hoa, kim tuyến, đèn mờ
+  const n = rich ? 46 : 16; for (let i = 0; i < n; i++) { const x = R() * W, y = R() * H, q = R(); if (dark) bokeh(c, x, y, (10 + 34 * q * q) * k, mix(GOLD[1], acc, R() * .5), .07 + .13 * R()); }
+  for (let i = 0; i < (rich ? 90 : 26); i++) { const x = R() * W, y = R() * H, q = R(); if (deco === 'thong' && dark) glow(c, x, y, (3 + 6 * q) * k, [255, 255, 255], .75); else if (['maidao', 'hong', 'hoa', 'sen'].includes(deco) && q < .45) fill(c, [disc(x, y, (7 + 8 * q) * k, (4 + 5 * q) * k, R() * 6)], mix(light, acc, R() * .6), .7); else if (rich && q < .5) fill(c, place([rect(-5, -2, 10, 4)], x, y, k, R() * 6), g, .75); else if (q > .9) star4(c, x, y, (8 + 10 * R()) * k, GOLD[1], .85); }
+}
+
+// --- Logo ---
+// Dán logo đúng màu gốc. tone 'sang' = bản dùng trên nền tối, 'toi' = bản dùng trên nền sáng.
+function drawLogo(c, logo, x, y, w, tone) {
+  const v = logo[tone], h = w * v.h / v.w, s = v.w / w, a = v.rgba; x = Math.round(x); y = Math.round(y);
+  eachPx(c, x, y, x + w, y + h, (i, j) => { let r = 0, g = 0, b = 0, q = 0, n = 0; const u = (i - x) * s, t = (j - y) * s; for (let m = 0; m < 3; m++) for (let l = 0; l < 3; l++) { const X = Math.min(v.w - 1, u + (l + .5) * s / 3 | 0), Y = Math.min(v.h - 1, t + (m + .5) * s / 3 | 0), p = (Y * v.w + X) * 4, k = a[p + 3]; r += a[p] * k; g += a[p + 1] * k; b += a[p + 2] * k; q += k; n++; } if (q) px(c, i, j, r / q, g / q, b / q, q / n / 255); });
+  return h;
+}
+// Ảnh đơn: chọn góc trống nhất (ít chi tiết nhất). Góc nào cũng có chi tiết thì nối thêm dải thương hiệu bên dưới, không che ảnh.
+function logoSpot(im, bw, bh, m) {
+  const st = Math.max(1, Math.round(Math.min(im.w, im.h) / 420)), L = (x, y) => { const p = (y * im.w + x) * 3; return lum(im.d[p], im.d[p + 1], im.d[p + 2]); };
+  const spots = [['br', 1, 1], ['bl', 0, 1], ['tr', 1, 0], ['tl', 0, 0]].map(([name, r, b], order) => {
+    const x = Math.round(r ? im.w - m - bw : m), y = Math.round(b ? im.h - m - bh : m), pad = Math.round(bh * .5); let e = 0, n = 0, s = 0, s2 = 0, strong = 0;
+    for (let j = Math.max(st, y - pad); j < Math.min(im.h - st, y + bh + pad); j += st) for (let i = Math.max(st, x - pad); i < Math.min(im.w - st, x + bw + pad); i += st) { const v = L(i, j), d = Math.abs(v - L(i - st, j)) + Math.abs(v - L(i, j - st)); e += d; if (d > 26) strong++; s += v; s2 += v * v; n++; }
+    const mean = s / n, sd = Math.sqrt(Math.max(0, s2 / n - mean * mean)); return { name, x, y, mean, busy: e / n + sd * .35 + strong / n * 120 + order * .4 };
+  });
+  return spots.sort((a, b) => a.busy - b.busy)[0];
+}
+function stampLogo(im, logo) {
+  const bw = Math.round(Math.min(im.w * .27, im.h * .36)), bh = Math.ceil(bw * logo.toi.h / logo.toi.w), m = Math.round(Math.min(im.w, im.h) * .038), s = logoSpot(im, bw, bh, m);
+  if (s.busy > 24) { const band = Math.round(bh + m * 1.7), c = canvas(im.w, im.h + band); fill(c, [rect(-2, im.h - 2, c.w + 4, band + 4)], [252, 248, 241]); paste(c, im, 0, 0); fill(c, [rect(0, im.h, c.w, Math.max(2, im.h * .002))], foil(...GOLD, im.w / 3)); drawLogo(c, logo, (c.w - bw) / 2, im.h + (band - bh) / 2, bw, 'toi'); return { im: c, spot: 'dải dưới' }; }
+  const bright = s.mean > 132, tone = bright ? 'toi' : 'sang', c = { w: im.w, h: im.h, d: im.d.slice() };
+  eachPx(c, s.x - bh * 2.4, s.y - bh * 2.4, s.x + bw + bh * 2.4, s.y + bh * 3.4, (i, j) => { const dx = Math.max(s.x - i, 0, i - s.x - bw) / bh / 2.4, dy = Math.max(s.y - j, 0, j - s.y - bh) / bh / 2.4, a = smooth(1 - Math.hypot(dx, dy)); const v = bright ? 255 : 0; px(c, i, j, v, v, v, a * .15); });
+  drawLogo(c, logo, s.x, s.y, bw, tone); return { im: c, spot: s.name };
+}
+
+// --- Dựng bìa ghép 1080x1350 (4:5) ---
+function buildCover(photos, theme, style, KIT, FONT, logo) {
+  const kit = KIT[theme] || KIT.light, W = 1080, H = 1350, c = canvas(W, H), R = rng([...theme + style].reduce((s, x) => s * 31 + x.charCodeAt(0) | 0, 17)), [d0, d1] = kit.dark.map(hex), [l0, l1] = kit.light.map(hex), ratios = photos.map(p => p.w / p.h), g = foil(...GOLD, 240), acc = hex(kit.accent);
+  const fitSize = (font, text, size, max, track = 0) => Math.min(size, size * max / measure(font, text, size, track));
+  if (style === 'tapchi') { // nền giấy sáng, khoảng thở rộng, ảnh lớn, chữ nằm dưới
+    backdrop(c, l0, l1, .35, .3, .75); fill(c, [rect(W * .56, -2, W * .46, H + 4)], mix(l0, acc, .2), .75); decorate(c, kit.deco, kit.accent, .62, false, R, false);
+    const best = arrange(ratios, W - 128, 1000, 30); if (!best) return null; const lift = (1000 - best.h) * .1, ty = Math.min(1190, 70 + (1000 + best.h) / 2 - lift + 160);
+    best.o.forEach((r, i) => { const x = Math.round(64 + r.x), y = Math.round(70 + r.y - lift); shadow(c, x + 4, y + 16, r.w, r.h, 24, .26); const im = resample(photos[i], Math.round(r.w), Math.round(r.h)); fill(c, [rect(x - 7, y - 7, im.w + 14, im.h + 14)], [255, 253, 249]); paste(c, im, x, y); });
+    const size = fitSize(FONT.script, kit.title, 104, 760); write(c, FONT.script, kit.title, W / 2, ty, size, mix(acc, [20, 10, 10], .25)); fill(c, [ribbon([[W / 2 - 150, ty + 36], [W / 2 + 150, ty + 36]], 1.6)], g);
+    const lw = 270; drawLogo(c, logo, (W - lw) / 2, 1250, lw, 'toi'); return c;
+  }
+  const rich = style === 'lehoi';
+  backdrop(c, d0, d1, .5, rich ? .3 : .42, rich ? .62 : .58); glow(c, W / 2, 120, 520, mix(d1, GOLD[1], .5), .28); decorate(c, kit.deco, kit.accent, rich ? .8 : .72, rich, R, true);
+  if (!rich) for (const [q, w] of [[26, 2.6], [36, 1]]) for (const [a, b] of [[[q, q], [W - q, q]], [[W - q, q], [W - q, H - q]], [[W - q, H - q], [q, H - q]], [[q, H - q], [q, q]]]) fill(c, [ribbon([a, b], w)], g, .9);
+  if (rich) { const wire = bez([-20, 18], [W * .3, 92], [W * .7, 92], [W + 20, 18], 60); fill(c, [ribbon(wire, 2.4)], mix(d0, [0, 0, 0], .4)); wire.forEach(([x, y], i) => { if (i % 4 !== 2) return; glow(c, x, y + 14, 46, [255, 214, 130], .75); fill(c, [disc(x, y + 14, 7, 10)], [255, 246, 214]); }); }
+  const size = fitSize(FONT.script, kit.title, 122, 610), ty = rich ? 208 : 196; write(c, FONT.script, kit.title, W / 2 + 3, ty + 5, size, [0, 0, 0], .35); write(c, FONT.script, kit.title, W / 2, ty, size, g);
+  const cap = 'TRANG SỨC BẠC S925 · NGỌC TRAI · ĐÁ QUÝ'; write(c, FONT.serif, cap, W / 2, ty + 72, 19, GOLD[1], .92, 4.2);
+  const top = ty + 100, area = [rich ? 66 : 70, top, W - (rich ? 132 : 140), H - top - 146], gap = rich ? 40 : 34, best = arrange(ratios, area[2] - (rich ? 24 : 16), area[3] - (rich ? 34 : 16), gap); if (!best) return null;
+  best.o.forEach((r, i) => { const x = area[0] + (rich ? 12 : 8) + r.x, y = area[1] + (rich ? 8 : 8) + r.y;
+    if (rich) { const im = resample(photos[i], Math.round(r.w - 12), Math.round((r.w - 12) * photos[i].h / photos[i].w)); pasteTilt(c, im, x + r.w / 2, y + r.h / 2, [-.016, .02, -.018, .016, -.02][i], 11, 22); return; }
+    const im = resample(photos[i], Math.round(r.w), Math.round(r.h)), X = Math.round(x), Y = Math.round(y); shadow(c, X - 4, Y + 16, im.w + 8, im.h + 8, 26, .5); fill(c, [rect(X - 8, Y - 8, im.w + 16, im.h + 16)], g); fill(c, [rect(X - 6, Y - 6, im.w + 12, im.h + 12)], [253, 249, 241]); paste(c, im, X, Y); });
+  const lw = 300, lh = lw * logo.sang.h / logo.sang.w; drawLogo(c, logo, (W - lw) / 2, H - 92 - lh / 2, lw, 'sang'); return c;
+}
+// Logo thật được nén chạy dài (đếm, r, g, b, a) trong data/logo.json để node nhẹ.
+function loadLogo(src) {
+  const un = v => { const s = Buffer.from(v.hex, 'hex'), // hex chữ thường: không bao giờ trùng mẫu grep tìm khóa bí mật
+    a = Buffer.alloc(v.w * v.h * 4); let q = 0; for (let p = 0; p < s.length; p += 5) for (let n = s[p]; n--; q += 4) { a[q] = s[p + 1]; a[q + 1] = s[p + 2]; a[q + 2] = s[p + 3]; a[q + 3] = s[p + 4]; } return { w: v.w, h: v.h, rgba: a }; };
+  return { sang: un(src.sang), toi: un(src.toi) };
+}

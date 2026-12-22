@@ -1,14 +1,14 @@
 ---
 name: opalina-fb-content
 description: Viết bài ảnh và video Facebook cho Opalina Pearl.
-version: 1.2.0
+version: 1.3.0
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
 metadata:
   hermes:
     tags: [opalina, facebook, content, caption, vietnamese, jewelry]
-    related_skills: [opalina-event-visual]
+    related_skills: [opalina-event-visual, opalina-web-product]
 ---
 
 # Opalina · Viết bài Facebook Page
@@ -31,6 +31,10 @@ Dùng cho bản nháp n8n Content Studio, caption ảnh, video và bài theo d�
 4. Bài ảnh 80–130 từ: cho người đọc thấy món đồ trong một khoảnh khắc có thật hoặc gợi ý phối cụ thể. Lồng thông số vào lý do món đồ đáng chú ý. Video 45–75 từ: mời nhìn một chi tiết khác, không kể diễn biến chưa được xem. Khi tách, hai bài đứng độc lập, khác câu mở, góc phối và lời mời. Không mời xem video trong bài ảnh. Không chép lại bài cũ khi viết lại.
 5. Chia 3–5 đoạn thoáng. Dùng **2–4 emoji liên quan trong thân bài**: 🖤 cho điểm đen, 🐚 cho ngọc, 🌿 cho sắc lá, 🎁 khi nói đến quà, 💌 cho lời mời. Không rải biểu tượng từng dòng, không lặp. Kết bằng một việc dễ làm: gửi số đo cổ tay, màu áo hoặc dịp tặng để Opalina tư vấn.
 6. n8n nhận **một JSON**, không Markdown: `{"pair_ok":false,"product_ids":[],"caption":"...","hashtags":["#Opalina","#LacTayBac","#NgocTrai"],"confidence":0.0,"note":""}`. Nếu yêu cầu tách hai bài, thêm trường `video_caption` cùng cấp. Khi chỉ viết video, dùng `caption`. Không chèn giá, liên kết, hotline, số tài khoản hoặc hashtag vào thân bài; n8n tự thêm từ catalog. Hashtag 3–5, không dấu, gồm #Opalina.
+
+## Bìa ghép và mẫu chưa có trên web
+- Bài có bìa ghép (🧩/📰/🎉) đăng 1 bìa mới + toàn bộ ảnh gốc. Caption viết cho cả album: câu mở theo bìa, đoạn sau có thể nhắc "lướt ảnh để xem cận từng góc". Không nói "ảnh ghép" hay mô tả bố cục bìa.
+- Mẫu không khớp sản phẩm nào trên opalina.vn: `product_ids: []`, không viết giá, không chèn link. Bot sẽ mời chủ shop đăng mẫu lên web (skill `opalina-web-product`); khi web đăng xong, bot tự gắn giá và link vào bài đang chờ duyệt.
 
 ## Cấm (luật quảng cáo và chính sách Facebook)
 - Hứa tác dụng chữa bệnh, sức khỏe; khẳng định phong thủy chắc chắn ("đảm bảo giàu", "chắc chắn may mắn"). Được nói "theo quan niệm phong thủy, … tượng trưng cho …".

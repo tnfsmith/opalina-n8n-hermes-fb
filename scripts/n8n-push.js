@@ -4,6 +4,8 @@
 //    await csPush('DCM19IahKqTTl0sT')    → cập nhật workflow Content Studio đang có (giữ credential Telegram đã gắn trong n8n)
 // Script chép header Authorization 9router từ node "AI Fallback CSKH (9router)" của workflow CSKH vào 2 node gọi model ảnh,
 // nên khóa không bao giờ nằm trong repo. Sau khi cập nhật: tải lại tab, mở workflow, kiểm rồi mới Publish.
+// Phần đăng website: script tìm credential loại "WordPress API" đã tạo trong n8n (tên có chữ Opalina), gắn vào các node "WP: …" và bật webReady.
+// Chưa có credential thì tắt các node "WP: …" (để vẫn Publish được) và giữ webReady: false; bot vẫn soạn và xem trước bài web, chỉ chưa đăng.
 (() => {
   let inp = document.getElementById('csUpload');
   if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.id = 'csUpload'; inp.setAttribute('aria-label', 'CS workflow upload');
@@ -16,11 +18,17 @@
     const cskh = (await (await fetch('/rest/workflows/AdVljr01b4n7vC8U', H)).json()).data;
     const fb = cskh.nodes.find(n => n.name === 'AI Fallback CSKH (9router)');
     const auth = fb.parameters.headerParameters.parameters.find(p => p.name === 'Authorization').value;
+    const creds = ((await (await fetch('/rest/credentials', H)).json()).data || []).filter(c => c.type === 'wordpressApi');
+    const wp = creds.find(c => /opalina/i.test(c.name)) || (creds.length === 1 ? creds[0] : null), wpNodes = wf.nodes.filter(n => n.parameters.nodeCredentialType === 'wordpressApi');
+    for (const n of wpNodes) if (wp) { n.credentials = { wordpressApi: { id: wp.id, name: wp.name } }; delete n.disabled; } else { delete n.credentials; n.disabled = true; }
+    const cfgNode = wf.nodes.find(n => n.name === 'Cấu hình');
+    cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(/webReady: (true|false)/, 'webReady: ' + !!wp);
+    const website = wp ? 'Đã nối WordPress bằng credential "' + wp.name + '" (' + wpNodes.length + ' node)' : creds.length ? 'CHƯA nối: có ' + creds.length + ' credential WordPress, đặt tên cái đúng là "WordPress opalina.vn" rồi chạy lại' : 'CHƯA nối: chưa có credential loại WordPress API (xem RUNBOOK mục Đăng website)';
     let replaced = 0;
     for (const n of wf.nodes) for (const p of (n.parameters.headerParameters?.parameters || [])) if (p.value === '__COPY_9ROUTER_AUTH__') { p.value = auth; replaced++; }
     if (!targetId) {
       const r = await fetch('/rest/workflows', { ...H, method: 'POST', body: JSON.stringify({ ...wf, projectId: 'Bhz8ZQLKTvHMuLek' }) });
-      const j = await r.json(); return { created: r.status, id: j.data?.id, err: j.message, replaced, nodes: wf.nodes.length };
+      const j = await r.json(); return { created: r.status, id: j.data?.id, err: j.message, replaced, nodes: wf.nodes.length, website };
     }
     const cur = (await (await fetch('/rest/workflows/' + targetId, H)).json()).data;
     const tg = cur.nodes.find(n => n.credentials?.telegramApi)?.credentials?.telegramApi;
@@ -28,10 +36,11 @@
     // giữ Cấu hình đang chạy (allowedUserIds, notifyChatIds…) nếu repo còn để trống
     const curCfg = cur.nodes.find(n => n.name === 'Cấu hình')?.parameters?.jsCode || '';
     const keep = k => { const m = curCfg.match(new RegExp(k + ':\\s*\\[[^\\]]*\\]')); return m ? m[0] : null; };
-    const cfgNode = wf.nodes.find(n => n.name === 'Cấu hình');
     for (const k of ['allowedUserIds', 'notifyChatIds']) { const v = keep(k); if (v && !/\[\s*\]/.test(v)) cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(new RegExp(k + ':\\s*\\[[^\\]]*\\]'), v); }
+    // dryRunPost là công tắc của anh Thái: luôn giữ đúng giá trị đang chạy
+    const dry = (curCfg.match(/dryRunPost: (true|false)/) || [])[1]; if (dry) cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(/dryRunPost: (true|false)/, 'dryRunPost: ' + dry);
     const r = await fetch('/rest/workflows/' + targetId, { ...H, method: 'PATCH', body: JSON.stringify({ name: wf.name, nodes: wf.nodes, connections: wf.connections, settings: wf.settings, versionId: cur.versionId }) });
-    const j = await r.json(); return { patched: r.status, versionId: j.data?.versionId, err: j.message, replaced, keptTelegram: !!tg, nodes: wf.nodes.length };
+    const j = await r.json(); return { patched: r.status, versionId: j.data?.versionId, err: j.message, replaced, keptTelegram: !!tg, dryRunPost: dry, nodes: wf.nodes.length, website };
   };
   return 'Chọn file workflow.json ở ô góc trên, rồi gọi csPush(...)';
 })();

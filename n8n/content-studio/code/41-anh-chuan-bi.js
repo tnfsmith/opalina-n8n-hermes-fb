@@ -1,28 +1,29 @@
-// Quyết định có gọi model ảnh không (có ảnh bìa, chế độ light/event, chưa có bản sửa cùng chế độ).
-// THEME_KIT do build.mjs chèn vào đầu node.
+// Quyết định ảnh bìa: dựng bìa ghép (vẽ thuần JS), nhờ model trang trí (light/event) hay chỉ gắn logo (original).
+// Chế độ nào cũng có logo Opalina. THEME_KIT và bia.js do build.mjs chèn vào đầu node.
 const cfg = $('Cấu hình').first().json;
 const row = { ...$input.first().json };
 if (row._stop) return [{ json: { ...row, _edit: false } }];
 let media = []; try { media = JSON.parse(row.media_json || '[]'); } catch (e) { media = []; }
 const ci = media.findIndex(m => m.kind === 'photo');
-const mode = row.image_mode || 'none';
-const tkey = ['pair','event'].includes(mode) ? (row.theme || 'light') : 'light';
-const cacheKey = ['pair','event'].includes(mode) ? mode+'_'+tkey : mode;
-const pair=mode==='pair';
-const keys=media.filter(m=>m.kind==='photo').slice(0,2).map(m=>m.key);
+const mode = row.image_mode || 'none', pair = isPair(mode), ai = ['light', 'event'].includes(mode);
+const tkey = pair || mode === 'event' ? (row.theme || 'light') : 'light';
+const cacheKey = coverKey(mode, tkey);
+const photos = media.filter(m => m.kind === 'photo').map(m => m.key);
 const kit = THEME_KIT[tkey] || THEME_KIT.light;
-const cached = ci >= 0 && media[ci].edits && media[ci].edits[cacheKey];
-const edit = ci >= 0 && (mode === 'light' || mode === 'event' || pair) && !cached;
+const edit = ci >= 0 && mode !== 'none' && !(media[ci].edits && media[ci].edits[cacheKey]);
 // Giữ bố cục gốc: ảnh đeo trên người thì giữ người và dáng, chỉ làm đẹp nền/ánh sáng (21/12: ảnh đeo thực tế bị model dựng lại thành ảnh trải phẳng).
-const prompt = 'Lightly retouch this jewelry photo for the Opalina Facebook Page. Keep the jewelry EXACTLY identical: same shape, stones, colors, ' +
+const prompt = 'Retouch this jewelry photo for the Opalina Facebook Page. Keep the jewelry EXACTLY identical: same shape, stones, colors, ' +
   'silver/platinum metal tone, size, number of pieces, chain and every detail; do not redesign, re-color, duplicate, crop off or hide any part of it. ' +
   'Keep the original composition, camera angle and framing; if a person is wearing the jewelry, keep the person and pose unchanged. ' +
   'Background and styling: ' + kit.scene + '. Balance exposure and white balance, keep the natural sparkle, jewelry in sharp focus. ' +
-  'Art direction: one asymmetric editorial accent confined to empty outer background. Use a fine, broken mother-of-pearl light arc with two tiny tapered brush glints at one end, like a hand-drawn flourish. ' +
-  'Echo a color already present; use grazing side-light and soft negative space for depth. For a holiday, weave the accent into a single seasonal motif, not a second frame. ' +
-  'Never overlay the skin, face, jewelry, clasp, thread or reflections on the product. No added gems, beads, false sparkle on stones, borders or confetti. If no clear space exists, leave it untouched. ' +
+  (mode === 'event'
+    ? 'Art direction: a finished holiday campaign cover, clearly festive at first glance, not a plain snapshot. Build the season in three depths: a soft out-of-focus foreground motif entering from one or two corners, the untouched product sharp in the middle, a luminous decorated background with large creamy bokeh. ' +
+      'Use one rich color story taken from the holiday, real materials (velvet, silk, pine, petals, paper, candlelight), directional warm light and believable contact shadows. Decorate the surroundings generously but arrange everything around the product with clear breathing room. '
+    : 'Art direction: one asymmetric editorial accent confined to empty outer background. Use a fine, broken mother-of-pearl light arc with two tiny tapered brush glints at one end, like a hand-drawn flourish. Echo a color already present; use grazing side-light and soft negative space for depth. If no clear space exists, leave it untouched. ') +
+  'Never overlay the skin, face, jewelry, clasp, thread or reflections on the product. No added gems, beads, extra jewelry or false sparkle on stones. ' +
+  'Keep one outer corner calm and uncluttered for a small brand mark that will be added later. ' +
   'Do not add text, letters, logos, watermarks, hands or people.';
-const d = new Date(Date.now() + 7 * 3600e3);
-return [{ json: { ...row, _pair:pair, _keys:keys, _media: media, _ci: ci, _cacheKey: cacheKey, _edit: edit, _cover: ci >= 0 ? media[ci].key : '',
+const d = new Date(Date.now() + 7 * 3600e3), dir = 'edited/' + d.getUTCFullYear() + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + row.draft_id + '-';
+return [{ json: { ...row, _pair: pair, _ai: ai, _keys: pair ? photos.slice(0, 5) : photos.slice(0, 1), _media: media, _ci: ci, _cacheKey: cacheKey, _edit: edit, _cover: ci >= 0 ? media[ci].key : '',
   _prompt: prompt, _model: cfg.imageModel, _fallback: cfg.imageFallback, _quality: cfg.imageQuality,
-  _editKey: 'edited/' + d.getUTCFullYear() + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + row.draft_id + '-' + cacheKey + '.jpg' } }];
+  _editKey: dir + cacheKey + '.jpg', _plainKey: dir + 'v3_original.jpg' } }];

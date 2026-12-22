@@ -6,6 +6,6 @@ for (const it of $input.all()) {
   if (j.kind === 'text') continue;
   if (j.id) ids.push(j.id); else errs.push(String(j.error && (j.error.message || j.error) || 'tải ảnh lên lỗi').slice(0, 200));
 }
-const expected = JSON.parse(row.media_json).filter(m=>m.kind==='photo').length;
+const expected = $('Đăng: danh sách media').all().filter(i=>i.json.kind==='photo').length; // gồm cả bìa mới
 if (ids.length !== expected || new Set(ids).size !== expected) errs.push('Số ảnh Facebook nhận không khớp bản duyệt.');
 return [{ json: { _ok: !errs.length, _errors: errs, body: { message: row.caption, published: true, ...(ids.length ? { attached_media: ids.map(id => ({ media_fbid: id })) } : {}) } } }];

@@ -17,7 +17,9 @@ const CFG = {
   hotline: '07 8484 8888',
   zalo: '0935.23.1818',
   occasionLeadDays: 7,                  // dịp bắt đầu trong N ngày tới thì nút 🎨 dùng dịp đó
-  dryRunPost: false,                    // true: nút Đăng chỉ giả lập (không gọi Facebook), để thử
+  dryRunPost: false,                    // true: nút Đăng chỉ giả lập (không gọi Facebook, không ghi WordPress), để thử
+  webReady: false,                      // true khi đã gắn credential WordPress; scripts/n8n-push.js tự bật khi tìm thấy credential
+  site: 'https://opalina.vn',
   // "Chạy thử bằng tay": ảnh mẫu, mô tả, dịp ('' = không theo dịp). Chạy tới bản nháp, không đăng.
   testImageUrls: [
     'https://opalina.vn/wp-content/uploads/2026/07/OPL-RG-GAR-7-scaled.jpg',

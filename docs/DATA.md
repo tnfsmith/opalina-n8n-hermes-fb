@@ -4,7 +4,7 @@
 | Bảng | id | Dùng bởi | Cột |
 |---|---|---|---|
 | `content_inbox` | `3aln5lmWCPnI10E3` | Content Studio | chat_id, msg_id (khóa, dạng `chat:message_id`), kind (photo/video/text/link/theme), r2_key, mime, bytes, text, media_group, used_by (xem vòng đời bên dưới), created_ms |
-| `content_posts` | `QM4qP8onotrKcV9j` | Content Studio | draft_id (khóa, `DyyMMddHHmmi<id>`; thêm `V` cho video tách riêng), chat_id, status (review/scheduled/posting/posted/failed/cancelled), theme, image_mode (light/event/pair/original/none), product_ids, product_json, caption, media_json, notes, schedule_ms, fb_post_id, permalink, error, attempts, created_ms, updated_ms |
+| `content_posts` | `QM4qP8onotrKcV9j` | Content Studio | draft_id (khóa, `DyyMMddHHmmi<id>`; thêm `V` cho video tách riêng, thêm `W` cho bài website), chat_id, status (review/scheduled/posting/posted/failed/cancelled; bài web: web_need/web_review/web_posting/web_posted/web_draft/web_failed/web_cancelled), theme, image_mode (light/event/pair/pair_tapchi/pair_lehoi/original/none; bài web: web), product_ids, product_json, caption, media_json, notes, schedule_ms, fb_post_id, permalink, error, attempts, created_ms, updated_ms |
 | `fb_pages` | `q4nyA0Hw0I5zHTXI` | CSKH ghi, Content Studio đọc | page_id, name, access_token (token Page), enabled, note |
 | `fb_watch_posts` | `GQO3ZP6chLCa0tMB` | Content Studio thêm bài mới; CSKH quét comment | post_id, page_id, source (`content`), note, last_activity, active |
 
@@ -42,3 +42,12 @@ Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload mu
 - Không đổi schema. Chữ bổ sung ghi `media_group = brief:<id dòng neo>` cùng `chat_id`; không coi tên dịp là mô tả. `/sua` và Reply nháp là thao tác thay ghi chú của nháp đang chờ duyệt, không ghi thành bài chữ. `notes` lưu sau khi viết thành công và còn đúng `updated_ms`.
 - `r|<draft_id>|<kiểu>` gọi các giọng trong `code/styles.js`; `dates` mở menu, `event:<mã>` chọn dịp. `g|<draft_id>` ghép bìa. Dữ liệu giọng tham khảo từ mô tả Woo và trích đoạn `https://opalina.vn/wp-json/wp/v2/posts`, giới hạn hai mẫu và hai đoạn, không dùng làm nguồn giá/thông số. Không huấn luyện model. Hai ảnh gốc đầu gửi vision với tổng dung lượng tối đa 6 MiB, nếu thiếu sẽ cảnh báo. `referencePhotos` trong đối tượng video của bộ hỗn hợp chỉ dành cho vision, không phải media đăng.
 - `pair_<theme>` hoặc `pair_light` trong `edits` của ảnh đầu. Edit Image v2 chuẩn hóa hướng từng ảnh thành PNG, ghép hai lớp riêng lên nền SVG bằng Composite, xuất JPEG, không chuyển ảnh qua model vẽ lại. Không nhúng file ảnh dạng data URL trong SVG (có thể chỉ render nền). Xem trước và đăng đọc cùng khóa R2. Nếu lỗi quay về bản gốc. Với ảnh tỉ lệ cực đoan nên chọn bìa đơn.
+
+## Bài website (dòng `…W` trong `content_posts`)
+- `product_json` = bài đã dựng (name, slug, sku, danh_muc, tags, attributes, variations, html, short, seo, loi, nhac); `caption` = tên sản phẩm; `notes` = ghi chú chủ shop (dòng sau thắng dòng trước); `product_ids` = id sản phẩm WooCommerce sau khi tạo; `permalink` = link sản phẩm.
+- Khóa đăng: update có điều kiện `draft_id + chat_id + status + updated_ms` sang `web_posting`; kẹt quá 15 phút thì cho bấm lại. Sản phẩm do bot tạo mang meta `_opalina_studio = <draft_id>` để làm tiếp mà không tạo trùng.
+- WordPress: credential loại WordPress API (Basic Auth bằng mật khẩu ứng dụng), gọi `wc/v3/products`, `wc/v3/products/<id>/variations/batch`, `wp/v2/media`. SEO ghi meta Rank Math `rank_math_title`, `rank_math_description`, `rank_math_focus_keyword`. Thương hiệu id 41.
+
+## Ảnh bìa (khóa `edits` trong `media_json`)
+- Khóa mới có tiền tố `v3_`: `v3_light`, `v3_event_<dịp>`, `v3_pair_<dịp>`, `v3_pair_tapchi_<dịp>`, `v3_pair_lehoi_<dịp>`, `v3_original` (ảnh gốc + logo khi model ảnh lỗi). Khóa cũ không tiền tố vẫn đọc được (bản không logo).
+- Tệp: `data/cover-kit.json` (16 dịp: tiêu đề, màu, họa tiết), `data/cover-font.json` (nét chữ Great Vibes + Playfair Display, OFL 1.1), `data/logo.json` (logo RLE, sinh bằng `scripts/gen-logo.mjs`), `data/theme-kit.json` (bối cảnh cho model ảnh).
