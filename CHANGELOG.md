@@ -36,3 +36,9 @@
 ## 22/12/2026 07:57 VN — Hermes · phát hành bản sửa album
 - Anh Thái xác nhận Publish và push GitHub. Đã phát hành `987793b4-9b7c-4898-b20a-8d86729e5a42` thay `6623501c-d46d-4a3b-8a94-8a76087c8871` cho workflow `DCM19IahKqTTl0sT`. Commit mã nguồn `a35d799`.
 - Kiểm tra sau phát hành: `published`, `activeVersionId` khớp `versionId`, 112 node và đồ thị live khớp bản đã thử, các trigger đã kích hoạt. Build tái lập, hai skill khớp profile, 11/11 test qua. Không đăng bài Facebook trong lần phát hành này. Chờ kiểm tra album mới từ Telegram.
+
+## 22/12/2026 09:03 VN — Hermes · chờ mô tả, chọn giọng và ghép bìa
+- Đã Publish `fb343593-1ff0-4297-947d-27406ac2f31f` thay `987793b4-9b7c-4898-b20a-8d86729e5a42`, commit `103f317`. Xác minh 137 node, cấu hình, credential Telegram, đồ thị, phiên bản live và trigger. Giữ nguyên workflow CSKH và trạng thái các bài thật.
+- Nguyên nhân: 938100 soạn khi không có ghi chú, 938115 soạn chữ thành bài riêng. Giờ chờ 1–2 dòng rồi gắn vào đúng bộ; Reply, `/mota`, `/sua` và menu Viết lại. Tham khảo mô tả Woo và bài WordPress theo từng lần viết. Hai skill 1.2.0. Ghép hai ảnh gốc bằng Edit Image v2; cache theo dịp, không vẽ lại sản phẩm, không đưa ảnh vào nhánh đăng video.
+- 19/19 test offline đạt. QA tách biệt: 938329 hỏi và gắn ghi chú; 938345 đọc hai ảnh lắc tay, 33 sản phẩm, 5 trích đoạn, tạo hai nháp riêng; 938352 viết lại Quà tặng; 938370 đổi mô tả và dịp Valentine chỉ trên nháp ảnh; 938403 kiểm JPEG 1440×1080 đủ hai góc. Đã dọn workflow và hai bảng QA.
+- 938405 chạy thủ công bản cuối, Hermes nhận đúng nhẫn #1523, ghép bìa, lưu nháp, không có node Facebook. Hai node Telegram thử báo chat test không tồn tại như dự kiến. Chưa kiểm gửi thật từ người dùng sau khi Publish.
