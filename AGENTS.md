@@ -26,8 +26,10 @@
 - `kenh`, `linkTrongBai`, `modelViet`, `nguongGhiTien`: giá trị trên n8n thắng repo, script đẩy tự giữ.
 - Bài viết: đề bài trong `code/30-soan-chuan-bi.js` chép sang skill bằng `node scripts/gen-fb-skill.mjs` (cùng lệnh này sinh bảng giá mẫu, `dip-le.md`, `kieu-trang-tri.md`, `occasions.md`); luật trong `hermes/skills/opalina-fb-content/SKILL.md` và guardrails trong `code/32-kiem-bai.js` phải khớp nhau. Sửa một bên thì sửa bên kia.
 
+- Dashboard (`dashboard/`, docs/DASHBOARD.md) dùng lại `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js` qua workflow đọc `n8n/content-dashboard`. Sửa các tệp đó thì build và đẩy lại cả workflow đọc. Giai đoạn 1 chỉ xem: không thêm đường ghi khi anh Thái chưa duyệt giai đoạn sau.
+
 ## Sau khi làm
-1. `node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs`, rồi `node --test scripts/test-studio.mjs`.
+1. `node n8n/content-studio/build.mjs && node n8n/content-dashboard/build.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs`, rồi `node --test scripts/test-studio.mjs`.
 2. Đẩy lên n8n (`scripts/n8n-push.js`, `csPush('DCM19IahKqTTl0sT')`), chạy thử, ghi `versionId` mới.
 3. Lệnh grep bí mật trong README phải rỗng.
 4. Cập nhật `STATUS.md` (bỏ dòng giữ việc), thêm mục `CHANGELOG.md` (giờ VN, agent, đổi gì, vì sao, đã kiểm thế nào, versionId), commit `<phần>: <việc>`, push.

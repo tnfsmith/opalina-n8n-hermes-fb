@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 22/12/2026 15:50 (giờ VN), Claude.
+Cập nhật: 22/12/2026 20:50 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -20,6 +20,7 @@ Cập nhật: 22/12/2026 15:50 (giờ VN), Claude.
 | Giá, gõ thẳng vào bài đang mở, kênh mua hàng, kho mẫu, hẹn giờ | ✅ Live, luật giá số 2 (RUNBOOK §B2–B4) | | |
 | Đăng sản phẩm lên opalina.vn | ✅ Live, credential "WordPress opalina.vn" đã gắn. Chưa đăng thử sản phẩm thật nào | Thử một mẫu bằng 📥 Lưu nháp WP. Lắc tay chưa đăng được vì web chưa có danh mục Lắc Tay | Anh Thái |
 | Đăng Facebook | Đã thử hai đường chọn file tới tải R2 ở bản QA cách ly, không gọi Graph | Kiểm tra thật sau khi chủ shop duyệt | Anh Thái |
+| Dashboard content.opalina.vn, giai đoạn 1 (chỉ xem) | Mã xong, đã test, **chưa triển khai**. Không sửa workflow của bot | Các bước cài đặt trong docs/DASHBOARD.md | Anh Thái cùng Claude |
 | Lịch dịp | 109 dịp từ telebot (12/2026 → 12/2030) + 12 dịp âm lịch tự thêm (`data/occasions-them.json`), workflow nhúng 2 năm | Chạy lại `gen-occasions` đầu 2028 | |
 
 ## Việc còn lại (ưu tiên)
