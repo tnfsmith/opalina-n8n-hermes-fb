@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 22/12/2026 00:05 (giờ VN), Hermes.
+Cập nhật: 22/12/2026 07:57 (giờ VN), Hermes.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -8,8 +8,8 @@ Cập nhật: 22/12/2026 00:05 (giờ VN), Hermes.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | **Draft 987793b4** đã kiểm tra. Bản live lúc bàn giao **6623501c** vẫn có lỗi cũ | Xác nhận rồi Publish đúng draft | Anh Thái |
-| Bot Telegram Content | Credential giữ nguyên, gắn đủ 10 node trên draft | Kiểm thử menu sau Publish | Anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | **Đã Publish `987793b4`**, 112 node; mã nguồn `a35d799`. Đã xác minh phiên bản live và các trigger | | |
+| Bot Telegram Content | Credential giữ nguyên, gắn đủ 10 node trên bản live | Kiểm thử menu sau Publish | Anh Thái |
 | `allowedUserIds`, `notifyChatIds` | Đã có người dùng, chưa bật nhắc dịp; không đổi | Tùy nhu cầu | Anh Thái |
 | R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được | Lifecycle `inbox/test/` 7 ngày | Anh Thái |
 | Credential Cloudflare sp.opalina | Token sống, không thấy account (thiếu Account Read) | Không cần cho MVP; sửa nếu muốn tự động hóa bucket | Anh Thái (tùy) |
@@ -19,8 +19,8 @@ Cập nhật: 22/12/2026 00:05 (giờ VN), Hermes.
 | Lịch dịp | 109 dịp từ telebot (12/2026 → 12/2030), workflow nhúng 2 năm | Chạy lại `gen-occasions` đầu 2028 | |
 
 ## Việc còn lại (ưu tiên)
-1. Đọc lại `versionId` và `activeVersionId`. Không bật lại nếu người khác đã sửa. Khi có xác nhận, Publish draft, thử gửi lại 2 ảnh + 1 video cùng album. Kiểm menu một lần và hai nháp riêng. Không bấm đăng từ nháp cũ.
-2. Repo local dựa trên `64e2ad5`. Khi GitHub có quyền, fetch, kiểm tra thay đổi từ xa, push không force; xác minh SHA. Xem CHANGELOG, RUNBOOK §G.
+1. Gửi lại một album 2 ảnh + 1 video qua Telegram. Kiểm tra chỉ một menu; chọn **Tách hai bài** để xem hai nháp riêng. Không bấm đăng từ nháp cũ.
+2. Đối chiếu `activeVersionId` với CHANGELOG trước lần triển khai sau. Xem RUNBOOK §G.
 3. Chuyển khóa 9router sang credential Header Auth (cần anh đồng ý; cùng việc 2 của repo opalina-fb-cskh).
 4. Giai đoạn 2 trong PLAN.
 
