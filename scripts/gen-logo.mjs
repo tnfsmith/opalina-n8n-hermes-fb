@@ -7,8 +7,8 @@ import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
 const [sang, toi] = process.argv.slice(2); if (!sang || !toi) { console.error('Cần 2 file: <logo nền tối> <logo nền sáng>'); process.exit(1); }
 const im = (() => { for (const c of ['magick', 'convert']) try { execFileSync(c, ['-version']); return c; } catch {} throw new Error('Chưa có ImageMagick'); })();
 function pack(file) {
-  const size = execFileSync(im, [file, '-trim', '+repage', '-resize', '480x120>', '-format', '%w %h', 'info:']).toString().trim().split(' ').map(Number);
-  const raw = execFileSync(im, [file, '-trim', '+repage', '-resize', '480x120>', '-depth', '8', 'rgba:-'], { maxBuffer: 1 << 26 });
+  const size = execFileSync(im, [file, '-trim', '+repage', '-resize', '360x90>', '-format', '%w %h', 'info:']).toString().trim().split(' ').map(Number);
+  const raw = execFileSync(im, [file, '-trim', '+repage', '-resize', '360x90>', '-depth', '8', 'rgba:-'], { maxBuffer: 1 << 26 });
   const [w, h] = size; if (raw.length !== w * h * 4) throw new Error('Đọc ảnh lỗi: ' + file);
   const out = []; let p = null;
   for (let i = 0; i < w * h; i++) { const a = raw[i * 4 + 3], k = a ? [raw[i * 4], raw[i * 4 + 1], raw[i * 4 + 2], a] : [0, 0, 0, 0]; if (p && p[0] < 255 && k.every((v, n) => v === p[n + 1])) p[0]++; else out.push(p = [1, ...k]); }
