@@ -24,6 +24,10 @@
     const cfgNode = wf.nodes.find(n => n.name === 'Cấu hình');
     cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(/webReady: (true|false)/, 'webReady: ' + !!wp);
     const website = wp ? 'Đã nối WordPress bằng credential "' + wp.name + '" (' + wpNodes.length + ' node)' : creds.length ? 'CHƯA nối: có ' + creds.length + ' credential WordPress, đặt tên cái đúng là "WordPress opalina.vn" rồi chạy lại' : 'CHƯA nối: chưa có credential loại WordPress API (xem RUNBOOK mục Đăng website)';
+    // Bảng content_posts cần cột meta_json (thân bài, ưu đãi, bản trước, kho mẫu). Thiếu thì thêm; chỉ thêm cột, không đụng dữ liệu cũ.
+    const TB = '/rest/projects/Bhz8ZQLKTvHMuLek/data-tables/QM4qP8onotrKcV9j/columns', cot = async () => ((await (await fetch(TB, H)).json()).data || []).map(c => c.name);
+    let co = await cot(); if (co.length && !co.includes('meta_json')) { await fetch(TB, { ...H, method: 'POST', body: JSON.stringify({ name: 'meta_json', type: 'string' }) }); co = await cot(); }
+    if (!co.includes('meta_json')) return { err: 'Chưa thêm được cột meta_json (kiểu string) vào bảng content_posts, chưa đẩy gì. Thêm tay trong Data tables rồi chạy lại.', cot: co };
     let replaced = 0;
     for (const n of wf.nodes) for (const p of (n.parameters.headerParameters?.parameters || [])) if (p.value === '__COPY_9ROUTER_AUTH__') { p.value = auth; replaced++; }
     if (!targetId) {
@@ -37,10 +41,13 @@
     const curCfg = cur.nodes.find(n => n.name === 'Cấu hình')?.parameters?.jsCode || '';
     const keep = k => { const m = curCfg.match(new RegExp(k + ':\\s*\\[[^\\]]*\\]')); return m ? m[0] : null; };
     for (const k of ['allowedUserIds', 'notifyChatIds']) { const v = keep(k); if (v && !/\[\s*\]/.test(v)) cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(new RegExp(k + ':\\s*\\[[^\\]]*\\]'), v); }
+    // Kênh mua hàng, công tắc link và model viết: bản đang chạy trên n8n thắng repo (sửa thẳng ở node Cấu hình là giữ được qua các lần đẩy)
+    const giu = [], thay = (ten, re) => { const v = curCfg.match(re)?.[0]; if (v && re.test(cfgNode.parameters.jsCode)) { cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(re, () => v); giu.push(ten); } };
+    thay('kenh', /kenh:\s*\[[^\]]*\]/); thay('linkTrongBai', /linkTrongBai: (true|false)/); thay('modelViet', /modelViet: '[^']*'/);
     // dryRunPost là công tắc của anh Thái: luôn giữ đúng giá trị đang chạy
     const dry = (curCfg.match(/dryRunPost: (true|false)/) || [])[1]; if (dry) cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(/dryRunPost: (true|false)/, 'dryRunPost: ' + dry);
     const r = await fetch('/rest/workflows/' + targetId, { ...H, method: 'PATCH', body: JSON.stringify({ name: wf.name, nodes: wf.nodes, connections: wf.connections, settings: { ...cur.settings, ...wf.settings }, versionId: cur.versionId }) });
-    const j = await r.json(); return { patched: r.status, versionId: j.data?.versionId, err: j.message, replaced, keptTelegram: !!tg, dryRunPost: dry, nodes: wf.nodes.length, website };
+    const j = await r.json(); return { patched: r.status, versionId: j.data?.versionId, err: j.message, replaced, keptTelegram: !!tg, dryRunPost: dry, giuCauHinh: giu, nodes: wf.nodes.length, website };
   };
   return 'Chọn file workflow.json ở ô góc trên, rồi gọi csPush(...)';
 })();

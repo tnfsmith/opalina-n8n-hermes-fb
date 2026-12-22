@@ -7,7 +7,7 @@ function hasBrief(value) {
   if (/(nhẫn|lắc|vòng|bông tai|hoa tai|khuyên|dây chuyền|mặt dây|mặt đá|chuỗi|ngọc|xà cừ|moissanite|garnet|topaz|citrine|thạch anh|kim cương|trang sức|cài áo|trâm|charm|kiềng|mã mẫu|đá quý|ruby|sapphire|bạc|ngọc trai|vàng (trắng|hồng|\d+))/.test(words)) return true;
   if (/\b(?:lac tay|vong tay|nhan bac|nhan nu|bong tai|day chuyen|ngoc trai|xa cu|mat day|vong co|lac chan|nhan da)\b/i.test(words)) return true;
   const left=words.replace(/giáng sinh|noel|valentine|tết|năm mới|sinh nhật|mừng|ưu đãi|khuyến mãi|quà tặng|quà cho|ngày lễ|viết|soạn|đăng|gửi|làm|bài|post|nội dung|ảnh|video|clip|giúp|nhé|nha|cho|mình|anh|chị|em|ok|đẹp|hay|lại|phong cách|sang trọng|tinh tế|theo dịp|khách hàng/giu,' ');
-  return /(?:\d+(?:[.,]\d+)?\s*(?:li|ly|mm|cm|k|ct)\b|mạ |xi |đính |mắt xích|đá |hạt |bạch kim|vàng tây|mặt cỏ|cỏ bốn lá|cỏ 4 lá|pearl|bracelet|earring|necklace|pendant|ring\b)/iu.test(left);
+  return /(?:\d+(?:[.,]\d+)?\s*(?:li|ly|mm|cm|ct)\b|(?<!\d)(?:9|10|14|18|24)\s*k\b|mạ |xi |đính |mắt xích|đá |hạt |bạch kim|vàng tây|mặt cỏ|cỏ bốn lá|cỏ 4 lá|pearl|bracelet|earring|necklace|pendant|ring\b)/iu.test(left);
 }
 const isFile = r => ['photo','video'].includes(r.kind);
 const free = r => !r.used_by || r.used_by==='menu';

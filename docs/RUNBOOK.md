@@ -19,7 +19,8 @@
 3. Đối chiếu số lượng trước khi bấm. Mỗi nháp duyệt, hẹn giờ hoặc hủy riêng. Không bấm **Đăng ngay** trên nháp video nếu chỉ muốn đăng ảnh. Hai bài cùng giờ sẽ lần lượt đi theo các lượt lịch, không cùng một lượt.
    - **Đăng ngay** · **11:30** · **20:00** (giờ VN gần nhất còn tới).
    - Bài ảnh: **Ảnh gốc** · **Ảnh nhấn** · **Ảnh dịp lễ** · **🧩 Bìa ghép** · **📰 Ghép tạp chí** · **🎉 Ghép lễ hội** (cần ít nhất 2 ảnh). Ảnh dịp lễ và bìa ghép là **ảnh bìa mới thêm vào đầu**, mọi ảnh gốc vẫn đăng sau đó; bản nháp ghi "Sẽ đăng N ảnh: 1 bìa mới + M ảnh gốc". Bìa nào cũng có logo; nếu thấy "ẢNH BÌA CHƯA CÓ LOGO" thì bấm lại hoặc chọn Ảnh gốc. Kiểm màu, số hạt, khóa dây, người đeo; nếu lệch chọn gốc.
-   - **Viết lại** / đổi ảnh chỉ dành cho `review`. Không mở lại bài đã đăng. Nháp cũ lẫn ảnh và video: hủy rồi gửi lại album.
+   - **📅 Chọn giờ**: bấm giờ có sẵn hoặc trả lời bản nháp `25/12 20:00`, `20h30 mai`, `9h sáng 1/1`. Bài đang hẹn giờ phải **✏️ Gỡ lịch để sửa** rồi mới đổi được.
+   - **Viết lại** / đổi ảnh chỉ dành cho `review`. Muốn đăng lại bài đã đăng: ♻️ Dùng lại (mục B3). Nháp cũ lẫn ảnh và video: hủy rồi gửi lại album.
 4. Đăng xong bot gửi link bài. Comment dưới bài được luồng CSKH trả lời (bài tự vào `fb_watch_posts`).
 - Theo dịp: gửi `/dip christmas` (mã: tet, valentine, women83, reunify, mother, national, midautumn, women2010, teacher, culture, double, blackfriday, christmas, newyear) **trước** khi gửi ảnh. `/dip tat` để bỏ. `/dip` không mã = dịp gần nhất.
 - `/bo` bỏ tư liệu trống của chat; nút Bỏ tư liệu gắn với bộ chọn. Ghi chú gửi trước chỉ ghép với bộ kế tiếp trong 30 phút. Ghi chú gửi sau dùng số bộ; nếu đang chờ nhiều bộ, trả lời đúng tin hoặc dùng `/mota`. Không cần gửi lại tư liệu.
@@ -27,8 +28,32 @@
 - Thay toàn bộ mô tả: Reply **tin bản nháp của bot** hoặc gửi `/sua <ID nháp> <mô tả mới>`. Áp dụng ngay cho nháp `review` đó, không sửa bài khác. Nếu thiếu thông tin, bot yêu cầu bổ sung. Nháp cũ chưa có mô tả phải bổ sung trước khi đăng. Nếu viết lại lỗi, giữ bản cũ. Không có mẫu catalog hợp lệ thì không thêm giá hoặc link sản phẩm.
 - Nếu có hai góc bổ trợ nhau, Hermes có thể đề xuất bìa ghép. Bìa ghép dùng tối đa 5 ảnh đầu, ảnh đầu làm chính, theo dịp đang chọn (không có dịp thì "Dấu Ấn Tinh Tế"). Không thay ảnh nếu bài chỉ có clip. Lời nhắn có chữ "ghép", "collage", "bìa ghép" cũng bật bìa ghép.
 
+### B2. Giá và khuyến mãi
+Ghi ngay trong mô tả gửi kèm ảnh, hoặc trả lời bản nháp một dòng, hoặc bấm **💸 Giá, ưu đãi**.
+| Gõ | Bài và bìa in ra |
+|---|---|
+| `sale 30% 3tr`, `giá 3tr, giảm 30%` | SALE · 3.000.000đ, niêm yết 3.900.000đ, giảm 23%, tiết kiệm 900.000đ |
+| `giá gốc 3tr9 còn 3tr` | dùng đúng hai giá |
+| `flash sale 20% 2tr5 đến 31/12` | FLASH SALE, 2.500.000đ, niêm yết 3.000.000đ, đến hết 31/12 |
+| `sale ngày đôi 1-1 …`, `black friday …`, `tri ân khách hàng …`, `tạ ơn …` | nhãn và bìa theo đúng tên |
+| `hot 3tr` | nhãn HOT, chỉ in giá, không gạch giá |
+| `nhãn “Quà cuối năm” 15% 1tr8` | nhãn tự đặt |
+| `bỏ sale`, `ẩn giá` | gỡ ưu đãi; không in giá |
+
+Luật (anh Thái chốt 22/12): **số tiền ghi kèm mức giảm là giá thu về**, giá niêm yết = giá đó cộng thêm phần trăm; phần trăm in ra tính lại từ hai giá. Đổi ưu đãi không viết lại thân bài và không gọi lại model ảnh.
+
+### B3. Kho mẫu, đăng lại, quay về bản trước
+- Mọi thay đổi trên bản nháp được lưu ngay. **↩️ Bản trước** xoay vòng 5 bản gần nhất.
+- **💾 Lưu vào kho** chụp nguyên bản đang xem (bìa, giá, lời văn). Sửa tiếp bản nháp không ảnh hưởng bản đã lưu. Một mẫu lưu được nhiều kiểu.
+- **/kho** hoặc **📂 Kho mẫu**: xem Đã lưu, Đã đăng, Đang hẹn, Đang soạn; `/kho lắc tay` để tìm. **♻️ Dùng lại** tạo bản nháp mới từ mẫu đó, giá lấy lại theo web nếu ghi chú không ghi giá; bản cũ giữ nguyên.
+- **/lich** xem bài đang hẹn. **/xem <ID>** mở lại bất cứ bài nào kèm đủ nút.
+
+### B4. Kênh mua hàng ở cuối bài
+Mở node **Cấu hình** trên n8n, mục `kenh`. Mỗi dòng một kênh: `bat: false` để tắt, chép dòng để thêm, đổi thứ tự dòng để đổi thứ tự in. Lưu rồi Publish. Bài soạn hoặc sửa sau đó dùng danh sách mới; lần đẩy code sau vẫn giữ danh sách trên n8n.
+`linkTrongBai: false` in tên kênh không kèm link. Dùng khi Facebook báo giới hạn số bài có link: từ 12/2025, mở rộng 9/2026, một số Page chưa đăng ký gói trả phí của Meta chỉ được 2 bài có link ngoài mỗi tháng ([Social Media Today](https://socialmediatoday.com/news/facebook-pages-get-charged-for-link-posts/830743)). Nhiều link trong một bài vẫn tính là một bài; link do Page viết ở bình luận cũng bị tính ([Blotato](https://www.blotato.com/blog/meta-one-link-limits)). Page chưa thấy thông báo này thì cứ để `true`.
+
 ## C. Chạy thử (không đăng)
-n8n → workflow → nút Execute → chọn **From Chạy thử bằng tay**. Giả lập tin có ảnh `testImageUrls` + `testNote` (+ `testTheme`), chạy tới bản nháp, lưu `content_posts` với `chat_id = test`. Hai node Telegram gửi sẽ báo lỗi vì chat "test" không có thật: bình thường. Xem kết quả ở node `Xem trước: chuẩn bị`.
+n8n → workflow → nút Execute → chọn **From Chạy thử bằng tay**. Giả lập tin có ảnh `testImageUrls` + `testNote` (+ `testTheme`), chạy tới bản nháp, lưu `content_posts` với `chat_id = test`. Các node Telegram gửi sẽ báo lỗi vì chat "test" không có thật: bình thường. Xem kết quả ở node `Xem trước: chuẩn bị`.
 Thử đăng không lên Facebook: đặt `dryRunPost: true` trong Cấu hình.
 
 ## D. Sự cố
@@ -38,7 +63,7 @@ Thử đăng không lên Facebook: đặt `dryRunPost: true` trong Cấu hình.
 | "Bot này chỉ dành cho quản trị" | ID chưa có trong `allowedUserIds` | Thêm ID |
 | "Không tải được file" | File > 20MB (giới hạn Bot API) | Nén video hoặc gửi ảnh |
 | Bài không có giá/link, cảnh báo "Chưa nhận ra mẫu" | Mẫu chưa có trên opalina.vn, hoặc mô tả quá chung | Trả lời tin nháp bằng mô tả kèm đúng link sản phẩm opalina.vn |
-| "Hermes không trả bài, dùng bài mẫu" | Hermes 192.168.1.7 sống? Execution node `Hermes: viết bài` | Bài mẫu vẫn đăng được; sửa Hermes rồi ♻️ |
+| "Đang dùng bài dự phòng" | Cả `9router: viết bài` và `Hermes: viết bài` đều lỗi? Xem execution | Bài mẫu vẫn đăng được; sửa Hermes rồi ♻️ |
 | "Không sửa được ảnh" | Node `Ảnh: gọi model…` lỗi quota/429 | Bản nháp dùng ảnh gốc; thử ✨ sau; đổi `imageModel`/`imageFallback` trong Cấu hình |
 | "Đăng … lỗi" | `error` trong `content_posts`; token Page (`fb_pages`), quyền `pages_manage_posts` | **Mở Page xem bài đã lên chưa** rồi mới 🔁 Thử lại (tránh trùng). Token hỏng: chạy "Danh sách Page: làm mới" ở workflow CSKH |
 | Bài kẹt `posting` | Lượt đăng bị ngắt giữa chừng | Xem Page; chưa có bài thì sửa status thành `failed` trong `content_posts` rồi 🔁 |
@@ -53,9 +78,10 @@ node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs
 build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại.
 
 ## F. Đổi model ảnh / giọng bài
-- Model: `imageModel`, `imageFallback`, `imageQuality` trong `code/00-cau-hinh.js`. Thử model mới như `docs/IMAGE-MODEL.md`.
+- Model viết bài: `modelViet` (xem `docs/CONTENT-MODEL.md`).
+- Model ảnh: `imageModel`, `imageFallback`, `imageQuality` trong `code/00-cau-hinh.js`. Thử model mới như `docs/IMAGE-MODEL.md`.
 - Bối cảnh trang trí: `data/theme-kit.json` (chỉ mô tả bối cảnh quanh sản phẩm).
-- Giọng/luật bài: `hermes/skills/opalina-fb-content/` + lời nhắc trong `code/30-soan-chuan-bi.js` + guardrails `code/32-kiem-bai.js`.
+- Giọng/luật bài: lời nhắc trong `code/30-soan-chuan-bi.js` + guardrails `code/32-kiem-bai.js`; sửa xong chạy `node scripts/gen-fb-skill.mjs` để skill `opalina-fb-content` khớp.
 
 ## G. Kiểm thử và xử lý album
 - `node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node --test scripts/test-studio.mjs`. Kiểm tra case 2 ảnh + 1 clip, callback cũ, ảnh thiếu, giá/link và trạng thái đã đóng. Không gọi Facebook trong test.
@@ -71,11 +97,11 @@ build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại
 4. Thử lần đầu: giữ `dryRunPost: false`, bấm **📥 Lưu nháp WP** với một mẫu, mở link wp-admin trong tin trả lời để xem. Khách chưa thấy bản nháp. Ổn thì bấm ✅ Đăng lên web, không thì xóa nháp trong wp-admin. `dryRunPost: true` chỉ giả lập, **không ghi gì lên WordPress**, và đánh dấu bài web thử là đã đăng, nên muốn đăng thật mẫu đó phải soạn từ bản nháp mới.
 
 **Dùng:**
-- Bản nháp Facebook có mẫu chưa có trên web → bot gửi thêm tin "🌐 Soạn bài website". Hoặc gửi `/web <ID nháp> <loại, đá thiên nhiên hay nhân tạo, mấy li, bạc S925 xi gì, giá gốc, giá bán>`.
-- Thiếu dữ kiện thì bot hỏi; trả lời ngay tin "BÀI WEB …W" bằng một dòng. Giá viết kiểu 890k, 1tr250, 3tr6, 1.178.000 đều hiểu.
+- Nút 🌐 luôn có dưới bản nháp ảnh và bài trong kho, nhãn đổi theo tình trạng bài web (Soạn, còn thiếu tin, Xem, Cập nhật, Đã có trên web). Đổi giá ở bài Facebook xong, bấm **Cập nhật bài web** để bài web theo giá mới. Hoặc gửi `/web <ID nháp> <loại, đá thiên nhiên hay nhân tạo, mấy li, bạc S925 xi gì, giá (và mức giảm nếu có)>`.
+- Thiếu dữ kiện thì bot hỏi; trả lời ngay tin "BÀI WEB …W" bằng một dòng. Giá viết kiểu 890k, 1tr250, 3tr6, 1.178.000 đều hiểu, theo luật ở mục B2.
 - Bot gửi tệp HTML đọc trọn bài + tin tóm tắt (tên, SKU, giá, phân loại, SEO, lỗi, nhắc). Có ⛔ thì nút đăng bị khóa tới khi sửa.
 - ✅ Đăng lên web: ảnh gốc (không dùng bìa trang trí) lên thư viện → sản phẩm nháp → phân loại → công khai. 📥 Lưu nháp WP dừng ở nháp. ♻️ Viết lại soạn lại. ❌ Bỏ bài web.
-- Đăng xong: bài Facebook cùng mẫu còn chờ duyệt được gắn "Giá …" và "Xem mẫu: <link>". Bài đã lên lịch hoặc đã đăng thì không đụng.
+- Đăng xong: mọi bản nháp Facebook cùng mẫu còn chờ duyệt được gắn link sản phẩm. Bài đã lên lịch hoặc đã đăng thì không đụng.
 
 **Sự cố:**
 | Tin báo | Xử lý |

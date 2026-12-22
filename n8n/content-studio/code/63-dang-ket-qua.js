@@ -15,6 +15,6 @@ return [{ json: {
   error: String(err).slice(0, 500), attempts: Number(row.attempts || 0), updated_ms: Date.now(),
   watch: ok && !cfg.dryRunPost, page_id: cfg.pageId, post_id: id, source: 'content', note: 'Content Studio ' + row.draft_id,
   last_activity: new Date().toISOString(), active: true,
-  reply: ok ? '✅ Đã đăng ' + row.draft_id + (permalink ? '\n' + permalink : ' (chạy thử, không đăng thật)') + '\nComment dưới bài sẽ được luồng CSKH tự trả lời.'
+  reply: ok ? '✅ Đã đăng ' + row.draft_id + (permalink ? '\n' + permalink : ' (chạy thử, không đăng thật)') + '\nComment dưới bài sẽ được luồng CSKH tự trả lời.\n📂 Bản này đã nằm trong kho. Muốn đăng lại với bìa, giá hay lời văn khác: /kho rồi bấm ♻️ Dùng lại.'
             : '❌ Đăng ' + row.draft_id + ' lỗi: ' + String(err).slice(0, 300) + '\nKiểm tra Page trước khi bấm Thử lại (tránh đăng trùng).',
 } }];

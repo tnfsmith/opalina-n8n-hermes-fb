@@ -12,7 +12,7 @@ if (!m.anchor && groups.size>1) return fail('Có nhiều bộ đang chờ. Trả
 const key=m.anchor?media.find(r=>String(r.id)===m.anchor):[...groups.values()][0];
 if (m.anchor && !key) return fail('Bộ này đã đóng hoặc không thuộc chat này. Dùng nút trên bản nháp để viết lại.');
 if (!key) {
-  if (m.kind!=='theme' && !hasBrief(m.text)) return fail('Anh gửi tên mẫu và một đặc điểm, hoặc link sản phẩm trên opalina.vn.');
+  if (m.kind!=='theme' && !hasBrief(m.text)) return fail(chiUuDai(m.text) ? 'Giá hoặc ưu đãi này cho mẫu nào? Trả lời thẳng vào tin bản nháp cần đổi, hoặc gửi ảnh mẫu trước. Tìm mẫu cũ: /kho' : 'Anh gửi tên mẫu và một đặc điểm, hoặc link sản phẩm trên opalina.vn.');
   return [{json:{...m,mixed:false,plain:m.kind==='theme',reply:m.reply}}];
 }
 const own=media.filter(r=>r.media_group===key.media_group);

@@ -7,5 +7,5 @@ if (cfg.dryRunPost) return [{ json: { kind: 'dry' } }];
 const v = media.find(m => m.kind === 'video');
 if (v) return [{ json: { kind: 'video', key: v.key } }];
 // Bìa ghép / bìa dịp lễ: [bìa mới, ...đủ ảnh gốc]. Ảnh nhấn / ảnh gốc: bản có logo thay ảnh đầu. Quy ước ở bia.js.
-const { keys } = postPhotos(media, row.image_mode, row.theme, cfg.maxPhotos);
+const { keys } = postPhotos(media, row.image_mode, row.theme, cfg.maxPhotos, docMeta(row).uk);
 return keys.length ? keys.map((key, idx) => ({ json: { kind: 'photo', idx, key } })) : [{ json: { kind: 'text' } }];

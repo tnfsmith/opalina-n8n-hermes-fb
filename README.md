@@ -21,13 +21,16 @@ Telegram (bot Content riêng)          n8n "Opalina: Content Studio Page" (DCM19
 Bot giữ bộ ảnh/video và hỏi 1–2 dòng. Trả lời đúng tin của bot, không gửi lại album. **Viết lại** cho chọn kiểu kể và dịp. Reply nháp hoặc `/sua <ID nháp> <mô tả mới>` để thay dữ kiện. Bìa ghép dùng hai ảnh gốc với khung theo dịp, không vẽ lại sản phẩm. [Cách sử dụng](docs/RUNBOOK.md#b-dùng-hằng-ngày).
 
 ## Ảnh bìa có logo, bìa ghép theo dịp
-Bìa nào cũng có logo Opalina ở góc trống, không đè sản phẩm. Gửi 2–5 ảnh rồi bấm 🧩 Bìa ghép, 📰 Ghép tạp chí hoặc 🎉 Ghép lễ hội: bot vẽ **một ảnh bìa mới** 1080×1350 theo dịp đang tới (16 dịp) từ chính ảnh gốc, rồi đăng bìa mới + toàn bộ ảnh gốc. Không gọi model ảnh nên không đổi sản phẩm. Chi tiết: [skill ảnh](hermes/skills/opalina-event-visual/SKILL.md).
+Bìa nào cũng có logo Opalina ở góc trống, không đè sản phẩm. Gửi 2–5 ảnh rồi bấm 🧩 Bìa ghép, 📰 Ghép tạp chí hoặc 🎉 Ghép lễ hội: bot vẽ **một ảnh bìa mới** 1080×1350 theo dịp đang tới (18 dịp) từ chính ảnh gốc, rồi đăng bìa mới + toàn bộ ảnh gốc. Không gọi model ảnh nên không đổi sản phẩm. Chi tiết: [skill ảnh](hermes/skills/opalina-event-visual/SKILL.md).
+
+## Giá, ưu đãi, kênh mua hàng, kho mẫu
+Ghi `sale 30% 3tr` cùng ảnh hoặc trả lời bản nháp: 3tr là giá thu về, bài và bìa in niêm yết 3.900.000đ, giảm 23%, tiết kiệm 900.000đ. Bìa có dải giá riêng, không đè sản phẩm. Kênh mua hàng (web, Shopee, bot Telegram, Zalo, hotline) bật tắt trong node Cấu hình. Mọi bản nháp lưu 5 bản trước; `/kho` xem lại và ♻️ Dùng lại để đăng cùng mẫu với bìa, giá, lời văn khác. Chi tiết: [RUNBOOK §B2–B4](docs/RUNBOOK.md#b2-giá-và-khuyến-mãi).
 
 ## Đăng sản phẩm mới lên opalina.vn
 Mẫu chưa có trên web: bấm 🌐 Soạn bài website dưới bản nháp, hoặc `/web <ID nháp> <thông tin>`. Bot tự dựng tên, SKU, đường dẫn, danh mục, thẻ, phân loại (size nhẫn, mặt/dây/combo), thông số, ý nghĩa, phong thủy, FAQ, SEO Rank Math theo 33 bài đang bán; thiếu dữ kiện thì hỏi; gửi tệp HTML đọc trọn bài. Bấm ✅ Đăng lên web: ảnh gốc lên thư viện, sản phẩm tạo ở nháp, đủ mới công khai, bài Facebook đang chờ được gắn giá và link. Cài đặt: [RUNBOOK §H](docs/RUNBOOK.md#h-đăng-sản-phẩm-lên-website).
 
 ## Album Telegram có cả ảnh và video
-Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài · duyệt riêng**. Tách tạo hai ID và hai caption, không tự đăng. Chỉ sửa ảnh bìa; các ảnh khác giữ gốc. Clip dùng `/videos`, không chuyển album thành Reel. Bản đã đăng không mở lại bằng Viết lại. Chi tiết: [Sổ tay](docs/RUNBOOK.md#b-dùng-hằng-ngày) và [trạng thái](STATUS.md).
+Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài · duyệt riêng**. Tách tạo hai ID và hai caption, không tự đăng. Chỉ sửa ảnh bìa; các ảnh khác giữ gốc. Clip dùng `/videos`, không chuyển album thành Reel. Bài đã đăng muốn đăng lại thì ♻️ Dùng lại. Chi tiết: [Sổ tay](docs/RUNBOOK.md#b-dùng-hằng-ngày) và [trạng thái](STATUS.md).
 
 ## Đọc theo thứ tự
 1. [`docs/PLAN.md`](docs/PLAN.md) – kiến trúc, quyết định, các giai đoạn, tiêu chí nghiệm thu.
@@ -36,7 +39,8 @@ Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài
 4. [`docs/RUNBOOK.md`](docs/RUNBOOK.md) – vận hành hằng ngày, cài đặt lần đầu, xử lý sự cố.
 5. [`docs/DATA.md`](docs/DATA.md) – bảng dữ liệu, R2, credential, ID.
 6. [`docs/IMAGE-MODEL.md`](docs/IMAGE-MODEL.md) – vì sao chọn `cx/gpt-image-2.6-flare`, kết quả thử.
-7. [`docs/WORKFLOW-NODES.md`](docs/WORKFLOW-NODES.md) – danh sách node (sinh tự động).
+7. [`docs/CONTENT-MODEL.md`](docs/CONTENT-MODEL.md) – model viết bài đang dùng và cách so.
+8. [`docs/WORKFLOW-NODES.md`](docs/WORKFLOW-NODES.md) – danh sách node (sinh tự động).
 
 ## Cấu trúc
 | Đường dẫn | Nội dung |
@@ -51,17 +55,18 @@ Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài
 | `hermes/install.sh` | Cài 3 skill vào Hermes |
 | `data/theme-kit.json` | Bộ trang trí ảnh theo dịp (khóa = theme của telebot-shop) |
 | `data/occasions.json` | Lịch dịp sinh từ telebot-shop |
-| `data/cover-kit.json`, `data/cover-font.json` | Màu, tiêu đề, họa tiết bìa ghép theo dịp; nét chữ tiếng Việt (Great Vibes, Playfair Display, OFL 1.1) |
+| `data/cover-kit.json`, `data/cover-font.json` | Màu, tiêu đề, họa tiết bìa ghép theo dịp; nét chữ tiếng Việt (Great Vibes, Playfair Display, Be Vietnam Pro, OFL 1.1) |
 | `data/logo.json` | Logo Opalina đóng lên bìa (sinh bằng `scripts/gen-logo.mjs`) |
 | `data/web-standard.json` | Chuẩn bài sản phẩm opalina.vn: loại, kiểu, đá, khung, FAQ, SEO |
 | `scripts/gen-occasions.mjs` | Sinh lại lịch dịp từ repo telebot-shop |
 | `scripts/gen-node-doc.mjs` | Sinh `docs/WORKFLOW-NODES.md` |
-| `scripts/gen-web-skill.mjs`, `scripts/gen-logo.mjs` | Sinh tài liệu skill web; sinh logo |
+| `scripts/gen-web-skill.mjs`, `scripts/gen-fb-skill.mjs` | Sinh tài liệu skill web; chép đề bài viết content và bộ trang trí vào skill |
+| `scripts/gen-logo.mjs`, `scripts/gen-cover-font.py` | Sinh logo; sinh nét chữ cho bìa |
 | `scripts/n8n-push.js` | Dán vào Console tab n8n để tạo/cập nhật workflow từ `workflow.json` |
 
 ## Lệnh hay dùng
 ```bash
-node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs   # sau mỗi lần sửa code/data
+node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs   # sau mỗi lần sửa code/data
 node --test scripts/test-studio.mjs   # kiểm tra offline sau build
 node scripts/gen-occasions.mjs ../telebot-shop > data/occasions.json   # khi telebot đổi lịch, hoặc đầu mỗi năm
 grep -rnE 'EAA[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9._-]{20,}|sk-[A-Za-z0-9]{20,}' . --exclude-dir=.git   # phải rỗng trước khi commit

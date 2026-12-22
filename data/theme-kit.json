@@ -19,5 +19,7 @@
   "newyear": {"name": "Năm mới", "scene": "a glamorous New Year's Eve setting: golden firework bokeh over a midnight-blue background, champagne glasses blurred far behind, fine gold ribbon and star ornaments entering from two corners", "mood": "đón năm mới rạng rỡ"},
   "flash": {"name": "Flash sale", "scene": "dynamic styling at the edges only: warm gold sparkle streaks, premium and clean", "mood": "giờ vàng, giá sốc"},
   "weekly": {"name": "Deal hot trong tuần", "scene": "clean premium styling with a few warm gold sparkle accents at the edges", "mood": "mẫu được săn nhiều trong tuần"},
+  "thanks": {"name": "Tri ân khách hàng", "scene": "a gracious thank-you setting: dusty-rose and burgundy roses framing two corners, a curl of champagne satin ribbon, a folded ivory card without letters, warm candle-like bokeh", "mood": "biết ơn khách quen, ấm và chân thành"},
+  "thanksgiving": {"name": "Mùa Tạ ơn", "scene": "a warm Thanksgiving setting: amber maple leaves, dried wheat and small matte pumpkins softly out of focus in two corners, honey-coloured linen, golden late-afternoon light", "mood": "biết ơn, sum vầy, ấm áp"},
   "custom": {"name": "Tùy chỉnh", "scene": "a clean warm ivory/cream surface with a few soft gold sparkle accents at the edges", "mood": "ưu đãi đặc biệt"}
 }

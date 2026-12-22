@@ -1,7 +1,7 @@
 ---
 name: opalina-event-visual
 description: Ảnh bìa trang sức Opalina (bìa ghép, theo dịp, điểm nhấn) có logo, giữ đúng sản phẩm.
-version: 1.3.0
+version: 1.4.0
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
@@ -30,11 +30,18 @@ Bản prompt n8n đang dùng: `n8n/content-studio/code/41-anh-chuan-bi.js` (sử
 Khi chủ shop gửi nhiều ảnh và nhờ "ghép làm bìa" (nút 🧩 Bìa ghép, 📰 Ghép tạp chí, 🎉 Ghép lễ hội, hoặc lời nhắn có chữ ghép/collage/bìa ghép), hiểu là:
 - Tạo **một ảnh bìa mới** ghép 2–5 ảnh của cùng mẫu, rồi đăng **bìa mới đứng đầu + toàn bộ ảnh gốc** phía sau (Facebook tối đa 10 ảnh). Không thay ảnh gốc thứ nhất, không bỏ ảnh nào. Bản xem trước ghi "Sẽ đăng N ảnh: 1 bìa mới + M ảnh gốc".
 - Bìa ghép vẽ bằng JS trong n8n (`code/ve-bia.js`), dùng chính điểm ảnh của ảnh gốc: giữ nguyên tỷ lệ từng ảnh, không cắt sản phẩm, không chồng ảnh, không gửi cho model vẽ lại trang sức. Khổ 1080×1350 (4:5, đẹp nhất trên bảng tin).
-- Ba kiểu, kiểu nào cũng theo dịp đang tới (16 dịp trong `data/cover-kit.json`, ngày thường dùng `light` với tiêu đề "Dấu Ấn Tinh Tế"):
+- Ba kiểu, kiểu nào cũng theo dịp đang tới (18 dịp trong `data/cover-kit.json`, có cả Tri Ân Khách Hàng và Mùa Tạ Ơn, ngày thường dùng `light` với tiêu đề "Dấu Ấn Tinh Tế"):
   - **Thiệp sang trọng** (`pair`): nền màu dịp, khung chỉ kim mảnh, tiêu đề chữ thư pháp, dòng "TRANG SỨC BẠC S925 · NGỌC TRAI · ĐÁ QUÝ", họa tiết dịp ở góc.
   - **Tạp chí** (`pair_tapchi`): nền chia hai mảng, ảnh lớn bên trái, tiêu đề đặt dưới như bìa tạp chí.
   - **Lễ hội** (`pair_lehoi`): nhiều trang trí hơn (dây đèn, hoa, pháo giấy theo dịp), ảnh có viền trắng như ảnh in, vẫn chừa khoảng thở quanh sản phẩm.
 - Ảnh trùng góc, khác mẫu, hoặc chỉ có một ảnh thì giữ bìa đơn. Lỗi dựng thì dùng ảnh gốc và báo rõ.
+
+## Dải giá và nhãn ưu đãi trên bìa
+Ghi chú có giá kèm ưu đãi hoặc có nhãn (sale, hot, flash sale, siêu khuyến mãi, ngày đôi 1.1, black friday, tri ân khách hàng, tạ ơn, khai trương, nhãn tự đặt) thì n8n **tự vẽ** dải giá lên bìa bằng JS (`dealBar`, `addDeal` trong `code/ve-bia.js`): con dấu "-23%", nhãn, giá bán, giá niêm yết gạch ngang, số tiền tiết kiệm, hạn.
+- Bìa ghép: chừa sẵn một dải phía dưới, ảnh không chạm vào. Bìa đơn: nối thêm dải bên dưới ảnh. **Không bao giờ in lên ảnh sản phẩm.**
+- Không nhờ model ảnh vẽ chữ, giá hay nhãn giảm giá: model hay viết sai số.
+- Số trên bìa và số trong bài lấy từ cùng một nguồn nên luôn khớp. Luật giá xem skill `opalina-fb-content`: `sale 30% 3tr` in 3.000.000đ, niêm yết 3.900.000đ, -23%.
+- Đổi giá hoặc nhãn không gọi lại model ảnh: dùng lại ảnh đã trang trí rồi vẽ dải mới.
 
 ## Gọi model cho bìa đơn
 `POST http://192.168.1.201:20128/v1/images/generations?response_format=b64_json` (header Authorization của 9router)

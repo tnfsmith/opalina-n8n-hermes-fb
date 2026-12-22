@@ -4,11 +4,19 @@
 | Bảng | id | Dùng bởi | Cột |
 |---|---|---|---|
 | `content_inbox` | `3aln5lmWCPnI10E3` | Content Studio | chat_id, msg_id (khóa, dạng `chat:message_id`), kind (photo/video/text/link/theme), r2_key, mime, bytes, text, media_group, used_by (xem vòng đời bên dưới), created_ms |
-| `content_posts` | `QM4qP8onotrKcV9j` | Content Studio | draft_id (khóa, `DyyMMddHHmmi<id>`; thêm `V` cho video tách riêng, thêm `W` cho bài website), chat_id, status (review/scheduled/posting/posted/failed/cancelled; bài web: web_need/web_review/web_posting/web_posted/web_draft/web_failed/web_cancelled), theme, image_mode (light/event/pair/pair_tapchi/pair_lehoi/original/none; bài web: web), product_ids, product_json, caption, media_json, notes, schedule_ms, fb_post_id, permalink, error, attempts, created_ms, updated_ms |
+| `content_posts` | `QM4qP8onotrKcV9j` | Content Studio | draft_id (khóa, `DyyMMddHHmmi<id>`; thêm `V` cho video tách riêng, thêm `W` cho bài website), chat_id, status (review/scheduled/posting/posted/failed/cancelled; bài web: web_need/web_review/web_posting/web_posted/web_draft/web_failed/web_cancelled), theme, image_mode (light/event/pair/pair_tapchi/pair_lehoi/original/none; bài web: web), product_ids, product_json, caption, media_json, notes, schedule_ms, fb_post_id, permalink, error, attempts, created_ms, updated_ms, **meta_json** (thêm 22/12). Status `saved` = bản lưu trong kho (ID có đuôi `k` + 5 số); ID `D…c1234` = bản nháp tạo bằng ♻️ Dùng lại |
 | `fb_pages` | `q4nyA0Hw0I5zHTXI` | CSKH ghi, Content Studio đọc | page_id, name, access_token (token Page), enabled, note |
 | `fb_watch_posts` | `GQO3ZP6chLCa0tMB` | Content Studio thêm bài mới; CSKH quét comment | post_id, page_id, source (`content`), note, last_activity, active |
 
 `media_json` = `[{key, kind, mime, edits: {light: "edited/…", event_christmas: "edited/…"}}]`.
+
+`meta_json` (bài Facebook) = `{v, goc, than, the, ud, uk, cau, giong, tu, an, ls}`:
+- `goc`: ID bản nháp đầu tiên của mẫu. Mọi bản nhân ra, bản lưu, bài web (`<goc>W`) dùng chung khóa này, nhờ vậy nút 🌐 và kho luôn khớp.
+- `than` thân bài, `the` hashtag, `cau` câu dẫn ưu đãi, `giong` giọng viết. `caption` luôn được dựng lại từ các phần này (`dungBai` trong `code/bai.js`), không cắt ghép chữ.
+- `ud` giá và ưu đãi đã đọc (`ma, thu, goc, giam, den…`), `uk` khóa ưu đãi dùng trong tên ảnh bìa.
+- `ls` tối đa 5 bản trước (thân bài, ghi chú, dịp, kiểu bìa). `an` = đã bỏ khỏi kho. `tu` = tạo từ bản nào.
+Bài web dùng `{v, goc, fb, fbn}`: `fb` bài Facebook đã mở, `fbn` ghi chú lúc soạn, khác ghi chú hiện tại thì nút đổi thành "Cập nhật bài web".
+Dòng cũ không có `meta_json` vẫn dùng được: `docMeta` tự tách từ `caption` và `notes`.
 
 ## R2 (tài khoản Cloudflare sp.opalina@gmail.com)
 Bucket `opalina-media` (tạo 21/12/2026 bằng credential n8n "R2 sp.opalina@gmail.com"):
@@ -22,7 +30,7 @@ Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload mu
 | R2 sp.opalina@gmail.com | S3 | ✅ list/tạo bucket/put/get/delete đều chạy | mọi node `R2: …`, `Tư liệu: lưu R2` |
 | Cloudflare sp.opalina@gmail.com | Cloudflare API | ✅ token active nhưng `/accounts` rỗng (token không có quyền Account Read). Workflow **không cần** credential này; chỉ cần nếu sau này tự động đặt lifecycle/CORS bucket | chưa dùng |
 | Hermes Opalina CSKH (profile opalina_cskh) | Header Auth | ✅ | `Hermes: viết bài` |
-| (khóa 9router) | header trong node | ✅ chép từ node "AI Fallback CSKH (9router)" khi đẩy | `Ảnh: gọi model (9router)`, `Ảnh: gọi model dự phòng` |
+| (khóa 9router) | header trong node | ✅ chép từ node "AI Fallback CSKH (9router)" khi đẩy | `Ảnh: gọi model (9router)`, `Ảnh: gọi model dự phòng`, `9router: viết bài` |
 | **Telegram Opalina Content Bot** | Telegram API | đã gắn trong n8n | trigger và các node gửi/nhận Telegram |
 | Facebook: token Page | trong `fb_pages` | ✅ user token có `pages_manage_posts` (kiểm 21/12) | `FB: …` |
 
@@ -49,5 +57,6 @@ Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload mu
 - WordPress: credential loại WordPress API (Basic Auth bằng mật khẩu ứng dụng), gọi `wc/v3/products`, `wc/v3/products/<id>/variations/batch`, `wp/v2/media`. SEO ghi meta Rank Math `rank_math_title`, `rank_math_description`, `rank_math_focus_keyword`. Thương hiệu id 41.
 
 ## Ảnh bìa (khóa `edits` trong `media_json`)
+- Bài có ưu đãi: thêm đuôi `_u<mã>-<niêm yết>-<giá bán>-<hạn>` (đơn vị nghìn), ví dụ `v3_pair_christmas_usale-3900-3000`. Đổi giá chỉ vẽ dải mới lên ảnh đã trang trí.
 - Khóa mới có tiền tố `v3_`: `v3_light`, `v3_event_<dịp>`, `v3_pair_<dịp>`, `v3_pair_tapchi_<dịp>`, `v3_pair_lehoi_<dịp>`, `v3_original` (ảnh gốc + logo khi model ảnh lỗi). Khóa cũ không tiền tố vẫn đọc được (bản không logo).
-- Tệp: `data/cover-kit.json` (16 dịp: tiêu đề, màu, họa tiết), `data/cover-font.json` (nét chữ Great Vibes + Playfair Display, OFL 1.1), `data/logo.json` (logo RLE, sinh bằng `scripts/gen-logo.mjs`), `data/theme-kit.json` (bối cảnh cho model ảnh).
+- Tệp: `data/cover-kit.json` (18 dịp: tiêu đề, màu, họa tiết), `data/cover-font.json` (nét chữ Great Vibes, Playfair Display, Be Vietnam Pro, OFL 1.1, sinh bằng `scripts/gen-cover-font.py`), `data/logo.json` (logo RLE, sinh bằng `scripts/gen-logo.mjs`), `data/theme-kit.json` (bối cảnh cho model ảnh).

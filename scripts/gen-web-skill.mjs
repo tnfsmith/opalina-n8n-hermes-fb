@@ -1,9 +1,9 @@
 // Sinh tài liệu tham chiếu cho skill Hermes opalina-web-product từ data/web-standard.json (nguồn duy nhất).
-// Chạy: node scripts/gen-web-skill.mjs   (sau mỗi lần sửa data/web-standard.json hoặc code/web-chuan.js)
+// Chạy: node scripts/gen-web-skill.mjs   (sau mỗi lần sửa data/web-standard.json hoặc code/web-chuan.js, code/uu-dai.js)
 import fs from 'node:fs';
 const R = new URL('../', import.meta.url), rd = p => fs.readFileSync(new URL(p, R), 'utf8');
 const S = JSON.parse(rd('data/web-standard.json')), out = new URL('hermes/skills/opalina-web-product/references/', R);
-const m = new Function(rd('n8n/content-studio/code/web-chuan.js') + ';return {wFacts,wBuild,wCheck}')();
+const m = new Function(rd('n8n/content-studio/code/uu-dai.js') + rd('n8n/content-studio/code/web-chuan.js') + ';return {wFacts,wBuild,wCheck}')();
 const plain = s => String(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
 const L = [];
 L.push('# Chuẩn bài sản phẩm opalina.vn', '', '> Tệp sinh tự động bởi `scripts/gen-web-skill.mjs` từ `data/web-standard.json`. Không sửa tay.', '> ' + plain(S._doc), '');
