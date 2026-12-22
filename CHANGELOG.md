@@ -89,6 +89,12 @@
 **Đẩy:** `csPush` giữ 2 người dùng, `kenh`, `linkTrongBai`, `modelViet`, `dryRunPost: false`, `webReady: true`. Đọc lại 227 node, 296 dây nối, code khớp repo trừ Cấu hình. Trước khi đẩy bản live đúng `df0ac954`, không ai sửa tay. Không sửa workflow CSKH.
 **Publish:** 15:45, anh Thái chọn "Bật ngay" trên thẻ hỏi. Đọc lại `activeVersionId` = `ab8aaebf`, 227 node, đủ 4 trigger đang bật. Cần quay lại thì chọn bản `df0ac954` trong lịch sử phiên bản n8n.
 
+## 22/12/2026 20:50 VN — Claude (claude.ai/code) · dashboard content.opalina.vn, giai đoạn 1 chỉ xem (chưa triển khai)
+**Vì sao:** anh Thái duyệt plan dashboard (22/12 20:31), chọn "Duyệt, thêm mật khẩu".
+**Đổi gì:** thêm `dashboard/` (Worker `opalina-content`: Tổng quan, Bài viết, Lịch đăng, Kho mẫu, Bài website, Dịp lễ, Hướng dẫn), `n8n/content-dashboard/` (workflow chỉ đọc), `scripts/n8n-push-dashboard.js`, `docs/DASHBOARD.md`. Khác plan ở hai chỗ: có D1 để giữ tài khoản và phiên (vì thêm mật khẩu riêng), khóa R2 chỉ cần quyền đọc ở giai đoạn này. Không sửa workflow của bot, không sửa telebot-shop.
+**Đã kiểm:** 16/16 test (Worker chạy thật trong workerd với Access, n8n, R2 giả; so danh sách và bìa với node `Kho: dựng trang` của bot). Workflow đọc và script đẩy chạy trên n8n 2.50.18 cục bộ: tạo, cập nhật, Publish, sai khóa bị từ chối, không lưu lượt chạy. Xem mọi màn hình trên máy tính và điện thoại, nền sáng và tối.
+**Chưa kiểm:** Access, D1, R2 và n8n thật; làm khi cài đặt theo docs/DASHBOARD.md.
+
 ## 22/12/2026 20:50 VN — Claude · Rà kho (chỉ báo cáo) và chặn lưu trùng
 Anh Thái yêu cầu 20:20: dọn tài nguyên thừa trong bảng dữ liệu và R2, không xóa nhầm, không làm trùng, vẫn dùng lại được. Duyệt bản phác thảo 20:31 ("Duyệt như khuyến nghị"): làm bản chỉ báo cáo trước.
 **Vì sao phải đếm theo file:** bài đã hủy `D2612221154i21` có ảnh gốc đang được một bài đã đăng và một bản nháp ♻️ dùng. Xóa theo bài là mất ảnh.
@@ -100,3 +106,4 @@ Anh Thái yêu cầu 20:20: dọn tài nguyên thừa trong bảng dữ liệu v
 - `scripts/n8n-push.js`: tự thêm cột `ma_file`, giữ `giuNgay` đang chạy. Tài liệu mới `docs/DON-KHO.md`; bỏ khuyến nghị lifecycle theo tuổi file.
 **Đã kiểm:** 62/62 test offline (7 test mới). n8n 2.50.17 cục bộ với dịch vụ giả lập: gửi lại ảnh, clip, album 2 ảnh + 1 clip (không tải thêm file nào), gửi lại sau `/bo`, soạn bài từ file dùng lại, tải R2 lỗi (không ghi `ma_file`), chạy thử bằng tay hai lần, `/don` với kho nhiều trang, R2 từ chối (báo cáo dừng, không phân loại), lịch thứ Hai có và không có `notifyChatIds`, script đẩy giữ cấu hình.
 **Trên n8n thật:** lưu bản nháp `14c9794b` (238 node, chưa Publish, live vẫn `ab8aaebf`; đọc lại code, dây nối, node S3 khớp repo, Cấu hình giữ nguyên), thêm cột `ma_file` vào `content_inbox`. Trước khi lưu, bản live khớp repo từng node. Exec 943511 chạy nhánh lịch rà kho trên R2 và bảng thật, dừng ở `Dọn: báo cáo`, không gửi tin: 60 file 41,4 MB; đang dùng 4 file; chưa có gì hết hạn giữ; 25 file trùng nội dung 22 MB.
+**Publish:** 20:57, anh Thái chọn "Bật và gộp ngay" trên thẻ hỏi. Trước đó exec 943552 "Chạy thử bằng tay" trên n8n thật 75 giây, 62 node, chỉ lỗi 2 node gửi Telegram như thường lệ, `ma_file` ghi đúng, không gọi Facebook hay WordPress. Exec 943572 gửi lại đúng 2 ảnh đó: nhận ra trùng cả hai, không lưu thêm. Đọc lại `activeVersionId` = `14c9794b`. Cần quay lại thì chọn bản `ab8aaebf` trong lịch sử phiên bản n8n.

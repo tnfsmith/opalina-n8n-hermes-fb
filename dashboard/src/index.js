@@ -1,0 +1,56 @@
+// Dashboard content.opalina.vn, giai đoạn 1: CHỈ XEM. Thứ tự cửa: Access (Google) → tên và mật khẩu → dữ liệu.
+// Không có đường nào ghi vào bài viết, n8n hay R2.
+import { quaAccess } from "./access.js";
+import { aiDo, duongDangNhap } from "./auth.js";
+import { Loi, can, json, than } from "./chung.js";
+import { dip } from "./dip.js";
+import { hoi } from "./n8n.js";
+import { tep } from "./r2.js";
+import { trangWeb } from "./trang-web.js";
+
+const TRANG = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+const TINH = ["/app.js", "/style.css", "/logo.jpg", "/wordmark.png"];
+const MA = /^D[A-Za-z0-9]{2,40}$/;
+
+async function dinhTuyen(request, env, duong) {
+  const email = await quaAccess(request, env);
+  if (duong === "/" || TINH.includes(duong)) {
+    can(["GET", "HEAD"].includes(request.method), "method_not_supported", 405);
+    return env.ASSETS.fetch(new Request(new URL(duong, request.url), { method: request.method, headers: request.headers }));
+  }
+  const cua = await duongDangNhap(request, env, duong, email, () => than(request));
+  if (cua) return cua;
+  can(duong.startsWith("/api/"), "khong_thay", 404);
+  const anh = duong.startsWith("/api/anh/") ? duong.slice(9) : "", web = /^\/api\/bai\/([^/]+)\/web$/.exec(duong)?.[1];
+  const ai = await aiDo(request, env, email, { nhung: Boolean(anh || web) });
+  if (!ai) throw new Loi(401, "unauthorized");
+  can(["GET", "HEAD"].includes(request.method), "method_not_supported", 405);
+  let r;
+  if (anh) r = await tep(request, env, anh);
+  else if (web) { can(MA.test(web), "khong_thay", 404); r = trangWeb((await hoi(env, { viec: "bai", id: web })).bai); }
+  else if (duong === "/api/ds") r = json({ ...await hoi(env, { viec: "ds" }), nguoi: tenNguoi(env) });
+  else if (duong === "/api/dip") r = json(dip());
+  else { const id = /^\/api\/bai\/([^/]+)$/.exec(duong)?.[1]; can(id && MA.test(id), "khong_thay", 404); r = json(await hoi(env, { viec: "bai", id })); }
+  if (ai.giaHan) r.headers.append("set-cookie", ai.giaHan);
+  return r;
+}
+// Tên hiện thay cho Telegram ID, đặt ở biến NGUOI_DUNG trên Cloudflare: {"123456789":"Anh Thái"}. Không ghi ID vào Git.
+function tenNguoi(env) { try { const v = typeof env.NGUOI_DUNG === "string" ? JSON.parse(env.NGUOI_DUNG) : env.NGUOI_DUNG; return v && typeof v === "object" ? v : {}; } catch { return {}; } }
+
+export default {
+  async fetch(request, env) {
+    const duong = new URL(request.url).pathname;
+    let r;
+    try { r = await dinhTuyen(request, env, duong); }
+    catch (e) {
+      if (!(e instanceof Loi)) console.error(JSON.stringify({ loi: String(e?.message || e).slice(0, 300), duong: duong.startsWith("/api/anh/") ? "/api/anh/" : duong }));
+      const ma = e instanceof Loi ? e.message : "loi_he_thong", status = e instanceof Loi ? e.status : 500;
+      r = duong.startsWith("/api/") ? json({ loi: ma }, status) : new Response(ma === "access_not_configured" ? "Trang chưa cấu hình Cloudflare Access." : status === 404 ? "Không có trang này." : "Không vào được trang này. Hãy đăng nhập Google qua Cloudflare Access.", { status, headers: { "content-type": "text/plain; charset=utf-8" } });
+    }
+    r = new Response(r.body, r);
+    const h = r.headers, dat = (k, v) => { if (!h.has(k)) h.set(k, v); };
+    dat("content-security-policy", TRANG); dat("x-content-type-options", "nosniff"); dat("referrer-policy", "no-referrer"); dat("x-robots-tag", "noindex, nofollow"); dat("x-frame-options", "DENY");
+    if (!duong.startsWith("/api/anh/") || !r.ok) h.set("cache-control", "no-store");
+    return r;
+  },
+};

@@ -1,0 +1,12 @@
+{
+  "name": "opalina-content",
+  "private": true,
+  "type": "module",
+  "description": "Dashboard content.opalina.vn: xem bài Facebook, lịch, kho mẫu và bài website của Content Studio",
+  "scripts": {
+    "build": "wrangler deploy --dry-run --outdir .build",
+    "test": "npm run build --silent && node --test test/*.test.js"
+  },
+  "dependencies": { "aws4fetch": "1.0.20" },
+  "devDependencies": { "miniflare": "5.20261217.1", "wrangler": "4.176.2" }
+}
