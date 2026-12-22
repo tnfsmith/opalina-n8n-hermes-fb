@@ -3,6 +3,7 @@
 Cập nhật: 22/12/2026 07:57 (giờ VN), Hermes.
 
 ## Đang giữ việc
+Hermes | bổ sung mô tả album, kiểu viết lại và bìa ghép | 22/12/2026 08:34 VN
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
 
 ## Từng phần
