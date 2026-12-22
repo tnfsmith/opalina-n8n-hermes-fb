@@ -3,8 +3,8 @@
 ## Data Table (n8n, project Personal `Bhz8ZQLKTvHMuLek`)
 | Bảng | id | Dùng bởi | Cột |
 |---|---|---|---|
-| `content_inbox` | `3aln5lmWCPnI10E3` | Content Studio | chat_id, msg_id (khóa, dạng `chat:message_id`), kind (photo/video/text/link/theme), r2_key, mime, bytes, text, media_group, used_by (xem vòng đời bên dưới), created_ms |
-| `content_posts` | `QM4qP8onotrKcV9j` | Content Studio | draft_id (khóa, `DyyMMddHHmmi<id>`; thêm `V` cho video tách riêng, thêm `W` cho bài website), chat_id, status (review/scheduled/posting/posted/failed/cancelled; bài web: web_need/web_review/web_posting/web_posted/web_draft/web_failed/web_cancelled), theme, image_mode (light/event/pair/pair_tapchi/pair_lehoi/original/none; bài web: web), product_ids, product_json, caption, media_json, notes, schedule_ms, fb_post_id, permalink, error, attempts, created_ms, updated_ms, **meta_json** (thêm 22/12). Status `saved` = bản lưu trong kho (ID có đuôi `k` + 5 số); ID `D…c1234` = bản nháp tạo bằng ♻️ Dùng lại |
+| `content_inbox` | `3aln5lmWCPnI10E3` | Content Studio | chat_id, msg_id (khóa, dạng `chat:message_id`), kind (photo/video/text/link/theme/focus), r2_key, mime, bytes, text, media_group, used_by (xem vòng đời bên dưới), created_ms |
+| `content_posts` | `QM4qP8onotrKcV9j` | Content Studio | draft_id (khóa, `DyyMMddHHmmi<id>`; thêm `V` cho video tách riêng, thêm `W` cho bài website), chat_id, status (review/scheduled/posting/posted/failed/cancelled; bài web: web_need/web_review/web_posting/web_posted/web_draft/web_failed/web_cancelled), theme, image_mode (light/event/pair/pair_tapchi/pair_lehoi/original/none, thêm đuôi `.<kiểu trang trí>` cho event và pair, ví dụ `pair_lehoi.banhtet`; bài web: web), product_ids, product_json, caption, media_json, notes, schedule_ms, fb_post_id, permalink, error, attempts, created_ms, updated_ms, **meta_json** (thêm 22/12). Status `saved` = bản lưu trong kho (ID có đuôi `k` + 5 số); ID `D…c1234` = bản nháp tạo bằng ♻️ Dùng lại |
 | `fb_pages` | `q4nyA0Hw0I5zHTXI` | CSKH ghi, Content Studio đọc | page_id, name, access_token (token Page), enabled, note |
 | `fb_watch_posts` | `GQO3ZP6chLCa0tMB` | Content Studio thêm bài mới; CSKH quét comment | post_id, page_id, source (`content`), note, last_activity, active |
 
@@ -13,7 +13,7 @@
 `meta_json` (bài Facebook) = `{v, goc, than, the, ud, uk, cau, giong, tu, an, ls}`:
 - `goc`: ID bản nháp đầu tiên của mẫu. Mọi bản nhân ra, bản lưu, bài web (`<goc>W`) dùng chung khóa này, nhờ vậy nút 🌐 và kho luôn khớp.
 - `than` thân bài, `the` hashtag, `cau` câu dẫn ưu đãi, `giong` giọng viết. `caption` luôn được dựng lại từ các phần này (`dungBai` trong `code/bai.js`), không cắt ghép chữ.
-- `ud` giá và ưu đãi đã đọc (`ma, thu, goc, giam, den…`), `uk` khóa ưu đãi dùng trong tên ảnh bìa.
+- `ud` giá và ưu đãi đã đọc: `ma` nhãn, `thu` giá khách trả, `goc` giá gốc, `giam` phần trăm in ra (0 = không in), `pct` phần trăm chủ shop gõ, `bot` số tiền giảm đã gõ, `tiet_kiem`, `to` con số in to (`tien` hoặc `pct`), `den` hạn, `luat` phiên bản luật giá (`LUAT_GIA` trong `code/uu-dai.js`, hiện là 2). Dòng thiếu hoặc khác `luat` là bài tính theo luật cũ: `docMeta` tính lại khi đọc, trừ bài đã đăng. `uk` khóa ưu đãi dùng trong tên ảnh bìa.
 - `ls` tối đa 5 bản trước (thân bài, ghi chú, dịp, kiểu bìa). `an` = đã bỏ khỏi kho. `tu` = tạo từ bản nào.
 Bài web dùng `{v, goc, fb, fbn}`: `fb` bài Facebook đã mở, `fbn` ghi chú lúc soạn, khác ghi chú hiện tại thì nút đổi thành "Cập nhật bài web".
 Dòng cũ không có `meta_json` vẫn dùng được: `docMeta` tự tách từ `caption` và `notes`.
@@ -41,6 +41,9 @@ Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload mu
 - Danh mục sản phẩm: `https://opalina.vn/wp-json/wc/store/v1/products?per_page=100` (Woo Store API công khai: tên, giá VND, link, ảnh, mô tả ngắn).
 - Lịch dịp: telebot-shop `src/campaigns.js` (`holidays()`, `THEMES`) → `data/occasions.json`.
 
+## Bài đang mở (dòng `focus` trong `content_inbox`)
+Mỗi chat một dòng: `msg_id = <chat>:focus`, `kind = used_by = focus`, `text` = ID bài đang mở, `media_group` = việc vừa làm (`xem`, `km`, `km:p30`, `r`, `tt`, `web`, `webxem`…), `created_ms` = lúc mở. Ghi bởi `Nhớ: bài đang mở?` → `Nhớ: ghi` mỗi khi bot hiện một bài hoặc chủ shop bấm nút trên bài. Đọc ở `Ghi chú: ghép đúng bộ` để chữ gõ thẳng vào đúng bài. Bộ ảnh gửi sau lúc mở bài được ưu tiên hơn. `used_by = focus` nên các bước gom ảnh, `/bo`, soạn bài không đụng tới dòng này.
+
 ## Khóa và trạng thái album
 - `msg_id` chặn gửi lại cùng update; `media_group` giữ nguyên chuỗi Telegram, không ép số. Dòng `uploading` được ghi trước khi tải. Sau tải, `used_by` thành chuỗi rỗng hoặc `upload_error`. Không gửi trong khi còn dòng đang tải. Lượt cuối theo `created_ms` rồi `id` cập nhật có điều kiện dòng đầu thành `menu` hoặc `error_menu`.
 - Callback `c|<id dòng neo>|photo`, `video` hoặc `split` (đối số thứ ba); `x0|<id>` bỏ bộ. Khi soạn, dòng neo thành `busy:<draft_id>`, chỉ đóng toàn bộ bằng ID nháp gốc sau khi lưu đủ. `dropped` = bỏ. Không tạo bảng/cột mới. Mỗi bài chỉ có ảnh, một video hoặc chữ.
@@ -57,6 +60,7 @@ Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload mu
 - WordPress: credential loại WordPress API (Basic Auth bằng mật khẩu ứng dụng), gọi `wc/v3/products`, `wc/v3/products/<id>/variations/batch`, `wp/v2/media`. SEO ghi meta Rank Math `rank_math_title`, `rank_math_description`, `rank_math_focus_keyword`. Thương hiệu id 41.
 
 ## Ảnh bìa (khóa `edits` trong `media_json`)
-- Bài có ưu đãi: thêm đuôi `_u<mã>-<niêm yết>-<giá bán>-<hạn>` (đơn vị nghìn), ví dụ `v3_pair_christmas_usale-3900-3000`. Đổi giá chỉ vẽ dải mới lên ảnh đã trang trí.
+- Bài có ưu đãi: thêm đuôi `_u<mã>-<giá gốc>-<giá khách trả><t|p><phần trăm>-<hạn>` (đơn vị nghìn; `t` = in to số tiền, `p` = in to phần trăm), ví dụ `v3_pair.chau_christmas_usale-4290-3000t30`. Đổi giá chỉ vẽ dải mới lên ảnh đã trang trí.
+- Kiểu trang trí nằm trong tên chế độ: `v3_pair.banhtet_tet`, `v3_event.thong_christmas`. Không có đuôi = kiểu đầu tiên của dịp, nên bìa của bản nháp cũ vẫn dùng được.
 - Khóa mới có tiền tố `v3_`: `v3_light`, `v3_event_<dịp>`, `v3_pair_<dịp>`, `v3_pair_tapchi_<dịp>`, `v3_pair_lehoi_<dịp>`, `v3_original` (ảnh gốc + logo khi model ảnh lỗi). Khóa cũ không tiền tố vẫn đọc được (bản không logo).
-- Tệp: `data/cover-kit.json` (18 dịp: tiêu đề, màu, họa tiết), `data/cover-font.json` (nét chữ Great Vibes, Playfair Display, Be Vietnam Pro, OFL 1.1, sinh bằng `scripts/gen-cover-font.py`), `data/logo.json` (logo RLE, sinh bằng `scripts/gen-logo.mjs`), `data/theme-kit.json` (bối cảnh cho model ảnh).
+- Tệp: `data/cover-kit.json` (20 dịp: tiêu đề, màu, tiêu đề riêng theo kiểu), `data/cover-font.json` (nét chữ Great Vibes, Playfair Display, Be Vietnam Pro, OFL 1.1, sinh bằng `scripts/gen-cover-font.py`), `data/logo.json` (logo RLE, sinh bằng `scripts/gen-logo.mjs`), `data/theme-kit.json` (mỗi dịp: giọng, `mua` phong tục và thói quen mua, `tranh` điều kiêng, `kieu` các kiểu trang trí kèm bối cảnh cho model ảnh). Hình vẽ của từng kiểu: `code/hoa-tiet.js`.

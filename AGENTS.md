@@ -18,10 +18,13 @@
 - Ảnh: không bao giờ đổi prompt theo hướng cho phép model sửa sản phẩm (đổi màu, thêm đá, đổi kim loại). Giữ luật "keep the jewelry EXACTLY identical".
 - Bài website: khung, SKU, SEO nằm ở `data/web-standard.json` + `code/web-chuan.js`. Sửa xong chạy `node scripts/gen-web-skill.mjs` để skill `opalina-web-product` khớp. Sản phẩm luôn tạo ở nháp, chỉ công khai khi đủ ảnh, phân loại, SEO; không xóa sản phẩm trên web.
 - Bìa: mọi ảnh bìa phải có logo Opalina (`data/logo.json`, sinh bằng `scripts/gen-logo.mjs`). Bìa ghép/dịp lễ là ảnh thêm, ảnh gốc vẫn đăng đủ. Prompt ảnh trong `code/41-anh-chuan-bi.js` và skill `opalina-event-visual` phải giống nhau (test kiểm).
-- Giá và ưu đãi: mọi chỗ đọc giá phải đi qua `code/uu-dai.js` (luật anh Thái chốt 22/12: giá ghi kèm mức giảm là giá thu về, niêm yết = giá đó cộng phần trăm, số giảm in ra tính lại từ hai giá). Không in giá hay nhãn lên ảnh sản phẩm, không nhờ model vẽ chữ.
+- Giá và ưu đãi: mọi chỗ đọc giá phải đi qua `code/uu-dai.js` (luật số 2, anh Thái chốt 14:58 22/12: số tiền gõ là giá khách trả, phần trăm gõ là phần trăm in ra, giá gốc tính ngược; `3tr 30%` = 3.000.000đ, giá gốc 4.290.000đ, giảm 30%. **Không bao giờ in phần trăm khác số anh gõ.** 14:59: tiết kiệm từ `nguongGhiTien` trở lên thì in to số tiền, ít hơn in to phần trăm). Đổi công thức thì tăng `LUAT_GIA` để bài cũ được tính lại. Không in giá hay nhãn lên ảnh sản phẩm, không nhờ model vẽ chữ.
 - Caption luôn dựng bằng `dungBai` từ `meta_json`, không cắt ghép chuỗi caption. Thao tác nào cũng kết thúc ở `Xem trước: chuẩn bị` để bản nháp luôn đủ menu.
-- `kenh`, `linkTrongBai`, `modelViet`: giá trị trên n8n thắng repo, script đẩy tự giữ.
-- Bài viết: đề bài trong `code/30-soan-chuan-bi.js` chép sang skill bằng `node scripts/gen-fb-skill.mjs`; luật trong `hermes/skills/opalina-fb-content/SKILL.md` và guardrails trong `code/32-kiem-bai.js` phải khớp nhau. Sửa một bên thì sửa bên kia.
+- Chữ gõ thẳng và chữ bấm trả lời phải ra cùng kết quả: cả hai đi qua `code/sua-bai.js` (`nutSua`, `themPct`). Bài đang mở lưu ở dòng `focus` (docs/DATA.md). Thêm nút mới trên bản nháp thì thêm mã nút vào danh sách trong `14-nho-ban-dang-mo.js`. Không để bot hỏi lại câu đã được trả lời.
+- Kiểu trang trí: `data/theme-kit.json` (`kieu`) + hình vẽ cùng mã trong `code/hoa-tiet.js`. Đúng phong tục Việt Nam, đọc docs/DIP-LE.md trước khi thêm. Tên kiểu trùng tên món đồ (hoa hồng, trái tim, ngọc trai) phải thêm vào danh sách cần chữ "trang trí" trong `code/kieu.js`.
+- Tin Telegram gửi dạng HTML và thoát `&`, `<`, `>` ngay trong node (hàm `thoat` ở build.mjs). Không dùng Markdown: dấu gạch dưới trong tên bot từng bị nuốt.
+- `kenh`, `linkTrongBai`, `modelViet`, `nguongGhiTien`: giá trị trên n8n thắng repo, script đẩy tự giữ.
+- Bài viết: đề bài trong `code/30-soan-chuan-bi.js` chép sang skill bằng `node scripts/gen-fb-skill.mjs` (cùng lệnh này sinh bảng giá mẫu, `dip-le.md`, `kieu-trang-tri.md`, `occasions.md`); luật trong `hermes/skills/opalina-fb-content/SKILL.md` và guardrails trong `code/32-kiem-bai.js` phải khớp nhau. Sửa một bên thì sửa bên kia.
 
 ## Sau khi làm
 1. `node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs`, rồi `node --test scripts/test-studio.mjs`.

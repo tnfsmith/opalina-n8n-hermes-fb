@@ -1,10 +1,11 @@
-// Sửa nhanh bản nháp, không gọi model viết: 💸 giá và ưu đãi (km), ↩️ bản trước (z), ♻️ dùng lại (kn), ✏️ gỡ lịch (u), 👁 mở bài (v).
+// Sửa nhanh bản nháp, không gọi model viết (gõ trả lời hay gõ thẳng đều vào đây): 💸 giá và ưu đãi (km), ↩️ bản trước (z), ♻️ dùng lại (kn), ✏️ gỡ lịch (u), 👁 mở bài (v).
 // Kết quả đi tiếp vào "Ảnh: chuẩn bị" (dựng bìa nếu cần) hoặc thẳng tới xem trước. Mỗi lần sửa đều giữ bản cũ trong meta.ls.
 const cfg = $('Cấu hình').first().json, b = $('TG: đọc nút').first().json, row = $('Sửa: đọc bài').first().json || {}, now = Date.now();
 const out = o => [{ json: o }], bao = reply => out({ _route: 'bao', chat_id: b.chat_id, reply });
 if (!row.draft_id || row.chat_id !== b.chat_id || /^web_/.test(row.status)) return bao('Không tìm thấy bài ' + (b.draft_id || '') + '. Gửi /kho để xem các bài đang có.');
 const M = docMeta(row), xem = (...w) => out({ ...row, _route: 'xem', _warn: w });
-if (b.act === 'v') return xem();
+// Bài soạn trước khi đổi luật giá (22/12/2026): mở ra là ghép lại chữ và dựng lại bìa theo luật mới, không để số cũ lọt lên Facebook.
+if (b.act === 'v') return M.doi && row.status === 'review' ? out({ ...row, caption: baiHien(M, row, cfg), meta_json: luuMeta(M), _route: 'anh', _revision: row.updated_ms, updated_ms: now, _warn: ['Bài này soạn theo cách tính giá cũ, đã tính lại: ' + giaChu(M.ud) + '.'] }) : xem();
 
 // Sản phẩm trên web: lấy giá mới nhất; mẫu vừa được đăng web từ bot thì gắn luôn link.
 const web = $('Sửa: đọc bài web').isExecuted ? $('Sửa: đọc bài web').first().json || {} : {}, W = web.status === 'web_posted' && web.product_ids ? rdJson(web.product_json, {}) : null;
@@ -16,15 +17,18 @@ const cung = { product_json: JSON.stringify(sp), product_ids: sp.map(p => p.id).
 function dung(base, notes, meta, warn = []) {
   const { nhac, ...ud } = docUuDai(notes, sp[0] || null), m = { ...meta, ud: ud.ma || ud.thu || ud.an ? ud : null, uk: khoaUuDai(ud), cau: ud.ma && ud.ma === meta.ud?.ma ? meta.cau : '' };
   let theme = base.theme || ''; if (ud.dip && isPair(base.image_mode) && THEME_KIT[ud.dip] && (!theme || theme === 'light' || theme === meta.ud?.dip)) theme = ud.dip;
-  const r = { ...base, theme, notes }; return { ...r, caption: dungBai(m, r, cfg), meta_json: JSON.stringify(m), _warn: [...warn, ...het, ...nhac] };
+  const r = { ...base, theme, notes, image_mode: theme === (base.theme || '') ? base.image_mode : datKieu(base.image_mode, theme, base.draft_id, tach(base.image_mode).ma || 'auto') }; return { ...r, caption: dungBai(m, r, cfg), meta_json: luuMeta(m), _warn: [...warn, ...het, ...nhac] };
 }
 const sua = { _route: 'anh', _revision: row.updated_ms, updated_ms: now };
 
-if (b.act === 'kn') { // bản nháp mới từ bất kỳ bản nào (đã đăng, đã lưu, đang hẹn, đã hủy); bản cũ giữ nguyên
+// Gõ hoặc bấm giá trên bài trong kho (đã lưu, đã đăng, đã hủy): tự tạo bản nháp mới từ bài đó rồi áp giá, không bắt bấm thêm nút.
+const khoGia = b.act === 'km' && (b.brief || b.arg) && (['saved', 'posted', 'cancelled', 'failed'].includes(row.status) || row.fb_post_id);
+if (b.act === 'kn' || khoGia) { // bản nháp mới từ bất kỳ bản nào (đã đăng, đã lưu, đang hẹn, đã hủy); bản cũ giữ nguyên
   const d = new Date(now + 7 * 3600e3), p = (v, n = 2) => String(v).padStart(n, '0'), id = 'D' + p(d.getUTCFullYear() % 100) + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + p(d.getUTCHours()) + p(d.getUTCMinutes()) + 'c' + p(d.getUTCSeconds()) + p(Math.floor(now % 1000 / 10));
   const [dd, mm] = (M.ud?.den || '').split('/').map(Number), han = dd ? Date.UTC(d.getUTCFullYear(), mm - 1, dd + 1) - 7 * 3600e3 : 0, cu = han && han < now && now - han < 200 * 86400e3 ? ['Ưu đãi cũ đã hết hạn ' + M.ud.den + '. Bấm 💸 để đổi trước khi đăng.'] : [];
   const moi = { ...row, ...cung, draft_id: id, status: 'review', schedule_ms: 0, fb_post_id: '', permalink: '', error: '', attempts: 0, created_ms: now, updated_ms: now };
-  return out({ ...dung(moi, row.notes, { ...M, tu: row.draft_id, an: false, ls: [] }, ['Bản nháp mới tạo từ ' + row.draft_id + ', bản đó vẫn giữ nguyên. Nên đổi câu mở (♻️), bìa hoặc ưu đãi để không trùng bài cũ.', ...cu]), _route: 'anh', _revision: null });
+  const gia = khoGia ? dongMoi() : ''; if (gia === null) return bao('Lựa chọn không còn dùng được. Bấm ♻️ Dùng lại ở bài ' + row.draft_id + ' rồi chọn giá.');
+  return out({ ...dung(moi, gia ? thayUuDai(row.notes, gia) : row.notes, { ...M, tu: row.draft_id, an: false, ls: [] }, ['Bản nháp mới tạo từ ' + row.draft_id + ', bản đó vẫn giữ nguyên. Nên đổi câu mở (♻️), bìa hoặc ưu đãi để không trùng bài cũ.', ...(gia ? [] : cu)]), _route: 'anh', _revision: null });
 }
 if (b.act === 'u') return row.status === 'scheduled' ? out({ ...row, ...sua, _cu: 'scheduled', status: 'review', schedule_ms: 0, _warn: ['Đã gỡ lịch. Sửa xong nhớ hẹn giờ lại.'] }) : xem();
 if (row.status !== 'review' || row.fb_post_id) return xem(row.status === 'scheduled' ? 'Bài đang hẹn giờ. Bấm ✏️ Gỡ lịch để sửa rồi đổi.' : 'Bài này đã đóng nên không sửa trực tiếp. Bấm ♻️ Dùng lại để có bản nháp mới rồi đổi.');
@@ -32,25 +36,29 @@ if (row.status !== 'review' || row.fb_post_id) return xem(row.status === 'schedu
 if (b.act === 'z') {
   if (!M.ls.length) return xem('Chưa có bản nào trước đó. Bot giữ 5 bản gần nhất sau mỗi lần viết lại hoặc đổi ưu đãi.');
   // Xoay vòng: bản đang xem được cất lại, bấm tiếp sẽ lùi tiếp rồi quay về, không mất bản nào.
-  const ls = [...M.ls], c = ls.pop(), m = { ...M, than: c.than, the: c.the, ud: c.ud, uk: c.uk, cau: c.cau, giong: c.giong, ls: [chupBan(M, row), ...ls] };
+  const ls = [...M.ls], c = ls.pop(), cud = capNhatUd(c.ud), m = { ...M, than: c.than, the: c.the, ud: cud, uk: khoaUuDai(cud), cau: c.cau, giong: c.giong, ls: [chupBan(M, row), ...ls] };
   const r = { ...row, notes: c.n ?? row.notes, theme: c.th ?? row.theme, image_mode: c.im || row.image_mode, product_ids: c.pi ?? row.product_ids, product_json: c.pj || row.product_json };
-  return out({ ...r, caption: dungBai(m, r, cfg), meta_json: JSON.stringify(m), ...sua, _warn: ['Đã lấy lại bản ' + (c.t ? 'lúc ' + gioChu(c.t) : 'trước') + '. Bấm ↩️ lần nữa để xem bản khác.'] });
+  return out({ ...r, caption: dungBai(m, r, cfg), meta_json: luuMeta(m), ...sua, _warn: ['Đã lấy lại bản ' + (c.t ? 'lúc ' + gioChu(c.t) : 'trước') + '. Bấm ↩️ lần nữa để xem bản khác.'] });
 }
 
 // 💸 Giá và ưu đãi
-const ud = docUuDai(row.notes, sp[0] || null), nay = M.ud || ud;
 if (!b.arg && !b.brief) {
-  const gia = giaChu(nay), ten = tenUuDai(nay, row.theme);
+  const nay = hienCo(), gia = giaChu(nay), ten = tenUuDai(nay, row.theme);
   return out({ _route: 'menu', chat_id: b.chat_id, draft_id: row.draft_id, reply: '💸 GIÁ VÀ ƯU ĐÃI · BẢN NHÁP ' + row.draft_id + '\nĐang ghi: ' + ([ten, nay?.an ? 'ẩn giá' : gia, nay?.den && 'đến ' + nay.den].filter(Boolean).join(' · ') || 'chưa có giá') +
-    '\n\nGõ trả lời tin này một dòng, ví dụ:\n• sale 30% 3tr\n• flash sale 20% 2tr5 đến 31/12\n• giá gốc 3tr9 còn 3tr\n• nhãn “Quà cuối năm” 15% 1tr8\nSố tiền là giá thu về, khách trả đúng số đó. Giá niêm yết tự cộng thêm phần trăm.\n\nHoặc bấm nhanh, giữ giá đang có:' });
+    '\n\nGõ thẳng vào chat, không cần bấm trả lời:\n• 3tr 30%\n• sale 20% 2tr5 đến 31/12\n• giá gốc 3tr9 còn 3tr\n• nhãn “Quà cuối năm” 15% 1tr8\nSố tiền là giá thu về, khách trả đúng số đó. Ví dụ 3tr 30%: khách trả ' + tien(3e6) + ', giá gốc ' + tien(giaNiemYet(3e6, 30)) + ', giảm 30%.\n\nHoặc bấm nhanh' + (nay?.thu ? ', giữ giá đang có:' : ' mức giảm rồi gõ giá:') });
 }
-let dong = String(b.brief || '').trim();
-if (!dong) {
-  const giu = nay?.thu && !nay.tuWeb ? nay : null, k = b.arg, nhan = chuNhan(k);
-  if (/^p\d{1,2}$/.test(k)) { if (!nay?.thu) return bao('Chưa có giá để tính. Trả lời BẢN NHÁP ' + row.draft_id + ' một dòng, ví dụ: sale ' + k.slice(1) + '% 3tr'); dong = [chuNhan(nay.ma && nay.ma !== 'hot' ? nay.ma : 'sale'), k.slice(1) + '%', giu ? tien(giu.thu) : '', nay.den ? 'đến ' + nay.den : ''].filter(Boolean).join(' '); }
-  else if (k === 'tat') dong = 'bỏ sale' + (giu ? ', giá ' + tien(giu.thu) : '');
-  else if (k === 'an') dong = dongUuDai({ ...(nay || {}), ma: nay?.ma || '', den: nay?.den || '', an: true, tuWeb: false });
-  else if (nhan) dong = dongUuDai({ ...(nay || { thu: 0, goc: 0, den: '' }), an: false, ma: k }) || nhan;
-  else return bao('Lựa chọn không còn dùng được. Gửi /xem ' + row.draft_id + ' để mở lại menu.');
-}
+const dong = dongMoi();
+if (dong === null) return bao('Lựa chọn không còn dùng được. Gửi /xem ' + row.draft_id + ' để mở lại menu.');
+if (dong === '') return bao('👌 Đã nhớ giảm ' + b.arg.slice(1) + '% cho BẢN NHÁP ' + row.draft_id + '.\nGiờ chỉ cần gõ giá thu về, ví dụ: 3tr');
 return out({ ...dung({ ...row, ...cung }, thayUuDai(row.notes, dong), { ...M, ls: themBan(M, row) }), ...sua });
+
+function hienCo() { return M.ud || docUuDai(row.notes, sp[0] || null); }
+// Dòng ưu đãi mới sau khi ghép chữ vừa gõ hoặc nút vừa bấm với giá đang có. '' = mới có mức giảm, chưa có giá; null = nút lạ.
+function dongMoi() {
+  const nay = hienCo(), tho = String(b.brief || '').trim(); if (tho) return gopUuDai(nay, tho, sp[0] || null);
+  const giu = nay?.thu && !nay.tuWeb ? nay : null, k = b.arg, nhan = chuNhan(k);
+  if (/^p\d{1,2}$/.test(k)) return !nay?.thu ? '' : [chuNhan(nay.ma && nay.ma !== 'hot' ? nay.ma : 'sale'), k.slice(1) + '%', giu ? tien(giu.thu) : '', nay.den ? 'đến ' + nay.den : ''].filter(Boolean).join(' ');
+  if (k === 'tat') return 'bỏ sale' + (giu ? ', giá ' + tien(giu.thu) : '');
+  if (k === 'an') return dongUuDai({ ...(nay || {}), ma: nay?.ma || '', den: nay?.den || '', an: true, tuWeb: false });
+  return nhan ? dongUuDai({ ...(nay || { thu: 0, goc: 0, den: '' }), an: false, ma: k }) || nhan : null;
+}

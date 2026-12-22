@@ -4,13 +4,19 @@
 //       uk = khóa bìa theo ưu đãi, cau = câu ưu đãi AI viết, giong = phong cách, an = đã bỏ khỏi kho, ls = tối đa 5 bản trước.
 const rdJson = (s, d) => { try { const v = JSON.parse(s || ''); return v ?? d; } catch (e) { return d; } };
 const tienBai = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
-const TEN_DIP = { christmas: 'GIÁNG SINH', newyear: 'NĂM MỚI', tet: 'TẾT', valentine: 'VALENTINE', women83: '8/3', mother: 'NGÀY CỦA MẸ', midautumn: 'TRUNG THU', women2010: '20/10', teacher: '20/11', national: 'QUỐC KHÁNH', reunify: 'ĐẠI LỄ', double: 'NGÀY ĐÔI', blackfriday: 'BLACK FRIDAY' };
+const TEN_DIP = { christmas: 'GIÁNG SINH', newyear: 'NĂM MỚI', tet: 'TẾT', valentine: 'VALENTINE', women83: '8/3', mother: 'NGÀY CỦA MẸ', midautumn: 'TRUNG THU', women2010: '20/10', teacher: '20/11', national: 'QUỐC KHÁNH', reunify: 'ĐẠI LỄ', culture: 'NGÀY VĂN HÓA', vulan: 'VU LAN', thattich: 'THẤT TỊCH', thantai: 'VÍA THẦN TÀI', double: 'NGÀY ĐÔI', blackfriday: 'BLACK FRIDAY' };
 // Nhãn in ra bìa và bài: sale/ưu đãi chung thì ghép thêm tên dịp ("SALE GIÁNG SINH").
 const tenUuDai = (u, theme = '') => !u || !u.ma ? '' : TEN_DIP[theme] && ['sale', 'uudai'].includes(u.ma) ? (u.ma === 'sale' ? 'SALE ' : 'ƯU ĐÃI ') + TEN_DIP[theme] : u.ten;
-const giaChu = u => !u || !u.thu ? '' : (u.tu ? 'từ ' : '') + tienBai(u.thu) + (u.ghi || u.giam > 0 ? ' (' + [u.ghi, u.giam > 0 && 'giá niêm yết ' + tienBai(u.goc) + ', tiết kiệm ' + tienBai(u.tiet_kiem)].filter(Boolean).join(', ') + ')' : '');
+// Con số in to ở dòng đầu (tiền hoặc phần trăm, uu-dai.js → inTo); con số còn lại nằm cạnh giá.
+const giamTo = u => !(u?.tiet_kiem > 0) ? '' : u.to === 'pct' ? 'GIẢM ' + chuPct(u.giam) : 'GIẢM NGAY ' + tienBai(u.tiet_kiem);
+const giaChu = (u, gon) => !u || !u.thu ? '' : (u.tu ? 'từ ' : '') + tienBai(u.thu) + (u.ghi || u.tiet_kiem > 0 ? ' (' + [u.ghi, u.tiet_kiem > 0 && 'giá gốc ' + tienBai(u.goc), u.tiet_kiem > 0 && u.giam > 0 && !(gon && u.to === 'pct') && 'giảm ' + chuPct(u.giam), u.tiet_kiem > 0 && !(gon && u.to !== 'pct') && 'tiết kiệm ' + tienBai(u.tiet_kiem)].filter(Boolean).join(', ') + ')' : '');
 function docMeta(row) {
   const m = rdJson(row && row.meta_json, null);
-  if (m && m.v) return { ...m, ls: Array.isArray(m.ls) ? m.ls : [] };
+  if (m && m.v) {
+    // Bài chưa đăng còn giữ ưu đãi tính theo luật giá cũ: tính lại, doi = true để nơi dùng ghép lại caption (baiHien).
+    const cu = m.ud && m.ud.luat !== LUAT_GIA && !['posted', 'posting', 'cancelled'].includes(row.status), ud = cu ? capNhatUd(m.ud) : m.ud;
+    return { ...m, ud, uk: cu ? khoaUuDai(ud) : m.uk, ...(cu && ud.tiet_kiem > 0 ? { doi: true } : {}), ls: Array.isArray(m.ls) ? m.ls : [] };
+  }
   // Bản nháp có từ trước khi thêm cột meta_json: tách lại thân bài từ caption cũ
   const cap = String(row?.caption || ''), at = cap.search(/\n+🛍 /), sp = rdJson(row?.product_json, [])[0];
   const than = (at < 0 ? cap : cap.slice(0, at)).replace(/\n+Giá (?:từ )?[\d.]+đ[^\n]*\s*$/, '').trim(), the = (cap.match(/(?:^|\n)((?:#[\p{L}\d_]+[ \t]*)+)\s*$/u)?.[1] || '#Opalina').trim().split(/\s+/);
@@ -24,13 +30,16 @@ function kenhMua(cfg, sp) {
   }).join('\n');
 }
 function dungBai(m, row, cfg) {
-  const u = m.ud, sp = rdJson(row.product_json, [])[0], ten = tenUuDai(u, row.theme), gia = giaChu(u), dau = [];
+  const u = m.ud, sp = rdJson(row.product_json, [])[0], ten = tenUuDai(u, row.theme), gia = giaChu(u, !!ten), dau = [];
   if (ten) {
-    dau.push((u.icon || '🎁') + ' ' + (u.ma === 'hot' ? 'MẪU ĐANG HOT' : ten) + (u.giam > 0 ? ' · GIẢM ' + u.giam + '%' : '') + (!gia && u.den ? ' · đến hết ' + u.den : ''));
-    if (gia) dau.push('💰 ' + (u.tu ? 'Giá ' : u.giam > 0 ? 'Chỉ còn ' : 'Giá ') + gia + (u.den ? ' · đến hết ' + u.den : ''));
+    dau.push((u.icon || '🎁') + ' ' + (u.ma === 'hot' ? 'MẪU ĐANG HOT' : ten) + (giamTo(u) && ' · ' + giamTo(u)) + (!gia && u.den ? ' · đến hết ' + u.den : ''));
+    if (gia) dau.push('💰 ' + (u.tu ? 'Giá ' : u.tiet_kiem > 0 ? 'Chỉ còn ' : 'Giá ') + gia + (u.den ? ' · đến hết ' + u.den : ''));
   }
   return [dau.join('\n'), ten ? m.cau : '', String(m.than || '').slice(0, 2200), !ten && gia ? 'Giá ' + gia : '', kenhMua(cfg, sp), (m.the || []).join(' ')].filter(Boolean).join('\n\n');
 }
+const luuMeta = m => { const { doi, ...x } = m; return JSON.stringify(x); }; // doi chỉ là cờ lúc đọc, không ghi lại
+// Chữ của bài theo đúng luật giá hiện hành. Bài đã đăng thì giữ nguyên chữ đã đăng.
+const baiHien = (m, row, cfg) => m.doi ? dungBai(m, row, cfg) : String(row.caption || '');
 // Giữ lại bản đang có trước khi sửa để bấm ↩️ là quay về được.
 const chupBan = (m, row) => ({ t: Number(row.updated_ms) || 0, than: m.than, the: m.the, ud: m.ud, uk: m.uk, cau: m.cau, giong: m.giong, n: row.notes, th: row.theme, im: row.image_mode, pi: row.product_ids, pj: row.product_json });
 const themBan = (m, row) => [...m.ls, chupBan(m, row)].slice(-5);

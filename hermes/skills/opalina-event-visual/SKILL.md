@@ -1,7 +1,7 @@
 ---
 name: opalina-event-visual
-description: Ảnh bìa trang sức Opalina (bìa ghép, theo dịp, điểm nhấn) có logo, giữ đúng sản phẩm.
-version: 1.4.0
+description: Ảnh bìa trang sức Opalina theo dịp lễ Việt Nam, nhiều kiểu trang trí sang trọng, có logo, dải giá đúng số, giữ đúng sản phẩm.
+version: 2.0.0
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
@@ -30,18 +30,29 @@ Bản prompt n8n đang dùng: `n8n/content-studio/code/41-anh-chuan-bi.js` (sử
 Khi chủ shop gửi nhiều ảnh và nhờ "ghép làm bìa" (nút 🧩 Bìa ghép, 📰 Ghép tạp chí, 🎉 Ghép lễ hội, hoặc lời nhắn có chữ ghép/collage/bìa ghép), hiểu là:
 - Tạo **một ảnh bìa mới** ghép 2–5 ảnh của cùng mẫu, rồi đăng **bìa mới đứng đầu + toàn bộ ảnh gốc** phía sau (Facebook tối đa 10 ảnh). Không thay ảnh gốc thứ nhất, không bỏ ảnh nào. Bản xem trước ghi "Sẽ đăng N ảnh: 1 bìa mới + M ảnh gốc".
 - Bìa ghép vẽ bằng JS trong n8n (`code/ve-bia.js`), dùng chính điểm ảnh của ảnh gốc: giữ nguyên tỷ lệ từng ảnh, không cắt sản phẩm, không chồng ảnh, không gửi cho model vẽ lại trang sức. Khổ 1080×1350 (4:5, đẹp nhất trên bảng tin).
-- Ba kiểu, kiểu nào cũng theo dịp đang tới (18 dịp trong `data/cover-kit.json`, có cả Tri Ân Khách Hàng và Mùa Tạ Ơn, ngày thường dùng `light` với tiêu đề "Dấu Ấn Tinh Tế"):
-  - **Thiệp sang trọng** (`pair`): nền màu dịp, khung chỉ kim mảnh, tiêu đề chữ thư pháp, dòng "TRANG SỨC BẠC S925 · NGỌC TRAI · ĐÁ QUÝ", họa tiết dịp ở góc.
+- Ba bố cục, bố cục nào cũng theo dịp đang tới (20 dịp trong `data/cover-kit.json`):
+  - **Thiệp sang trọng** (`pair`): nền màu dịp, khung chỉ kim mảnh, tiêu đề chữ thư pháp, dòng "TRANG SỨC BẠC S925 · NGỌC TRAI · ĐÁ QUÝ".
   - **Tạp chí** (`pair_tapchi`): nền chia hai mảng, ảnh lớn bên trái, tiêu đề đặt dưới như bìa tạp chí.
-  - **Lễ hội** (`pair_lehoi`): nhiều trang trí hơn (dây đèn, hoa, pháo giấy theo dịp), ảnh có viền trắng như ảnh in, vẫn chừa khoảng thở quanh sản phẩm.
+  - **Lễ hội** (`pair_lehoi`): nhiều trang trí hơn, ảnh có viền trắng như ảnh in, vẫn chừa khoảng thở quanh sản phẩm.
 - Ảnh trùng góc, khác mẫu, hoặc chỉ có một ảnh thì giữ bìa đơn. Lỗi dựng thì dùng ảnh gốc và báo rõ.
 
+## Kiểu trang trí theo dịp (🎀)
+Mỗi dịp có 3 đến 6 kiểu, tổng cộng 82 lựa chọn, danh sách đầy đủ ở `references/kieu-trang-tri.md`. Ví dụ Tết Nguyên Đán: Hoa mai, hoa đào · Bánh chưng, bánh tét · Dân gian ngày Tết · Lì xì, đồng tiền lộc · Cành quất trĩu quả · Sơn mài vàng son.
+- Bố cục và kiểu là hai lựa chọn riêng, ghép được với nhau. `image_mode` lưu dạng `<bố cục>.<mã kiểu>`, ví dụ `pair_lehoi.banhtet`. Không có đuôi thì dùng kiểu đầu tiên của dịp.
+- Bản nháp mới tự xoay kiểu trong dịp để các bài liên tiếp không giống nhau. Chủ shop đổi bằng nút **🎀 Trang trí** hoặc gõ tên kiểu: "trang trí bánh chưng bánh tét", "kiểu dân gian ngày Tết", "nền dải ngọc trai". Kiểu riêng của một dịp thì bìa chuyển hẳn sang dịp đó.
+- Câu tả sản phẩm không phải lệnh trang trí: "nhẫn hoa hồng", "mặt trái tim" không đổi bìa.
+- Hình vẽ bằng JS (`code/hoa-tiet.js`, `code/ve-bia.js`), chỉ nằm ở mép và góc, không che ảnh, chữ, dải giá, logo. Cùng mã kiểu có câu bối cảnh tiếng Anh cho model ảnh ở bìa đơn.
+- Đúng phong tục: mai vàng và bánh tét của miền Nam, đào hồng và bánh chưng của miền Bắc; không dùng nền trắng đen hay cúc trắng cho Tết; Vu Lan dùng sen và hoa hồng, tông trầm; không in cờ, không đùa về lịch sử ở 30/4 và 2/9. Chi tiết từng dịp: skill `opalina-fb-content`, `references/dip-le.md`.
+- **Thêm kiểu mới:** thêm dòng vào `kieu` của dịp trong `data/theme-kit.json` (`ma`, `ten`, `tu`, `scene`), vẽ hàm cùng mã trong `code/hoa-tiet.js`, tiêu đề ở `data/cover-kit.json`, chữ mới thì chạy `scripts/gen-cover-font.py`, rồi build và chạy test (test vẽ thử mọi dịp × mọi kiểu).
+
 ## Dải giá và nhãn ưu đãi trên bìa
-Ghi chú có giá kèm ưu đãi hoặc có nhãn (sale, hot, flash sale, siêu khuyến mãi, ngày đôi 1.1, black friday, tri ân khách hàng, tạ ơn, khai trương, nhãn tự đặt) thì n8n **tự vẽ** dải giá lên bìa bằng JS (`dealBar`, `addDeal` trong `code/ve-bia.js`): con dấu "-23%", nhãn, giá bán, giá niêm yết gạch ngang, số tiền tiết kiệm, hạn.
+Ghi chú có giá kèm ưu đãi hoặc có nhãn (sale, hot, flash sale, siêu khuyến mãi, ngày đôi 1.1, black friday, tri ân khách hàng, tạ ơn, khai trương, nhãn tự đặt) thì n8n **tự vẽ** dải giá lên bìa bằng JS (`dealBar`, `addDeal` trong `code/ve-bia.js`): con dấu mang con số lớn, nhãn, giá khách trả, giá gốc gạch ngang, con số còn lại, hạn.
+- **Luật giá** (chủ shop chốt 22/12/2026): số tiền gõ là giá khách trả, phần trăm gõ là phần trăm in ra, giá gốc tính ngược. `3tr 30%` in 3.000.000đ, giá gốc 4.290.000đ, giảm 30%. **Không bao giờ in phần trăm khác con số chủ shop đã gõ.**
+- **Con dấu:** tiết kiệm từ 500.000đ trở lên thì in số tiền ("GIẢM 1,29 TRIỆU"), ít hơn thì in phần trăm ("GIẢM 30%"). Con số kia nằm trong nhãn nhỏ bên phải.
 - Bìa ghép: chừa sẵn một dải phía dưới, ảnh không chạm vào. Bìa đơn: nối thêm dải bên dưới ảnh. **Không bao giờ in lên ảnh sản phẩm.**
 - Không nhờ model ảnh vẽ chữ, giá hay nhãn giảm giá: model hay viết sai số.
-- Số trên bìa và số trong bài lấy từ cùng một nguồn nên luôn khớp. Luật giá xem skill `opalina-fb-content`: `sale 30% 3tr` in 3.000.000đ, niêm yết 3.900.000đ, -23%.
-- Đổi giá hoặc nhãn không gọi lại model ảnh: dùng lại ảnh đã trang trí rồi vẽ dải mới.
+- Số trên bìa và số trong bài lấy từ cùng một nguồn (`code/uu-dai.js`) nên luôn khớp. Bản nháp soạn theo luật cũ được tính lại và dựng lại bìa khi mở ra.
+- Đổi giá, nhãn hoặc kiểu trang trí bìa ghép không gọi lại model ảnh.
 
 ## Gọi model cho bìa đơn
 `POST http://192.168.1.201:20128/v1/images/generations?response_format=b64_json` (header Authorization của 9router)
@@ -66,13 +77,15 @@ Art direction: one asymmetric editorial accent confined to empty outer backgroun
 ```
 `<ART DIRECTION>` cho 🎨 Ảnh dịp lễ (`event`):
 ```
-Art direction: a finished holiday campaign cover, clearly festive at first glance, not a plain snapshot. Build the season in three depths: a soft out-of-focus foreground motif entering from one or two corners, the untouched product sharp in the middle, a luminous decorated background with large creamy bokeh. Use one rich color story taken from the holiday, real materials (velvet, silk, pine, petals, paper, candlelight), directional warm light and believable contact shadows. Decorate the surroundings generously but arrange everything around the product with clear breathing room.
+Art direction: a finished holiday campaign cover, clearly festive at first glance, not a plain snapshot. Build the scene in three depths: a soft out-of-focus foreground motif entering from one or two corners, the untouched product sharp in the middle, a luminous decorated background with large creamy bokeh. Use one rich color story taken from the setting, real materials (velvet, silk, pine, petals, paper, candlelight), directional warm light and believable contact shadows. Decorate the surroundings generously but arrange everything around the product with clear breathing room.
 ```
-`<SCENE>` lấy theo khóa dịp trong `references/theme-kit.json` (cùng file với repo `data/theme-kit.json`). Mặc định (không theo dịp) dùng khóa `light`.
+Không theo dịp lễ mà chọn 🎨 với một kiểu trang trí: thay "holiday campaign cover, clearly festive at first glance" bằng "luxury brand campaign cover".
+`<SCENE>` lấy từ kiểu trang trí đang chọn (`kieu[].scene`), không có thì `scene` của dịp, trong `references/theme-kit.json` (cùng file với repo `data/theme-kit.json`). Mặc định (không theo dịp) dùng khóa `light`.
 
 ## Dịp nào đang tới?
-Lịch dịp lấy từ telebot-shop (`src/campaigns.js`, menu Đẩy sales › Lịch lễ & sự kiện sắp tới), bản chép ở `references/occasions.md`. Trong 7 ngày trước ngày bắt đầu một dịp "major"/"double" thì dùng dịp đó.
+Lịch dịp lấy từ telebot-shop (`src/campaigns.js`, menu Đẩy sales › Lịch lễ & sự kiện sắp tới), bản chép ở `references/occasions.md`. Dịp âm lịch thêm ở `data/occasions-them.json` (Vía Thần Tài, Thất Tịch, Vu Lan). Trong 7 ngày trước ngày bắt đầu một dịp thì dùng dịp đó, dịp lớn (major) được ưu tiên.
 
 ## Kiểm ảnh trước khi giao
 - So với ảnh gốc: đếm đá, nhìn tông kim loại, dây/khóa. Sai → làm lại 1 lần với `quality: high`, vẫn sai thì dùng ảnh gốc.
+- Con số trên dải giá đúng với điều chủ shop gõ; họa tiết đúng dịp, không che chữ, giá, logo.
 - Không có chữ/logo lạ do model vẽ. Có đúng một logo Opalina ở góc, không đè sản phẩm.

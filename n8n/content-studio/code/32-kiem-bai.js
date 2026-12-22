@@ -9,7 +9,7 @@ try {
   const m = c.match(/\{[\s\S]*\}/);
   if (m) out = JSON.parse(m[0]);
 } catch (e) { out = null; }
-if (!out || typeof out.caption!=='string' || !out.caption.trim()) { src = 'mẫu'; warn.push('AI không trả bài (' + String(res.error && (res.error.message || res.error) || res.message || 'không rõ').slice(0, 120) + '), dùng bài mẫu.'); out = { product_ids: j.sure_id ? [j.sure_id] : [], caption: '', hashtags: [], confidence: 0, note: '' }; }
+if (!out || typeof out.caption!=='string' || !out.caption.trim()) { src = 'mẫu'; warn.push('AI không trả bài (' + (res.choices?.[0]?.finish_reason === 'length' ? 'bài bị cắt giữa chừng vì hết token' : '') + String(res.error && (res.error.message || res.error) || res.message || (res.choices ? '' : 'không rõ')).slice(0, 120) + '), dùng bài mẫu.'); out = { product_ids: j.sure_id ? [j.sure_id] : [], caption: '', hashtags: [], confidence: 0, note: '' }; }
 
 if ($('Soạn: gắn ảnh').isExecuted && $('Soạn: gắn ảnh').first().json.seen < j.vision_keys.length) warn.push('Không đọc đủ ảnh. Kiểm tra mô tả và thông số.');
 const autoPair=j.allowPair && j.media.length===2 && j.media.every(m=>m.kind==='photo') && j.media[0].key!==j.media[1].key &&
@@ -26,15 +26,15 @@ if (main && !main.in_stock) warn.push('Mẫu ' + main.name + ' đang HẾT HÀNG
 let ghiChu = j.notes, ud = docUuDai(ghiChu, main);
 const km = out.km && typeof out.km === 'object' ? out.km : {}, kmGia = Math.round(Number(km.gia) || 0), kmPct = Number(km.phan_tram) || 0, coSo = /\d|mươi|triệu|trăm|chục|củ|chai/i.test(ghiChu), laGia = kmGia >= 20000 && kmGia <= 5e8, laPct = kmPct >= 1 && kmPct <= 90;
 if (src === 'ai' && !ud.an && !ud.nhac.some(x => /nhiều giá/.test(x)) && coSo && !docDongGia(ghiChu)?.huy) {
-  const thieuGia = laGia && (!ud.thu || ud.tuWeb), thieuPct = laPct && !ud.giam && !ud.pct;
+  const thieuGia = laGia && (!ud.thu || ud.tuWeb), thieuPct = laPct && !ud.tiet_kiem && !ud.pct;
   if (thieuGia || thieuPct) {
     const them = docUuDai([dongUuDai({ ...ud, tuWeb: false, thu: 0, goc: 0, bot: 0 }), [thieuPct || ud.pct ? 'giảm ' + (thieuPct ? kmPct : ud.pct) + '%' : '', 'giá ' + tien(thieuGia ? kmGia : ud.thu)].filter(Boolean).join(' ')].filter(Boolean), main);
-    if (them.thu) { const dong = dongUuDai({ ...them, ma: ud.ma || them.ma, tuWeb: false }); ghiChu += '\n' + dong; ud = docUuDai(ghiChu, main); warn.push('AI đọc giúp giá/ưu đãi thành “' + dong + '”. Sai thì trả lời tin này, ví dụ: sale 30% 3tr'); }
+    if (them.thu) { const dong = dongUuDai({ ...them, ma: ud.ma || them.ma, tuWeb: false }); ghiChu += '\n' + dong; ud = docUuDai(ghiChu, main); warn.push('AI đọc giúp giá/ưu đãi thành “' + dong + '”. Sai thì gõ lại, ví dụ: 3tr 30%'); }
   } else if (laGia && ud.thu && !ud.tuWeb && ![ud.thu, ud.goc].includes(kmGia)) warn.push('AI hiểu giá là ' + tien(kmGia) + ', bot đang in ' + tien(ud.thu) + '. Xem lại dòng giá.');
 }
 warn.push(...ud.nhac);
 
-const BAN = [/chữa (khỏi|bệnh|lành)/i, /trị (bệnh|dứt)/i, /cam kết (100|tuyệt đối)/i, /rẻ nhất/i, /số\s?1\b/i, /tốt nhất (thị trường|việt nam)/i, /đảm bảo (giàu|phát tài|may mắn)/i, /\b(stk|số tài khoản|tài khoản ngân hàng|vietcombank|techcombank|mbbank)\b/i, /(?<![\d.,])\d{1,2}\s*%/, ...(ud.giam || ud.ma && ud.ma !== 'hot' ? [] : [/giảm giá|khuyến mãi|flash sale|đang sale/i])];
+const BAN = [/chữa (khỏi|bệnh|lành)/i, /trị (bệnh|dứt)/i, /cam kết (100|tuyệt đối)/i, /rẻ nhất/i, /số\s?1\b/i, /tốt nhất (thị trường|việt nam)/i, /đảm bảo (giàu|phát tài|may mắn)/i, /\b(stk|số tài khoản|tài khoản ngân hàng|vietcombank|techcombank|mbbank)\b/i, /(?<![\d.,])\d{1,2}\s*%/, ...(ud.tiet_kiem > 0 || ud.ma && ud.ma !== 'hot' ? [] : [/giảm giá|khuyến mãi|flash sale|đang sale/i])];
 const money = /(?:giá\s*(?:từ\s*)?[:：]?\s*)?(?:\d{1,3}(?:[., ]\d{3}){1,3}(?:\s*(?:đồng|vnđ|vnd|đ|₫))?|\d+(?:[.,]\d+)?\s*(?:triệu|tr\d{0,3}|k|đồng|vnđ|vnd|đ|₫)(?![\p{L}\d])|\d{6,})/giu;
 const sach = raw => String(raw || '').replace(/https?:\/\/\S+|#[\p{L}\d_]+|(?:\+?84|0)[ .-]?\d{2,3}[ .-]?\d{3}[ .-]?\d{3,4}/giu,'').replace(money,'');
 function copy(raw,video) {
@@ -62,7 +62,7 @@ for (const tag of ['#OpalinaPearl','#TrangSuc']) if (tags.length<3 && !tags.incl
 if (j.rewrite && (src==='mẫu' || !String(out.caption).trim())) return [{json:{_reject:true,chat_id:j.chat_id,reply:'Chưa viết lại được. Bản cũ vẫn giữ nguyên, anh thử lại sau nhé.'}}];
 let cau = ud.ma ? sach(out.uu_dai).replace(/\s+/g,' ').trim() : ''; if (cau.length > 160 || BAN.some(r=>r.test(cau))) cau = '';
 
-const image_mode = autoPair && !/^pair/.test(j.image_mode) ? 'pair' : j.image_mode;
+const image_mode = autoPair && !/^pair/.test(j.image_mode) ? datKieu('pair', j.theme || 'light', j.draft_id, tach(j.image_mode).ma || j.kieu || 'auto') : j.image_mode;
 const row = { draft_id: j.draft_id, chat_id: j.chat_id, status: 'review', theme: j.theme || '', image_mode,
   product_ids: ids.join(','), product_json: JSON.stringify(prods.map(p => ({ id: p.id, name: p.name, price: p.price, regular: p.regular || 0, range: !!p.range, link: p.link }))), notes: ghiChu };
 const { nhac, ...udGon } = ud, cu = j.old_meta;

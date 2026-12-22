@@ -1,7 +1,8 @@
 // Đọc nút bấm. callback_data: "<act>|<draft_id>|<arg>" (≤ 64 byte).
 const cfg = $('Cấu hình').first().json;
 if (cfg.route==='msg') {
-  const m=$('TG: đọc tin').first().json;
+  // Gõ thẳng (không bấm trả lời): "Ghi chú: ghép đúng bộ" đã tìm ra bài đang mở và việc cần làm.
+  const g=$('Ghi chú: ghép đúng bộ').isExecuted ? $('Ghi chú: ghép đúng bộ').first().json : {}, m=g.act==='revise' ? g : $('TG: đọc tin').first().json;
   if (m.act!=='revise' || !cfg.allowedUserIds.map(String).includes(m.user_id)) return [];
   return [{json:{...m,act:m.nut || (/W$/i.test(m.draft_id)?'w':'r'),arg:m.nut==='r' || !m.nut ? 'auto' : m.arg || ''}}];
 }
@@ -11,6 +12,6 @@ const chat = String(q.message && q.message.chat && q.message.chat.id || uid);
 const [act, draft_id = '', arg = ''] = String(q.data || '').split('|');
 const brief = '';
 const ok = cfg.allowedUserIds.map(String).includes(uid);
-const LABEL = { c: 'Đang soạn bài…', p: 'Đang đăng…', f: 'Đang đăng lại…', s: 'Đã nhận, đang lên lịch…', o: 'Dùng ảnh gốc, gắn logo…', l: 'Đang tạo điểm nhấn…', e: 'Đang trang trí theo dịp…', g: 'Đang dựng bìa ghép…', r: !arg || arg==='dates'?'Chọn cách viết…':'Đang viết lại…', w: 'Đang soạn bài website…', wp: 'Đang đăng lên opalina.vn…', wd: 'Đang lưu nháp WordPress…', wx: 'Đang bỏ bài web…', x: 'Đang kiểm tra bản nháp…', x0: 'Đang kiểm tra tư liệu…',
+const LABEL = { c: 'Đang soạn bài…', p: 'Đang đăng…', f: 'Đang đăng lại…', s: 'Đã nhận, đang lên lịch…', o: 'Dùng ảnh gốc, gắn logo…', l: 'Đang tạo điểm nhấn…', e: 'Đang trang trí theo dịp…', g: 'Đang dựng bìa ghép…', tt: arg ? 'Đang đổi trang trí…' : 'Chọn kiểu trang trí…', r: !arg || arg==='dates'?'Chọn cách viết…':'Đang viết lại…', w: 'Đang soạn bài website…', wp: 'Đang đăng lên opalina.vn…', wd: 'Đang lưu nháp WordPress…', wx: 'Đang bỏ bài web…', x: 'Đang kiểm tra bản nháp…', x0: 'Đang kiểm tra tư liệu…',
   km: arg ? 'Đang đổi ưu đãi…' : 'Giá và ưu đãi…', v: 'Đang mở bài…', wv: 'Đang mở bài website…', z: 'Đang lấy lại bản trước…', kn: 'Đang tạo bản nháp mới từ mẫu này…', u: 'Đang gỡ lịch…', sd: 'Chọn ngày giờ…', k: 'Đang mở kho…', kl: 'Đang lưu vào kho…', kx: 'Đang bỏ khỏi kho…' };
 return [{ json: { act: ok ? act : 'deny', draft_id, arg, brief, chat_id: chat, user_id: uid, query_id: q.id, answer: ok ? (LABEL[act] || 'OK') : 'Bạn không có quyền dùng bot này.' } }];

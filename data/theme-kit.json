@@ -1,25 +1,300 @@
 {
-  "_doc": "Bộ trang trí ảnh theo dịp. Khóa = theme của telebot-shop (src/campaigns.js THEMES). scene: chỉ mô tả bối cảnh quanh sản phẩm (tiếng Anh cho model ảnh), trang trí rõ không khí dịp lễ nhưng không chạm sản phẩm; model phải chừa một góc cho logo. mood: giọng bài viết (tiếng Việt). Sửa file này rồi chạy `node n8n/content-studio/build.mjs` để cập nhật workflow.",
-  "light": {"name": "Ảnh nhấn (mặc định)", "scene": "preserve the existing setting; shape soft diagonal window light and an airy pearl-ivory gradient in one empty corner, with a restrained iridescent brush accent, asymmetric like a jewelry magazine still life", "mood": "tinh tế, sang trọng, gần gũi"},
-  "tet": {"name": "Tết Nguyên Đán", "scene": "a rich Vietnamese Lunar New Year setting: branches of golden apricot (hoa mai) and pink peach blossom (hoa đào) framing two opposite corners, lacquer-red silk with soft folds, one red-and-gold lucky envelope without letters, warm lantern bokeh in the background, a few fallen petals", "mood": "may mắn, sum vầy, lì xì đầu năm"},
-  "valentine": {"name": "Valentine 14/2", "scene": "a romantic Valentine setting: velvety deep-red and blush roses entering from two corners, a curl of satin ribbon, scattered petals, candle-like warm bokeh over a dark rose silk background", "mood": "lãng mạn, trao yêu thương"},
-  "women83": {"name": "Quốc tế Phụ nữ 8/3", "scene": "a fresh spring setting for Women's Day: pastel tulips and ranunculus framing two corners, sheer pink organza folds, soft window light with airy blossom bokeh", "mood": "tôn vinh phái đẹp, dịu dàng"},
-  "reunify": {"name": "Lễ 30/4 – 1/5", "scene": "a joyful national holiday setting: warm red and gold silk drapery, golden light rays, fine metallic confetti far in the blurred background, early-summer sunlight (no flags, no text)", "mood": "nghỉ lễ vui tươi, săn deal"},
-  "mother": {"name": "Ngày của Mẹ", "scene": "a tender Mother's Day setting: soft pink carnations and baby's breath framing two corners, a folded cream card without letters, linen cloth, warm morning light", "mood": "biết ơn mẹ, ấm áp"},
-  "national": {"name": "Quốc khánh 2/9", "scene": "a dignified national-day setting: lacquer-red silk background with golden light rays, blurred golden star-shaped highlights, a lotus silhouette softly out of focus (no flags, no text)", "mood": "tự hào, rộn ràng"},
-  "midautumn": {"name": "Tết Trung thu", "scene": "a Mid-Autumn night setting: glowing paper lanterns out of focus, a large soft full moon in the background, osmanthus sprigs entering one corner, a mooncake on a ceramic plate far behind, deep indigo and honey-gold light", "mood": "trăng rằm sum vầy, quà ý nghĩa"},
-  "women2010": {"name": "Phụ nữ Việt Nam 20/10", "scene": "an elegant setting for Vietnamese Women's Day: champagne and red roses framing two corners, ivory silk folds, fine gold ribbon, creamy warm bokeh", "mood": "gửi trao yêu thương, tinh tế"},
-  "teacher": {"name": "Nhà giáo Việt Nam 20/11", "scene": "a graceful setting for Teachers' Day: a bouquet of white and yellow chrysanthemums and daisies in one corner, an out-of-focus stack of old books, a fountain pen far behind, soft daylight on wood", "mood": "tri ân thầy cô, trang nhã"},
-  "culture": {"name": "Ngày Văn hóa Việt Nam 24/11", "scene": "a Vietnamese cultural setting: pink lotus blossoms and lotus leaves framing two corners, hand-woven silk texture, soft lacquer-gold accents, warm natural light", "mood": "nét đẹp Việt, thủ công tinh xảo"},
-  "double": {"name": "Siêu sale ngày đôi", "scene": "an energetic yet premium sale setting: blush and coral satin ribbons curling in from two corners, small wrapped gift boxes blurred behind, warm golden sparkle bokeh", "mood": "deal ngày đôi, nhanh tay"},
-  "blackfriday": {"name": "Black Friday", "scene": "a luxurious dark setting: deep black velvet with sculpted folds, brushed-gold ribbon entering from one corner, crisp rim light and sparse golden bokeh, high-contrast premium look", "mood": "giảm sâu nhất năm, số lượng có hạn"},
-  "supersunday": {"name": "Super Sunday", "scene": "bright weekend styling at the edges only: soft golden sparkles, warm sunlight; premium", "mood": "deal cuối tuần"},
-  "cybermonday": {"name": "Cyber Monday", "scene": "modern cool styling at the edges only: soft blue-silver bokeh, clean reflective surface; premium", "mood": "chốt deal online"},
-  "christmas": {"name": "Giáng sinh", "scene": "a rich Christmas setting: lush fresh pine branches with red berries, small pine cones and two or three matte gold baubles framing two opposite corners, a satin gold ribbon, warm fairy-light bokeh and a softly lit tree in the background, a hint of snow, deep emerald and gold color story", "mood": "quà Giáng sinh lấp lánh, ấm áp"},
-  "newyear": {"name": "Năm mới", "scene": "a glamorous New Year's Eve setting: golden firework bokeh over a midnight-blue background, champagne glasses blurred far behind, fine gold ribbon and star ornaments entering from two corners", "mood": "đón năm mới rạng rỡ"},
-  "flash": {"name": "Flash sale", "scene": "dynamic styling at the edges only: warm gold sparkle streaks, premium and clean", "mood": "giờ vàng, giá sốc"},
-  "weekly": {"name": "Deal hot trong tuần", "scene": "clean premium styling with a few warm gold sparkle accents at the edges", "mood": "mẫu được săn nhiều trong tuần"},
-  "thanks": {"name": "Tri ân khách hàng", "scene": "a gracious thank-you setting: dusty-rose and burgundy roses framing two corners, a curl of champagne satin ribbon, a folded ivory card without letters, warm candle-like bokeh", "mood": "biết ơn khách quen, ấm và chân thành"},
-  "thanksgiving": {"name": "Mùa Tạ ơn", "scene": "a warm Thanksgiving setting: amber maple leaves, dried wheat and small matte pumpkins softly out of focus in two corners, honey-coloured linen, golden late-afternoon light", "mood": "biết ơn, sum vầy, ấm áp"},
-  "custom": {"name": "Tùy chỉnh", "scene": "a clean warm ivory/cream surface with a few soft gold sparkle accents at the edges", "mood": "ưu đãi đặc biệt"}
+ "_doc": "Bộ trang trí và giọng bài theo dịp. Khóa = theme của telebot-shop (src/campaigns.js THEMES), cộng vulan, thattich, thantai. name: tên dịp. mood: giọng bài. mua: phong tục và thói quen mua của khách Việt, đưa vào đề bài (nguồn: docs/DIP-LE.md). tranh: điều không viết. scene: bối cảnh quanh sản phẩm cho model ảnh khi không chọn kiểu (tiếng Anh, không chạm sản phẩm, chừa một góc cho logo). kieu: các kiểu trang trí chọn được bằng nút 🎀 hoặc bằng chữ: ma (trùng khóa vẽ trong data/cover-kit.json và code/hoa-tiet.js), ten (chữ trên nút), tu (từ để nhận ra khi gõ), scene. Kiểu đầu tiên là mặc định của bản nháp cũ. Kiểu của light dùng chung cho mọi dịp. Sửa xong chạy build.mjs và gen-fb-skill.mjs.",
+ "light": {
+  "name": "Ảnh nhấn (mặc định)",
+  "mood": "tinh tế, sang trọng, gần gũi",
+  "mua": "Ngày thường khách mua cho chính mình là nhiều nhất (làm đẹp cho bản thân là lý do số một khi mua trang sức), kế đến là sinh nhật, kỷ niệm, lên lương, tốt nghiệp. Họ cần thấy món đồ đi được với quần áo đang có và đeo được nhiều ngày trong tuần.",
+  "tranh": "không dựng dịp lễ khi chủ shop không nhắc",
+  "scene": "preserve the existing setting; shape soft diagonal window light and an airy pearl-ivory gradient in one empty corner, with a restrained iridescent brush accent, asymmetric like a jewelry magazine still life",
+  "kieu": [
+   {"ma": "la", "ten": "Lá nhũ vàng", "tu": ["lá vàng", "nhũ vàng", "cành lá"], "scene": "preserve the existing setting; shape soft diagonal window light and an airy pearl-ivory gradient in one empty corner, with a restrained iridescent brush accent, asymmetric like a jewelry magazine still life"},
+   {"ma": "ngoctrai", "ten": "Dải ngọc trai", "tu": ["ngọc trai", "vỏ trai", "vỏ sò", "biển"], "scene": "a refined coastal still life: an open pearl-lined shell and soft ivory silk far behind in one corner, moonlit iridescent highlights, pale sand texture, quiet luxury"},
+   {"ma": "lua", "ten": "Dải lụa mềm", "tu": ["lụa", "dải lụa", "satin"], "scene": "flowing champagne silk with sculpted soft folds entering from two corners, grazing side light, warm ivory tones, quiet luxury"},
+   {"ma": "kimcuong", "ten": "Nét vàng art deco", "tu": ["art deco", "art-deco", "đường nét", "hình học"], "scene": "an art-deco inspired setting: thin brushed-brass geometric lines and smoked glass blurred in the background, crisp rim light, dark elegant tones"},
+   {"ma": "hoa", "ten": "Vườn hoa nhỏ", "tu": ["hoa", "vườn hoa", "bông hoa"], "scene": "small fresh garden flowers in ivory and blush softly out of focus in two corners, linen cloth, airy morning light"}
+  ]
+ },
+ "tet": {
+  "name": "Tết Nguyên Đán",
+  "mood": "may mắn, sum vầy, lì xì đầu năm",
+  "mua": "Ba, bốn tuần trước Tết là lúc nhận lương thưởng, dọn nhà, sắm đồ mới và chọn quà cho vợ, mẹ, con gái đi xa về. Mùng 1 tới mùng 10 là chúc Tết, lì xì, đi lễ, du xuân, chụp ảnh áo dài đỏ, hồng, vàng nên cần một điểm sáng ở cổ, tai, cổ tay. Lý do mua mạnh nhất: diện Tết, quà sum họp, tự thưởng sau một năm làm lụng. Miền Nam chơi mai vàng và gói bánh tét, miền Bắc chơi đào hồng và gói bánh chưng.",
+  "tranh": "chữ xui đầu năm (hết, vỡ, mất, trắng tay, đen đủi); hoa cúc trắng, nền trắng đen; đồng hồ, dao kéo; gọi là Tết Trung Quốc",
+  "scene": "a rich Vietnamese Lunar New Year setting: branches of golden apricot (hoa mai) and pink peach blossom (hoa đào) framing two opposite corners, lacquer-red silk with soft folds, warm lantern bokeh in the background, a few fallen petals",
+  "kieu": [
+   {"ma": "maidao", "ten": "Hoa mai, hoa đào", "tu": ["hoa mai", "hoa đào", "mai đào", "mai vàng", "đào hồng", "cành mai", "cành đào"], "scene": "a rich Vietnamese Lunar New Year setting: branches of golden apricot (hoa mai) and pink peach blossom (hoa đào) framing two opposite corners, lacquer-red silk with soft folds, warm lantern bokeh in the background, a few fallen petals"},
+   {"ma": "banhtet", "ten": "Bánh chưng, bánh tét", "tu": ["bánh chưng", "bánh tét", "bánh tày", "gói bánh"], "scene": "a warm Vietnamese Tet family table far in the background: square banh chung wrapped in green dong leaves tied with bamboo string, cylindrical banh tet beside it, a sprig of golden apricot blossom in one corner, rustic wood and red cloth, golden kitchen light, everything food-related softly out of focus and far from the jewelry"},
+   {"ma": "dangian", "ten": "Dân gian ngày Tết", "tu": ["dân gian", "cổ truyền", "đèn lồng", "pháo đỏ", "câu đối", "tranh đông hồ", "truyền thống"], "scene": "a folk Vietnamese Tet setting: red silk lanterns with tassels, strings of red decorative firecrackers and a bamboo paper fan softly out of focus in two corners, deep red lacquer wood, festive warm light (no writing on anything)"},
+   {"ma": "lixi", "ten": "Lì xì, đồng tiền lộc", "tu": ["lì xì", "li xi", "bao lì xì", "đồng tiền", "lộc xuân", "phong bao"], "scene": "red-and-gold lucky envelopes without any letters fanned out in one corner, a few antique round gold coins with square holes, a sprig of apricot blossom, glossy red lacquer tray, warm golden light"},
+   {"ma": "quat", "ten": "Cành quất trĩu quả", "tu": ["cành quất", "cây quất", "quất vàng", "cành tắc", "cây tắc", "mâm ngũ quả"], "scene": "kumquat branches heavy with small golden-orange fruit and fresh green leaves framing two corners, red silk background, bright spring morning light"},
+   {"ma": "sonmai", "ten": "Sơn mài vàng son", "tu": ["sơn mài", "vàng son", "mây vàng", "hoàng cung"], "scene": "a Vietnamese lacquer-art setting: deep red and black-brown lacquer panel with subtle gold-leaf clouds in the background, soft museum lighting, one silk tassel in a corner, regal and restrained"}
+  ]
+ },
+ "thantai": {
+  "name": "Vía Thần Tài",
+  "mood": "may mắn đầu năm, tươi, gọn",
+  "mua": "Mùng 10 tháng Giêng, người Việt mua một món kim loại quý lấy lộc đầu năm; khách trẻ 24 tới 30 tuổi chuyển từ mua để cất sang mua món đeo được mỗi ngày. Opalina bán bạc, đá quý, ngọc trai: nói về món quà may mắn mở đầu năm, đeo được liền.",
+  "tranh": "nói bạc là vàng; hứa phát tài; nói tích trữ sinh lời",
+  "scene": "antique round gold coins with square holes and a red envelope without letters in one corner, glossy red lacquer, warm golden light, a sprig of apricot blossom",
+  "kieu": [
+   {"ma": "lixi", "ten": "Đồng tiền lộc", "tu": ["đồng tiền", "lì xì", "lộc"], "scene": "antique round gold coins with square holes and a red envelope without letters in one corner, glossy red lacquer, warm golden light, a sprig of apricot blossom"},
+   {"ma": "sonmai", "ten": "Mây vàng son", "tu": ["sơn mài", "mây vàng", "vàng son"], "scene": "deep red lacquer with soft gold-leaf clouds in the background, regal warm lighting, one silk tassel in a corner"},
+   {"ma": "quat", "ten": "Cành quất vàng", "tu": ["quất", "tắc"], "scene": "kumquat branches with golden fruit framing two corners over red silk, bright spring light"},
+   {"ma": "maidao", "ten": "Hoa mai vàng", "tu": ["hoa mai", "mai vàng", "hoa đào"], "scene": "golden apricot blossom branches framing two corners, red and gold silk, bright spring morning light"}
+  ]
+ },
+ "valentine": {
+  "name": "Valentine 14/2",
+  "mood": "lãng mạn, trao yêu thương",
+  "mua": "Nam 20 tới 40 tuổi mua nhiều nhất, hay chọn sát ngày, sợ sai ý và sợ hỏi size thì lộ; cần được chọn giúp, cần hộp đẹp sẵn để trao. Một nhóm lớn là các cô tự thưởng cho mình. Trang sức được chọn vì giữ được lâu hơn hoa và socola.",
+  "tranh": "làm người độc thân tủi thân; sáo rỗng kiểu yêu mãi mãi",
+  "scene": "a romantic Valentine setting: velvety deep-red and blush roses entering from two corners, a curl of satin ribbon, scattered petals, candle-like warm bokeh over a dark rose silk background",
+  "kieu": [
+   {"ma": "hong", "ten": "Hoa hồng", "tu": ["hoa hồng"], "scene": "a romantic Valentine setting: velvety deep-red and blush roses entering from two corners, a curl of satin ribbon, scattered petals, candle-like warm bokeh over a dark rose silk background"},
+   {"ma": "traitim", "ten": "Trái tim nhũ vàng", "tu": ["trái tim"], "scene": "delicate gold wire hearts hanging blurred in the background, blush satin, warm fairy-light bokeh, a few rose petals in one corner"},
+   {"ma": "thu", "ten": "Lá thư tình", "tu": ["thư tình", "lá thư", "thiệp", "phong thư"], "scene": "an old-fashioned love letter scene: ivory envelope with a red wax seal and no writing, a silk ribbon and one garden rose in the corner, candlelight on dark wood"},
+   {"ma": "hopqua", "ten": "Hộp quà, nơ lụa", "tu": ["hộp quà", "nơ lụa", "gói quà"], "scene": "a small velvet gift box with a satin bow softly out of focus in one corner, rose petals, blush silk, intimate dinner candle bokeh"}
+  ]
+ },
+ "women83": {
+  "name": "Quốc tế Phụ nữ 8/3",
+  "mood": "tôn vinh phái đẹp, dịu dàng",
+  "mua": "Quà cho mẹ, vợ, bạn gái, cô giáo, đồng nghiệp nữ; nhiều chị em tự mua. Công ty và nhóm bạn hay góp mua tặng. Hoa héo sau vài ngày, trang sức ở lại: đây là lý do chọn dễ hiểu nhất.",
+  "tranh": "khuôn sáo phái yếu; gộp phụ nữ với việc bếp núc",
+  "scene": "a fresh spring setting for Women's Day: pastel ranunculus and small blossoms framing two corners, sheer pink organza folds, soft window light with airy blossom bokeh",
+  "kieu": [
+   {"ma": "hoa", "ten": "Hoa xuân", "tu": ["hoa xuân", "hoa pastel"], "scene": "a fresh spring setting for Women's Day: pastel ranunculus and small blossoms framing two corners, sheer pink organza folds, soft window light with airy blossom bokeh"},
+   {"ma": "tulip", "ten": "Hoa tulip", "tu": ["tulip", "tuylip"], "scene": "an elegant bunch of pink and cream tulips entering from one corner, a second soft-focus tulip opposite, sheer organza, fresh morning window light"},
+   {"ma": "huongduong", "ten": "Hoa hướng dương", "tu": ["hướng dương"], "scene": "cheerful sunflowers softly out of focus in two corners, warm honey sunlight, natural linen, optimistic and refined"},
+   {"ma": "hopqua", "ten": "Hộp quà, nơ lụa", "tu": ["hộp quà", "nơ lụa", "gói quà"], "scene": "a small ivory gift box with a pink satin bow blurred in one corner, spring petals, pale blush silk, soft daylight"}
+  ]
+ },
+ "reunify": {
+  "name": "Lễ 30/4 – 1/5",
+  "mood": "nghỉ lễ vui tươi, săn deal",
+  "mua": "Nghỉ dài ngày, đi biển, về quê, họp mặt; khách mua món nhẹ, đi với váy hè, áo linen, và quà mang về cho mẹ. Hai ngày lễ cũng là lúc thời tiết nắng nhất, cần nhắc cách giữ trang sức khi tắm biển nếu chủ shop nêu.",
+  "tranh": "đùa về lịch sử; in cờ lên sản phẩm",
+  "scene": "a joyful national holiday setting: warm red and gold silk drapery, golden light rays, fine metallic confetti far in the blurred background, early-summer sunlight (no flags, no text)",
+  "kieu": [
+   {"ma": "sao", "ten": "Sao vàng, dải lụa", "tu": ["sao vàng", "ngôi sao"], "scene": "a joyful national holiday setting: warm red and gold silk drapery, golden light rays, fine metallic confetti far in the blurred background, early-summer sunlight (no flags, no text)"},
+   {"ma": "phuong", "ten": "Phượng đỏ đầu hè", "tu": ["hoa phượng", "phượng đỏ", "phượng vĩ", "mùa hè"], "scene": "scarlet flamboyant blossoms (hoa phuong) and feathery green leaves framing two corners, bright early-summer light, clean sky-toned background"},
+   {"ma": "phaohoa", "ten": "Pháo hoa đêm hội", "tu": ["pháo hoa"], "scene": "golden fireworks bokeh over a deep red evening background, silk drape in one corner, joyful and refined (no flags, no text)"},
+   {"ma": "trongdong", "ten": "Hoa văn trống đồng", "tu": ["trống đồng", "đông sơn"], "scene": "an ancient bronze-drum relief texture with concentric rings very softly lit in the background, warm bronze and red tones, dignified"}
+  ]
+ },
+ "mother": {
+  "name": "Ngày của Mẹ",
+  "mood": "biết ơn mẹ, ấm áp",
+  "mua": "Con cái đi làm mua tặng mẹ, thường ngại nói lời thương nên để món quà nói thay. Mẹ hay tiếc tiền, ít tự mua cho mình; quà hợp là kiểu nhã, dễ đeo hằng ngày, đi đám tiệc, đi chùa. Ngọc trai là lựa chọn quen thuộc của mẹ.",
+  "tranh": "kể khổ lấy nước mắt; nói mẹ già, mẹ xấu",
+  "scene": "a tender Mother's Day setting: soft pink carnations and baby's breath framing two corners, a folded cream card without letters, linen cloth, warm morning light",
+  "kieu": [
+   {"ma": "camchuong", "ten": "Hoa cẩm chướng", "tu": ["cẩm chướng"], "scene": "a tender Mother's Day setting: soft pink carnations and baby's breath framing two corners, a folded cream card without letters, linen cloth, warm morning light"},
+   {"ma": "hoa", "ten": "Vườn hoa của mẹ", "tu": ["vườn hoa", "hoa"], "scene": "home garden flowers in dusty pink and cream softly framing two corners, a porcelain tea cup far behind, warm morning light through a curtain"},
+   {"ma": "sen", "ten": "Sen hồng", "tu": ["hoa sen", "sen"], "scene": "pink lotus and green lotus leaves softly out of focus in two corners, ivory silk, calm warm light"},
+   {"ma": "thu", "ten": "Thiệp viết tay", "tu": ["thiệp", "lá thư", "thư tay"], "scene": "an ivory envelope and folded card without any writing, a pressed flower and thin ribbon in one corner, linen and morning light"}
+  ]
+ },
+ "thattich": {
+  "name": "Thất Tịch",
+  "mood": "nhẹ, trẻ, dí dỏm, hẹn hò",
+  "mua": "Mùng 7 tháng 7 âm, tích Ngưu Lang Chức Nữ: người trẻ ăn chè đậu đỏ cầu duyên, các cặp đôi hẹn hò, tặng nhau món nhỏ mà có ý. Giọng nhẹ, dí dỏm, trẻ. Quà vừa túi tiền, đeo hằng ngày.",
+  "tranh": "hứa hẹn cầu duyên linh nghiệm",
+  "scene": "a dreamy night setting for the Vietnamese lovers' festival: deep indigo silk, a soft milky-way glow and tiny star bokeh far behind, one pale blossom sprig in a corner",
+  "kieu": [
+   {"ma": "nganha", "ten": "Dải Ngân Hà", "tu": ["ngân hà", "sao trời", "bầu trời sao", "ô thước"], "scene": "a dreamy night setting for the Vietnamese lovers' festival: deep indigo silk, a soft milky-way glow and tiny star bokeh far behind, one pale blossom sprig in a corner"},
+   {"ma": "traitim", "ten": "Trái tim nhũ vàng", "tu": ["trái tim"], "scene": "delicate gold wire hearts blurred in an indigo and plum background, warm small lights, romantic and light"},
+   {"ma": "hong", "ten": "Hoa hồng", "tu": ["hoa hồng"], "scene": "soft pink roses entering from two corners over dark plum silk, gentle moonlight and warm bokeh"},
+   {"ma": "thu", "ten": "Lá thư tình", "tu": ["thư tình", "lá thư", "thiệp"], "scene": "an ivory envelope with wax seal and no writing in one corner, a red thread loosely curling, moonlit blue silk"}
+  ]
+ },
+ "vulan": {
+  "name": "Vu Lan báo hiếu",
+  "mood": "thành kính, ấm, biết ơn cha mẹ",
+  "mua": "Rằm tháng bảy, lễ báo hiếu: người còn mẹ cài hoa hồng đỏ, người mất mẹ cài hoa trắng; gia đình đi chùa, ăn chay, mua quà cho cha mẹ. Tháng bảy âm nhiều người kiêng mua sắm lớn cho mình nhưng sẵn lòng mua quà cho mẹ. Giọng chậm, thành kính, ấm.",
+  "tranh": "hù dọa cô hồn, xui rủi; đùa cợt; mặc định người đọc còn mẹ; thúc giục kiểu săn sale",
+  "scene": "a quiet Vu Lan setting: two fresh red roses with soft green leaves entering from one corner, warm ivory silk, gentle temple-like golden light, reverent and calm",
+  "kieu": [
+   {"ma": "hong", "ten": "Hoa hồng cài áo", "tu": ["hoa hồng", "bông hồng", "cài áo"], "scene": "a quiet Vu Lan setting: two fresh red roses with soft green leaves entering from one corner, warm ivory silk, gentle temple-like golden light, reverent and calm"},
+   {"ma": "sen", "ten": "Sen thiền", "tu": ["hoa sen", "sen", "thiền"], "scene": "pale pink lotus and lotus leaves around a still water surface far behind, soft golden light, serene"},
+   {"ma": "camchuong", "ten": "Hoa cẩm chướng", "tu": ["cẩm chướng"], "scene": "red and pink carnations softly framing two corners, cream linen, warm late-afternoon light"},
+   {"ma": "thu", "ten": "Thiệp gửi cha mẹ", "tu": ["thiệp", "lá thư", "thư tay"], "scene": "a folded ivory card without writing beside one red rose in a corner, soft wood table, warm lamp light"}
+  ]
+ },
+ "national": {
+  "name": "Quốc khánh 2/9",
+  "mood": "tự hào, rộn ràng",
+  "mua": "Nghỉ lễ 2/9, nhiều người mặc áo dài, áo đỏ chụp ảnh, đi chơi cùng gia đình, mua quà về quê. Tự hào hàng Việt làm kỹ là lý do mua hợp dịp nhất.",
+  "tranh": "đùa về lịch sử; in cờ lên sản phẩm",
+  "scene": "a dignified national-day setting: lacquer-red silk background with golden light rays, blurred golden star-shaped highlights (no flags, no text)",
+  "kieu": [
+   {"ma": "sao", "ten": "Sao vàng, dải lụa", "tu": ["sao vàng", "ngôi sao"], "scene": "a dignified national-day setting: lacquer-red silk background with golden light rays, blurred golden star-shaped highlights (no flags, no text)"},
+   {"ma": "trongdong", "ten": "Hoa văn trống đồng", "tu": ["trống đồng", "đông sơn"], "scene": "an ancient Dong Son bronze-drum relief texture with concentric rings softly lit in the background, deep red and bronze tones, dignified"},
+   {"ma": "sen", "ten": "Sen vàng", "tu": ["hoa sen", "sen"], "scene": "lotus silhouettes in soft gold light framing two corners, lacquer red silk, dignified and calm"},
+   {"ma": "phaohoa", "ten": "Pháo hoa đêm hội", "tu": ["pháo hoa"], "scene": "golden fireworks bokeh over a deep red evening sky, silk drape in one corner (no flags, no text)"}
+  ]
+ },
+ "midautumn": {
+  "name": "Tết Trung thu",
+  "mood": "trăng rằm sum vầy, quà ý nghĩa",
+  "mua": "Rằm tháng tám là Tết đoàn viên: biếu quà cha mẹ, sếp, đối tác, rước đèn cùng con, phá cỗ, ngắm trăng, chụp ảnh áo dài ở phố lồng đèn. Ngọc trai tròn và sáng như trăng rằm, dễ gợi.",
+  "tranh": "gọi là Tết Trung Quốc; chỉ nói về trẻ con",
+  "scene": "a Mid-Autumn night setting: glowing paper lanterns out of focus, a large soft full moon in the background, osmanthus sprigs entering one corner, deep indigo and honey-gold light",
+  "kieu": [
+   {"ma": "trang", "ten": "Trăng rằm, đèn lồng", "tu": ["trăng rằm", "đèn lồng", "lồng đèn", "ánh trăng"], "scene": "a Mid-Autumn night setting: glowing paper lanterns out of focus, a large soft full moon in the background, osmanthus sprigs entering one corner, deep indigo and honey-gold light"},
+   {"ma": "ongsao", "ten": "Đèn ông sao", "tu": ["lồng đèn ông sao", "đèn ông sao", "ông sao", "rước đèn"], "scene": "traditional Vietnamese five-point star lanterns in red and gold cellophane glowing softly out of focus in two corners, indigo night, warm candle light"},
+   {"ma": "banhtrungthu", "ten": "Bánh nướng, trà sen", "tu": ["bánh trung thu", "bánh nướng", "bánh dẻo", "phá cỗ"], "scene": "mooncakes on a ceramic plate and a small teapot far in the blurred background, dried lotus in one corner, amber light on dark wood"},
+   {"ma": "thongoc", "ten": "Thỏ ngọc, cung trăng", "tu": ["thỏ ngọc", "cung trăng", "chú cuội", "chị hằng"], "scene": "a huge soft full moon with misty clouds in the background, a small white porcelain rabbit far behind out of focus, osmanthus sprigs, silver-blue and honey light"}
+  ]
+ },
+ "women2010": {
+  "name": "Phụ nữ Việt Nam 20/10",
+  "mood": "gửi trao yêu thương, tinh tế",
+  "mua": "Dịp tặng quà lớn nhất nửa cuối năm. Khoảng một nửa quà trang sức ngày lễ là do chính phụ nữ mua: con gái tặng mẹ, mẹ tặng con, tự ghi nhận mình. Người mua thích món giữ được lâu và cho thấy đã hiểu người nhận. Tháng mười là mùa cúc họa mi.",
+  "tranh": "khuôn sáo phái yếu; lời chúc chung chung",
+  "scene": "an elegant setting for Vietnamese Women's Day: champagne and red roses framing two corners, ivory silk folds, fine gold ribbon, creamy warm bokeh",
+  "kieu": [
+   {"ma": "hong", "ten": "Hoa hồng", "tu": ["hoa hồng"], "scene": "an elegant setting for Vietnamese Women's Day: champagne and red roses framing two corners, ivory silk folds, fine gold ribbon, creamy warm bokeh"},
+   {"ma": "cucmi", "ten": "Cúc họa mi", "tu": ["cúc họa mi", "cúc hoạ mi", "hoa cúc", "họa mi", "hoạ mi"], "scene": "a Hanoi autumn setting: a loose bunch of small white daisies (cuc hoa mi) framing two corners, soft beige linen, gentle October daylight, poetic and airy"},
+   {"ma": "sen", "ten": "Sen Việt", "tu": ["hoa sen", "sen"], "scene": "pink lotus blossoms and lotus leaves softly framing two corners, Vietnamese silk, warm natural light, graceful and restrained"},
+   {"ma": "hopqua", "ten": "Hộp quà, nơ lụa", "tu": ["hộp quà", "nơ lụa", "gói quà"], "scene": "a small burgundy gift box with a champagne satin bow blurred in one corner, rose petals, ivory silk, warm bokeh"}
+  ]
+ },
+ "teacher": {
+  "name": "Nhà giáo Việt Nam 20/11",
+  "mood": "tri ân thầy cô, trang nhã",
+  "mua": "Học trò cũ, phụ huynh, tập thể lớp góp quà; người mua muốn món trang nhã, vừa phải, không phô, có hộp chỉn chu để trao tay. Lời viết nên kể một chi tiết nhỏ về cô, tránh lời cảm ơn chung chung.",
+  "tranh": "gợi ý quà giá trị lớn để lấy lòng; phô trương",
+  "scene": "a graceful setting for Teachers' Day: a bouquet of cream and yellow chrysanthemums and daisies in one corner, an out-of-focus stack of old books, soft daylight on wood",
+  "kieu": [
+   {"ma": "hoa", "ten": "Bó hoa tri ân", "tu": ["bó hoa", "hoa"], "scene": "a graceful setting for Teachers' Day: a bouquet of cream and yellow chrysanthemums and daisies in one corner, an out-of-focus stack of old books, soft daylight on wood"},
+   {"ma": "cucmi", "ten": "Cúc họa mi", "tu": ["cúc họa mi", "cúc hoạ mi", "họa mi", "hoạ mi"], "scene": "loose white daisies (cuc hoa mi) in two corners, pale wood and paper textures, soft November daylight"},
+   {"ma": "sach", "ten": "Trang sách, bút mực", "tu": ["trang sách", "quyển sách", "bút", "sách"], "scene": "old hardcover books with blank covers and a fountain pen softly out of focus in one corner, a sprig of small flowers, warm library light"},
+   {"ma": "huongduong", "ten": "Hoa hướng dương", "tu": ["hướng dương"], "scene": "sunflowers softly out of focus in two corners, honey sunlight on a wooden desk, warm and respectful"}
+  ]
+ },
+ "culture": {
+  "name": "Ngày Văn hóa Việt Nam 24/11",
+  "mood": "nét đẹp Việt, thủ công tinh xảo",
+  "mua": "Khách yêu đồ thủ công, áo dài, chất liệu Việt; chụp ảnh ở phố cổ, bảo tàng, đền chùa. Chuyện nghề và chất liệu là lý do mua: ngọc trai biển, xà cừ, tay thợ chạm bạc, chỉ khi chủ shop đã xác nhận.",
+  "tranh": "bịa làng nghề, nghệ nhân",
+  "scene": "a Vietnamese cultural setting: pink lotus blossoms and lotus leaves framing two corners, hand-woven silk texture, soft lacquer-gold accents, warm natural light",
+  "kieu": [
+   {"ma": "sen", "ten": "Sen hồng", "tu": ["hoa sen", "sen"], "scene": "a Vietnamese cultural setting: pink lotus blossoms and lotus leaves framing two corners, hand-woven silk texture, soft lacquer-gold accents, warm natural light"},
+   {"ma": "trongdong", "ten": "Hoa văn trống đồng", "tu": ["trống đồng", "đông sơn"], "scene": "a bronze-drum relief texture with concentric rings softly lit in the background, warm bronze and plum tones"},
+   {"ma": "sonmai", "ten": "Sơn mài vàng son", "tu": ["sơn mài", "vàng son"], "scene": "a Vietnamese lacquer panel with gold-leaf clouds blurred in the background, soft museum light, silk tassel in one corner"}
+  ]
+ },
+ "double": {
+  "name": "Siêu sale ngày đôi",
+  "mood": "deal ngày đôi, nhanh tay",
+  "mua": "Khách đã chờ sẵn deal 9.9, 10.10, 11.11, 12.12, 1.1: so giá rất nhanh, lưu bài rồi quay lại lúc 0 giờ, giờ nghỉ trưa và 20 đến 22 giờ. Họ cần thấy ngay: giảm bao nhiêu, còn phải trả bao nhiêu, đến khi nào.",
+  "tranh": "bịa số lượng còn lại; bịa giờ kết thúc",
+  "scene": "an energetic yet premium sale setting: blush and coral satin ribbons curling in from two corners, small wrapped gift boxes blurred behind, warm golden sparkle bokeh",
+  "kieu": [
+   {"ma": "ruybang", "ten": "Ruy băng, nơ lớn", "tu": ["ruy băng", "nơ"], "scene": "an energetic yet premium sale setting: blush and coral satin ribbons curling in from two corners, small wrapped gift boxes blurred behind, warm golden sparkle bokeh"},
+   {"ma": "hopqua", "ten": "Hộp quà", "tu": ["hộp quà", "gói quà"], "scene": "stacked coral and ivory gift boxes with satin bows blurred in one corner, gold confetti, bright premium light"},
+   {"ma": "bong", "ten": "Bóng bay ánh kim", "tu": ["bóng bay", "bong bóng"], "scene": "coral, blush and gold balloons softly out of focus in two corners, sparkling party light"},
+   {"ma": "kimtuyen", "ten": "Kim tuyến rực rỡ", "tu": ["kim tuyến"], "scene": "gold confetti and curling ribbons in two corners over a plum gradient, energetic but premium"}
+  ]
+ },
+ "blackfriday": {
+  "name": "Black Friday",
+  "mood": "giảm sâu nhất năm, số lượng có hạn",
+  "mua": "Khách săn món đã để mắt từ trước, tranh thủ mua quà Noel và Tết sớm; nhiều người đã nghi giảm giá ảo nên cần giá gốc thật, mức giảm rõ, hạn rõ.",
+  "tranh": "bịa giá gốc; nói rẻ nhất; đếm ngược giả",
+  "scene": "a luxurious dark setting: deep black velvet with sculpted folds, brushed-gold ribbon entering from one corner, crisp rim light and sparse golden bokeh, high-contrast premium look",
+  "kieu": [
+   {"ma": "ruybang", "ten": "Nơ nhung đen", "tu": ["ruy băng", "nơ"], "scene": "a luxurious dark setting: deep black velvet with sculpted folds, brushed-gold ribbon entering from one corner, crisp rim light and sparse golden bokeh, high-contrast premium look"},
+   {"ma": "kimcuong", "ten": "Nét vàng art deco", "tu": ["art deco", "hình học", "đường nét"], "scene": "black background with thin brushed-gold art-deco lines blurred behind, crisp rim light, ultra premium"},
+   {"ma": "kimtuyen", "ten": "Kim tuyến vàng đen", "tu": ["kim tuyến"], "scene": "fine gold dust and a few curling gold ribbons on deep black, dramatic side light, premium"},
+   {"ma": "hopqua", "ten": "Hộp quà đen vàng", "tu": ["hộp quà", "gói quà"], "scene": "matte black gift boxes with gold ribbon blurred in one corner, black velvet, crisp rim light"}
+  ]
+ },
+ "supersunday": {
+  "name": "Super Sunday",
+  "mood": "deal cuối tuần",
+  "mua": "Khách đã chờ sẵn deal 9.9, 10.10, 11.11, 12.12, 1.1: so giá rất nhanh, lưu bài rồi quay lại lúc 0 giờ, giờ nghỉ trưa và 20 đến 22 giờ. Họ cần thấy ngay: giảm bao nhiêu, còn phải trả bao nhiêu, đến khi nào.",
+  "tranh": "bịa số lượng còn lại; bịa giờ kết thúc",
+  "scene": "bright weekend styling at the edges only: soft golden sparkles, warm sunlight; premium"
+ },
+ "cybermonday": {
+  "name": "Cyber Monday",
+  "mood": "chốt deal online",
+  "mua": "Khách đã chờ sẵn deal 9.9, 10.10, 11.11, 12.12, 1.1: so giá rất nhanh, lưu bài rồi quay lại lúc 0 giờ, giờ nghỉ trưa và 20 đến 22 giờ. Họ cần thấy ngay: giảm bao nhiêu, còn phải trả bao nhiêu, đến khi nào.",
+  "tranh": "bịa số lượng còn lại; bịa giờ kết thúc",
+  "scene": "modern cool styling at the edges only: soft blue-silver bokeh, clean reflective surface; premium"
+ },
+ "christmas": {
+  "name": "Giáng sinh",
+  "mood": "quà Giáng sinh lấp lánh, ấm áp",
+  "mua": "Quà trao tối 24 và 25/12; người trẻ hẹn hò, đi chơi phố, tiệc công ty, đổi quà. Nam giới hay mua sát ngày, cần chọn giúp và cần hộp sẵn. Đồ mặc dịp này là đỏ, xanh rêu, đen, nhung, len: tả món đồ trên nền đó. Kiều bào và khách nước ngoài cũng mua.",
+  "tranh": "mặc định người đọc theo đạo; nhắc lại Merry Christmas kiểu khẩu hiệu",
+  "scene": "a rich Christmas setting: lush fresh pine branches with red berries, small pine cones and two or three matte gold baubles framing two opposite corners, a satin gold ribbon, warm fairy-light bokeh and a softly lit tree in the background, a hint of snow, deep emerald and gold color story",
+  "kieu": [
+   {"ma": "thong", "ten": "Nhành thông, quả châu", "tu": ["nhành thông", "cây thông", "lá thông", "cành thông"], "scene": "a rich Christmas setting: lush fresh pine branches with red berries, small pine cones and two or three matte gold baubles framing two opposite corners, a satin gold ribbon, warm fairy-light bokeh and a softly lit tree in the background, a hint of snow, deep emerald and gold color story"},
+   {"ma": "chau", "ten": "Quả châu treo, sao vàng", "tu": ["quả châu", "sao vàng", "ngôi sao"], "scene": "elegant glass baubles in champagne, burgundy and gold hanging blurred from the top edge, small gold stars, warm bokeh on a deep burgundy background"},
+   {"ma": "tuyet", "ten": "Tuyết pha lê", "tu": ["bông tuyết", "tuyết", "pha lê", "mùa đông"], "scene": "a crystal winter setting: frosted glass snowflakes and icy bokeh in two corners, midnight blue velvet, silver light, delicate frost, cool and luxurious"},
+   {"ma": "hopqua", "ten": "Hộp quà, nơ nhung đỏ", "tu": ["hộp quà", "nơ nhung", "nơ đỏ", "gói quà"], "scene": "stacked small gift boxes in ivory and deep red with velvet bows out of focus in one corner, pine sprig opposite, warm fireplace glow"}
+  ]
+ },
+ "newyear": {
+  "name": "Năm mới",
+  "mood": "đón năm mới rạng rỡ",
+  "mua": "Tối 31/12 tiệc tất niên, đếm ngược, pháo hoa, chụp ảnh lấp lánh; ngày đầu năm mở một thứ mới cho mình. Hai nhóm mua: đi tiệc cần món bắt sáng, và tự thưởng vì đã qua một năm. Nối ngay sang mùa sắm Tết.",
+  "tranh": "đe dọa thời gian trôi",
+  "scene": "a glamorous New Year's Eve setting: golden firework bokeh over a midnight-blue background, fine gold ribbon and star ornaments entering from two corners",
+  "kieu": [
+   {"ma": "phaohoa", "ten": "Pháo hoa đêm giao thừa", "tu": ["pháo hoa"], "scene": "a glamorous New Year's Eve setting: golden firework bokeh over a midnight-blue background, fine gold ribbon and star ornaments entering from two corners"},
+   {"ma": "ly", "ten": "Nâng ly đón năm mới", "tu": ["nâng ly", "ly rượu", "champagne", "sâm panh"], "scene": "two champagne flutes with fine bubbles blurred far behind, champagne-gold bokeh, midnight blue velvet, celebratory and chic"},
+   {"ma": "kimtuyen", "ten": "Kim tuyến, ruy băng vàng", "tu": ["kim tuyến", "ruy băng"], "scene": "curling gold ribbons and fine metallic confetti in two corners, black-tie party bokeh, elegant and festive"},
+   {"ma": "bong", "ten": "Bóng bay ánh kim", "tu": ["bóng bay", "bong bóng"], "scene": "pearl and champagne balloons softly out of focus in two corners, gold bokeh, evening party light"}
+  ]
+ },
+ "flash": {
+  "name": "Flash sale",
+  "mood": "giờ vàng, giá sốc",
+  "mua": "Khách đã chờ sẵn deal 9.9, 10.10, 11.11, 12.12, 1.1: so giá rất nhanh, lưu bài rồi quay lại lúc 0 giờ, giờ nghỉ trưa và 20 đến 22 giờ. Họ cần thấy ngay: giảm bao nhiêu, còn phải trả bao nhiêu, đến khi nào.",
+  "tranh": "bịa số lượng còn lại; bịa giờ kết thúc",
+  "scene": "dynamic styling at the edges only: warm gold sparkle streaks, premium and clean"
+ },
+ "weekly": {
+  "name": "Deal hot trong tuần",
+  "mood": "mẫu được săn nhiều trong tuần",
+  "mua": "Khách đã chờ sẵn deal 9.9, 10.10, 11.11, 12.12, 1.1: so giá rất nhanh, lưu bài rồi quay lại lúc 0 giờ, giờ nghỉ trưa và 20 đến 22 giờ. Họ cần thấy ngay: giảm bao nhiêu, còn phải trả bao nhiêu, đến khi nào.",
+  "tranh": "bịa số lượng còn lại; bịa giờ kết thúc",
+  "scene": "clean premium styling with a few warm gold sparkle accents at the edges"
+ },
+ "thanks": {
+  "name": "Tri ân khách hàng",
+  "mood": "biết ơn khách quen, ấm và chân thành",
+  "mua": "Khách quen được nhớ tới sẽ quay lại và giới thiệu người khác. Lời viết nên cho khách cũ thấy mình được ưu tiên, còn khách mới thấy nhiều người đã ở lại lâu, không bịa con số.",
+  "tranh": "khoe số khách không có nguồn",
+  "scene": "a gracious thank-you setting: dusty-rose and burgundy roses framing two corners, a curl of champagne satin ribbon, a folded ivory card without letters, warm candle-like bokeh",
+  "kieu": [
+   {"ma": "hong", "ten": "Hoa hồng", "tu": ["hoa hồng"], "scene": "a gracious thank-you setting: dusty-rose and burgundy roses framing two corners, a curl of champagne satin ribbon, a folded ivory card without letters, warm candle-like bokeh"},
+   {"ma": "thu", "ten": "Thiệp cảm ơn", "tu": ["thiệp", "lá thư"], "scene": "an ivory envelope with a wax seal and no writing in one corner, a champagne ribbon, warm candlelight on burgundy silk"},
+   {"ma": "hopqua", "ten": "Hộp quà, nơ lụa", "tu": ["hộp quà", "gói quà"], "scene": "a burgundy gift box with a champagne bow blurred in one corner, rose petals, warm light"},
+   {"ma": "camchuong", "ten": "Hoa cẩm chướng", "tu": ["cẩm chướng"], "scene": "dusty pink carnations framing two corners, ivory silk, warm and sincere light"}
+  ]
+ },
+ "thanksgiving": {
+  "name": "Mùa Tạ ơn",
+  "mood": "biết ơn, sum vầy, ấm áp",
+  "mua": "Dịp còn mới ở Việt Nam, hợp với người trẻ, khách nước ngoài, công ty tặng đối tác và nhân viên. Cuối tháng mười một cũng là lúc trời se lạnh, áo len, tông nâu cam.",
+  "tranh": "coi là lễ truyền thống Việt",
+  "scene": "a warm Thanksgiving setting: amber leaves and dried wheat softly out of focus in two corners, honey-coloured linen, golden late-afternoon light",
+  "kieu": [
+   {"ma": "la", "ten": "Lá nhũ vàng", "tu": ["lá vàng", "nhũ vàng"], "scene": "a warm Thanksgiving setting: amber leaves and dried wheat softly out of focus in two corners, honey-coloured linen, golden late-afternoon light"},
+   {"ma": "phong", "ten": "Lá phong mùa thu", "tu": ["lá phong", "mùa thu", "lá thu"], "scene": "amber and russet maple leaves framing two corners, small matte pumpkins far behind, golden late-afternoon light"},
+   {"ma": "luami", "ten": "Bông lúa vàng", "tu": ["bông lúa", "lúa mì", "lúa vàng"], "scene": "dried golden wheat stems entering from two corners, honey linen, warm low sun"},
+   {"ma": "hopqua", "ten": "Hộp quà, nơ nâu vàng", "tu": ["hộp quà", "gói quà"], "scene": "a kraft-and-copper gift box with satin ribbon blurred in one corner, amber leaves, warm lamp light"}
+  ]
+ },
+ "custom": {
+  "name": "Tùy chỉnh",
+  "mood": "ưu đãi đặc biệt",
+  "mua": "Ngày thường khách mua cho chính mình là nhiều nhất (làm đẹp cho bản thân là lý do số một khi mua trang sức), kế đến là sinh nhật, kỷ niệm, lên lương, tốt nghiệp. Họ cần thấy món đồ đi được với quần áo đang có và đeo được nhiều ngày trong tuần.",
+  "tranh": "không dựng dịp lễ khi chủ shop không nhắc",
+  "scene": "a clean warm ivory/cream surface with a few soft gold sparkle accents at the edges"
+ }
 }

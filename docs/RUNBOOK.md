@@ -22,25 +22,32 @@
    - **📅 Chọn giờ**: bấm giờ có sẵn hoặc trả lời bản nháp `25/12 20:00`, `20h30 mai`, `9h sáng 1/1`. Bài đang hẹn giờ phải **✏️ Gỡ lịch để sửa** rồi mới đổi được.
    - **Viết lại** / đổi ảnh chỉ dành cho `review`. Muốn đăng lại bài đã đăng: ♻️ Dùng lại (mục B3). Nháp cũ lẫn ảnh và video: hủy rồi gửi lại album.
 4. Đăng xong bot gửi link bài. Comment dưới bài được luồng CSKH trả lời (bài tự vào `fb_watch_posts`).
-- Theo dịp: gửi `/dip christmas` (mã: tet, valentine, women83, reunify, mother, national, midautumn, women2010, teacher, culture, double, blackfriday, christmas, newyear) **trước** khi gửi ảnh. `/dip tat` để bỏ. `/dip` không mã = dịp gần nhất.
+- Theo dịp: gửi `/dip christmas` (mã: tet, thantai, valentine, women83, reunify, mother, thattich, vulan, national, midautumn, women2010, teacher, culture, double, blackfriday, thanksgiving, thanks, christmas, newyear) **trước** khi gửi ảnh. `/dip tat` để bỏ. `/dip` không mã = dịp gần nhất.
 - `/bo` bỏ tư liệu trống của chat; nút Bỏ tư liệu gắn với bộ chọn. Ghi chú gửi trước chỉ ghép với bộ kế tiếp trong 30 phút. Ghi chú gửi sau dùng số bộ; nếu đang chờ nhiều bộ, trả lời đúng tin hoặc dùng `/mota`. Không cần gửi lại tư liệu.
 - **Viết lại** mở menu: Tự chọn theo mẫu, Tạp chí, Gợi ý phối đồ, Quà tặng, Bán hàng, Đời thường (bỏ lễ), Chọn dịp cho bài và bìa. **Theo lịch 7 ngày** chỉ chọn dịp lớn; không có thì dùng bài thường. Không tự áp lễ cho mọi mẫu. Có thể yêu cầu trong mô tả như “quà Noel”, “không ghép”, “giữ nguyên ảnh gốc”.
 - Thay toàn bộ mô tả: Reply **tin bản nháp của bot** hoặc gửi `/sua <ID nháp> <mô tả mới>`. Áp dụng ngay cho nháp `review` đó, không sửa bài khác. Nếu thiếu thông tin, bot yêu cầu bổ sung. Nháp cũ chưa có mô tả phải bổ sung trước khi đăng. Nếu viết lại lỗi, giữ bản cũ. Không có mẫu catalog hợp lệ thì không thêm giá hoặc link sản phẩm.
 - Nếu có hai góc bổ trợ nhau, Hermes có thể đề xuất bìa ghép. Bìa ghép dùng tối đa 5 ảnh đầu, ảnh đầu làm chính, theo dịp đang chọn (không có dịp thì "Dấu Ấn Tinh Tế"). Không thay ảnh nếu bài chỉ có clip. Lời nhắn có chữ "ghép", "collage", "bìa ghép" cũng bật bìa ghép.
 
 ### B2. Giá và khuyến mãi
-Ghi ngay trong mô tả gửi kèm ảnh, hoặc trả lời bản nháp một dòng, hoặc bấm **💸 Giá, ưu đãi**.
+**Gõ thẳng vào chat, không cần bấm trả lời.** Bot áp dòng vừa gõ cho bài anh mở gần nhất (vừa bấm nút hoặc vừa được bot hiện ra). Cũng ghi được trong mô tả gửi kèm ảnh, hoặc bấm **💸 Giá, ưu đãi**.
 | Gõ | Bài và bìa in ra |
 |---|---|
-| `sale 30% 3tr`, `giá 3tr, giảm 30%` | SALE · 3.000.000đ, niêm yết 3.900.000đ, giảm 23%, tiết kiệm 900.000đ |
+| `3tr 30%`, `30% 3tr`, `sale 30% 3tr`, `giá 3tr giảm 30%` | khách trả 3.000.000đ, giá gốc 4.290.000đ, giảm 30%, tiết kiệm 1.290.000đ |
+| `3tr6` (bài đang có 30%) | đổi giá, giữ 30% |
+| `40%` (bài đang có 3tr) | đổi mức giảm, giữ 3tr |
 | `giá gốc 3tr9 còn 3tr` | dùng đúng hai giá |
-| `flash sale 20% 2tr5 đến 31/12` | FLASH SALE, 2.500.000đ, niêm yết 3.000.000đ, đến hết 31/12 |
+| `flash sale 20% 2tr5 đến 31/12` | FLASH SALE, 2.500.000đ, giá gốc 3.130.000đ, giảm 20%, đến hết 31/12 |
 | `sale ngày đôi 1-1 …`, `black friday …`, `tri ân khách hàng …`, `tạ ơn …` | nhãn và bìa theo đúng tên |
 | `hot 3tr` | nhãn HOT, chỉ in giá, không gạch giá |
 | `nhãn “Quà cuối năm” 15% 1tr8` | nhãn tự đặt |
 | `bỏ sale`, `ẩn giá` | gỡ ưu đãi; không in giá |
 
-Luật (anh Thái chốt 22/12): **số tiền ghi kèm mức giảm là giá thu về**, giá niêm yết = giá đó cộng thêm phần trăm; phần trăm in ra tính lại từ hai giá. Đổi ưu đãi không viết lại thân bài và không gọi lại model ảnh.
+**Luật (anh Thái chốt 14:58 ngày 22/12/2026, thay luật cũ cộng thêm 30%):** số tiền gõ là giá khách trả; phần trăm gõ là phần trăm in ra; giá gốc tính ngược, làm tròn lên chục nghìn. Con số in to (14:59): tiết kiệm từ 500.000đ trở lên thì in số tiền, ít hơn thì in phần trăm. Đổi mốc ở `nguongGhiTien` trong node **Cấu hình**.
+Gõ cả ba số mà không khớp nhau (`giá gốc 4tr2 còn 3tr giảm 30%`) thì bài chỉ in số tiền và bot báo phần trăm đúng. Giá gốc nên là giá Opalina đã bán thật.
+Bài đã đăng hoặc nằm trong kho mà gõ giá mới: bot tự tạo bản nháp mới, bản cũ giữ nguyên. Đổi giá không viết lại thân bài và không gọi lại model ảnh. Bài soạn theo luật cũ được tính lại khi mở.
+
+### B2b. Trang trí theo dịp (🎀)
+Bấm **🎀 Trang trí** dưới bản nháp để chọn 1 trong 6 kiểu, hoặc gõ thẳng: `trang trí bánh chưng bánh tét`, `kiểu dân gian ngày Tết`, `trang trí hoa mai`, `nền dải ngọc trai`. Danh sách đủ: [kieu-trang-tri.md](../hermes/skills/opalina-event-visual/references/kieu-trang-tri.md). Bản nháp mới tự xoay kiểu. Đổi sang kiểu của dịp khác thì bìa và nhãn ưu đãi theo dịp đó, bot nhắc bấm ♻️ nếu lời bài còn viết cho dịp cũ. Vì sao mỗi dịp trang trí và viết như vậy: [DIP-LE.md](DIP-LE.md).
 
 ### B3. Kho mẫu, đăng lại, quay về bản trước
 - Mọi thay đổi trên bản nháp được lưu ngay. **↩️ Bản trước** xoay vòng 5 bản gần nhất.
@@ -68,6 +75,9 @@ Thử đăng không lên Facebook: đặt `dryRunPost: true` trong Cấu hình.
 | "Đăng … lỗi" | `error` trong `content_posts`; token Page (`fb_pages`), quyền `pages_manage_posts` | **Mở Page xem bài đã lên chưa** rồi mới 🔁 Thử lại (tránh trùng). Token hỏng: chạy "Danh sách Page: làm mới" ở workflow CSKH |
 | Bài kẹt `posting` | Lượt đăng bị ngắt giữa chừng | Xem Page; chưa có bài thì sửa status thành `failed` trong `content_posts` rồi 🔁 |
 | Lịch không đăng | Workflow phải đang Publish (trigger 5 phút chỉ chạy khi active) | Publish |
+| Gõ giá mà bot nói "Chưa có bài nào đang mở" | Chat chưa mở bài nào từ lúc cập nhật và không có nháp trong 24 giờ | `/kho`, bấm 👁 Xem bài hoặc ♻️ Dùng lại, rồi gõ lại |
+| Bot áp chữ vừa gõ vào nhầm bài | Bài đang mở là bài bot hiện ra gần nhất | Bấm ↩️ Bản trước ở bài bị đổi; `/xem <ID>` bài cần sửa rồi gõ lại, hoặc bấm trả lời đúng tin bản nháp |
+| Execution đỏ ở `Nhớ: ghi` | Ghi dòng "bài đang mở" lỗi | Không ảnh hưởng bài; bấm trả lời tin bản nháp vẫn sửa được |
 
 ## E. Cập nhật lịch dịp (mỗi năm hoặc khi telebot đổi)
 ```bash

@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (222 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (227 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -32,8 +32,10 @@ Nguồn: `n8n/content-studio/workflow.json` (222 node). Tên node là khóa: cod
 | Thử: sang soạn bài | code | đọc/xử lý | Soạn: tư liệu của chat |
 | Tư liệu: ghi ghi chú | dataTable | ghi | Ghi chú: trả lời |
 | Ghi chú: tin mới? | dataTable | đọc/xử lý | Ghi chú: đọc bộ |
-| Ghi chú: đọc bộ | dataTable | đọc/xử lý | Ghi chú: ghép đúng bộ |
-| Ghi chú: ghép đúng bộ | code | đọc/xử lý | Ghi chú hợp lệ? |
+| Ghi chú: đọc bộ | dataTable | đọc/xử lý | Ghi chú: đọc bản nháp |
+| Ghi chú: đọc bản nháp | dataTable | đọc/xử lý | Ghi chú: ghép đúng bộ |
+| Ghi chú: ghép đúng bộ | code | đọc/xử lý | Ghi chú: sửa bài đang mở? |
+| Ghi chú: sửa bài đang mở? | if | đọc/xử lý | TG: đọc nút (nhánh 0), Ghi chú hợp lệ? (nhánh 1) |
 | Ghi chú hợp lệ? | if | đọc/xử lý | Tư liệu: ghi ghi chú (nhánh 0), TG: trả lời (nhánh 1) |
 | Ghi chú: trả lời | code | đọc/xử lý | Ghi chú: chỉ báo? |
 | Ghi chú: chỉ báo? | if | đọc/xử lý | TG: trả lời (nhánh 0), Tư liệu hỗn hợp? (nhánh 1) |
@@ -51,7 +53,7 @@ Nguồn: `n8n/content-studio/workflow.json` (222 node). Tên node là khóa: cod
 | Tư liệu: đánh dấu đã dùng | dataTable | ghi |  |
 | Thử: giả lập tư liệu | code | đọc/xử lý | Thử: tải ảnh mẫu |
 | Thử: tải ảnh mẫu | httpRequest | đọc/xử lý | Tư liệu: gắn thông tin |
-| TG: đọc nút | code | đọc/xử lý | Cần đáp nút? |
+| TG: đọc nút | code | đọc/xử lý | Cần đáp nút?, Nhớ: bài đang mở? |
 | TG: đáp nút | telegram | ghi | Nút gì? |
 | Cần đáp nút? | if | đọc/xử lý | TG: đáp nút (nhánh 0), Nút gì? (nhánh 1) |
 | Nút gì? | switch | đọc/xử lý | Soạn: tư liệu của chat (nhánh 0), Bài: đọc (viết lại) (nhánh 1), Bài: đọc (đổi ảnh) (nhánh 2), Bài: đọc (đăng) (nhánh 3), Bài: đọc (lịch/hủy) (nhánh 4), Bỏ tư liệu: lấy tư liệu (nhánh 5), Web: đọc bài web (nhánh 6), Web: đọc bài (đăng) (nhánh 7), Sửa: đọc bài (nhánh 8), Kho: đọc bài (nhánh 9), Kho: đọc bản cần lưu (nhánh 10), Web: đọc để xem (nhánh 11) |
@@ -80,10 +82,11 @@ Nguồn: `n8n/content-studio/workflow.json` (222 node). Tên node là khóa: cod
 | Kiểm bài | code | đọc/xử lý | Giữ bản cũ? |
 | Soạn: tư liệu đã dùng | code | đọc/xử lý | Tư liệu: đánh dấu đã dùng |
 | Bài: đọc (đổi ảnh) | dataTable | đọc/xử lý | Ảnh: đổi chế độ |
-| Ảnh: đổi chế độ | code | đọc/xử lý | Đổi được ảnh? |
+| Ảnh: đổi chế độ | code | đọc/xử lý | Ảnh: đi đâu? |
 | Ảnh: chuẩn bị | code | đọc/xử lý | Sửa ảnh? |
 | Giữ bản cũ? | if | đọc/xử lý | TG: trả lời (nhánh 0), Ảnh: chuẩn bị (nhánh 1) |
-| Đổi được ảnh? | if | đọc/xử lý | Ảnh: chuẩn bị (nhánh 0), TG: trả lời (nhánh 1) |
+| Ảnh: đi đâu? | switch | đọc/xử lý | Ảnh: chuẩn bị (nhánh 0), TG: menu trang trí (nhánh 1), TG: trả lời (nhánh 2) |
+| TG: menu trang trí | telegram | đọc/xử lý |  |
 | Sửa ảnh? | if | đọc/xử lý | Cần model ảnh? (nhánh 0), Ảnh: ghi vào bài (nhánh 1) |
 | R2: tải ảnh bìa | s3 | đọc/xử lý | Ảnh: data URL |
 | Cần model ảnh? | if | đọc/xử lý | R2: tải ảnh bìa (nhánh 0), Bìa: các tệp (nhánh 1) |
@@ -107,7 +110,7 @@ Nguồn: `n8n/content-studio/workflow.json` (222 node). Tên node là khóa: cod
 | Bài: cập nhật nếu chưa đăng | dataTable | ghi | Xem trước: bài |
 | Xem trước: bài | code | đọc/xử lý | Xem trước: bài web |
 | Xem trước: bài web | dataTable | đọc/xử lý | Xem trước: chuẩn bị |
-| Xem trước: chuẩn bị | code | đọc/xử lý | Có ảnh xem trước? |
+| Xem trước: chuẩn bị | code | đọc/xử lý | Có ảnh xem trước?, Nhớ: bài đang mở? |
 | Có ảnh xem trước? | if | đọc/xử lý | R2: tải ảnh xem trước (nhánh 0), Xem trước: bộ nút nào? (nhánh 1) |
 | R2: tải ảnh xem trước | s3 | đọc/xử lý | TG: gửi ảnh xem trước |
 | TG: gửi ảnh xem trước | telegram | ghi | Xem trước: tin kèm nút |
@@ -155,9 +158,9 @@ Nguồn: `n8n/content-studio/workflow.json` (222 node). Tên node là khóa: cod
 | Web: bài mới? | if | đọc/xử lý | Web: thêm bài (nhánh 0), Web: cập nhật bài (nhánh 1) |
 | Web: thêm bài | dataTable | đọc/xử lý | Web: còn thiếu? |
 | Web: cập nhật bài | dataTable | đọc/xử lý | Web: còn thiếu? |
-| Web: còn thiếu? | if | đọc/xử lý | TG: hỏi thông tin web (nhánh 0), Web: xem trước (nhánh 1) |
+| Web: còn thiếu? | if | đọc/xử lý | TG: hỏi thông tin web (nhánh 0), Nhớ: bài đang mở? (nhánh 0), Web: xem trước (nhánh 1) |
 | TG: hỏi thông tin web | telegram | đọc/xử lý |  |
-| Web: xem trước | code | đọc/xử lý | TG: gửi tệp bài web |
+| Web: xem trước | code | đọc/xử lý | TG: gửi tệp bài web, Nhớ: bài đang mở? |
 | TG: gửi tệp bài web | telegram | ghi | TG: duyệt bài web |
 | TG: duyệt bài web | telegram | đọc/xử lý |  |
 | Web: đọc để xem | dataTable | đọc/xử lý | Web: mở bài đã soạn |
@@ -191,7 +194,7 @@ Nguồn: `n8n/content-studio/workflow.json` (222 node). Tên node là khóa: cod
 | Web: gắn link bài FB | code | đọc/xử lý | Web: bài FB cần link? |
 | Web: bài FB cần link? | if | đọc/xử lý | Bài: gắn link sản phẩm (nhánh 0), Web: tin báo (nhánh 1) |
 | Bài: gắn link sản phẩm | dataTable | ghi | Web: tin báo |
-| Web: tin báo | code | đọc/xử lý | Web: xong hẳn? |
+| Web: tin báo | code | đọc/xử lý | Web: xong hẳn?, Nhớ: bài đang mở? |
 | Web: xong hẳn? | if | đọc/xử lý | TG: trả lời + hai nút (nhánh 0), TG: bài web còn bước (nhánh 1) |
 | TG: bài web còn bước | telegram | đọc/xử lý |  |
 | Bài: đọc (lịch/hủy) | dataTable | đọc/xử lý | Bài: đặt lịch / hủy |
@@ -225,3 +228,5 @@ Nguồn: `n8n/content-studio/workflow.json` (222 node). Tên node là khóa: cod
 | Đăng lỗi? | if | đọc/xử lý | TG: báo đăng lỗi (nhánh 0), TG: trả lời (nhánh 1) |
 | TG: báo đăng lỗi | telegram | ghi |  |
 | Lịch dịp: hôm nay | code | đọc/xử lý | TG: trả lời |
+| Nhớ: bài đang mở? | code | đọc/xử lý | Nhớ: ghi |
+| Nhớ: ghi | dataTable | đọc/xử lý |  |

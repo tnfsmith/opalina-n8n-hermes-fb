@@ -13,7 +13,7 @@ if (photos.length < j._keys.length) return fail('chỉ đọc được ' + photo
 const logo = loadLogo(LOGO), ud = j._ud, plain = !j._pair && !j._noi && (!j._ai || !!why), out = [];
 let im, spot = 'giữa chân bìa';
 if (j._noi) im = photos[0]; // bìa có logo đã dựng lần trước
-else if (j._pair) im = buildCover(photos, j.theme || 'light', j.image_mode.slice(5), COVER_KIT, COVER_FONT, logo, ud);
+else if (j._pair) im = buildCover(photos, j.theme || 'light', j.image_mode.split('.')[0].slice(5), COVER_KIT, COVER_FONT, logo, ud, j._ma);
 else ({ im, spot } = stampLogo(photos[0], logo));
 if (!im) return fail('ảnh có tỉ lệ quá dài, không ghép được');
 if (!j._pair && ud) { if (j._ai && !plain) out.push([im, true]); im = addDeal(im, ud, plain ? ud.ten : ud.nhan, COVER_FONT); }

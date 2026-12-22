@@ -41,9 +41,9 @@ function wFacts(notes, S) {
   f.xi = last(n => wFind(n, 'sắc hồng|vàng hồng|rose gold|xi hồng|mạ hồng') >= 0 ? 'Sắc Hồng' : wFind(n, 'bạch kim|platin|platinum') >= 0 ? 'Xi Bạch Kim' : wFind(n, '(?:xi|mạ) vàng') >= 0 ? 'Xi Vàng' : null) || '';
   f.kieu = last(n => { const i = S.kieu.findIndex(k => k.loai === f.loai && wFind(n, k.tim) >= 0); return i < 0 ? null : i; });
   if (f.kieu !== null && S.kieu[f.kieu].sku === 'NK' && !['PRL', 'NNG'].includes(f.da)) f.kieu = null;
-  // Giá đọc theo luật chung ở uu-dai.js: số gõ kèm mức giảm là giá thu về, giá niêm yết cộng thêm phần trăm đó.
+  // Giá đọc theo luật chung ở uu-dai.js: số gõ kèm mức giảm là giá thu về, giá gốc (regular_price) suy ngược ra để mức giảm đúng bằng số đã gõ.
   const u = docUuDai([...list].reverse()), nhieu = u.nhac.some(x => /nhiều giá/.test(x));
-  f.gia = u.giam ? u.goc : u.thu; f.gia_ban = u.giam ? u.thu : 0;
+  f.gia = u.tiet_kiem > 0 ? u.goc : u.thu; f.gia_ban = u.tiet_kiem > 0 ? u.thu : 0;
   if (nhieu) f.thieu.push('một giá bán rõ ràng (đang có nhiều con số khác nhau)'); else if (!f.gia) f.thieu.push('giá bán');
   if (u.giam > 50) f.canh_bao.push('mức giảm ' + u.giam + '% vượt trần 50% của khuyến mãi thông thường');
   const day = last(n => { const m = wMoney(n).filter(x => x.nhan === 'day'); return m.length ? m[m.length - 1].v : null; });

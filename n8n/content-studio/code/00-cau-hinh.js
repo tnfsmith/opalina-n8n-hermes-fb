@@ -24,6 +24,8 @@ const CFG = {
     { ma: 'zalo', bat: true, icon: '💬', chu: 'Zalo 0935.23.1818', link: 'https://zalo.me/0935231818' },
     { ma: 'hotline', bat: true, icon: '☎️', chu: 'Hotline 07 8484 8888', link: 'https://opalina.vn/lien-he/' },
   ],
+  // Con số giảm in TO trên bìa và dòng đầu bài: tiết kiệm từ mức này trở lên thì in số tiền, ít hơn thì in phần trăm. Con số kia vẫn in nhỏ bên cạnh.
+  nguongGhiTien: 500000,
   linkTrongBai: true,                   // false: chỉ in tên kênh, không in link (dùng khi Facebook giới hạn số bài có link của Page)
   // Model viết bài Facebook, gọi thẳng 9router. Để '' thì dùng Hermes như cũ. Model này lỗi thì bot tự chuyển sang Hermes. So sánh: docs/CONTENT-MODEL.md
   modelViet: 'cx/gpt-6.3-astra',

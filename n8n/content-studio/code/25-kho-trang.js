@@ -11,7 +11,7 @@ const trang = Math.max(1, Math.ceil(hop.length / MOI)), t = ((Number(tr) || 0) %
 const KIEU = { light: 'ảnh nhấn', event: 'ảnh dịp', original: 'ảnh gốc', none: 'video/chữ' };
 const the = hop.slice(t * MOI, t * MOI + MOI).map((x, i) => {
   const { r, M } = x, ph = postPhotos(rdJson(r.media_json, []), r.image_mode, r.theme, cfg.maxPhotos, M.uk), gia = giaChu(M.ud);
-  const text = [(t * MOI + i + 1) + '. ' + ten(x), (isPair(r.image_mode) ? 'Bìa ' + COVER_STYLE[r.image_mode] : KIEU[r.image_mode] || '') + (THEME_KIT[r.theme] && r.theme !== 'light' ? ' · ' + THEME_KIT[r.theme].name : ''), [tenUuDai(M.ud, r.theme), gia].filter(Boolean).join(' · '),
+  const text = [(t * MOI + i + 1) + '. ' + ten(x), (isPair(r.image_mode) ? 'Bìa ' + tenBia(r.image_mode) : KIEU[tach(r.image_mode).bo] || '') + (THEME_KIT[r.theme] && r.theme !== 'light' ? ' · ' + THEME_KIT[r.theme].name : '') + (tenKieu(r.image_mode, r.theme) ? ' · ' + tenKieu(r.image_mode, r.theme) : ''), [tenUuDai(M.ud, r.theme), gia].filter(Boolean).join(' · '),
     { saved: 'Lưu lúc ', posted: 'Đăng lúc ', scheduled: 'Hẹn đăng lúc ', review: 'Sửa lúc ' }[r.status] + gioChu(Number(r.status === 'scheduled' ? r.schedule_ms : r.updated_ms)) + ' · ' + r.draft_id, '“' + String(M.than || '').replace(/\s+/g, ' ').slice(0, 140) + '…”', r.permalink].filter(Boolean).join('\n');
   return { json: { loai: ph.keys[0] ? 'anh' : 'chu', chat_id: b.chat_id, draft_id: r.draft_id, key: ph.keys[0] || '', text: text.slice(0, 1000) } };
 });

@@ -15,7 +15,7 @@ if (j._edit && j._ci >= 0) {
   } else { mode = 'original'; warn.push('Không dựng được bìa (' + (r._why || 'lỗi lưu R2') + '): bản nháp đang dùng ảnh gốc.'); }
 }
 const row = { ...j, image_mode: mode, media_json: JSON.stringify(media), updated_ms: Date.now(), _warn: warn };
-for (const k of Object.keys(row)) if (/^_(media|ci|ai|noi|ud|edit|keys|pair|cover|cacheKey|baseKey|baseFile|plainCache|prompt|model|fallback|quality|editKey|plainKey)$/.test(k)) delete row[k];
+for (const k of Object.keys(row)) if (/^_(media|ma|ci|ai|noi|ud|edit|keys|pair|cover|cacheKey|baseKey|baseFile|plainCache|prompt|model|fallback|quality|editKey|plainKey)$/.test(k)) delete row[k];
 // Tách sau khi sửa ảnh để chỉ chạy model ảnh một lần. Mỗi bài có id và trạng thái riêng.
 const result = [{json:row}];
 if (row._split) result.push({json:{...row,draft_id:row.draft_id+'V',image_mode:'none',media_json:JSON.stringify([row._split]),caption:row._videoText,meta_json:row._videoMeta || row.meta_json}});
