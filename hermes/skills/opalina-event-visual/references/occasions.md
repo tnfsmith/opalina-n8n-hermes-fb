@@ -1,4 +1,6 @@
-# Lịch dịp (sinh từ telebot-shop bằng scripts/gen-occasions.mjs, đừng sửa tay)
+# Lịch dịp
+
+> Tệp sinh tự động bởi `scripts/gen-fb-skill.mjs`. Không sửa tay. Dịp lớn và ngày đôi lấy từ telebot-shop (`scripts/gen-occasions.mjs`); dịp âm lịch thêm ở `data/occasions-them.json`.
 
 | ngày | theme | dịp | loại | tiêu đề |
 |---|---|---|---|---|
@@ -8,6 +10,7 @@
 | 02/02/2027 | double | Siêu sale 2.2 | double | SIÊU SALE 2.2 |
 | 06/02/2027 | tet | Tết Nguyên Đán 2027 | major | XUÂN SANG LỘC ĐẾN · TẾT 2027 |
 | 14/02/2027 | valentine | Valentine 14/2 | major | VALENTINE · TRAO YÊU THƯƠNG |
+| 15/02/2027 | thantai | Vía Thần Tài (mùng 10 tháng Giêng) | minor | LỘC ĐẦU NĂM |
 | 03/03/2027 | double | Siêu sale 3.3 | double | SIÊU SALE 3.3 |
 | 08/03/2027 | women83 | Quốc tế Phụ nữ 8/3 | major | 8/3 · TÔN VINH PHÁI ĐẸP |
 | 04/04/2027 | double | Siêu sale 4.4 | double | SIÊU SALE 4.4 |
@@ -17,6 +20,8 @@
 | 06/06/2027 | double | Siêu sale 6.6 | double | SIÊU SALE 6.6 |
 | 07/07/2027 | double | Siêu sale 7.7 | double | SIÊU SALE 7.7 |
 | 08/08/2027 | double | Siêu sale 8.8 | double | SIÊU SALE 8.8 |
+| 08/08/2027 | thattich | Thất Tịch (mùng 7 tháng 7 âm) | minor | ĐÊM THẤT TỊCH |
+| 16/08/2027 | vulan | Vu Lan báo hiếu (rằm tháng 7 âm) | minor | VU LAN BÁO HIẾU |
 | 02/09/2027 | national | Quốc khánh 2/9 | major | MỪNG QUỐC KHÁNH 2/9 |
 | 09/09/2027 | double | Siêu sale 9.9 | double | SIÊU SALE 9.9 |
 | 15/09/2027 | midautumn | Tết Trung thu | major | TRUNG THU · TRĂNG TRÒN SUM VẦY |
@@ -32,6 +37,7 @@
 | 01/01/2028 | newyear | Năm mới 2028 | major | HAPPY NEW YEAR 2028 |
 | 26/01/2028 | tet | Tết Nguyên Đán 2028 | major | XUÂN SANG LỘC ĐẾN · TẾT 2028 |
 | 02/02/2028 | double | Siêu sale 2.2 | double | SIÊU SALE 2.2 |
+| 04/02/2028 | thantai | Vía Thần Tài (mùng 10 tháng Giêng) | minor | LỘC ĐẦU NĂM |
 | 14/02/2028 | valentine | Valentine 14/2 | major | VALENTINE · TRAO YÊU THƯƠNG |
 | 03/03/2028 | double | Siêu sale 3.3 | double | SIÊU SALE 3.3 |
 | 08/03/2028 | women83 | Quốc tế Phụ nữ 8/3 | major | 8/3 · TÔN VINH PHÁI ĐẸP |
@@ -42,7 +48,9 @@
 | 06/06/2028 | double | Siêu sale 6.6 | double | SIÊU SALE 6.6 |
 | 07/07/2028 | double | Siêu sale 7.7 | double | SIÊU SALE 7.7 |
 | 08/08/2028 | double | Siêu sale 8.8 | double | SIÊU SALE 8.8 |
+| 26/08/2028 | thattich | Thất Tịch (mùng 7 tháng 7 âm) | minor | ĐÊM THẤT TỊCH |
 | 02/09/2028 | national | Quốc khánh 2/9 | major | MỪNG QUỐC KHÁNH 2/9 |
+| 03/09/2028 | vulan | Vu Lan báo hiếu (rằm tháng 7 âm) | minor | VU LAN BÁO HIẾU |
 | 09/09/2028 | double | Siêu sale 9.9 | double | SIÊU SALE 9.9 |
 | 03/10/2028 | midautumn | Tết Trung thu | major | TRUNG THU · TRĂNG TRÒN SUM VẦY |
 | 10/10/2028 | double | Siêu sale 10.10 | double | SIÊU SALE 10.10 |

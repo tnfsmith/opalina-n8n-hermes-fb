@@ -1,0 +1,11 @@
+// Nhớ bài đang mở để chữ gõ thẳng sau đó áp vào đúng bài. Một dòng mỗi chat trong content_inbox: msg_id "<chat>:focus", text = mã bài, media_group = việc vừa bấm.
+// used_by "focus" nên các bước gom ảnh, /bo, soạn bài không bao giờ đụng tới dòng này.
+const ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } }, now = Date.now();
+let chat = '', id = '', viec = '';
+if (ran('Xem trước: chuẩn bị')) { const x = $('Xem trước: chuẩn bị').all().map(i => i.json).find(r => r.draft_id && r.kb !== 'bao'); if (x) { chat = x.chat_id; id = x.draft_id; viec = 'xem'; } }
+else if (ran('Web: xem trước')) { const x = $('Web: xem trước').first().json; chat = x.chat_id; id = x.draft_id; viec = 'webxem'; }
+else if (ran('Web: tin báo')) { const x = $('Web: tin báo').first().json; chat = x.chat_id; id = x.fb_id; viec = 'xem'; } // đăng web xong: quay về bài Facebook của mẫu đó
+else if (ran('Web: chuẩn bị')) { const x = $('Web: chuẩn bị').first().json; if (x._route === 'need') { chat = x.chat_id; id = x.draft_id; viec = 'web'; } }
+else if (ran('TG: đọc nút')) { const b = $('TG: đọc nút').first().json; if (['km', 'r', 'sd', 'g', 'o', 'l', 'e', 'tt', 'v', 'z', 'u', 's'].includes(b.act)) { chat = b.chat_id; id = b.draft_id; viec = b.act + (b.act === 'km' && b.arg ? ':' + b.arg : ''); } }
+if (!chat || chat === 'test' || !/^D[A-Za-z0-9]{2,35}$/.test(id)) return [];
+return [{ json: { chat_id: chat, msg_id: chat + ':focus', kind: 'focus', text: id, media_group: viec, used_by: 'focus', created_ms: now } }];

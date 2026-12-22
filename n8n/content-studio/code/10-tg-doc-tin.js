@@ -13,9 +13,10 @@ if (/^\/(start|help|huongdan)\b/i.test(text)) {
     '👋 Content Studio Opalina\n' +
     '1) Gửi ảnh/video sản phẩm (gửi nhiều ảnh cùng lúc được), kèm tên mẫu, link opalina.vn hoặc vài dòng mô tả.\n' +
     '2) Nếu thiếu mô tả, gửi 1–2 dòng tên mẫu, chất liệu và người nhận. Sau đó bấm Soạn bài. Có cả ảnh và clip: chọn Bài ảnh, Video hoặc Tách hai bài, rồi duyệt riêng từng bài.\n' +
-    '3) Xem bản nháp rồi bấm ✅ Đăng ngay / 🕚 / 🕗 / 📅 Chọn giờ, hoặc đổi ảnh, đổi ưu đãi, viết lại, hủy.\n' +
-    '💸 Giá và khuyến mãi: ghi ngay trong mô tả hoặc trả lời tin bản nháp một dòng, ví dụ: sale 30% 3tr. Số tiền là giá thu về, giá niêm yết tự cộng thêm 30%. Nhãn hiểu được: sale, hot, flash sale, siêu khuyến mãi, ngày đôi 1-1, black friday, tri ân khách hàng, tạ ơn, khai trương, nhãn “chữ tự đặt”; thêm “đến 31/12” nếu có hạn; “bỏ sale” để gỡ, “ẩn giá” để không in giá.\n' +
-    '📅 Hẹn giờ: trả lời bản nháp “25/12 20:00”.\n' +
+    '3) Xem bản nháp rồi bấm ✅ Đăng ngay / 🕚 / 🕗 / 📅 Chọn giờ, hoặc đổi ảnh, đổi trang trí, đổi ưu đãi, viết lại, hủy.\n' +
+    '✏️ Sửa bài đang mở: gõ thẳng vào chat, không cần bấm trả lời. Bot hiểu dòng đó cho bài anh vừa mở gần nhất. Ví dụ: 3tr 30% · viết vui hơn · 25/12 20:00 · trang trí hoa mai\n' +
+    '💸 Giá và khuyến mãi: gõ “3tr 30%” là khách trả 3 triệu, bài ghi giảm 30%, giá gốc tự tính ngược ra khoảng 4,29 triệu, tiết kiệm 1,29 triệu. Tiết kiệm từ 500k trở lên thì số tiền được in to, ít hơn thì phần trăm in to. Chỉ gõ “3tr” là đổi giá, chỉ gõ “40%” là đổi mức giảm. Nhãn hiểu được: sale, hot, flash sale, siêu khuyến mãi, ngày đôi 1-1, black friday, tri ân khách hàng, tạ ơn, khai trương, nhãn “chữ tự đặt”; thêm “đến 31/12” nếu có hạn; “bỏ sale” để gỡ, “ẩn giá” để không in giá.\n' +
+    '🎀 Trang trí: bấm nút 🎀 dưới bản nháp để chọn kiểu của dịp, hoặc gõ tên kiểu, ví dụ: trang trí bánh chưng bánh tét · kiểu dân gian ngày Tết · nền dải ngọc trai.\n' +
     '📂 Kho mẫu: /kho xem các bản đã lưu, đã đăng, đang hẹn; /kho <tên mẫu> để tìm; ♻️ Dùng lại tạo bản nháp mới từ mẫu cũ, bản cũ giữ nguyên. /lich xem bài đang hẹn. /xem <ID> mở lại bài kèm đủ nút.\n' +
     'Lệnh khác: /dip <mã dịp> (vd /dip christmas) để soạn theo dịp lễ, /dip tat để bỏ; /bo để bỏ tư liệu chưa dùng.\n' +
     'Viết lại: chọn giọng hoặc dịp, hoặc trả lời bản nháp điều muốn đổi. /sua <ID nháp> <mô tả mới> để thay thông tin. Video tối đa 20 MB.\n' +
@@ -48,9 +49,10 @@ if (file) {
   return [{ json: { ...base, act: 'media', ...file, tooBig: file.bytes > 20 * 1024 * 1024, r2_key: 'inbox/' + ym + '/' + chat.replace('-', 'g') + '-' + m.message_id + '.' + file.ext } }];
 }
 const quoted=m.reply_to_message?.from?.is_bot ? String(m.reply_to_message.text||m.reply_to_message.caption||'') : '';
-const revise=quoted.match(/(?:BẢN NHÁP |BÀI WEB |\/sua |· )(D\d[a-z0-9]{1,34})\b/i)?.[1];
-// Trả lời một bản nháp: chỉ nói giá/ưu đãi thì đổi ưu đãi, chỉ có ngày giờ thì hẹn lịch, còn lại là sửa nội dung.
-const suaBai = (id, brief) => /W$/i.test(id) ? [{json:{...base,act:'revise',nut:'w',draft_id:id,brief}}] : [{json:{...base,act:'revise',nut:docNgayGio(brief,Date.now()) ? 's' : chiUuDai(brief) ? 'km' : 'r',draft_id:id,brief}}];
+const revise=quoted.match(/(?:BẢN NHÁP |BÀI WEB |BẢN LƯU |\/sua |· )(D\d[a-z0-9]{1,34})\b/i)?.[1];
+// Trả lời một bản nháp: việc gì do nutSua (sua-bai.js) quyết, giống hệt khi gõ thẳng (13-ghep-mo-ta.js).
+const nho=quoted.match(/nhớ giảm (\d{1,2})%/i)?.[1];
+const suaBai = (id, tho) => { const brief=themPct(tho,nho), [act,arg]=nutSua(id,brief,Date.now()); return [{json:{...base,act:'revise',nut:act,draft_id:id,arg,brief}}]; };
 if (revise && text && !text.startsWith('/')) return suaBai(revise,text.slice(0,1000));
 const web = text.match(/^\/web(?:\s+(D[A-Za-z0-9]{2,35}))?(?:\s+([\s\S]+))?$/i);
 if (web) return [{json: web[1] ? {...base,act:'revise',nut:'w',draft_id:web[1].replace(/W$/i,'')+'W',brief:(web[2]||'').trim().slice(0,1000)} : {...base,act:'reply',reply:'Dùng /web <ID bản nháp> [thông tin thêm] để soạn bài sản phẩm cho opalina.vn. Ví dụ: /web D2612221030i52 thiên nhiên, giá 1.994.000'}}];

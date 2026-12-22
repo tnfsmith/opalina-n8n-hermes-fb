@@ -3,7 +3,7 @@ Thiếu mô tả: chờ 1–2 dòng trước khi soạn. Reply đúng bộ hoặ
 
 🌐 Post Website: mẫu chưa có trên opalina.vn → nút Soạn bài website hoặc `/web <ID>`. Bài dựng theo `data/web-standard.json`, tạo nháp WooCommerce trước, đủ mới công khai. Cần credential WordPress API "WordPress opalina.vn" (RUNBOOK §H); chưa có thì các node WP: … bị tắt và `webReady: false`.
 
-💸 Giá và ưu đãi: `sale 30% 3tr` = thu về 3tr, niêm yết 3tr9, in giảm 23%. Trả lời bản nháp một dòng là đổi. 📂 Kho mẫu: `/kho`, `/lich`, `/xem <ID>`; ♻️ Dùng lại tạo bản nháp mới. Kênh mua hàng và model viết: sửa ở node **Cấu hình** (`kenh`, `linkTrongBai`, `modelViet`), lần đẩy sau được giữ.
+💸 Giá và ưu đãi: `3tr 30%` = khách trả 3tr, in giảm 30%, giá gốc 4tr29. Gõ thẳng vào chat khi đang mở bài, không cần bấm trả lời. Tiết kiệm từ `nguongGhiTien` (500k) thì in to số tiền, ít hơn in to phần trăm. 🎀 Trang trí: nút hoặc gõ tên kiểu (`trang trí bánh chưng`). 📂 Kho mẫu: `/kho`, `/lich`, `/xem <ID>`; ♻️ Dùng lại tạo bản nháp mới. Kênh mua hàng và model viết: sửa ở node **Cấu hình** (`kenh`, `linkTrongBai`, `modelViet`, `nguongGhiTien`), lần đẩy sau được giữ.
 
 Album có ảnh và video: 1 menu chọn **Chỉ bài ảnh / Chỉ video / Tách hai bài**. Tách tạo hai bản nháp độc lập, mỗi bài phải duyệt riêng. Chỉ bài ảnh sửa bìa. Không đăng từ bản nháp cũ trộn định dạng. Bài đã đăng muốn đăng lại thì bấm ♻️ Dùng lại.
 

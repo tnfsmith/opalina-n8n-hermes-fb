@@ -1,21 +1,106 @@
 {
- "_doc": "Bộ thiết kế bìa ghép theo dịp. Khóa = theme (giống theme-kit.json). title: tiêu đề viết tay (mọi ký tự phải có trong cover-font.json). dark/light: 2 màu nền [đậm, nhạt] cho kiểu tối (thiệp, lễ hội) và kiểu sáng (tạp chí). accent: màu nhấn. deco: bộ họa tiết trong code/ve-bia.js.",
- "light":      { "title": "Dấu Ấn Tinh Tế", "dark": ["#1d2b33", "#3d5560"], "light": ["#efe6da", "#fbf7f0"], "accent": "#a98654", "deco": "la" },
- "christmas":  { "title": "Quà Giáng Sinh",     "dark": ["#0a2b22", "#1f5a46"], "light": ["#e9ece3", "#faf8f1"], "accent": "#a5262f", "deco": "thong" },
- "newyear":    { "title": "Chào Năm Mới",       "dark": ["#0c1730", "#2c4470"], "light": ["#e8e6ea", "#faf8f4"], "accent": "#b08a3e", "deco": "phaohoa" },
- "tet":        { "title": "Xuân An Khang",      "dark": ["#6d0f18", "#b3322d"], "light": ["#f6e3d3", "#fdf6ec"], "accent": "#c0392b", "deco": "maidao" },
- "valentine":  { "title": "Gửi Người Thương",   "dark": ["#4d0f26", "#9c3551"], "light": ["#f6dfe0", "#fdf5f3"], "accent": "#b8405e", "deco": "hong" },
- "women83":    { "title": "Dành Tặng Nàng",     "dark": ["#552c4c", "#a5647f"], "light": ["#f3e1e8", "#fdf7f7"], "accent": "#b25c84", "deco": "hoa" },
- "mother":     { "title": "Gửi Mẹ Yêu",         "dark": ["#5a2b35", "#a8656a"], "light": ["#f6e4dc", "#fdf7f2"], "accent": "#c06a6e", "deco": "hoa" },
- "midautumn":  { "title": "Trăng Rằm Sum Vầy",  "dark": ["#101a3c", "#46406f"], "light": ["#efe5cf", "#fbf6ea"], "accent": "#c98a2b", "deco": "trang" },
- "women2010":  { "title": "Gửi Trao Yêu Thương", "dark": ["#5b1730", "#a54a5c"], "light": ["#f5e0de", "#fdf6f3"], "accent": "#b04058", "deco": "hong" },
- "teacher":    { "title": "Tri Ân Thầy Cô",     "dark": ["#173a37", "#3f7468"], "light": ["#e6ece2", "#faf9f2"], "accent": "#b98a35", "deco": "hoa" },
- "culture":    { "title": "Nét Đẹp Việt",       "dark": ["#4a1f33", "#8d4f66"], "light": ["#f2e4e2", "#fcf8f3"], "accent": "#b65a7c", "deco": "sen" },
- "national":   { "title": "Mừng Quốc Khánh",    "dark": ["#6b0d12", "#b02a25"], "light": ["#f7e4d6", "#fdf7ee"], "accent": "#c22f2a", "deco": "sao" },
- "reunify":    { "title": "Mừng Đại Lễ",        "dark": ["#6b1512", "#b8472c"], "light": ["#f8e6d2", "#fef8ee"], "accent": "#c8472c", "deco": "sao" },
- "double":     { "title": "Ngày Đôi Rực Rỡ",    "dark": ["#4a1238", "#a03a5e"], "light": ["#f7e2dc", "#fdf6f1"], "accent": "#c2465f", "deco": "ruybang" },
- "blackfriday": { "title": "Black Friday",      "dark": ["#0b0b0d", "#2f2a26"], "light": ["#e7e3dd", "#f8f5f0"], "accent": "#8d6b34", "deco": "ruybang" },
- "thanks":     { "title": "Tri Ân Khách Hàng",  "dark": ["#4d1024", "#9c3b4f"], "light": ["#f6e4e0", "#fdf7f2"], "accent": "#b8455c", "deco": "hong" },
- "thanksgiving": { "title": "Mùa Tạ Ơn",        "dark": ["#4a2410", "#a8622a"], "light": ["#f5e6d3", "#fdf8ef"], "accent": "#b5652a", "deco": "la" },
- "custom":     { "title": "Dấu Ấn Riêng Nàng",  "dark": ["#1f2a3a", "#4a5b72"], "light": ["#ece6df", "#fbf8f3"], "accent": "#a98654", "deco": "la" }
+ "_doc": "Bộ thiết kế bìa ghép theo dịp. Khóa = theme (giống theme-kit.json). title: tiêu đề viết tay (mọi ký tự phải có trong cover-font.json, sinh lại bằng scripts/gen-cover-font.py). dark/light: 2 màu nền [đậm, nhạt] cho kiểu tối (thiệp, lễ hội) và kiểu sáng (tạp chí). accent: màu nhấn. deco: họa tiết mặc định, bằng ma của kiểu đầu tiên. kieu: phần đổi riêng của từng kiểu trang trí (thiếu mục nào thì lấy của dịp); khóa trùng theme-kit.json → kieu[].ma và hàm vẽ trong code/hoa-tiet.js.",
+ "light": {"title": "Dấu Ấn Tinh Tế", "dark": ["#1d2b33", "#3d5560"], "light": ["#efe6da", "#fbf7f0"], "accent": "#a98654", "deco": "la", "kieu": {
+  "la": {},
+  "ngoctrai": {"title": "Tinh Hoa Ngọc Trai", "dark": ["#16303b", "#3f6a78"], "light": ["#e6ecec", "#fbfaf6"], "accent": "#7fa3a8"},
+  "lua": {"title": "Dịu Dàng Như Lụa", "dark": ["#3b2a26", "#86695b"], "light": ["#efe2d6", "#fcf7f1"], "accent": "#b98d74"},
+  "kimcuong": {"title": "Đường Nét Vàng Son", "dark": ["#0f1a1c", "#2f4546"], "light": ["#e8e6df", "#faf8f3"], "accent": "#a98654"},
+  "hoa": {"title": "Một Chút Dịu Dàng", "dark": ["#33403a", "#6f8576"], "light": ["#ebeade", "#fbfaf3"], "accent": "#c98f8f"} }},
+ "christmas": {"title": "Quà Giáng Sinh", "dark": ["#0a2b22", "#1f5a46"], "light": ["#e9ece3", "#faf8f1"], "accent": "#a5262f", "deco": "thong", "kieu": {
+  "thong": {},
+  "chau": {"title": "Giáng Sinh An Lành", "dark": ["#3d0a14", "#8a2233"], "light": ["#f3e4dd", "#fdf7f1"], "accent": "#a5262f"},
+  "tuyet": {"title": "Đêm Đông Lấp Lánh", "dark": ["#0a1a33", "#2f5478"], "light": ["#e3eaf0", "#f9fbfc"], "accent": "#6f97b8"},
+  "hopqua": {"title": "Món Quà Đêm Noel", "dark": ["#0d2f26", "#2b6a52"], "light": ["#eeeade", "#fbf8f0"], "accent": "#a5262f"} }},
+ "newyear": {"title": "Chào Năm Mới", "dark": ["#0c1730", "#2c4470"], "light": ["#e8e6ea", "#faf8f4"], "accent": "#b08a3e", "deco": "phaohoa", "kieu": {
+  "phaohoa": {},
+  "ly": {"title": "Nâng Ly Năm Mới", "dark": ["#15131f", "#4a3d52"], "light": ["#eee6dc", "#fbf7f0"], "accent": "#b08a3e"},
+  "kimtuyen": {"title": "Năm Mới Rạng Rỡ", "dark": ["#11202b", "#33566a"], "light": ["#e9e8e2", "#fbf9f3"], "accent": "#b08a3e"},
+  "bong": {"title": "Mở Tiệc Năm Mới", "dark": ["#2a1a35", "#6b4a72"], "light": ["#efe4ea", "#fcf7f7"], "accent": "#b9864f"} }},
+ "tet": {"title": "Xuân An Khang", "dark": ["#6d0f18", "#b3322d"], "light": ["#f6e3d3", "#fdf6ec"], "accent": "#c0392b", "deco": "maidao", "kieu": {
+  "maidao": {},
+  "banhtet": {"title": "Tết Sum Vầy", "dark": ["#4a120d", "#a8402a"], "light": ["#f3e6cf", "#fdf8ec"], "accent": "#4f7a3a"},
+  "dangian": {"title": "Tết Cổ Truyền", "dark": ["#5c0d12", "#a92a24"], "light": ["#f7e3cd", "#fdf6ea"], "accent": "#c0392b"},
+  "lixi": {"title": "Lộc Xuân Gõ Cửa", "dark": ["#7a1016", "#c03a2c"], "light": ["#f8e4d0", "#fef7ec"], "accent": "#c8871f"},
+  "quat": {"title": "Xuân Như Ý", "dark": ["#1f3d26", "#4f7d45"], "light": ["#f3ecd2", "#fdfaee"], "accent": "#d9831f"},
+  "sonmai": {"title": "Phúc Lộc An Khang", "dark": ["#2a0b0a", "#7c1f18"], "light": ["#f2e0cc", "#fcf5ea"], "accent": "#a8762f"} }},
+ "valentine": {"title": "Gửi Người Thương", "dark": ["#4d0f26", "#9c3551"], "light": ["#f6dfe0", "#fdf5f3"], "accent": "#b8405e", "deco": "hong", "kieu": {
+  "hong": {},
+  "traitim": {"title": "Trao Nhau Yêu Thương", "dark": ["#3a0a1e", "#8c2f4b"], "accent": "#c2465f"},
+  "thu": {"title": "Lá Thư Tình", "dark": ["#2f1520", "#7a4350"], "light": ["#f4e6da", "#fdf8f1"], "accent": "#a8324a"},
+  "hopqua": {"title": "Món Quà Tình Yêu", "dark": ["#571029", "#a83c55"], "accent": "#b8405e"} }},
+ "women83": {"title": "Dành Tặng Nàng", "dark": ["#552c4c", "#a5647f"], "light": ["#f3e1e8", "#fdf7f7"], "accent": "#b25c84", "deco": "hoa", "kieu": {
+  "hoa": {},
+  "tulip": {"title": "Nàng Là Mùa Xuân", "dark": ["#4b2f4f", "#9a6a93"], "light": ["#f0e4ee", "#fcf8fb"], "accent": "#d0709a"},
+  "huongduong": {"title": "Rạng Rỡ Như Nàng", "dark": ["#3d3417", "#8a7430"], "light": ["#f6ecd0", "#fefaee"], "accent": "#d99a1f"},
+  "hopqua": {"title": "Món Quà Cho Nàng", "dark": ["#5a2c4a", "#a9647f"], "accent": "#c0648a"} }},
+ "mother": {"title": "Gửi Mẹ Yêu", "dark": ["#5a2b35", "#a8656a"], "light": ["#f6e4dc", "#fdf7f2"], "accent": "#c06a6e", "deco": "camchuong", "kieu": {
+  "camchuong": {},
+  "hoa": {"title": "Vườn Hoa Của Mẹ", "dark": ["#40332f", "#8a7166"], "light": ["#f1e8db", "#fcf9f2"], "accent": "#c06a6e"},
+  "sen": {"title": "Lòng Mẹ", "dark": ["#2f3f3c", "#64857c"], "light": ["#e9ede4", "#fafbf5"], "accent": "#c96f8c"},
+  "thu": {"title": "Cảm Ơn Mẹ", "dark": ["#4a2a2c", "#94605c"], "light": ["#f4e6da", "#fdf8f1"], "accent": "#a8444a"} }},
+ "midautumn": {"title": "Trăng Rằm Sum Vầy", "dark": ["#101a3c", "#46406f"], "light": ["#efe5cf", "#fbf6ea"], "accent": "#c98a2b", "deco": "trang", "kieu": {
+  "trang": {},
+  "ongsao": {"title": "Đêm Hội Trăng Rằm", "dark": ["#1c1238", "#5a3468"], "light": ["#f3e2cd", "#fcf6ea"], "accent": "#c0392b"},
+  "banhtrungthu": {"title": "Trung Thu Đoàn Viên", "dark": ["#33190e", "#80502a"], "light": ["#f3e4c9", "#fdf8ea"], "accent": "#b26a22"},
+  "thongoc": {"title": "Thỏ Ngọc Cung Trăng", "dark": ["#122345", "#40608c"], "light": ["#e6eaee", "#fafaf5"], "accent": "#c98a2b"} }},
+ "women2010": {"title": "Gửi Trao Yêu Thương", "dark": ["#5b1730", "#a54a5c"], "light": ["#f5e0de", "#fdf6f3"], "accent": "#b04058", "deco": "hong", "kieu": {
+  "hong": {},
+  "cucmi": {"title": "Tháng Mười Của Nàng", "dark": ["#2f3f3a", "#6f8a7c"], "light": ["#eceade", "#fbfaf4"], "accent": "#d3a03a"},
+  "sen": {"title": "Người Phụ Nữ Việt", "dark": ["#4a1f33", "#96536c"], "light": ["#f2e4e2", "#fcf8f3"], "accent": "#c45f83"},
+  "hopqua": {"title": "Món Quà Tháng Mười", "dark": ["#4f1428", "#9c3f55"], "accent": "#b04058"} }},
+ "teacher": {"title": "Tri Ân Thầy Cô", "dark": ["#173a37", "#3f7468"], "light": ["#e6ece2", "#faf9f2"], "accent": "#b98a35", "deco": "hoa", "kieu": {
+  "hoa": {},
+  "cucmi": {"title": "Nhớ Ơn Thầy Cô", "dark": ["#2f3f3a", "#6f8a7c"], "light": ["#eceade", "#fbfaf4"], "accent": "#d3a03a"},
+  "sach": {"title": "Người Lái Đò", "dark": ["#2f2318", "#725a3e"], "light": ["#efe5d2", "#fbf7ec"], "accent": "#8c5a2b"},
+  "huongduong": {"title": "Tri Ân Thầy Cô", "dark": ["#3d3417", "#8a7430"], "light": ["#f6ecd0", "#fefaee"], "accent": "#d99a1f"} }},
+ "culture": {"title": "Nét Đẹp Việt", "dark": ["#4a1f33", "#8d4f66"], "light": ["#f2e4e2", "#fcf8f3"], "accent": "#b65a7c", "deco": "sen", "kieu": {
+  "sen": {},
+  "trongdong": {"title": "Hồn Việt", "dark": ["#33201a", "#7d5238"], "light": ["#efe3cf", "#fbf6ea"], "accent": "#a8662a"},
+  "sonmai": {"title": "Vàng Son Đất Việt", "dark": ["#2a0b0a", "#7c1f18"], "light": ["#f2e0cc", "#fcf5ea"], "accent": "#a8762f"} }},
+ "national": {"title": "Mừng Quốc Khánh", "dark": ["#6b0d12", "#b02a25"], "light": ["#f7e4d6", "#fdf7ee"], "accent": "#c22f2a", "deco": "sao", "kieu": {
+  "sao": {},
+  "trongdong": {"title": "Tự Hào Việt Nam", "dark": ["#3a120d", "#8f3f22"], "light": ["#f3e3cb", "#fcf6ea"], "accent": "#a8662a"},
+  "sen": {"title": "Sen Vàng Đất Việt", "dark": ["#5a1214", "#a83a2b"], "accent": "#d07a2a"},
+  "phaohoa": {"title": "Đêm Hội Non Sông", "dark": ["#2a0d1c", "#8a2f35"], "accent": "#c22f2a"} }},
+ "reunify": {"title": "Mừng Đại Lễ", "dark": ["#6b1512", "#b8472c"], "light": ["#f8e6d2", "#fef8ee"], "accent": "#c8472c", "deco": "sao", "kieu": {
+  "sao": {},
+  "phuong": {"title": "Chào Hè Rực Rỡ", "dark": ["#0f3f45", "#3c8287"], "light": ["#f6e8dc", "#fdf9f2"], "accent": "#d63a26"},
+  "phaohoa": {"title": "Đêm Hội Tháng Tư", "dark": ["#2a0d1c", "#8a2f35"], "accent": "#c8472c"},
+  "trongdong": {"title": "Tự Hào Việt Nam", "dark": ["#3a120d", "#8f3f22"], "light": ["#f3e3cb", "#fcf6ea"], "accent": "#a8662a"} }},
+ "double": {"title": "Ngày Đôi Rực Rỡ", "dark": ["#4a1238", "#a03a5e"], "light": ["#f7e2dc", "#fdf6f1"], "accent": "#c2465f", "deco": "ruybang", "kieu": {
+  "ruybang": {},
+  "hopqua": {"title": "Săn Quà Ngày Đôi", "dark": ["#54162f", "#b24a5a"], "accent": "#d0554f"},
+  "bong": {"title": "Ngày Đôi Rộn Ràng", "dark": ["#3b1550", "#8a4a94"], "light": ["#f0e3ee", "#fcf7fb"], "accent": "#c2465f"},
+  "kimtuyen": {"title": "Tiệc Sale Ngày Đôi", "dark": ["#2f1238", "#8c3560"], "accent": "#c2465f"} }},
+ "blackfriday": {"title": "Black Friday", "dark": ["#0b0b0d", "#2f2a26"], "light": ["#e7e3dd", "#f8f5f0"], "accent": "#8d6b34", "deco": "ruybang", "kieu": {
+  "ruybang": {},
+  "kimcuong": {"title": "Black Friday", "dark": ["#0a0b0d", "#2a2d33"]},
+  "kimtuyen": {"title": "Black Friday", "dark": ["#0c0a08", "#3a2f20"]},
+  "hopqua": {"title": "Black Friday", "dark": ["#0b0b0d", "#33302c"]} }},
+ "thanks": {"title": "Tri Ân Khách Hàng", "dark": ["#4d1024", "#9c3b4f"], "light": ["#f6e4e0", "#fdf7f2"], "accent": "#b8455c", "deco": "hong", "kieu": {
+  "hong": {},
+  "thu": {"title": "Cảm Ơn Bạn", "dark": ["#3a1a22", "#83505a"], "light": ["#f4e6da", "#fdf8f1"], "accent": "#a8324a"},
+  "hopqua": {"title": "Quà Cho Khách Quen", "dark": ["#4d1024", "#9c3b4f"]},
+  "camchuong": {"title": "Thương Mến Khách Quen", "dark": ["#54262c", "#9c5a5c"], "accent": "#bb4a55"} }},
+ "thanksgiving": {"title": "Mùa Tạ Ơn", "dark": ["#4a2410", "#a8622a"], "light": ["#f5e6d3", "#fdf8ef"], "accent": "#b5652a", "deco": "la", "kieu": {
+  "la": {},
+  "phong": {"title": "Mùa Lá Vàng", "dark": ["#4a1f0e", "#a8562a"], "accent": "#b8481f"},
+  "luami": {"title": "Mùa Biết Ơn", "dark": ["#40300f", "#927332"], "light": ["#f5ebd0", "#fdf9ec"], "accent": "#b98a2b"},
+  "hopqua": {"title": "Món Quà Tạ Ơn", "dark": ["#46200f", "#9c5e30"], "accent": "#a8502a"} }},
+ "custom": {"title": "Dấu Ấn Riêng Nàng", "dark": ["#1f2a3a", "#4a5b72"], "light": ["#ece6df", "#fbf8f3"], "accent": "#a98654", "deco": "la"},
+ "vulan": {"title": "Mùa Vu Lan", "dark": ["#4d1a1f", "#9a4b48"], "light": ["#f4e6da", "#fdf8f1"], "accent": "#b52f3c", "deco": "hong", "kieu": {
+  "hong": {},
+  "sen": {"title": "Hiếu Hạnh", "dark": ["#2b3a2f", "#64806a"], "light": ["#ebeddf", "#fbfbf3"], "accent": "#c96f8c"},
+  "camchuong": {"title": "Cảm Ơn Cha Mẹ", "dark": ["#54262c", "#9c5a5c"], "accent": "#bb4a55"},
+  "thu": {"title": "Gửi Cha Mẹ", "dark": ["#43281f", "#8a614e"], "light": ["#f4e8d9", "#fdf9f1"], "accent": "#a8324a"} }},
+ "thattich": {"title": "Đêm Thất Tịch", "dark": ["#121640", "#4a4080"], "light": ["#e9e6ef", "#faf8fb"], "accent": "#8a6fb0", "deco": "nganha", "kieu": {
+  "nganha": {},
+  "traitim": {"title": "Hẹn Hò Thất Tịch", "dark": ["#2a1440", "#6a3f7c"], "accent": "#c2577f"},
+  "hong": {"title": "Thương Là Trao", "dark": ["#321634", "#7c4570"], "accent": "#c2577f"},
+  "thu": {"title": "Lá Thư Tình", "dark": ["#1b2148", "#4c5587"], "light": ["#e9e6ef", "#faf8fb"], "accent": "#a8324a"} }},
+ "thantai": {"title": "Lộc Đầu Năm", "dark": ["#7a1016", "#c03a2c"], "light": ["#f8e4d0", "#fef7ec"], "accent": "#c8871f", "deco": "lixi", "kieu": {
+  "lixi": {},
+  "sonmai": {"title": "Rước Lộc Đầu Năm", "dark": ["#2a0b0a", "#7c1f18"], "accent": "#a8762f"},
+  "quat": {"title": "Lộc Vàng Trĩu Cành", "dark": ["#1f3d26", "#4f7d45"], "light": ["#f3ecd2", "#fdfaee"], "accent": "#d9831f"},
+  "maidao": {"title": "Khai Xuân Đắc Lộc"} }}
 }

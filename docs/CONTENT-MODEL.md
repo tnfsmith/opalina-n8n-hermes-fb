@@ -20,5 +20,14 @@ Bảng xếp hạng công khai cùng thời điểm (tiếng Anh, không đo ti�
 ## Đổi model
 Mở node Cấu hình trên n8n, sửa `modelViet`, lưu và Publish. Lần đẩy code sau giữ nguyên giá trị này. Muốn so lại: gửi `so-model/de-bai.json` tới model mới, đọc hai dòng đầu của bài trước.
 
+## Số token
+| Lượt gọi | Giới hạn đầu ra | Vì sao |
+|---|---|---|
+| `9router: viết bài` | 16.000 | Model suy nghĩ trước khi viết, phần suy nghĩ cũng tính vào giới hạn. 5 câu mở + bài + JSON chỉ khoảng 1.500, phần còn lại là chỗ để đọc kỹ tư liệu |
+| `Hermes: viết bài` | 8.192 (trước đây 4.096) | Đủ cho bài ảnh + bài video tách riêng |
+| `Hermes: viết bài web` | 8.192 | |
+
+Bài bị cắt giữa chừng (`finish_reason: length`) không được dùng: bot tự gọi lại bằng Hermes, vẫn lỗi thì báo trong bản xem trước.
+
 ## Giọng bài phụ thuộc đề bài nhiều hơn model
-Phần nâng chất chính là đề bài mới (`code/30-soan-chuan-bi.js`): một ý duy nhất, thử 5 câu mở, đọc nhẩm thành tiếng, danh sách câu hỏng thường gặp, hai bài đạt để học nhịp. Sửa đề bài xong chạy `node scripts/gen-fb-skill.mjs` để skill Hermes khớp.
+Đề bài hiện tại (`code/30-soan-chuan-bi.js`, viết lại chiều 22/12) có 13 luật chia ba phần: đọc kỹ tư liệu, viết theo mạch thuyết phục (câu mở, cảnh đang đeo, chi tiết kèm lợi ích, gỡ băn khoăn bằng cam kết có thật, lý do chọn hôm nay, câu chốt đặt mua), và sự thật. Mỗi dịp gửi kèm phong tục, thói quen mua và điều kiêng từ `data/theme-kit.json` ([DIP-LE.md](DIP-LE.md)). Hai bài đạt để model học nhịp. Sửa đề bài xong chạy `node scripts/gen-fb-skill.mjs` để skill Hermes khớp.

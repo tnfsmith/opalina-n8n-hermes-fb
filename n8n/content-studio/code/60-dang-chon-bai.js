@@ -14,4 +14,7 @@ if (!Array.isArray(media) || media.some(m=>!m?.key || !['photo','video'].include
     (media.some(m=>m.kind==='video') && media.length!==1) || media.length>$('Cấu hình').first().json.maxPhotos)
   return stop('Bản nháp '+row.draft_id+' có tư liệu lỗi hoặc lẫn ảnh và video. Hủy và gửi lại để chọn định dạng.');
 if (media.length && row.status==='review' && !hasBrief(row.notes)) return stop('Bài thiếu mô tả. Gửi /sua '+row.draft_id+' và 1–2 dòng thông tin sản phẩm.');
-return [{json:{...row,_skip:false}}];
+// Nút ✅ trên tin cũ của bài soạn theo luật giá cũ: bìa còn in số cũ, phải mở lại để dựng bìa mới rồi mới đăng.
+if (manual && docMeta(row).doi && media.some(m=>m.kind==='photo')) return stop('Bài '+row.draft_id+' soạn theo cách tính giá cũ nên chưa đăng. Gửi /xem '+row.draft_id+' để bot tính lại giá và dựng lại bìa, xem xong rồi bấm đăng.');
+// Bài còn giữ con số theo luật giá cũ thì ghép lại chữ trước khi đăng (bai.js → baiHien).
+return [{json:{...row,caption:baiHien(docMeta(row),row,$('Cấu hình').first().json),_skip:false}}];

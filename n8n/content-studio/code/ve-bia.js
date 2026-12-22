@@ -156,11 +156,12 @@ function burst(c, x, y, r, col, R) { for (let i = 0; i < 26; i++) { const t = i 
 function bow(c, x, y, r, c1, c2) { for (const s of [-1, 1]) { fill(c, place([[...bez([0, 0], [r * .5, r * .2], [r * .95, r * 1.3], [r * .6, r * 1.5], 14), ...bez([r * .35, r * 1.45], [r * .5, r], [r * .2, r * .4], [0, 0], 14)]], x, y, 1, 0, s), (u, v) => mix(c1, c2, clamp((v - y) / r / 1.4))); fill(c, place([[...bez([0, 0], [r * .4, -r * .9], [r * 1.35, -r * .75], [r * 1.15, 0], 16), ...bez([r * 1.15, 0], [r, r * .55], [r * .4, r * .35], [0, 0], 16)]], x, y, 1, 0, s), (u, v) => mix(c2, c1, smooth(Math.abs(u - x) / r))); fill(c, place([ribbon(bez([r * .12, 0], [r * .4, -r * .3], [r * .7, -r * .3], [r * .95, -r * .1], 12), 3, 1)], x, y, 1, 0, s), c1, .7); } fill(c, [disc(x, y, r * .2, r * .24)], (u, v) => mix(c2, c1, clamp((v - y + r * .2) / r / .5))); }
 
 // Trang trí hai góc đối nhau: (0,0) là góc trên trái, (1,1) là góc dưới phải; k = độ lớn; rich = kiểu lễ hội.
-function decorate(c, deco, accent, k, rich, R, dark) {
+// Kiểu mới nằm ở hoa-tiet.js (HOA_TIET); các kiểu đầu tiên vẽ ngay dưới đây.
+function decorate(c, deco, accent, k, rich, R, dark, hb = 130) {
   const W = c.w, H = c.h, g = foil(...GOLD, 220), at = [[0, 0, 1], [W, H, -1]], acc = hex(accent), light = mix(acc, [255, 255, 255], .72), deep = mix(acc, [30, 0, 0], .35);
   const leafs = [hex('#2f5d43'), hex('#86ab84')], corner = f => { for (const [x, y, s] of at) f((u, v) => [x + s * u * k, y + s * v * k], s > 0 ? 0 : Math.PI, s); };
+  if (HOA_TIET[deco]) HOA_TIET[deco]({ c, W, H, k, g, acc, light, deep, R, rich, dark, hb, goc: corner });
   if (deco === 'thong') { corner((p, r) => { for (const [u, v, l, t] of [[-30, 60, 330, .12], [40, -30, 330, 1.35], [-20, 10, 300, .72], [120, 10, 210, .35], [10, 130, 210, 1.05]]) pine(c, ...p(u, v), l * k, t + r, R); for (const [u, v, q] of [[88, 96, 30], [168, 62, 19], [60, 176, 21]]) ball(c, ...p(u, v), q * k, u === 168 ? hex('#d9a441') : hex('#b3202c')); for (const [u, v] of [[128, 128], [142, 140], [126, 146]]) ball(c, ...p(u, v), 9 * k, hex('#d43a3f')); }); }
-  if (deco === 'maidao') corner((p, r) => { fill(c, [ribbon(bez(p(-20, 40), p(120, 70), p(210, 30), p(390, 74)), 13 * k, 2)], hex('#4b2a1e')); fill(c, [ribbon(bez(p(40, -20), p(60, 120), p(40, 220), p(86, 380)), 12 * k, 2)], hex('#4b2a1e')); for (const [u, v, q, t] of [[92, 84, 58, 0], [208, 52, 42, 1], [62, 214, 44, 1], [306, 70, 30, 0], [88, 330, 30, 0], [160, 128, 30, 1]]) petalFlower(c, ...p(u, v), q * k, 5, t ? hex('#e8697f') : hex('#e6a51c'), t ? hex('#ffd9dd') : hex('#ffe58a'), u, hex('#b3541e')); for (const [u, v] of [[258, 44], [350, 78], [70, 278], [94, 372]]) ball(c, ...p(u, v), 9 * k, hex('#ef8a97')); });
   if (deco === 'hong') corner((p, r) => { for (const [u, v, t] of [[150, 50, .1], [60, 160, 1.4], [190, 110, .5], [100, 200, 1.05]]) leafShape(c, ...p(u, v), 110 * k, t + r, ...leafs); for (const [u, v, q] of [[78, 74, 74], [190, 48, 48], [54, 190, 50]]) rose(c, ...p(u, v), q * k, mix(light, acc, .35), deep, u); for (let i = 0; i < 6; i++) { const [x, y] = p(120 + R() * 260, 90 + R() * 210); fill(c, [disc(x, y, 15 * k, 9 * k, R() * 6)], mix(acc, light, R()), .8); } });
   if (deco === 'hoa') corner((p, r) => { for (const [u, v, t] of [[130, 60, .15], [70, 130, 1.35], [190, 40, .3], [50, 190, 1.2], [150, 120, .75]]) leafShape(c, ...p(u, v), 128 * k, t + r, ...leafs); for (const [u, v, q, n] of [[86, 82, 74, 8], [204, 62, 50, 7], [62, 206, 52, 7], [168, 150, 32, 6]]) petalFlower(c, ...p(u, v), q * k, n, mix(acc, [255, 255, 255], .12), light, u, hex('#e2ad3d')); });
   if (deco === 'sen') corner((p, r, s) => { fill(c, [disc(...p(70, 150), 170 * k, 60 * k, .1)], (x, y) => mix(leafs[0], leafs[1], clamp((x / W + y / H) / 2)), .9); lotus(c, ...p(130, s > 0 ? 190 : 60), 118 * k, hex('#fbe3ea'), hex('#d8527f')); lotus(c, ...p(300, s > 0 ? 100 : 40), 58 * k, hex('#fdeef2'), hex('#e0809f')); });
@@ -171,7 +172,7 @@ function decorate(c, deco, accent, k, rich, R, dark) {
   if (deco === 'la') corner((p, r) => { for (const [a, b, d, e] of [[p(-20, 60), p(130, 70), p(230, 50), p(360, 96)], [p(60, -20), p(70, 130), p(50, 230), p(96, 360)]]) { const st = bez(a, b, d, e, 9); fill(c, [ribbon(st, 3, 1)], g); st.forEach(([x, y], i) => { if (!i) return; const q = st[i - 1], t = Math.atan2(y - q[1], x - q[0]); for (const s of [-1, 1]) leafShape(c, x, y, (52 - i * 3) * k, t + s * .75, ...GOLD); }); } });
   // Lớp hạt: tuyết, cánh hoa, kim tuyến, đèn mờ
   const n = rich ? 46 : 16; for (let i = 0; i < n; i++) { const x = R() * W, y = R() * H, q = R(); if (dark) bokeh(c, x, y, (10 + 34 * q * q) * k, mix(GOLD[1], acc, R() * .5), .07 + .13 * R()); }
-  for (let i = 0; i < (rich ? 90 : 26); i++) { const x = R() * W, y = R() * H, q = R(); if (deco === 'thong' && dark) glow(c, x, y, (3 + 6 * q) * k, [255, 255, 255], .75); else if (['maidao', 'hong', 'hoa', 'sen'].includes(deco) && q < .45) fill(c, [disc(x, y, (7 + 8 * q) * k, (4 + 5 * q) * k, R() * 6)], mix(light, acc, R() * .6), .7); else if (rich && q < .5) fill(c, place([rect(-5, -2, 10, 4)], x, y, k, R() * 6), g, .75); else if (q > .9) star4(c, x, y, (8 + 10 * R()) * k, GOLD[1], .85); }
+  for (let i = 0; i < (rich ? 90 : 26); i++) { const x = R() * W, y = R() * H, q = R(); if (['thong', 'chau', 'tuyet'].includes(deco) && dark) glow(c, x, y, (3 + 6 * q) * k, [255, 255, 255], .75); else if (['maidao', 'hong', 'hoa', 'sen', 'thu', 'tulip', 'camchuong'].includes(deco) && q < .45) fill(c, [disc(x, y, (7 + 8 * q) * k, (4 + 5 * q) * k, R() * 6)], mix(light, acc, R() * .6), .7); else if (rich && q < .5) fill(c, place([rect(-5, -2, 10, 4)], x, y, k, R() * 6), g, .75); else if (q > .9) star4(c, x, y, (8 + 10 * R()) * k, GOLD[1], .85); }
 }
 
 // --- Logo ---
@@ -204,18 +205,22 @@ function stampLogo(im, logo) {
 const DEAL_COLOR = { bf: ['#0c0c0e', '#38322a'], trian: ['#5d1529', '#a23a52'], trianco: ['#14403b', '#2f7567'], taon: ['#5a2b10', '#b0662a'], khai: ['#5d1529', '#b03a3f'], sn: ['#5d1529', '#b03a5a'] };
 const vndBia = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
 function writeAt(c, font, text, x, y, size, paint, alpha = 1, track = 0) { const w = measure(font, text, size, track); write(c, font, text, x + w / 2, y, size, paint, alpha, track); return w; }
-function seal(c, x, y, r, text, font) { // con dấu răng cưa nhũ vàng
+// Con dấu răng cưa nhũ vàng, tối đa ba dòng: [nhỏ, TO, nhỏ].
+function seal(c, x, y, r, dong, font) {
   const n = 28, ring = Array.from({ length: n * 2 }, (_, i) => { const t = i / n * Math.PI, q = r * (i % 2 ? .93 : 1); return [x + Math.cos(t) * q, y + Math.sin(t) * q]; });
-  fill(c, [ring.map(([a, b]) => [a + r * .03, b + r * .06])], [30, 0, 0], .35); fill(c, [ring], foil(...GOLD, r * 1.7)); fill(c, [disc(x, y, r * .84, r * .84, 0, 60)], (i, j) => mix(hex('#e02a34'), hex('#8c0f1b'), smooth(Math.hypot(i - x + r * .3, j - y + r * .3) / (r * 1.25))));
-  const s = Math.min(r * .78, r * .78 * r * 1.42 / measure(font, text, r * .78)); write(c, font, text, x, y + s * .36, s, [255, 252, 244]);
+  fill(c, [ring.map(([a, b]) => [a + r * .03, b + r * .06])], [30, 0, 0], .35); fill(c, [ring], foil(...GOLD, r * 1.7)); fill(c, [disc(x, y, r * .87, r * .87, 0, 60)], (i, j) => mix(hex('#e02a34'), hex('#8c0f1b'), smooth(Math.hypot(i - x + r * .3, j - y + r * .3) / (r * 1.25))));
+  const [tren, to, duoi] = dong, s = Math.min(r * (duoi ? .72 : .8), r * .8 * r * 1.5 / measure(font, to, r * .8)), nho = r * .27, cao = nho * .72 + r * .13 + s * .72 + (duoi ? r * .13 + nho * .72 : 0); let v = y - cao / 2 + (duoi ? 0 : -r * .02);
+  v += nho * .72; write(c, font, tren, x, v, nho, GOLD[1], 1, r * .035); v += r * .13 + s * .72; write(c, font, to, x + 1, v + 3, s, [60, 0, 6], .45); write(c, font, to, x, v, s, [255, 252, 244]); if (duoi) write(c, font, duoi, x, v + r * .13 + nho * .72, nho, GOLD[1], 1, r * .035);
 }
+// Chữ trong con dấu: tiết kiệm nhiều tiền thì ghi tiền, ít thì ghi phần trăm (uu-dai.js → inTo). Làm tròn xuống, không bao giờ in cao hơn mức thật.
+const chuDau = u => { if (u.to === 'pct') return ['GIẢM', String(u.giam).replace('.', ',') + '%']; const v = u.tiet_kiem, so = (n, d) => String(+(Math.floor(n * 10 ** d + 1e-6) / 10 ** d)).replace('.', ','); return v >= 1e6 ? ['GIẢM', so(v / 1e6, v % 1e4 ? 3 : 2), 'TRIỆU'] : ['GIẢM', so(v / 1000, 0) + 'K']; };
 function dealBar(c, x, y, w, h, u, ten, FONT, bleed = false) {
   const f = FONT.sans, [c0, c1] = (DEAL_COLOR[String(u.ma).replace(/:.*/, '')] || ['#8a0f1c', '#cf2631']).map(hex), gold = GOLD[1], ivory = [255, 252, 244], fit = (t, size, max, tr = 0) => Math.min(size, size * max / measure(f, t, size, tr));
   if (!bleed) shadow(c, x + 2, y + h * .06, w - 4, h * .96, h * .14, .4);
   fill(c, [rect(x, y, w, h)], (i, j) => mix(c1, c0, smooth(Math.hypot((i - x - w * .5) / w, (j - y) / h * .5) * 1.5)));
   for (const q of [y + h * .055, y + h * .945]) fill(c, [ribbon([[x + (bleed ? 0 : h * .06), q], [x + w - (bleed ? 0 : h * .06), q]], Math.max(1.4, h * .016))], foil(...GOLD, w / 3), .95);
-  const big = u.giam > 0, pad = h * .26, r = h * .42; let L = x + pad, R = x + w - pad; ten = (ten || u.ten || 'ƯU ĐÃI').toUpperCase();
-  if (big) { seal(c, x + pad + r, y + h / 2, r, '-' + u.giam + '%', f); L = x + pad + r * 2 + h * .2; }
+  const big = u.tiet_kiem > 0 && u.thu > 0, pad = h * .2, r = h * (bleed ? .46 : .53); let L = x + pad, R = x + w - pad; ten = (ten || u.ten || 'ƯU ĐÃI').toUpperCase();
+  if (big) { seal(c, x + pad * .7 + r, y + h / 2, r, chuDau(u), f); L = x + pad * .7 + r * 2 + h * .2; }
   if (!u.thu) { // chỉ có nhãn
     const size = fit(ten, h * .44, w * .8, h * .03), base = y + h * (u.den ? .56 : .655), tw = measure(f, ten, size, h * .03); write(c, f, ten, x + w / 2, base, size, ivory, 1, h * .03);
     for (const s of [-1, 1]) star4(c, x + w / 2 + s * (tw / 2 + h * .3), base - size * .36, h * .13, gold);
@@ -226,38 +231,40 @@ function dealBar(c, x, y, w, h, u, ten, FONT, bleed = false) {
     const size = fit(now, h * .46, w * .46), ls = fit(ten, h * .3, w * .36, h * .02); writeAt(c, f, ten, L + h * .1, y + h * .5 + ls * .36, ls, gold, 1, h * .02);
     const nw = measure(f, now, size); writeAt(c, f, now, R - nw - h * .05, y + h * (u.den ? .56 : .5) + size * (u.den ? .2 : .36), size, ivory); if (u.den) { const t = 'đến hết ' + u.den, s = h * .14; writeAt(c, f, t, R - measure(f, t, s) - h * .05, y + h * .83, s, gold, .95); } return;
   }
-  const old = vndBia(u.goc), save = 'tiết kiệm ' + vndBia(u.tiet_kiem), wide = R - L, rightW = wide * .4, os = fit(old, h * .25, rightW), ss = fit(save, h * .145, rightW), ls = fit(ten + (u.den ? ' · đến ' + u.den : ''), h * .165, wide * .58, h * .012), ps = fit(now, h * .46, wide * .575);
+  // Có giảm giá: con dấu ghi con số TO, giữa là giá khách trả, phải là giá gốc gạch đi và con số còn lại.
+  const old = vndBia(u.goc), them = u.to === 'pct' ? 'tiết kiệm ' + vndBia(u.tiet_kiem) : u.giam > 0 ? 'giảm ' + String(u.giam).replace('.', ',') + '%' : 'giá gốc', wide = R - L, rightW = wide * .37, os = fit(old, h * .25, rightW), ss = fit(them, h * (u.to === 'pct' ? .145 : .2), rightW * .92), ls = fit(ten + (u.den ? ' · đến ' + u.den : ''), h * .17, wide * .6, h * .012), ps = fit(now, h * .47, wide * .585);
   writeAt(c, f, ten, L, y + h * .32, ls, gold, 1, h * .012); if (u.den) writeAt(c, f, ' · đến ' + u.den, L + measure(f, ten, ls, h * .012) + h * .012, y + h * .32, ls, gold, .95, h * .012);
   writeAt(c, f, now, L, y + h * .4 + ps * .86, ps, ivory);
-  const ow = measure(f, old, os), ox = R - ow; writeAt(c, f, old, ox, y + h * .47, os, ivory, .8); fill(c, [ribbon([[ox - os * .12, y + h * .47 - os * .26], [ox + ow + os * .12, y + h * .47 - os * .46]], Math.max(2, os * .1))], gold);
-  writeAt(c, f, save, R - measure(f, save, ss), y + h * .77, ss, gold);
+  const ow = measure(f, old, os), ox = R - ow; writeAt(c, f, old, ox, y + h * .42, os, ivory, .82); fill(c, [ribbon([[ox - os * .12, y + h * .42 - os * .26], [ox + ow + os * .12, y + h * .42 - os * .46]], Math.max(2, os * .1))], gold);
+  const tw = measure(f, them, ss), ph = ss * 1.62, pw = tw + ss * 1.1, py = y + h * .54; fill(c, [bo(R - pw, py, pw, ph, ph / 2)], foil(...GOLD, pw)); writeAt(c, f, them, R - pw + (pw - tw) / 2, py + ph / 2 + ss * .3, ss, mix(c0, [30, 0, 0], .3));
 }
 // Ảnh đơn: nối dải khuyến mãi bên dưới ảnh, ảnh giữ nguyên từng điểm ảnh.
-function addDeal(im, u, ten, FONT) { const h = Math.round(Math.max(im.w * .15, Math.min(im.w, im.h) * .12)), c = canvas(im.w, im.h + h); c.d.set(im.d); dealBar(c, 0, im.h, im.w, h, u, ten, FONT, true); return c; }
+function addDeal(im, u, ten, FONT) { const h = Math.round(Math.max(im.w * .165, Math.min(im.w, im.h) * .13)), c = canvas(im.w, im.h + h); c.d.set(im.d); dealBar(c, 0, im.h, im.w, h, u, ten, FONT, true); return c; }
 
 // --- Dựng bìa ghép 1080x1350 (4:5) ---
-function buildCover(photos, theme, style, KIT, FONT, logo, deal = null) {
-  const kit = KIT[theme] || KIT.light, W = 1080, H = 1350, c = canvas(W, H), R = rng([...theme + style].reduce((s, x) => s * 31 + x.charCodeAt(0) | 0, 17)), [d0, d1] = kit.dark.map(hex), [l0, l1] = kit.light.map(hex), ratios = photos.map(p => p.w / p.h), g = foil(...GOLD, 240), acc = hex(kit.accent);
+// style = bố cục ('' thiệp, tapchi, lehoi); ma = kiểu trang trí của dịp (cover-kit.json → kieu), trống = kiểu đầu tiên của dịp.
+function buildCover(photos, theme, style, KIT, FONT, logo, deal = null, ma = '') {
+  const goc = KIT[theme] || KIT.light, k0 = goc.kieu?.[ma] || (ma && KIT.light.kieu?.[ma] ? { ...KIT.light.kieu[ma], title: goc.title } : {}), kit = { ...goc, ...k0, deco: ma || goc.deco }, W = 1080, H = 1350, c = canvas(W, H), R = rng([...theme + style + ma].reduce((s, x) => s * 31 + x.charCodeAt(0) | 0, 17)), [d0, d1] = kit.dark.map(hex), [l0, l1] = kit.light.map(hex), ratios = photos.map(p => p.w / p.h), g = foil(...GOLD, 240), acc = hex(kit.accent);
   const fitSize = (font, text, size, max, track = 0) => Math.min(size, size * max / measure(font, text, size, track));
   if (style === 'tapchi') { // nền giấy sáng, khoảng thở rộng, ảnh lớn, chữ nằm dưới
-    backdrop(c, l0, l1, .35, .3, .75); fill(c, [rect(W * .56, -2, W * .46, H + 4)], mix(l0, acc, .2), .75); decorate(c, kit.deco, kit.accent, .62, false, R, false);
-    const room = deal ? 858 : 1000, best = arrange(ratios, W - 128, room, 30); if (!best) return null; const lift = (room - best.h) * .1, ty = Math.min(deal ? 1044 : 1190, 70 + (room + best.h) / 2 - lift + (deal ? 124 : 160));
+    backdrop(c, l0, l1, .35, .3, .75); fill(c, [rect(W * .56, -2, W * .46, H + 4)], mix(l0, acc, .2), .75); decorate(c, kit.deco, kit.accent, .62, false, R, false, 110);
+    const room = deal ? 842 : 1000, best = arrange(ratios, W - 128, room, 30); if (!best) return null; const lift = (room - best.h) * .1, ty = Math.min(deal ? 1026 : 1190, 70 + (room + best.h) / 2 - lift + (deal ? 124 : 160));
     best.o.forEach((r, i) => { const x = Math.round(64 + r.x), y = Math.round(70 + r.y - lift); shadow(c, x + 4, y + 16, r.w, r.h, 24, .26); const im = resample(photos[i], Math.round(r.w), Math.round(r.h)); fill(c, [rect(x - 7, y - 7, im.w + 14, im.h + 14)], [255, 253, 249]); paste(c, im, x, y); });
     const size = fitSize(FONT.script, kit.title, 104, 760); write(c, FONT.script, kit.title, W / 2, ty, size, mix(acc, [20, 10, 10], .25)); fill(c, [ribbon([[W / 2 - 150, ty + 36], [W / 2 + 150, ty + 36]], 1.6)], g);
-    if (deal) dealBar(c, 64, 1098, W - 128, 132, deal, deal.nhan, FONT);
+    if (deal) dealBar(c, 64, 1084, W - 128, 148, deal, deal.nhan, FONT);
     const lw = deal ? 250 : 270; drawLogo(c, logo, (W - lw) / 2, deal ? 1262 : 1250, lw, 'toi'); return c;
   }
   const rich = style === 'lehoi';
-  backdrop(c, d0, d1, .5, rich ? .3 : .42, rich ? .62 : .58); glow(c, W / 2, 120, 520, mix(d1, GOLD[1], .5), .28); decorate(c, kit.deco, kit.accent, rich ? .8 : .72, rich, R, true);
+  backdrop(c, d0, d1, .5, rich ? .3 : .42, rich ? .62 : .58); glow(c, W / 2, 120, 520, mix(d1, GOLD[1], .5), .28); decorate(c, kit.deco, kit.accent, rich ? .8 : .72, rich, R, true, 138);
   if (!rich) for (const [q, w] of [[26, 2.6], [36, 1]]) for (const [a, b] of [[[q, q], [W - q, q]], [[W - q, q], [W - q, H - q]], [[W - q, H - q], [q, H - q]], [[q, H - q], [q, q]]]) fill(c, [ribbon([a, b], w)], g, .9);
   if (rich) { const wire = bez([-20, 18], [W * .3, 92], [W * .7, 92], [W + 20, 18], 60); fill(c, [ribbon(wire, 2.4)], mix(d0, [0, 0, 0], .4)); wire.forEach(([x, y], i) => { if (i % 4 !== 2) return; glow(c, x, y + 14, 46, [255, 214, 130], .75); fill(c, [disc(x, y + 14, 7, 10)], [255, 246, 214]); }); }
   const size = fitSize(FONT.script, kit.title, 122, 610), ty = rich ? 208 : 196; write(c, FONT.script, kit.title, W / 2 + 3, ty + 5, size, [0, 0, 0], .35); write(c, FONT.script, kit.title, W / 2, ty, size, g);
   const cap = 'TRANG SỨC BẠC S925 · NGỌC TRAI · ĐÁ QUÝ'; write(c, FONT.serif, cap, W / 2, ty + 72, 19, GOLD[1], .92, 4.2);
-  const top = ty + 100, area = [rich ? 66 : 70, top, W - (rich ? 132 : 140), H - top - 146 - (deal ? 146 : 0)], gap = rich ? 40 : 34, best = arrange(ratios, area[2] - (rich ? 24 : 16), area[3] - (rich ? 34 : 16), gap); if (!best) return null;
+  const top = ty + 100, area = [rich ? 66 : 70, top, W - (rich ? 132 : 140), H - top - 146 - (deal ? 166 : 0)], gap = rich ? 40 : 34, best = arrange(ratios, area[2] - (rich ? 24 : 16), area[3] - (rich ? 34 : 16), gap); if (!best) return null;
   best.o.forEach((r, i) => { const x = area[0] + (rich ? 12 : 8) + r.x, y = area[1] + (rich ? 8 : 8) + r.y;
     if (rich) { const im = resample(photos[i], Math.round(r.w - 12), Math.round((r.w - 12) * photos[i].h / photos[i].w)); pasteTilt(c, im, x + r.w / 2, y + r.h / 2, [-.016, .02, -.018, .016, -.02][i], 11, 22); return; }
     const im = resample(photos[i], Math.round(r.w), Math.round(r.h)), X = Math.round(x), Y = Math.round(y); shadow(c, X - 4, Y + 16, im.w + 8, im.h + 8, 26, .5); fill(c, [rect(X - 8, Y - 8, im.w + 16, im.h + 16)], g); fill(c, [rect(X - 6, Y - 6, im.w + 12, im.h + 12)], [253, 249, 241]); paste(c, im, X, Y); });
-  if (deal) dealBar(c, 70, H - 276, W - 140, 130, deal, deal.nhan, FONT);
+  if (deal) dealBar(c, 70, H - 296, W - 140, 148, deal, deal.nhan, FONT);
   const lw = 300, lh = lw * logo.sang.h / logo.sang.w; drawLogo(c, logo, (W - lw) / 2, H - 92 - lh / 2, lw, 'sang'); return c;
 }
 // Logo thật được nén chạy dài (đếm, r, g, b, a) trong data/logo.json để node nhẹ.

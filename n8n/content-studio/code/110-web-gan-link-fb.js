@@ -10,6 +10,6 @@ for (const fb of $input.all().map(i => i.json)) {
   if (!fb.draft_id || fb.chat_id !== r.chat_id || fb.status !== 'review' || fb.fb_post_id || fb.product_ids) continue;
   const M = docMeta(fb); if (M.goc !== goc) continue;
   const { nhac, ...ud } = docUuDai(fb.notes, sp[0]), m = { ...M, ud: ud.ma || ud.thu || ud.an ? ud : null, uk: khoaUuDai(ud) }, row = { ...fb, product_json: JSON.stringify(sp) };
-  ra.push({ json: { ...nen, _fb: true, fb_id: fb.draft_id, fb_rev: fb.updated_ms, caption: dungBai(m, row, cfg), meta_json: JSON.stringify(m), fb_products: String(k.product_ids), fb_json: row.product_json, _nhac: nhac.find(x => /^Web đang bán/.test(x)) || '' } });
+  ra.push({ json: { ...nen, _fb: true, fb_id: fb.draft_id, fb_rev: fb.updated_ms, caption: dungBai(m, row, cfg), meta_json: luuMeta(m), fb_products: String(k.product_ids), fb_json: row.product_json, _nhac: nhac.find(x => /^Web đang bán/.test(x)) || '' } });
 }
 return ra.length ? ra : [{ json: nen }];

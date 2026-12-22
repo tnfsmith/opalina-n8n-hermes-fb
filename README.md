@@ -21,10 +21,10 @@ Telegram (bot Content riêng)          n8n "Opalina: Content Studio Page" (DCM19
 Bot giữ bộ ảnh/video và hỏi 1–2 dòng. Trả lời đúng tin của bot, không gửi lại album. **Viết lại** cho chọn kiểu kể và dịp. Reply nháp hoặc `/sua <ID nháp> <mô tả mới>` để thay dữ kiện. Bìa ghép dùng hai ảnh gốc với khung theo dịp, không vẽ lại sản phẩm. [Cách sử dụng](docs/RUNBOOK.md#b-dùng-hằng-ngày).
 
 ## Ảnh bìa có logo, bìa ghép theo dịp
-Bìa nào cũng có logo Opalina ở góc trống, không đè sản phẩm. Gửi 2–5 ảnh rồi bấm 🧩 Bìa ghép, 📰 Ghép tạp chí hoặc 🎉 Ghép lễ hội: bot vẽ **một ảnh bìa mới** 1080×1350 theo dịp đang tới (18 dịp) từ chính ảnh gốc, rồi đăng bìa mới + toàn bộ ảnh gốc. Không gọi model ảnh nên không đổi sản phẩm. Chi tiết: [skill ảnh](hermes/skills/opalina-event-visual/SKILL.md).
+Bìa nào cũng có logo Opalina ở góc trống, không đè sản phẩm. Gửi 2–5 ảnh rồi bấm 🧩 Bìa ghép, 📰 Ghép tạp chí hoặc 🎉 Ghép lễ hội: bot vẽ **một ảnh bìa mới** 1080×1350 theo dịp đang tới (20 dịp, 82 kiểu trang trí: hoa mai hoa đào, bánh chưng bánh tét, dân gian ngày Tết, đèn ông sao, tuyết pha lê…; đổi bằng nút 🎀) từ chính ảnh gốc, rồi đăng bìa mới + toàn bộ ảnh gốc. Không gọi model ảnh nên không đổi sản phẩm. Chi tiết: [skill ảnh](hermes/skills/opalina-event-visual/SKILL.md).
 
 ## Giá, ưu đãi, kênh mua hàng, kho mẫu
-Ghi `sale 30% 3tr` cùng ảnh hoặc trả lời bản nháp: 3tr là giá thu về, bài và bìa in niêm yết 3.900.000đ, giảm 23%, tiết kiệm 900.000đ. Bìa có dải giá riêng, không đè sản phẩm. Kênh mua hàng (web, Shopee, bot Telegram, Zalo, hotline) bật tắt trong node Cấu hình. Mọi bản nháp lưu 5 bản trước; `/kho` xem lại và ♻️ Dùng lại để đăng cùng mẫu với bìa, giá, lời văn khác. Chi tiết: [RUNBOOK §B2–B4](docs/RUNBOOK.md#b2-giá-và-khuyến-mãi).
+Gõ `3tr 30%` cùng ảnh hoặc gõ thẳng khi đang mở bài: khách trả 3.000.000đ, bài và bìa in giảm 30%, giá gốc 4.290.000đ, tiết kiệm 1.290.000đ. Tiết kiệm từ 500.000đ thì số tiền in to, ít hơn thì phần trăm in to. Bìa có dải giá riêng, không đè sản phẩm. Kênh mua hàng (web, Shopee, bot Telegram, Zalo, hotline) bật tắt trong node Cấu hình. Mọi bản nháp lưu 5 bản trước; `/kho` xem lại và ♻️ Dùng lại để đăng cùng mẫu với bìa, giá, lời văn khác. Chi tiết: [RUNBOOK §B2–B4](docs/RUNBOOK.md#b2-giá-và-khuyến-mãi).
 
 ## Đăng sản phẩm mới lên opalina.vn
 Mẫu chưa có trên web: bấm 🌐 Soạn bài website dưới bản nháp, hoặc `/web <ID nháp> <thông tin>`. Bot tự dựng tên, SKU, đường dẫn, danh mục, thẻ, phân loại (size nhẫn, mặt/dây/combo), thông số, ý nghĩa, phong thủy, FAQ, SEO Rank Math theo 33 bài đang bán; thiếu dữ kiện thì hỏi; gửi tệp HTML đọc trọn bài. Bấm ✅ Đăng lên web: ảnh gốc lên thư viện, sản phẩm tạo ở nháp, đủ mới công khai, bài Facebook đang chờ được gắn giá và link. Cài đặt: [RUNBOOK §H](docs/RUNBOOK.md#h-đăng-sản-phẩm-lên-website).
@@ -40,7 +40,8 @@ Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài
 5. [`docs/DATA.md`](docs/DATA.md) – bảng dữ liệu, R2, credential, ID.
 6. [`docs/IMAGE-MODEL.md`](docs/IMAGE-MODEL.md) – vì sao chọn `cx/gpt-image-2.6-flare`, kết quả thử.
 7. [`docs/CONTENT-MODEL.md`](docs/CONTENT-MODEL.md) – model viết bài đang dùng và cách so.
-8. [`docs/WORKFLOW-NODES.md`](docs/WORKFLOW-NODES.md) – danh sách node (sinh tự động).
+8. [`docs/DIP-LE.md`](docs/DIP-LE.md) – phong tục, thói quen mua, kiểu trang trí từng dịp, kèm nguồn.
+9. [`docs/WORKFLOW-NODES.md`](docs/WORKFLOW-NODES.md) – danh sách node (sinh tự động).
 
 ## Cấu trúc
 | Đường dẫn | Nội dung |

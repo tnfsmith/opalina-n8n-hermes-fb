@@ -1,16 +1,19 @@
 # Sinh data/cover-font.json. Tải trước 3 gói npm (giấy phép OFL) vào great-vibes/ playfair-display/ be-vietnam-pro/:
 #   npm pack @fontsource/great-vibes @fontsource/playfair-display @fontsource/be-vietnam-pro  (giải nén mỗi gói vào thư mục cùng tên)
-#   pip install fonttools brotli && python3 gen-cover-font.py  → cover-font.json, chép vào data/
+#   pip install fonttools brotli && python3 /đường/dẫn/repo/scripts/gen-cover-font.py  → cover-font.json ở thư mục đang đứng, chép vào data/
 import json,re,sys
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.cu2quPen import Cu2QuPen
-HEAD=["Quà Giáng Sinh","Chào Năm Mới","Xuân An Khang","Gửi Người Thương","Dành Tặng Nàng","Gửi Mẹ Yêu","Trăng Rằm Sum Vầy","Gửi Trao Yêu Thương","Tri Ân Thầy Cô","Nét Đẹp Việt","Mừng Quốc Khánh","Mừng Đại Lễ","Ngày Đôi Rực Rỡ","Black Friday","Ưu Đãi Cuối Tuần","Tinh Hoa Ngọc Trai","Dấu Ấn Tinh Tế","Dấu Ấn Riêng Nàng","Tri Ân Khách Hàng","Mùa Tạ Ơn"]
+# Tiêu đề viết tay lấy thẳng từ data/cover-kit.json (mọi dịp, mọi kiểu trang trí) nên thêm tiêu đề mới chỉ cần chạy lại tệp này.
+import os
+KIT=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"../data/cover-kit.json"),encoding="utf8"))
+HEAD=["Ưu Đãi Cuối Tuần"]+[x["title"] for k,v in KIT.items() if k!="_doc" for x in [v,*v.get("kieu",{}).values()] if x.get("title")]
 CAP="TINH HOA NGỌC TRAI · NGHỆ THUẬT CHẾ TÁC TRANG SỨC BẠC ĐÁ QUÝ OPALINA 0123456789/&.–BẠC S925"
 # Chữ đậm không chân cho nhãn khuyến mãi và giá. Chữ hoa đủ bảng chữ Việt để nhãn tự đặt cũng in được.
 VOWEL="AĂÂEÊIOÔƠUƯY"
 import unicodedata
-SANS=''.join(sorted(set("ABCDEFGHIJKLMNOPQRSTUVWXYZĐ"+''.join(unicodedata.normalize('NFC',v+t) for v in VOWEL for t in ('','\u0300','\u0301','\u0303','\u0309','\u0323'))+"0123456789.,:%-+/&!·–đ"+"giá niêm yết tiết kiệm đến hết còn chỉ")-{" "}))
+SANS=''.join(sorted(set("ABCDEFGHIJKLMNOPQRSTUVWXYZĐ"+''.join(unicodedata.normalize('NFC',v+t) for v in VOWEL for t in ('','\u0300','\u0301','\u0303','\u0309','\u0323'))+"0123456789.,:%-+/&!·–đ"+"giá niêm yết gốc tiết kiệm giảm đến hết còn chỉ")-{" "}))
 def glyphs(files,text,scale):
   out={}
   need=set(text)
