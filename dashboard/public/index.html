@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Opalina · Nội dung</title>
+<link rel="icon" type="image/jpeg" href="/logo.jpg"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<div id="splash" class="splash" role="status"><img class="logo-round" src="/logo.jpg" alt="" width="54" height="54"><span class="spin" aria-hidden="true"></span><span>Đang mở trang nội dung…</span></div>
+<section id="gate" class="gate" hidden><div class="gate-card">
+  <div class="gate-brand"><img class="logo-round" src="/logo.jpg" alt="" width="54" height="54"><span class="wordmark" role="img" aria-label="OPALINA"></span></div>
+  <h1 id="gate-title">Đăng nhập trang nội dung</h1><p class="note" id="gate-note"></p>
+  <form id="gate-form">
+    <label id="gate-key" hidden>Khóa thiết lập (SETUP_KEY trên Cloudflare)<input name="khoa" type="password" autocomplete="off"></label>
+    <label>Tên đăng nhập<input name="ten" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>Mật khẩu<input name="matKhau" type="password" autocomplete="current-password" required></label>
+    <label class="check"><input name="nho" type="checkbox"> Ghi nhớ trên máy này 30 ngày</label>
+    <button class="primary" id="gate-go">Đăng nhập</button><output id="gate-err" role="alert"></output>
+  </form>
+  <button class="link" id="gate-switch" type="button"></button>
+</div></section>
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <a class="brand" href="#/tong-quan"><img class="logo-round" src="/logo.jpg" alt="" width="36" height="36"><span><span class="wordmark" role="img" aria-label="OPALINA"></span><small>Nội dung · chỉ xem</small></span></a>
+    <nav id="nav" aria-label="Màn hình"></nav>
+    <div class="side-foot"><div class="pill" id="tinh-trang" role="status"></div><button class="nav" id="toi" type="button"></button></div>
+  </aside>
+  <main>
+    <header class="top"><div><h1 id="tieu-de"></h1><p class="muted" id="mo-ta"></p></div>
+      <div class="top-tools"><label class="inline" id="loc-nguoi" hidden><span>Người dùng</span> <select id="nguoi" aria-label="Người dùng"></select></label><button class="ghost square" id="sang-toi" type="button" title="Đổi nền sáng, tối" aria-label="Đổi nền sáng, tối"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="ghost" id="lam-moi" type="button">Làm mới</button></div></header>
+    <div id="bao" class="banner" role="alert" hidden></div>
+    <div id="man"></div>
+  </main>
+</div>
+<div id="ngan" class="drawer" hidden><section class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="ngan-ten" tabindex="-1"></section></div>
+<div id="hop" class="modal" hidden></div>
+<div id="toast" class="toast" role="status"></div>
+</body>
+</html>

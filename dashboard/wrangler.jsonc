@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "opalina-content",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "keep_vars": true,
+  // Không có lối vào nào ngoài tên miền đứng sau Cloudflare Access.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Tên miền content.opalina.vn KHÔNG khai ở đây: gắn tay sau khi đã có ứng dụng Access (docs/DASHBOARD.md), để không có lúc nào trang mở mà chưa có cửa.
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
+  // D1 chỉ giữ tài khoản đăng nhập và phiên. Nội dung bài nằm ở n8n. Lần triển khai đầu Cloudflare tự tạo.
+  "d1_databases": [{ "binding": "DB" }],
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}

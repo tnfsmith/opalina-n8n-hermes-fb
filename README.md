@@ -41,7 +41,8 @@ Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài
 6. [`docs/IMAGE-MODEL.md`](docs/IMAGE-MODEL.md) – vì sao chọn `cx/gpt-image-2.6-flare`, kết quả thử.
 7. [`docs/CONTENT-MODEL.md`](docs/CONTENT-MODEL.md) – model viết bài đang dùng và cách so.
 8. [`docs/DIP-LE.md`](docs/DIP-LE.md) – phong tục, thói quen mua, kiểu trang trí từng dịp, kèm nguồn.
-9. [`docs/WORKFLOW-NODES.md`](docs/WORKFLOW-NODES.md) – danh sách node (sinh tự động).
+9. [`docs/DASHBOARD.md`](docs/DASHBOARD.md) – dashboard content.opalina.vn: cách chạy, bảo mật, cài đặt.
+10. [`docs/WORKFLOW-NODES.md`](docs/WORKFLOW-NODES.md) – danh sách node (sinh tự động).
 
 ## Cấu trúc
 | Đường dẫn | Nội dung |
@@ -49,6 +50,8 @@ Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài
 | `n8n/content-studio/code/*.js` | Code của từng Code node (sửa ở đây) |
 | `n8n/content-studio/build.mjs` | Dựng `workflow.json`: node, dây nối, credential, chèn lịch dịp + bộ trang trí |
 | `n8n/content-studio/workflow.json` | Workflow đã dựng, **không chứa khóa** (khóa 9router là chỗ giữ `__COPY_9ROUTER_AUTH__`) |
+| `dashboard/` | Worker Cloudflare của content.opalina.vn (giai đoạn 1: chỉ xem) |
+| `n8n/content-dashboard/` | Workflow n8n chỉ đọc cho dashboard, dùng lại code của bot |
 | `n8n/content-studio/STICKY.md` | Ghi chú hiện trên canvas n8n |
 | `hermes/skills/opalina-fb-content/` | Skill Hermes viết bài (giọng thương hiệu, luật, ví dụ) |
 | `hermes/skills/opalina-event-visual/` | Skill Hermes làm ảnh theo dịp (prompt, bộ trang trí, lịch dịp) |

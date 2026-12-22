@@ -1,0 +1,44 @@
+// Cổng đọc của dashboard content.opalina.vn. CHỈ ĐỌC bảng content_posts, không ghi gì, không đụng workflow của bot.
+// Vào: { viec: 'ds' } = danh sách rút gọn; { viec: 'bai', id: 'D…' } = trọn một bài. Ra: { ok, luc, … }.
+// Chữ, giá, bìa, tên mẫu dựng bằng đúng các hàm bot đang dùng (uu-dai, bai, bia, kieu do build.mjs chèn), nên web và /kho luôn khớp.
+const q = $('Cổng đọc').first().json.body || {}, cfg = $('Cấu hình').first().json;
+// Bản nháp của "Chạy thử bằng tay" mang chat_id = test: bot không hiện cho ai, web cũng vậy.
+const rows = $input.all().map(i => i.json).filter(r => r.draft_id && r.chat_id !== 'test');
+const laWeb = r => /^web_/.test(r.status || '');
+const KIEU = { light: 'Ảnh nhấn', event: 'Ảnh dịp lễ', original: 'Ảnh gốc' };
+const media = r => rdJson(r.media_json, []).filter(m => m && m.key && ['photo', 'video'].includes(m.kind));
+const so = v => Number(v) || 0;
+
+function gonWeb(r) {
+  const P = rdJson(r.product_json, {}) || {}, W = rdJson(r.meta_json, {}) || {}, m = media(r), dong = String(r.notes || '').split('\n').find(l => l && !/^https?:/.test(l));
+  return { id: r.draft_id, chat: String(r.chat_id), tt: r.status, web: true, ten: P.name || r.caption || (dong || 'Bài web chưa đặt tên').slice(0, 80), gia: P.regular ? tienBai(P.sale || P.regular) + (P.sale ? ' (giá gốc ' + tienBai(P.regular) + ', giảm ' + chuPct(mucGiam(P.regular, P.sale)) + ')' : '') : '',
+    sku: P.sku || '', danhMuc: P.danh_muc?.link || '', soLoi: (P.loi || []).length, soNhac: (P.nhac || []).length, anh: m[0]?.key || '', nAnh: m.length, nClip: 0, hen: 0, tao: so(r.created_ms), sua: so(r.updated_ms),
+    link: /^https:\/\//.test(r.permalink || '') ? r.permalink : '', loi: String(r.error || ''), an: false, goc: W.goc || r.draft_id.replace(/W$/i, ''), fb: W.fb || '', trich: '' };
+}
+function gonBai(r) {
+  const M = docMeta(r), m = media(r), sp = rdJson(r.product_json, [])[0], ph = postPhotos(m, r.image_mode, r.theme, cfg.maxPhotos, M.uk), bo = tach(r.image_mode).bo, dip = r.theme && r.theme !== 'light' ? THEME_KIT[r.theme]?.name || r.theme : '';
+  const ten = sp?.name || String(r.notes || '').split('\n').find(l => l && !/^https?:/.test(l))?.slice(0, 80) || 'Mẫu chưa đặt tên';
+  const nAnh = m.filter(x => x.kind === 'photo').length;
+  return { id: r.draft_id, chat: String(r.chat_id), tt: r.status, web: false, ten, theme: dip ? r.theme : '', dip, bia: nAnh ? (isPair(r.image_mode) ? 'Bìa ' + tenBia(r.image_mode) : KIEU[bo] || '') : '', kieu: nAnh ? tenKieu(r.image_mode, r.theme) : '',
+    uuDai: tenUuDai(M.ud, r.theme), gia: giaChu(M.ud), anh: ph.keys[0] || '', nAnh, nClip: m.length - nAnh, hen: r.status === 'scheduled' ? so(r.schedule_ms) : 0, tao: so(r.created_ms), sua: so(r.updated_ms),
+    link: /^https:\/\//.test(r.permalink || '') ? r.permalink : '', spLink: sp?.link || '', loi: String(r.error || ''), an: !!M.an, goc: M.goc || r.draft_id, trich: String(M.than || '').replace(/\s+/g, ' ').slice(0, 160) };
+}
+const gon = r => laWeb(r) ? gonWeb(r) : gonBai(r), luc = Date.now();
+
+if (q.viec === 'ds') return [{ json: { ok: true, luc, bai: rows.map(gon).sort((a, b) => b.sua - a.sua) } }];
+
+if (q.viec === 'bai') {
+  const r = rows.find(x => x.draft_id === String(q.id || ''));
+  if (!r) return [{ json: { ok: false, luc, loi: 'khong_thay' } }];
+  const g = gon(r), m = media(r).map(({ key, kind }) => ({ key, kind })), ghiChu = String(r.notes || '');
+  if (laWeb(r)) {
+    const P = rdJson(r.product_json, {}) || {};
+    return [{ json: { ok: true, luc, bai: { ...g, media: m, ghiChu, sanPham: P.name ? { slug: P.slug || '', seo: P.seo || {}, tonKho: P.stock ?? null, phanLoai: (P.variations || []).map(v => ({ ten: v.ten, sku: v.sku, gia: tienBai(v.sale_price || v.regular_price), giaGoc: v.sale_price ? tienBai(v.regular_price) : '' })), loi: P.loi || [], nhac: P.nhac || [], ngan: P.short || '', html: P.html || '' } : null } } }];
+  }
+  const M = docMeta(r), ph = postPhotos(media(r), r.image_mode, r.theme, cfg.maxPhotos, M.uk), mo = ['review', 'scheduled'].includes(r.status), nhac = [];
+  if (mo && g.nAnh && !ph.logo) nhac.push('Ảnh bìa chưa có logo.'); else if (mo && ph.thieu) nhac.push('Bìa chưa có dòng ưu đãi.');
+  if (M.doi) nhac.push('Bài soạn theo cách tính giá cũ. Chữ bên dưới đã tính lại; mở bài trên bot để dựng lại bìa.');
+  if (ph.dropped) nhac.push('Album quá dài, sẽ bỏ ' + ph.dropped + ' ảnh cuối.');
+  return [{ json: { ok: true, luc, bai: { ...g, media: m, ghiChu, chu: baiHien(M, r, cfg), dang: ph.keys, coBia: ph.added, giong: M.giong || 'auto', nhac, truoc: M.ls.map(x => ({ luc: so(x.t), chu: String(x.than || '') })).reverse() } } }];
+}
+return [{ json: { ok: false, luc, loi: 'viec_la' } }];

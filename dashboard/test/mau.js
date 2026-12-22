@@ -1,0 +1,23 @@
+// Dữ liệu mẫu và cách chạy node "Dựng kết quả" của workflow đọc, không cần n8n.
+import fs from "node:fs";
+const wf = JSON.parse(fs.readFileSync(new URL("../../n8n/content-dashboard/workflow.json", import.meta.url)));
+const code = t => wf.nodes.find(n => n.name === t).parameters.jsCode;
+export const cfg = new Function(code("Cấu hình"))()[0].json;
+export function chayDoc(body, rows, cauHinh = cfg) {
+  const ctx = { "Cổng đọc": { body }, "Cấu hình": cauHinh }, $ = k => ({ first: () => ({ json: ctx[k] }), isExecuted: k in ctx });
+  return new Function("$", "$input", code("Dựng kết quả"))($, { all: () => (rows.length ? rows : [{}]).map(json => ({ json })) })[0].json;
+}
+const H = 3600e3, N = 24 * H, nay = Date.now(), anh = (n, edits) => Array.from({ length: n }, (_, i) => ({ key: `inbox/2026/12/7-${10 + i}.jpg`, kind: "photo", mime: "image/jpeg", ...(i ? {} : { edits }) }));
+export const ud = { ma: "sale", ten: "SALE", icon: "🔥", thu: 3e6, goc: 429e4, giam: 30, pct: 30, tiet_kiem: 129e4, to: "tien", den: "", luat: 2 };
+export const bai = (draft_id, status, o = {}) => {
+  const { meta = {}, ...r } = o;
+  return { draft_id, chat_id: "111", status, theme: "tet", image_mode: "pair.maidao", product_ids: "", product_json: "[]", caption: "Chữ đã lưu của " + draft_id, media_json: JSON.stringify(anh(2, { "v3_pair.maidao_tet_ukX": "edited/2026/12/bia.jpg" })), notes: "nhẫn garnet đỏ 7 li\n3tr 30%", schedule_ms: 0, fb_post_id: "", permalink: "", error: "", created_ms: nay - 2 * N, updated_ms: nay - 5 * H,
+    meta_json: JSON.stringify({ v: 1, goc: draft_id, than: "Viên garnet đỏ như hạt than hồng giữa đêm giao thừa.", the: ["#Opalina"], ud, uk: "kX", cau: "", giong: "gift", ls: [], ...meta }), ...r };
+};
+export const baiWeb = (goc, status, P, o = {}) => ({ draft_id: goc + "W", chat_id: "111", status, theme: "", image_mode: "web", product_ids: "", product_json: P ? JSON.stringify(P) : "", caption: P?.name || "", media_json: JSON.stringify(anh(2)), notes: "nhẫn garnet đỏ 7 li, bạc S925", schedule_ms: 0, permalink: "", error: "", created_ms: nay - N, updated_ms: nay - 2 * H, meta_json: JSON.stringify({ v: 1, goc, fb: goc }), ...o });
+export const SP = { name: "Nhẫn Garnet Đỏ Thiên Nhiên 7 Li – Bạc S925", slug: "nhan-garnet-do-7-li", sku: "OPL-RG-GAR-7", danh_muc: { id: 24, link: "Nhẫn" }, regular: 429e4, sale: 3e6, stock: 2, short: "<p>Nhẫn bạc S925 đính Garnet đỏ.</p>", html: "<h3>Thông số sản phẩm</h3><p>Garnet 7 li</p><script>alert(1)</script>", seo: { title: "Nhẫn Garnet Đỏ 7 Li Bạc S925 | Opalina", desc: "Bảo hành 12 tháng.", keyword: "nhẫn garnet" }, variations: [{ ten: "Size 6", sku: "OPL-RG-GAR-7-S6", regular_price: "4290000", sale_price: "3000000" }], loi: [], nhac: ["Xem lại ảnh thứ hai."] };
+export const rowsMau = [
+  bai("D1", "review"), bai("D2", "scheduled", { schedule_ms: nay + 5 * H }), bai("D3", "posted", { permalink: "https://www.facebook.com/1_2" }), bai("D4", "failed", { error: "Facebook từ chối" }),
+  bai("D1k00001", "saved"), bai("D5", "posted", { meta: { an: true } }), bai("D6", "cancelled"), bai("D7", "review", { chat_id: "test" }), bai("D8", "review", { chat_id: "222" }),
+  baiWeb("D1", "web_review", SP), baiWeb("D3", "web_need", null),
+];
