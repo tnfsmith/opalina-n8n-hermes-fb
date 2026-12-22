@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (137 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (184 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -54,7 +54,7 @@ Nguồn: `n8n/content-studio/workflow.json` (137 node). Tên node là khóa: cod
 | TG: đọc nút | code | đọc/xử lý | Cần đáp nút? |
 | TG: đáp nút | telegram | ghi | Nút gì? |
 | Cần đáp nút? | if | đọc/xử lý | TG: đáp nút (nhánh 0), Nút gì? (nhánh 1) |
-| Nút gì? | switch | đọc/xử lý | Soạn: tư liệu của chat (nhánh 0), Bài: đọc (viết lại) (nhánh 1), Bài: đọc (đổi ảnh) (nhánh 2), Bài: đọc (đăng) (nhánh 3), Bài: đọc (lịch/hủy) (nhánh 4), Bỏ tư liệu: lấy tư liệu (nhánh 5) |
+| Nút gì? | switch | đọc/xử lý | Soạn: tư liệu của chat (nhánh 0), Bài: đọc (viết lại) (nhánh 1), Bài: đọc (đổi ảnh) (nhánh 2), Bài: đọc (đăng) (nhánh 3), Bài: đọc (lịch/hủy) (nhánh 4), Bỏ tư liệu: lấy tư liệu (nhánh 5), Web: đọc bài FB (nhánh 6), Web: đọc bài (đăng) (nhánh 7) |
 | Soạn: tư liệu của chat | dataTable | đọc/xử lý | Thư viện: bài Opalina |
 | Bài: đọc (viết lại) | dataTable | đọc/xử lý | Viết lại: chọn giọng |
 | Catalog: sản phẩm opalina.vn | httpRequest | đọc/xử lý | Soạn: chuẩn bị |
@@ -81,24 +81,20 @@ Nguồn: `n8n/content-studio/workflow.json` (137 node). Tên node là khóa: cod
 | Ảnh: chuẩn bị | code | đọc/xử lý | Sửa ảnh? |
 | Giữ bản cũ? | if | đọc/xử lý | TG: trả lời (nhánh 0), Ảnh: chuẩn bị (nhánh 1) |
 | Đổi được ảnh? | if | đọc/xử lý | Ảnh: chuẩn bị (nhánh 0), TG: trả lời (nhánh 1) |
-| Sửa ảnh? | if | đọc/xử lý | Ghép hai góc? (nhánh 0), Ảnh: ghi vào bài (nhánh 1) |
+| Sửa ảnh? | if | đọc/xử lý | Cần model ảnh? (nhánh 0), Ảnh: ghi vào bài (nhánh 1) |
 | R2: tải ảnh bìa | s3 | đọc/xử lý | Ảnh: data URL |
-| Ghép hai góc? | if | đọc/xử lý | Bìa: hai tệp (nhánh 0), R2: tải ảnh bìa (nhánh 1) |
-| Bìa: hai tệp | code | đọc/xử lý | R2: hai ảnh gốc |
-| R2: hai ảnh gốc | s3 | đọc/xử lý | Bìa: chuẩn hóa |
-| Bìa: chuẩn hóa | editImage | đọc/xử lý | Bìa: bố cục |
-| Bìa: bố cục | code | đọc/xử lý | Bìa: đủ hai ảnh? |
-| Bìa: đủ hai ảnh? | if | đọc/xử lý | Bìa: vừa khung 1 (nhánh 0), Bìa: kiểm JPEG (nhánh 1) |
-| Bìa: vừa khung 1 | editImage | đọc/xử lý | Bìa: đặt ảnh 1 |
-| Bìa: đặt ảnh 1 | editImage | đọc/xử lý | Bìa: vừa khung 2 |
-| Bìa: vừa khung 2 | editImage | đọc/xử lý | Bìa: đặt ảnh 2 |
-| Bìa: đặt ảnh 2 | editImage | đọc/xử lý | Bìa: kiểm JPEG |
+| Cần model ảnh? | if | đọc/xử lý | R2: tải ảnh bìa (nhánh 0), Bìa: các tệp (nhánh 1) |
+| Bìa: các tệp | code | đọc/xử lý | R2: ảnh gốc làm bìa |
+| R2: ảnh gốc làm bìa | s3 | đọc/xử lý | Bìa: chuẩn hóa |
+| Bìa: chuẩn hóa | editImage | đọc/xử lý | Bìa: dựng |
+| Bìa: dựng | code | đọc/xử lý | Bìa: xuất JPEG |
+| Bìa: xuất JPEG | editImage | đọc/xử lý | Bìa: kiểm JPEG |
 | Bìa: kiểm JPEG | code | đọc/xử lý | Có ảnh mới? |
 | Ảnh: data URL | code | đọc/xử lý | Ảnh: gọi model (9router) |
 | Ảnh: gọi model (9router) | httpRequest | đọc/xử lý | Model trả ảnh? |
 | Model trả ảnh? | if | đọc/xử lý | Ảnh: lấy kết quả (nhánh 0), Ảnh: gọi model dự phòng (nhánh 1) |
 | Ảnh: gọi model dự phòng | httpRequest | đọc/xử lý | Ảnh: lấy kết quả |
-| Ảnh: lấy kết quả | code | đọc/xử lý | Có ảnh mới? |
+| Ảnh: lấy kết quả | code | đọc/xử lý | Bìa: chuẩn hóa |
 | Có ảnh mới? | if | đọc/xử lý | R2: lưu ảnh đã sửa (nhánh 0), Ảnh: ghi vào bài (nhánh 1) |
 | R2: lưu ảnh đã sửa | s3 | ghi | Ảnh: ghi vào bài |
 | Ảnh: ghi vào bài | code | đọc/xử lý | Bản mới? |
@@ -109,8 +105,59 @@ Nguồn: `n8n/content-studio/workflow.json` (137 node). Tên node là khóa: cod
 | Có ảnh xem trước? | if | đọc/xử lý | R2: tải ảnh xem trước (nhánh 0), TG: duyệt video hoặc chữ (nhánh 1) |
 | R2: tải ảnh xem trước | s3 | đọc/xử lý | TG: gửi ảnh xem trước |
 | TG: gửi ảnh xem trước | telegram | ghi | TG: gửi bài + nút duyệt |
-| TG: gửi bài + nút duyệt | telegram | ghi |  |
+| TG: gửi bài + nút duyệt | telegram | ghi | Mời đăng web? |
 | TG: duyệt video hoặc chữ | telegram | đọc/xử lý |  |
+| Mời đăng web? | if | đọc/xử lý | TG: mời đăng web |
+| TG: mời đăng web | telegram | đọc/xử lý |  |
+| Web: đọc bài FB | dataTable | đọc/xử lý | Web: đọc bài web |
+| Web: đọc bài web | dataTable | đọc/xử lý | Web: sản phẩm hiện có |
+| Web: sản phẩm hiện có | httpRequest | đọc/xử lý | Web: chuẩn bị |
+| Web: chuẩn bị | code | đọc/xử lý | Web: đủ thông tin? |
+| Web: đủ thông tin? | switch | đọc/xử lý | Web: hai ảnh (nhánh 0), Web: bài mới? (nhánh 1), TG: trả lời (nhánh 2) |
+| Web: hai ảnh | code | đọc/xử lý | R2: ảnh nhận mẫu (web) |
+| R2: ảnh nhận mẫu (web) | s3 | đọc/xử lý | Web: gắn ảnh |
+| Web: gắn ảnh | code | đọc/xử lý | Hermes: viết bài web |
+| Hermes: viết bài web | httpRequest | đọc/xử lý | Web: kiểm bài |
+| Web: kiểm bài | code | đọc/xử lý | Web: bài mới? |
+| Web: bài mới? | if | đọc/xử lý | Web: thêm bài (nhánh 0), Web: cập nhật bài (nhánh 1) |
+| Web: thêm bài | dataTable | đọc/xử lý | Web: còn thiếu? |
+| Web: cập nhật bài | dataTable | đọc/xử lý | Web: còn thiếu? |
+| Web: còn thiếu? | if | đọc/xử lý | TG: hỏi thông tin web (nhánh 0), Web: xem trước (nhánh 1) |
+| TG: hỏi thông tin web | telegram | đọc/xử lý |  |
+| Web: xem trước | code | đọc/xử lý | TG: gửi tệp bài web |
+| TG: gửi tệp bài web | telegram | ghi | TG: duyệt bài web |
+| TG: duyệt bài web | telegram | đọc/xử lý |  |
+| Web: đọc bài (đăng) | dataTable | đọc/xử lý | Web: chọn bài đăng |
+| Web: chọn bài đăng | code | đọc/xử lý | Web: làm gì? |
+| Web: làm gì? | switch | đọc/xử lý | Web: khóa bài (nhánh 0), Web: bỏ bài (nhánh 1), TG: trả lời (nhánh 2) |
+| Web: bỏ bài | dataTable | đọc/xử lý | Web: báo đã bỏ |
+| Web: báo đã bỏ | code | đọc/xử lý | TG: trả lời |
+| Web: khóa bài | dataTable | đọc/xử lý | WP: tìm SKU |
+| WP: tìm SKU | httpRequest | đọc/xử lý | Web: kế hoạch đăng |
+| Web: kế hoạch đăng | code | đọc/xử lý | Web: bước nào? |
+| Web: bước nào? | switch | đọc/xử lý | R2: ảnh lên web (nhánh 0), Web: dựng sản phẩm (nhánh 1), Web: kết quả (nhánh 2), Web: kết quả (nhánh 3) |
+| R2: ảnh lên web | s3 | đọc/xử lý | WP: tải ảnh |
+| WP: tải ảnh | httpRequest | đọc/xử lý | Web: dựng sản phẩm |
+| Web: dựng sản phẩm | code | đọc/xử lý | Web: ảnh đủ? |
+| Web: ảnh đủ? | if | đọc/xử lý | WP: lưu sản phẩm (nháp) (nhánh 0), Web: kết quả (nhánh 1) |
+| WP: lưu sản phẩm (nháp) | httpRequest | đọc/xử lý | Web: phân loại |
+| Web: phân loại | code | đọc/xử lý | Web: có phân loại? |
+| Web: có phân loại? | switch | đọc/xử lý | WP: phân loại đang có (nhánh 0), Web: kiểm phân loại (nhánh 1), Web: kết quả (nhánh 2) |
+| WP: phân loại đang có | httpRequest | đọc/xử lý | Web: ghép phân loại |
+| Web: ghép phân loại | code | đọc/xử lý | WP: lưu phân loại |
+| WP: lưu phân loại | httpRequest | đọc/xử lý | Web: kiểm phân loại |
+| Web: kiểm phân loại | code | đọc/xử lý | Web: công khai? |
+| Web: công khai? | if | đọc/xử lý | WP: đăng công khai (nhánh 0), Web: kết quả (nhánh 1) |
+| WP: đăng công khai | httpRequest | đọc/xử lý | Web: kết quả |
+| Web: kết quả | code | đọc/xử lý | Web: ghi kết quả |
+| Web: ghi kết quả | dataTable | đọc/xử lý | Web: bài FB cùng mẫu |
+| Web: bài FB cùng mẫu | dataTable | đọc/xử lý | Web: gắn link bài FB |
+| Web: gắn link bài FB | code | đọc/xử lý | Web: bài FB cần link? |
+| Web: bài FB cần link? | if | đọc/xử lý | Bài: gắn link sản phẩm (nhánh 0), Web: tin báo (nhánh 1) |
+| Bài: gắn link sản phẩm | dataTable | ghi | Web: tin báo |
+| Web: tin báo | code | đọc/xử lý | Web: xong hẳn? |
+| Web: xong hẳn? | if | đọc/xử lý | TG: trả lời (nhánh 0), TG: bài web còn bước (nhánh 1) |
+| TG: bài web còn bước | telegram | đọc/xử lý |  |
 | Bài: đọc (lịch/hủy) | dataTable | đọc/xử lý | Bài: đặt lịch / hủy |
 | Bài: đặt lịch / hủy | code | ghi | Đổi được? |
 | Đổi được? | if | đọc/xử lý | Bài: ghi lịch / hủy (nhánh 0), Lịch/hủy: trả lời (nhánh 1) |

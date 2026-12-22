@@ -1,6 +1,6 @@
 # opalina-n8n-hermes-fb · Content Studio cho Page Opalina PEARL
 
-Đăng bài Facebook hằng ngày cho Page **Opalina PEARL** (id `585501644649938`) bằng **n8n + Hermes Agent + model ảnh Codex (9router) + R2**. Chủ shop chỉ gửi ảnh/video và vài dòng mô tả qua bot Telegram; hệ thống nhận ra mẫu trên opalina.vn, viết bài, sửa nhẹ ảnh bìa (hoặc trang trí theo dịp lễ), gửi bản nháp có nút để duyệt, rồi đăng ngay hoặc theo lịch.
+Đăng bài Facebook hằng ngày cho Page **Opalina PEARL** (id `585501644649938`) bằng **n8n + Hermes Agent + model ảnh Codex (9router) + R2**. Chủ shop chỉ gửi ảnh/video và vài dòng mô tả qua bot Telegram; hệ thống nhận ra mẫu trên opalina.vn, viết bài, sửa nhẹ ảnh bìa (hoặc trang trí theo dịp lễ), gửi bản nháp có nút để duyệt, rồi đăng ngay hoặc theo lịch. Mẫu chưa có trên web thì bot mời đăng luôn lên opalina.vn theo khung bài chuẩn.
 
 Repo này là **nguồn sự thật** cho Content Studio. Workflow trong n8n được dựng từ code ở đây (`n8n/content-studio/build.mjs`). Luồng **trả lời comment** (CSKH) vẫn ở repo `tnfsmith/opalina-fb-cskh` (workflow `AdVljr01b4n7vC8U`); hai luồng nối với nhau qua Data Table `fb_watch_posts`: bài Content Studio vừa đăng được thêm vào đó để CSKH quét comment.
 
@@ -19,6 +19,12 @@ Telegram (bot Content riêng)          n8n "Opalina: Content Studio Page" (DCM19
 
 ## Khi gửi thiếu mô tả hoặc muốn sửa bài
 Bot giữ bộ ảnh/video và hỏi 1–2 dòng. Trả lời đúng tin của bot, không gửi lại album. **Viết lại** cho chọn kiểu kể và dịp. Reply nháp hoặc `/sua <ID nháp> <mô tả mới>` để thay dữ kiện. Bìa ghép dùng hai ảnh gốc với khung theo dịp, không vẽ lại sản phẩm. [Cách sử dụng](docs/RUNBOOK.md#b-dùng-hằng-ngày).
+
+## Ảnh bìa có logo, bìa ghép theo dịp
+Bìa nào cũng có logo Opalina ở góc trống, không đè sản phẩm. Gửi 2–5 ảnh rồi bấm 🧩 Bìa ghép, 📰 Ghép tạp chí hoặc 🎉 Ghép lễ hội: bot vẽ **một ảnh bìa mới** 1080×1350 theo dịp đang tới (16 dịp) từ chính ảnh gốc, rồi đăng bìa mới + toàn bộ ảnh gốc. Không gọi model ảnh nên không đổi sản phẩm. Chi tiết: [skill ảnh](hermes/skills/opalina-event-visual/SKILL.md).
+
+## Đăng sản phẩm mới lên opalina.vn
+Mẫu chưa có trên web: bấm 🌐 Soạn bài website dưới bản nháp, hoặc `/web <ID nháp> <thông tin>`. Bot tự dựng tên, SKU, đường dẫn, danh mục, thẻ, phân loại (size nhẫn, mặt/dây/combo), thông số, ý nghĩa, phong thủy, FAQ, SEO Rank Math theo 33 bài đang bán; thiếu dữ kiện thì hỏi; gửi tệp HTML đọc trọn bài. Bấm ✅ Đăng lên web: ảnh gốc lên thư viện, sản phẩm tạo ở nháp, đủ mới công khai, bài Facebook đang chờ được gắn giá và link. Cài đặt: [RUNBOOK §H](docs/RUNBOOK.md#h-đăng-sản-phẩm-lên-website).
 
 ## Album Telegram có cả ảnh và video
 Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài · duyệt riêng**. Tách tạo hai ID và hai caption, không tự đăng. Chỉ sửa ảnh bìa; các ảnh khác giữ gốc. Clip dùng `/videos`, không chuyển album thành Reel. Bản đã đăng không mở lại bằng Viết lại. Chi tiết: [Sổ tay](docs/RUNBOOK.md#b-dùng-hằng-ngày) và [trạng thái](STATUS.md).
@@ -41,11 +47,16 @@ Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài
 | `n8n/content-studio/STICKY.md` | Ghi chú hiện trên canvas n8n |
 | `hermes/skills/opalina-fb-content/` | Skill Hermes viết bài (giọng thương hiệu, luật, ví dụ) |
 | `hermes/skills/opalina-event-visual/` | Skill Hermes làm ảnh theo dịp (prompt, bộ trang trí, lịch dịp) |
-| `hermes/install.sh` | Cài 2 skill vào Hermes |
+| `hermes/skills/opalina-web-product/` | Skill Hermes viết bài sản phẩm website (khung, luật, bài mẫu sinh từ `data/web-standard.json`) |
+| `hermes/install.sh` | Cài 3 skill vào Hermes |
 | `data/theme-kit.json` | Bộ trang trí ảnh theo dịp (khóa = theme của telebot-shop) |
 | `data/occasions.json` | Lịch dịp sinh từ telebot-shop |
+| `data/cover-kit.json`, `data/cover-font.json` | Màu, tiêu đề, họa tiết bìa ghép theo dịp; nét chữ tiếng Việt (Great Vibes, Playfair Display, OFL 1.1) |
+| `data/logo.json` | Logo Opalina đóng lên bìa (sinh bằng `scripts/gen-logo.mjs`) |
+| `data/web-standard.json` | Chuẩn bài sản phẩm opalina.vn: loại, kiểu, đá, khung, FAQ, SEO |
 | `scripts/gen-occasions.mjs` | Sinh lại lịch dịp từ repo telebot-shop |
 | `scripts/gen-node-doc.mjs` | Sinh `docs/WORKFLOW-NODES.md` |
+| `scripts/gen-web-skill.mjs`, `scripts/gen-logo.mjs` | Sinh tài liệu skill web; sinh logo |
 | `scripts/n8n-push.js` | Dán vào Console tab n8n để tạo/cập nhật workflow từ `workflow.json` |
 
 ## Lệnh hay dùng

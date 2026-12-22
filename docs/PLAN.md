@@ -20,7 +20,7 @@ Cập nhật 21/12/2026. Người quyết: anh Lê Quốc Thái. Người dựng
 | Lưu tư liệu | R2 `opalina-media` (tài khoản sp.opalina) | Rẻ, bền, tách khỏi tài khoản cũ |
 | Đăng lên Facebook | Upload multipart từ n8n (ảnh ẩn → `/feed attached_media`; video → `/videos`) | Không cần link R2 công khai, không cần custom domain (zone opalina.vn ở tài khoản Cloudflare cũ) |
 | Lên lịch | Lịch trong n8n (5 phút/lần) thay vì `scheduled_publish_time` của Facebook | Một đường đăng duy nhất, đổi/hủy được tới phút chót, ghi log rõ |
-| Logo trên ảnh | **Chưa làm** (giai đoạn 3) | Anh yêu cầu không thiết kế quá mức; chữ do AI vẽ hay sai. Nếu làm sẽ chèn PNG logo bằng công cụ xác định, không bằng AI |
+| Logo trên ảnh | **Đã làm 22/12**: đóng PNG logo bằng code, không nhờ AI vẽ (trước đó: chưa làm, giai đoạn 3) | Anh yêu cầu không thiết kế quá mức; chữ do AI vẽ hay sai. Nếu làm sẽ chèn PNG logo bằng công cụ xác định, không bằng AI |
 
 ## 3. Kiến trúc
 Xem sơ đồ trong README. Workflow `DCM19IahKqTTl0sT`, số node theo [danh sách sinh từ build](WORKFLOW-NODES.md), 4 trigger:
@@ -53,7 +53,8 @@ Một `chat_id + media_group` có một menu. Không mặc định ưu tiên vid
 - Dọn `content_inbox` cũ (> 60 ngày) và `inbox/test/` trên R2.
 
 ### Giai đoạn 3 — mở rộng
-- Logo/khung thương hiệu chèn xác định (PNG wordmark từ telebot `src/brand-assets.js`) cho ảnh theo dịp.
+- [x] Logo/khung thương hiệu chèn xác định cho mọi ảnh bìa; bìa ghép 3 kiểu × 16 dịp (22/12/2026).
+- [x] Đăng sản phẩm mới lên opalina.vn từ Telegram theo khung bài chuẩn (22/12/2026). Còn: danh mục Lắc Tay trên web.
 - Reels (video dọc 9:16, 3–90 giây) qua `/video_reels`; Instagram nếu Page nối IG.
 - Đăng song song Zalo OA / kênh Telegram khuyến mãi của telebot (`promo_channel`).
 

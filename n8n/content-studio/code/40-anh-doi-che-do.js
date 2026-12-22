@@ -5,9 +5,9 @@ const row = $input.first().json || {};
 if (!row.draft_id || row.chat_id!==b.chat_id || row.status!=='review' || row.fb_post_id || row.image_mode==='none')
   return [{json:{_stop:true,chat_id:b.chat_id,reply:'Chỉ đổi ảnh cho bài ảnh đang chờ duyệt.'}}];
 const now = Date.now(); const warn = [];
-let mode = b.act==='g' ? 'pair' : b.act === 'o' ? 'original' : b.act === 'l' ? 'light' : 'event';
+let mode = b.act==='g' ? (['tapchi','lehoi'].includes(b.arg) ? 'pair_'+b.arg : 'pair') : b.act === 'o' ? 'original' : b.act === 'l' ? 'light' : 'event';
 let theme = row.theme || '';
-if (mode==='pair') {
+if (isPair(mode)) {
   let photos=[]; try { photos=JSON.parse(row.media_json).filter(m=>m.kind==='photo'); } catch {}
   if (photos.length<2 || photos[0].key===photos[1].key) return [{json:{_stop:true,chat_id:b.chat_id,reply:'Bìa ghép cần hai ảnh gốc khác nhau.'}}];
   if (!theme) theme=OCC.find(o=>o.kind==='major' && o.ends_ms>now && o.starts_ms-now<=cfg.occasionLeadDays*86400e3 && THEME_KIT[o.theme])?.theme || 'light';

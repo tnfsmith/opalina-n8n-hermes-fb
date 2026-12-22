@@ -1,0 +1,19 @@
+{
+ "_doc": "Bộ thiết kế bìa ghép theo dịp. Khóa = theme (giống theme-kit.json). title: tiêu đề viết tay (mọi ký tự phải có trong cover-font.json). dark/light: 2 màu nền [đậm, nhạt] cho kiểu tối (thiệp, lễ hội) và kiểu sáng (tạp chí). accent: màu nhấn. deco: bộ họa tiết trong code/ve-bia.js.",
+ "light":      { "title": "Dấu Ấn Tinh Tế", "dark": ["#1d2b33", "#3d5560"], "light": ["#efe6da", "#fbf7f0"], "accent": "#a98654", "deco": "la" },
+ "christmas":  { "title": "Quà Giáng Sinh",     "dark": ["#0a2b22", "#1f5a46"], "light": ["#e9ece3", "#faf8f1"], "accent": "#a5262f", "deco": "thong" },
+ "newyear":    { "title": "Chào Năm Mới",       "dark": ["#0c1730", "#2c4470"], "light": ["#e8e6ea", "#faf8f4"], "accent": "#b08a3e", "deco": "phaohoa" },
+ "tet":        { "title": "Xuân An Khang",      "dark": ["#6d0f18", "#b3322d"], "light": ["#f6e3d3", "#fdf6ec"], "accent": "#c0392b", "deco": "maidao" },
+ "valentine":  { "title": "Gửi Người Thương",   "dark": ["#4d0f26", "#9c3551"], "light": ["#f6dfe0", "#fdf5f3"], "accent": "#b8405e", "deco": "hong" },
+ "women83":    { "title": "Dành Tặng Nàng",     "dark": ["#552c4c", "#a5647f"], "light": ["#f3e1e8", "#fdf7f7"], "accent": "#b25c84", "deco": "hoa" },
+ "mother":     { "title": "Gửi Mẹ Yêu",         "dark": ["#5a2b35", "#a8656a"], "light": ["#f6e4dc", "#fdf7f2"], "accent": "#c06a6e", "deco": "hoa" },
+ "midautumn":  { "title": "Trăng Rằm Sum Vầy",  "dark": ["#101a3c", "#46406f"], "light": ["#efe5cf", "#fbf6ea"], "accent": "#c98a2b", "deco": "trang" },
+ "women2010":  { "title": "Gửi Trao Yêu Thương", "dark": ["#5b1730", "#a54a5c"], "light": ["#f5e0de", "#fdf6f3"], "accent": "#b04058", "deco": "hong" },
+ "teacher":    { "title": "Tri Ân Thầy Cô",     "dark": ["#173a37", "#3f7468"], "light": ["#e6ece2", "#faf9f2"], "accent": "#b98a35", "deco": "hoa" },
+ "culture":    { "title": "Nét Đẹp Việt",       "dark": ["#4a1f33", "#8d4f66"], "light": ["#f2e4e2", "#fcf8f3"], "accent": "#b65a7c", "deco": "sen" },
+ "national":   { "title": "Mừng Quốc Khánh",    "dark": ["#6b0d12", "#b02a25"], "light": ["#f7e4d6", "#fdf7ee"], "accent": "#c22f2a", "deco": "sao" },
+ "reunify":    { "title": "Mừng Đại Lễ",        "dark": ["#6b1512", "#b8472c"], "light": ["#f8e6d2", "#fef8ee"], "accent": "#c8472c", "deco": "sao" },
+ "double":     { "title": "Ngày Đôi Rực Rỡ",    "dark": ["#4a1238", "#a03a5e"], "light": ["#f7e2dc", "#fdf6f1"], "accent": "#c2465f", "deco": "ruybang" },
+ "blackfriday": { "title": "Black Friday",      "dark": ["#0b0b0d", "#2f2a26"], "light": ["#e7e3dd", "#f8f5f0"], "accent": "#8d6b34", "deco": "ruybang" },
+ "custom":     { "title": "Dấu Ấn Riêng Nàng",  "dark": ["#1f2a3a", "#4a5b72"], "light": ["#ece6df", "#fbf8f3"], "accent": "#a98654", "deco": "la" }
+}

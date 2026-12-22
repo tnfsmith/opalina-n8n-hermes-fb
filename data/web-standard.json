@@ -1,0 +1,798 @@
+{
+ "_doc": "CHUẨN BÀI SẢN PHẨM OPALINA.VN, rút từ 33 sản phẩm đang bán (22/12/2026). Nguồn duy nhất cho workflow và skill opalina-web-product: sửa ở đây rồi chạy build.mjs và scripts/gen-web-skill.mjs. {ten}=tên ngắn, {bai}=tên trong bài. da=loại đá có sẵn lời; đá khác thì Hermes soạn phần ý nghĩa/phong thủy và phải qua kiểm.",
+ "thuong_hieu": 41,
+ "thuoc_tinh": {
+  "chat_lieu": 3,
+  "da_chu": 4,
+  "kich_thuoc": 5,
+  "nguon_goc": 6,
+  "giac_cat": 7
+ },
+ "dm_ngoc_trai": {
+  "id": 23,
+  "slug": "ngoc-trai",
+  "link": "trang sức ngọc trai Opalina"
+ },
+ "day_le": {
+  "goc": 295000,
+  "ban": 266000
+ },
+ "size_nhan": [8, 17],
+ "khung": [
+  "Thông số sản phẩm",
+  "Ý nghĩa",
+  "Phong thủy",
+  "Vì sao nên chọn",
+  "Sản phẩm này dành cho ai?",
+  "Trọn bộ sản phẩm",
+  "Cam kết từ Opalina",
+  "Hướng dẫn bảo quản",
+  "Câu hỏi thường gặp về"
+ ],
+ "bac": "Bạc S925 an toàn cho da, hạn chế kích ứng.",
+ "gia": [
+  [
+   500000,
+   "Người muốn thử một món trang sức bạc đá quý ở mức chi phí vừa phải"
+  ],
+  [
+   1200000,
+   "Người tìm quà tặng tầm 500K – 1,2 triệu: sinh nhật, kỷ niệm, 8/3, 20/10"
+  ],
+  [
+   1000000000000,
+   "Người tìm món quà cho dấu mốc quan trọng: cầu hôn, kỷ niệm cưới, mừng thăng chức"
+  ]
+ ],
+ "hop": [
+  "01 Hộp trang sức cao cấp Opalina, thích hợp làm quà tặng.",
+  "01 Giỏ xách thời trang Opalina.",
+  "01 Thẻ bảo hành và thiệp cảm ơn."
+ ],
+ "cam_ket": [
+  "Sản phẩm y hình, do Opalina tự chụp trên mẫu thật.",
+  "Bảo hành lỗi chế tác 12 tháng; làm sạch – đánh bóng miễn phí trọn đời.",
+  "Đổi trả trong 7 ngày và miễn phí vận chuyển toàn quốc theo chính sách Opalina."
+ ],
+ "bao_quan": [
+  "Tránh tiếp xúc nước hoa, mỹ phẩm, hóa chất và nhiệt độ cao.",
+  "Tháo trang sức khi tắm, bơi, chơi thể thao hoặc làm việc nặng.",
+  "Lau bằng khăn mềm sau khi dùng; cất riêng trong hộp để giữ độ sáng bóng."
+ ],
+ "bao_quan_ngoc": [
+  "Ngọc trai kỵ hóa chất: tránh nước hoa, mỹ phẩm, keo xịt tóc; đeo trang sức sau khi trang điểm.",
+  "Tránh nhiệt độ cao, ánh nắng gắt và va đập mạnh làm tổn thương lớp xà cừ.",
+  "Lau nhẹ bằng khăn mềm ẩm sau khi đeo, để khô tự nhiên rồi cất riêng trong hộp lót vải mềm.",
+  "Nên mang đến Opalina định kỳ để kiểm tra và thắt lại chuỗi (miễn phí 06 tháng đầu)."
+ ],
+ "hashtags": [
+  [
+   "#Opalina",
+   "#TinhHoaNgocTrai",
+   "#TrangSucBacS925",
+   "#BacS925"
+  ],
+  [
+   "#PhongThuy",
+   "#QuaTangYNghia",
+   "#TrangSucNu"
+  ]
+ ],
+ "faq": {
+  "bac": [
+   "Bạc S925 có bị đen không? Có gây dị ứng da không?",
+   "<p>Bạc S925 là hợp kim chứa 92,5% bạc nguyên chất, lành tính với phần lớn làn da nên hạn chế tối đa kích ứng. Bạc có thể xỉn màu tự nhiên theo thời gian khi tiếp xúc mồ hôi, nước hoa hay hóa chất — đây là đặc tính của bạc, không phải lỗi sản phẩm. Opalina hỗ trợ làm sạch và đánh bóng miễn phí trọn đời để sản phẩm luôn sáng như mới.</p>"
+  ],
+  "nguon_tunhien": [
+   "Đá {da} này là đá thiên nhiên hay đá nhân tạo?",
+   "<p>Đây là <strong>đá quý thiên nhiên</strong>, không phải đá tổng hợp. Opalina công bố minh bạch nguồn gốc chất liệu theo chuẩn FTC/CIBJO — đá thiên nhiên ghi rõ là thiên nhiên, đá nhân tạo ghi rõ là lab-created, không đánh tráo khái niệm.</p>"
+  ],
+  "nguon_moissanite": [
+   "Moissanite là gì? Có phải kim cương không?",
+   "<p>Moissanite là đá <strong>nhân tạo, nuôi cấy trong phòng thí nghiệm (lab-created)</strong> — <strong>không phải kim cương</strong>. Opalina công bố minh bạch chất liệu theo chuẩn FTC/CIBJO. Moissanite có độ cứng 9.25/10 (kim cương là 10) và chỉ số tán sắc cao hơn kim cương nên lửa đá bắt sáng rất rực rỡ. Đây là lựa chọn hiện đại, chi phí hợp lý và minh bạch về nguồn gốc.</p>"
+  ],
+  "nguon_lab": [
+   "Đá {da} này là đá thiên nhiên hay đá nhân tạo?",
+   "<p>Đây là <strong>đá nhân tạo (lab-created)</strong>, không phải đá thiên nhiên. Opalina công bố minh bạch nguồn gốc chất liệu theo chuẩn FTC/CIBJO — đá thiên nhiên ghi rõ là thiên nhiên, đá nhân tạo ghi rõ là lab-created, không đánh tráo khái niệm.</p>"
+  ],
+  "nguon_ngoctrai": [
+   "{da} này là ngọc tự nhiên hay nuôi cấy?",
+   "<p>Đây là <strong>{nguon}</strong>: viên ngọc thật được hình thành bên trong con trai, không phải hạt nhựa hay thủy tinh. Opalina công bố minh bạch nguồn gốc chất liệu theo chuẩn FTC/CIBJO — ngọc nuôi cấy ghi rõ là nuôi cấy, không đánh tráo khái niệm.</p>"
+  ],
+  "kd_tunhien": [
+   "Sản phẩm có giấy kiểm định không?",
+   "<p>Sản phẩm đá quý thiên nhiên không mặc định kèm giấy kiểm định. Opalina thực hiện kiểm định theo yêu cầu riêng của Quý khách — vui lòng báo trước khi đặt hàng để Opalina sắp xếp. Vì mỗi viên đá thiên nhiên có vân sắc riêng nên sản phẩm nhận được có thể khác nhẹ so với ảnh — đó chính là dấu hiệu của đá thật.</p>"
+  ],
+  "kd_moissanite": [
+   "Sản phẩm có giấy kiểm định không?",
+   "<p>Có. Dòng Moissanite của Opalina đi kèm bộ kiểm định GRA, cung cấp khi Quý khách có yêu cầu. Giấy kiểm định ghi rõ đây là đá nhân tạo (lab-created), đúng với công bố chất liệu của Opalina.</p>"
+  ],
+  "kd_ngoctrai": [
+   "Sản phẩm có giấy kiểm định không?",
+   "<p>Sản phẩm ngọc trai không mặc định kèm giấy kiểm định. Opalina thực hiện kiểm định theo yêu cầu riêng của Quý khách — vui lòng báo trước khi đặt hàng để Opalina sắp xếp. Ngọc trai nuôi cấy trong tự nhiên nên mỗi viên có sắc và vân riêng, sản phẩm nhận được có thể khác nhẹ so với ảnh.</p>"
+  ],
+  "menh": [
+   "{Da} hợp mệnh gì?",
+   "<p>Theo quan niệm phong thủy, {da} hợp với người mệnh <strong>{menh}</strong> — {menh_ly_do}. Đây là quan niệm văn hóa dân gian mang ý nghĩa tinh thần, Quý khách tham khảo để chọn món trang sức ưng ý. Nếu chưa rõ mệnh của mình, hãy nhắn năm sinh cho Opalina để được tư vấn.</p>"
+  ],
+  "menh_da": [
+   "Đá {da} hợp mệnh gì?",
+   "<p>Theo quan niệm phong thủy, {da} hợp với người mệnh <strong>{menh}</strong> — {menh_ly_do}. Đây là quan niệm văn hóa dân gian mang ý nghĩa tinh thần, Quý khách tham khảo để chọn màu đá ưng ý. Nếu chưa rõ mệnh của mình, hãy nhắn năm sinh cho Opalina để được tư vấn chọn màu đá.</p>"
+  ],
+  "tai_nu": [
+   "Bông tai có nặng tai không? Chốt có chắc không?",
+   "<p>Đây là dáng bông tai nụ mini nên rất nhẹ, đeo cả ngày ngồi máy tính không vướng. Chốt bạc bám chắc, hạn chế tối đa việc rơi mất khi ngủ quên hoặc vận động nhẹ.</p>"
+  ],
+  "tai": [
+   "Bông tai có nặng tai không? Chốt có chắc không?",
+   "<p>Bông tai bạc S925 của Opalina có chốt bạc bám chắc, dùng được cho cả ngày. Nếu Quý khách chưa quen đeo bông tai dáng dài hoặc tai nhạy cảm, hãy nhắn Opalina để được tư vấn mẫu phù hợp trước khi đặt.</p>"
+  ],
+  "nhan": [
+   "Làm sao chọn đúng size nhẫn?",
+   "<p>Quý khách đo chu vi ngón tay bằng sợi chỉ rồi đối chiếu bảng size trên website Opalina, hoặc nhắn cho Opalina số đo — bộ phận tư vấn sẽ giúp chọn size. Opalina luôn hỏi lại size trước khi đóng gói và hỗ trợ đổi size theo chính sách đổi trả.</p>"
+  ],
+  "matday": [
+   "Sản phẩm có kèm sợi dây chuyền không?",
+   "<p>Tùy <strong>phân loại</strong> Quý khách chọn khi đặt hàng — ô chọn nằm ngay phía trên nút Mua hàng:</p>\n<ul>\n<li><strong>Mặt dây</strong> — chỉ có phần mặt, không có sợi dây. Sợi dây trong ảnh chỉ để minh họa cách đeo.</li>\n<li><strong>Dây</strong> — chỉ có sợi dây chuyền bạc S925, không có mặt.</li>\n<li><strong>Combo (Mặt + Dây)</strong> — có đủ hai món, đeo được ngay.</li>\n</ul>\n<p>Cần có cả mặt và dây, Quý khách chọn <strong>Combo (Mặt + Dây)</strong>. Nếu lỡ chọn nhầm phân loại, vui lòng nhắn Opalina ngay trước khi đơn được đóng gói để Opalina đổi giúp.</p>"
+  ],
+  "daychuyen": [
+   "Sản phẩm đã có sẵn dây chuyền chưa hay chỉ có phần mặt?",
+   "<p><strong>Đây là dây chuyền hoàn chỉnh.</strong> Quý khách nhận về là đeo được ngay, không cần mua thêm dây.</p>\n<p>Xin lưu ý phân biệt: những sản phẩm có tên bắt đầu bằng <strong>“Mặt dây…”</strong> của Opalina có phân loại Mặt dây, Dây và Combo (Mặt + Dây) — Quý khách nhớ chọn đúng phân loại khi đặt hàng.</p>"
+  ],
+  "lactay": [
+   "Làm sao chọn đúng size lắc tay?",
+   "<p>Quý khách quấn sợi chỉ quanh cổ tay, đo chiều dài rồi nhắn số đo cho Opalina — bộ phận tư vấn sẽ giúp chọn độ dài vừa tay. Opalina luôn hỏi lại số đo trước khi đóng gói.</p>"
+  ],
+  "baohanh": [
+   "Chính sách bảo hành và đổi trả như thế nào?",
+   "<p>Opalina bảo hành lỗi kỹ thuật chế tác <strong>12 tháng</strong>, làm sạch và đánh bóng <strong>miễn phí trọn đời</strong>. Quý khách được đổi trả trong <strong>7 ngày</strong> kể từ khi nhận hàng theo chính sách của Opalina, với điều kiện sản phẩm còn nguyên tem, hộp và chưa qua sử dụng.</p>"
+  ],
+  "giaohang": [
+   "Giao hàng bao lâu? Có hộp quà để tặng luôn không?",
+   "<p>Opalina <strong>miễn phí vận chuyển toàn quốc</strong>. Đơn nội thành thường nhận sau 1–2 ngày, các tỉnh 2–4 ngày tùy đơn vị vận chuyển. Mỗi đơn đã kèm sẵn <strong>hộp trang sức Opalina, khăn lau bạc và thẻ bảo hành</strong> — mở hộp ra là tặng được ngay, không cần gói lại.</p>"
+  ],
+  "giongAnh": [
+   "Sản phẩm thật có giống ảnh không?",
+   "<p>Toàn bộ ảnh trên trang là ảnh do Opalina tự chụp trên mẫu thật, không dùng ảnh dựng. Màu sắc hiển thị có thể chênh nhẹ tùy màn hình của mỗi thiết bị. Opalina cam kết giao đúng sản phẩm như mô tả và hình ảnh.</p>"
+  ]
+ },
+ "da": {
+  "GAR": {
+   "ten": "Garnet",
+   "tim": "garnet|ngọc hồng lựu|hồng lựu",
+   "loai": "tunhien",
+   "mau": "màu đỏ lựu thẫm quyến rũ",
+   "tagline": "Garnet — viên đá của đam mê và may mắn hộ mệnh.",
+   "y_nghia": "Garnet tượng trưng cho đam mê, sức sống và lòng son sắt; từ xa xưa được xem là bùa hộ mệnh bình an cho người đi xa. Viên đá sinh nhật tháng 1.",
+   "phong_thuy": "Sắc đỏ lựu thuộc hành Hỏa. Theo quan niệm phong thủy, Garnet là viên đá của tình yêu nồng nàn, lòng chung thủy và ý chí vươn lên; tương truyền còn là bùa hộ mệnh bình an cho người đi xa, hợp với người mệnh Hỏa và mệnh Thổ.",
+   "nang_luong": "yêu thương và bản lĩnh",
+   "menh": "Hỏa · Thổ",
+   "menh_ly_do": "viên đá của bản lĩnh và tình yêu son sắt, người xưa đeo khi đi xa",
+   "ly_do": [
+    "Đá Garnet thiên nhiên — mỗi viên mang vân sắc riêng của tự nhiên.",
+    "Giác cắt Round Cut tinh xảo, bắt sáng đẹp.",
+    "Kiểm định đá quý thực hiện theo yêu cầu riêng của Quý khách."
+   ],
+   "danh_cho": [
+    "Người mệnh Hỏa và mệnh Thổ",
+    "Người đang bắt đầu một chặng đường mới",
+    "Cặp đôi muốn món quà tượng trưng cho tình cảm bền chặt",
+    "Người thích sắc đỏ trầm, không phô trương"
+   ],
+   "tags": [39, 97, 95, 93, 40, 51, 98, 96, 83, 84],
+   "hashtags": [
+    "#Garnet",
+    "#DaQuyThienNhien",
+    "#NgocHongLuu"
+   ]
+  },
+  "AME": {
+   "ten": "Amethyst",
+   "tim": "amethyst|thạch anh tím|ametit",
+   "loai": "tunhien",
+   "mau": "màu tím hoàng gia sâu thẳm",
+   "tagline": "Amethyst — biểu tượng của bình an và sự quý phái.",
+   "y_nghia": "Amethyst là biểu tượng của bình an, trí tuệ và sự quý phái; sắc tím hoàng gia từ lâu gắn liền với giới vương giả châu Âu. Viên đá sinh nhật tháng 2.",
+   "phong_thuy": "Sắc tím hoàng gia thuộc hành Hỏa – Thủy. Theo quan niệm phong thủy, Amethyst mang năng lượng bình an và trí tuệ, được cho là giúp thanh lọc muộn phiền, cho tinh thần tĩnh tại và sáng suốt trong quyết định; hợp với người mệnh Hỏa, Thủy và Mộc.",
+   "nang_luong": "an yên",
+   "menh": "Hỏa · Thủy · Mộc",
+   "menh_ly_do": "viên đá của sự tĩnh tại, giữ đầu óc sáng suốt giữa bộn bề",
+   "ly_do": [
+    "Đá Amethyst thiên nhiên — mỗi viên mang vân sắc riêng của tự nhiên.",
+    "Giác cắt Round Cut tinh xảo, bắt sáng đẹp.",
+    "Kiểm định đá quý thực hiện theo yêu cầu riêng của Quý khách."
+   ],
+   "danh_cho": [
+    "Người mệnh Hỏa, mệnh Thủy và mệnh Mộc",
+    "Người làm việc căng thẳng, cần sự tĩnh tại",
+    "Người yêu sắc tím sang trọng, cổ điển",
+    "Người tìm quà tặng mẹ hoặc người lớn tuổi"
+   ],
+   "tags": [38, 94, 39, 90, 93, 40, 92, 91, 83, 84],
+   "hashtags": [
+    "#Amethyst",
+    "#DaQuyThienNhien",
+    "#ThachAnhTim"
+   ]
+  },
+  "CIT": {
+   "ten": "Citrine",
+   "tim": "citrine|thạch anh vàng|xitrin",
+   "loai": "tunhien",
+   "mau": "màu vàng mật ong ấm áp",
+   "tagline": "Citrine — viên đá của thịnh vượng và năng lượng tích cực.",
+   "y_nghia": "Citrine được mệnh danh là “viên đá của thịnh vượng” — tượng trưng cho tài lộc, năng lượng tích cực và sự tự tin; sắc vàng mật ong ấm áp như gói trọn ánh nắng. Viên đá sinh nhật tháng 11.",
+   "phong_thuy": "Sắc vàng mật ong thuộc hành Kim – Thổ. Theo quan niệm phong thủy, Citrine được xem là “viên đá của thương nhân” — thu hút tài lộc, kích hoạt vận may tiền bạc và lan tỏa năng lượng dương tích cực; đặc biệt hợp với người mệnh Kim và mệnh Thổ.",
+   "nang_luong": "tài lộc",
+   "menh": "Kim · Thổ",
+   "menh_ly_do": "“viên đá của thương nhân”, thu hút tài lộc và năng lượng dương tích cực",
+   "ly_do": [
+    "Đá Citrine thiên nhiên — mỗi viên mang vân sắc riêng của tự nhiên.",
+    "Giác cắt Round Cut tinh xảo, bắt sáng đẹp.",
+    "Kiểm định đá quý thực hiện theo yêu cầu riêng của Quý khách."
+   ],
+   "danh_cho": [
+    "Người mệnh Kim và mệnh Thổ",
+    "Người làm kinh doanh, buôn bán, đầu tư",
+    "Người muốn một khởi đầu thuận lợi cho năm mới hoặc dự án mới",
+    "Người có làn da hợp tông ấm"
+   ],
+   "tags": [39, 50, 86, 88, 85, 89, 40, 87, 83, 84],
+   "hashtags": [
+    "#Citrine",
+    "#DaQuyThienNhien",
+    "#ThachAnhVang"
+   ]
+  },
+  "TPZ": {
+   "ten": "Topaz",
+   "tim": "topaz|hoàng ngọc",
+   "loai": "tunhien",
+   "mau": "màu trong suốt tinh khiết",
+   "tagline": "Topaz — biểu tượng của may mắn và sự chân thành.",
+   "y_nghia": "Topaz tượng trưng cho may mắn, sự chân thành và minh triết; độ trong tinh khiết tôn nét thanh lịch vượt thời gian. Viên đá sinh nhật tháng 11.",
+   "phong_thuy": "Sắc trong suốt tinh khiết mang năng lượng linh hoạt. Theo quan niệm phong thủy, Topaz tượng trưng cho sự minh mẫn, chân thành, thu hút quý nhân phù trợ và may mắn trong công việc; phù hợp với nhiều bản mệnh.",
+   "nang_luong": "may mắn",
+   "menh": "linh hoạt, hợp nhiều mệnh",
+   "menh_ly_do": "tượng trưng cho may mắn, sự chân thành và minh triết",
+   "ly_do": [
+    "Đá Topaz thiên nhiên — mỗi viên mang vân sắc riêng của tự nhiên.",
+    "Giác cắt Round Cut tinh xảo, bắt sáng đẹp.",
+    "Kiểm định đá quý thực hiện theo yêu cầu riêng của Quý khách."
+   ],
+   "danh_cho": [
+    "Người hợp nhiều mệnh, chưa rõ mệnh mình",
+    "Người thích vẻ trong trẻo, thanh lịch vượt thời gian",
+    "Người sinh tháng 11 hoặc tìm quà cho người sinh tháng 11",
+    "Người mới bắt đầu chơi trang sức đá quý"
+   ],
+   "tags": [39, 40, 110, 107, 109, 53, 108, 83, 84],
+   "hashtags": [
+    "#Topaz",
+    "#DaQuyThienNhien"
+   ]
+  },
+  "MSW": {
+   "ten": "Moissanite Trắng",
+   "tim": "moissanite(?! (?:màu )?xanh)",
+   "loai": "lab",
+   "mau": "màu trắng tinh khiết",
+   "tagline": "Moissanite — vẻ đẹp vĩnh cửu theo cách hiện đại.",
+   "y_nghia": "Moissanite — “viên đá từ những vì sao”, lần đầu được tìm thấy trong mảnh thiên thạch bởi tiến sĩ Henri Moissan; ngày nay được nuôi cấy hoàn hảo trong phòng lab, là biểu tượng vĩnh cửu theo cách hiện đại và bền vững. Sắc trắng thuần khiết hợp mọi phong cách.",
+   "phong_thuy": "Sắc trắng thuần khiết thuộc hành Kim. Là “viên đá đến từ những vì sao”, Moissanite mang nguồn năng lượng của khởi đầu mới mẻ và sự bền vững; lửa đá rực rỡ tựa như thắp sáng những điều tốt lành, hợp với người mệnh Kim và mệnh Thủy.",
+   "nang_luong": "khởi đầu tươi sáng",
+   "menh": "Kim · Thủy",
+   "menh_ly_do": "viên đá đến từ thiên thạch, độ cứng 9.25/10 thang Mohs, lửa đá bắt sáng rực rỡ",
+   "ly_do": [
+    "Moissanite nhân tạo (lab-created) — lựa chọn hiện đại thay thế kim cương, thân thiện môi trường.",
+    "Độ cứng 9.25/10, chỉ xếp sau kim cương tự nhiên.",
+    "Lửa đá (fire) lấp lánh rực rỡ, bắt sáng vượt trội.",
+    "Đi kèm bộ kiểm định GRA (cung cấp khi yêu cầu)."
+   ],
+   "danh_cho": [
+    "Người mệnh Kim và mệnh Thủy",
+    "Người thích phong cách tối giản, sáng và sạch",
+    "Người muốn một món trang sức lấp lánh mà minh bạch về chất liệu",
+    "Người tìm quà tặng có giấy kiểm định GRA đi kèm"
+   ],
+   "tags": [39, 99, 101, 78, 49, 52, 100, 83, 84],
+   "hashtags": [
+    "#Moissanite",
+    "#MoissaniteTrang",
+    "#KemGRA"
+   ]
+  },
+  "MSG": {
+   "ten": "Moissanite Xanh Lá",
+   "tim": "moissanite (?:màu )?xanh|xanh (?:lá )?moissanite",
+   "loai": "lab",
+   "mau": "màu xanh rêu độc đáo",
+   "tagline": "Moissanite xanh — lấp lánh dành cho người yêu sự khác biệt.",
+   "y_nghia": "Moissanite — “viên đá từ những vì sao”, lần đầu được tìm thấy trong mảnh thiên thạch bởi tiến sĩ Henri Moissan; ngày nay được nuôi cấy hoàn hảo trong phòng lab. Sắc xanh rêu hiếm gặp dành cho người yêu sự khác biệt.",
+   "phong_thuy": "Sắc xanh lá thuộc hành Mộc. Theo quan niệm phong thủy, sắc xanh tượng trưng cho sự sinh sôi, phát triển và thăng tiến; nguồn năng lượng tươi mới nâng đỡ sự nghiệp và tài lộc dài lâu, hợp với người mệnh Mộc và mệnh Hỏa.",
+   "nang_luong": "thịnh vượng",
+   "menh": "Mộc · Hỏa",
+   "menh_ly_do": "sắc xanh rêu hiếm gặp trên trang sức bạc, lửa đá rực rỡ, kèm kiểm định GRA",
+   "ly_do": [
+    "Moissanite nhân tạo (lab-created) — lựa chọn hiện đại thay thế kim cương, thân thiện môi trường.",
+    "Độ cứng 9.25/10, chỉ xếp sau kim cương tự nhiên.",
+    "Lửa đá (fire) lấp lánh rực rỡ, bắt sáng vượt trội.",
+    "Đi kèm bộ kiểm định GRA (cung cấp khi yêu cầu)."
+   ],
+   "danh_cho": [
+    "Người mệnh Mộc và mệnh Hỏa",
+    "Người không thích đeo thứ ai cũng có",
+    "Người đang trên đà thăng tiến, muốn màu xanh của sự sinh sôi",
+    "Người tìm món quà khác biệt, không đại trà"
+   ],
+   "tags": [39, 75, 78, 49, 77, 48, 76, 83, 84],
+   "hashtags": [
+    "#Moissanite",
+    "#MoissaniteXanh",
+    "#KemGRA"
+   ],
+   "ngan": "Moissanite Xanh"
+  },
+  "PRL": {
+   "ten": "Ngọc Trai Biển",
+   "tim": "ngọc trai|ngọc biển|akoya|south sea|tahiti",
+   "loai": "ngoctrai",
+   "mau": "ánh ngọc sâu thẳm",
+   "tagline": "Ngọc trai — nữ hoàng của các loại ngọc.",
+   "y_nghia": "Ngọc trai — “nữ hoàng của các loại ngọc” — viên ngọc duy nhất sinh ra từ một sinh thể sống, biểu tượng của thuần khiết, trí tuệ và vẻ đẹp nữ tính vượt thời gian. Viên đá sinh nhật tháng 6.",
+   "phong_thuy": "Ngọc trai biển thuộc hành Kim – Thủy. Được tôn là “nữ hoàng của các loại ngọc”, ngọc trai tượng trưng cho sự viên mãn, phúc hậu và quý phái; theo quan niệm phong thủy còn giúp cân bằng cảm xúc, che chở bình an và tôn lên khí chất dịu dàng, sang trọng của người phụ nữ, hợp với người mệnh Kim và mệnh Thủy.",
+   "nang_luong": "viên mãn",
+   "menh": "Kim · Thủy",
+   "menh_ly_do": "viên ngọc duy nhất sinh ra từ một sinh thể sống, biểu tượng của khí chất nữ tính",
+   "ly_do": [
+    "Ngọc trai nuôi cấy nước mặn (biển) — lớp xà cừ dày, ánh ngọc sâu, kết tinh nhiều năm giữa đại dương.",
+    "Kiểm định ngọc trai thực hiện theo yêu cầu riêng của Quý khách."
+   ],
+   "danh_cho": [
+    "Người mệnh Kim và mệnh Thủy",
+    "Phụ nữ trưởng thành, chuộng vẻ sang trọng mà dịu dàng",
+    "Người tìm quà tặng mẹ, tặng vợ dịp quan trọng",
+    "Người cần món trang sức đi được cả công sở lẫn tiệc"
+   ],
+   "tags": [39, 55, 54, 115, 117, 118, 83, 84],
+   "hashtags": [
+    "#NgocTrai",
+    "#NgocTraiBien",
+    "#NgocTraiNuocMan"
+   ]
+  },
+  "NNG": {
+   "ten": "Ngọc Trai Nước Ngọt",
+   "tim": "ngọc trai nước ngọt|ngọc nước ngọt|freshwater",
+   "loai": "ngoctrai",
+   "mau": "ánh ngọc dịu mềm",
+   "tagline": "Ngọc trai — nữ hoàng của các loại ngọc.",
+   "y_nghia": "Ngọc trai — “nữ hoàng của các loại ngọc” — viên ngọc duy nhất sinh ra từ một sinh thể sống, biểu tượng của thuần khiết, trí tuệ và vẻ đẹp nữ tính vượt thời gian. Viên đá sinh nhật tháng 6.",
+   "phong_thuy": "Ngọc trai thuộc hành Kim – Thủy. Được tôn là “nữ hoàng của các loại ngọc”, ngọc trai tượng trưng cho sự viên mãn, phúc hậu và quý phái; theo quan niệm phong thủy còn giúp cân bằng cảm xúc, che chở bình an và tôn lên khí chất dịu dàng, sang trọng của người phụ nữ, hợp với người mệnh Kim và mệnh Thủy.",
+   "nang_luong": "viên mãn",
+   "menh": "Kim · Thủy",
+   "menh_ly_do": "viên ngọc duy nhất sinh ra từ một sinh thể sống, biểu tượng của khí chất nữ tính",
+   "ly_do": [
+    "Ngọc trai nuôi cấy nước ngọt — ánh ngọc dịu, mỗi viên có sắc và vân riêng.",
+    "Kiểm định ngọc trai thực hiện theo yêu cầu riêng của Quý khách."
+   ],
+   "danh_cho": [
+    "Người mệnh Kim và mệnh Thủy",
+    "Phụ nữ trưởng thành, chuộng vẻ sang trọng mà dịu dàng",
+    "Người tìm quà tặng mẹ, tặng vợ dịp quan trọng",
+    "Người cần món trang sức đi được cả công sở lẫn tiệc"
+   ],
+   "tags": [39, 55, 83, 118, 84],
+   "hashtags": [
+    "#NgocTrai",
+    "#NgocTraiNuocNgot"
+   ]
+  },
+  "XCU": {
+   "ten": "Xà Cừ",
+   "tim": "xà cừ|mother of pearl",
+   "loai": "huuco",
+   "mau": "ánh xà cừ óng nhẹ",
+   "tagline": "Xà cừ — ánh sáng của đại dương trong từng lớp mỏng.",
+   "y_nghia": "Xà cừ là lớp óng ánh bên trong vỏ trai biển, được yêu thích từ lâu trong nghề chạm khảm Việt; mỗi miếng có vân sáng riêng, đổi sắc nhẹ theo góc nhìn. Chất liệu này gợi sự dịu dàng, bền bỉ và che chở.",
+   "phong_thuy": "Xà cừ sinh ra từ biển nên thường được xếp vào hành Thủy. Theo quan niệm phong thủy, xà cừ gợi sự che chở, êm đềm và hài hòa; được cho là hợp với người mệnh Thủy và mệnh Mộc.",
+   "nang_luong": "an hòa",
+   "menh": "Thủy · Mộc",
+   "menh_ly_do": "chất liệu sinh ra từ biển, gợi sự che chở và êm đềm",
+   "ly_do": [
+    "Xà cừ — mỗi miếng có vân sáng riêng, đổi sắc nhẹ theo góc nhìn."
+   ],
+   "danh_cho": [
+    "Người mệnh Thủy và mệnh Mộc",
+    "Người yêu vẻ óng ánh dịu, không quá lấp lánh",
+    "Người thích trang sức mang hơi thở của biển",
+    "Người hay mặc đồ trơn màu, cần một điểm nhấn nhẹ"
+   ],
+   "tags": [39, 83, 84],
+   "hashtags": [
+    "#XaCu"
+   ]
+  },
+  "CZ": {
+   "ten": "Đá CZ",
+   "tim": "đá cz|cubic zirconia|zirconia|\\bcz\\b",
+   "loai": "lab",
+   "mau": "màu trắng trong",
+   "tagline": "Đá CZ — lấp lánh nhẹ nhàng cho mỗi ngày.",
+   "y_nghia": "Đá CZ (Cubic Zirconia) là đá nhân tạo trong suốt, được cắt giác tỉ mỉ để bắt sáng; gợi sự tươi sáng, rõ ràng và tinh thần lạc quan.",
+   "phong_thuy": "Sắc trắng trong thuộc hành Kim. Theo quan niệm phong thủy, sắc trắng gợi sự khởi đầu trong sáng và rõ ràng; được cho là hợp với người mệnh Kim và mệnh Thủy.",
+   "nang_luong": "tươi sáng",
+   "menh": "Kim · Thủy",
+   "menh_ly_do": "sắc trắng trong gợi sự rõ ràng và khởi đầu mới",
+   "ly_do": [
+    "Đá CZ nhân tạo cắt giác tỉ mỉ, bắt sáng tốt, minh bạch về chất liệu."
+   ],
+   "danh_cho": [
+    "Người mệnh Kim và mệnh Thủy",
+    "Người thích vẻ lấp lánh với chi phí nhẹ nhàng",
+    "Người mới bắt đầu chơi trang sức bạc",
+    "Người tìm món quà nhỏ xinh cho bạn bè"
+   ],
+   "tags": [39, 83, 84],
+   "hashtags": [
+    "#DaCZ"
+   ]
+  },
+  "BAC": {
+   "ten": "",
+   "tim": "không đá|không đính đá|bạc trơn|trơn không đá",
+   "loai": "khong",
+   "mau": "",
+   "tagline": "Bạc S925 — nét sáng giản đơn, dễ phối mỗi ngày.",
+   "y_nghia": "Bạc từ lâu gắn với sự trong sáng, chân thành và bền lòng; món trang sức bạc trơn giữ vẻ đẹp của đường nét, đeo càng lâu càng thân quen.",
+   "phong_thuy": "Sắc trắng bạc thuộc hành Kim. Theo quan niệm phong thủy, bạc gợi sự thanh sạch, vững vàng và bình an; được cho là hợp với người mệnh Kim và mệnh Thủy.",
+   "nang_luong": "bình an",
+   "menh": "Kim · Thủy",
+   "menh_ly_do": "sắc trắng bạc thuộc hành Kim, gợi sự thanh sạch và bình an",
+   "ly_do": [
+    "Thiết kế gọn, tôn đường nét của bạc, dễ phối nhiều kiểu trang phục."
+   ],
+   "danh_cho": [
+    "Người mệnh Kim và mệnh Thủy",
+    "Người thích phong cách tối giản",
+    "Người cần món trang sức đeo mỗi ngày",
+    "Người thích phối nhiều món cùng lúc"
+   ],
+   "tags": [39, 83, 84],
+   "hashtags": [
+    "#BacTron"
+   ]
+  }
+ },
+ "loai": {
+  "bong-tai": {
+   "ten": "Bông Tai",
+   "tim": "bông tai|hoa tai|khuyên tai",
+   "dm": 22,
+   "slug": "bong-tai",
+   "tags": [102, 105, 104, 106, 103],
+   "hashtags": [
+    "#BongTaiBac",
+    "#KhuyenTai"
+   ],
+   "sku": "ER",
+   "danh": "đôi bông tai",
+   "nay": "đôi bông tai này",
+   "bo": "01 Đôi bông tai",
+   "faq": "tai",
+   "link": "bông tai bạc S925",
+   "ba": [
+    "tai",
+    null
+   ],
+   "danh_cho": [
+    "Người tìm đôi bông tai nhỏ gọn đeo được mỗi ngày, đi làm đi học",
+    "Người hay mất khuyên tai, cần chốt bám chắc"
+   ],
+   "chung": {
+    "ngan": "dễ phối, món quà tinh tế cho người bạn yêu thương",
+    "mo": "Điểm nhấn gần gương mặt, dễ phối từ công sở đến buổi hẹn.",
+    "pt": "Đôi bông tai đặt cạnh gương mặt giúp cân bằng tổng thể và tôn lên nét duyên dịu dàng.",
+    "dang": "Bông tai bạc S925 · chốt bạc chắc chắn"
+   }
+  },
+  "nhan": {
+   "ten": "Nhẫn",
+   "tim": "nhẫn",
+   "dm": 24,
+   "slug": "nhan",
+   "tags": [79, 80, 81, 82],
+   "hashtags": [
+    "#NhanBac",
+    "#NhanNu"
+   ],
+   "sku": "RG",
+   "danh": "chiếc nhẫn",
+   "nay": "chiếc nhẫn này",
+   "bo": "01 Nhẫn nữ",
+   "faq": "nhan",
+   "link": "nhẫn bạc S925",
+   "danh_cho": [
+    "Người muốn một chiếc nhẫn đá màu thay cho nhẫn trơn",
+    "Cặp đôi tìm nhẫn cầu hôn hoặc nhẫn kỷ niệm trong tầm giá hợp lý"
+   ],
+   "chung": {
+    "ngan": "Lựa chọn tinh tế cho lời cầu hôn, quà kỷ niệm hay món quà tự thưởng",
+    "mo": "Lựa chọn tinh tế cho lời cầu hôn, quà kỷ niệm hay món quà tự thưởng.",
+    "pt": "Vòng nhẫn khép kín tượng trưng cho sự trọn vẹn, viên mãn và gắn kết bền lâu — nơi mọi điều tốt đẹp tuần hoàn không dứt.",
+    "dang": "Nhẫn nữ bạc S925"
+   }
+  },
+  "mat-day": {
+   "ten": "Mặt Dây",
+   "tim": "mặt dây",
+   "dm": 37,
+   "slug": "day-chuyen-mat-day",
+   "tags": [112, 113, 111, 114],
+   "hashtags": [
+    "#MatDayChuyen",
+    "#DayChuyenBac"
+   ],
+   "sku": "PP",
+   "danh": "mặt dây",
+   "nay": "mặt dây này",
+   "bo": "01 Mặt dây",
+   "faq": "matday",
+   "link": "dây chuyền &amp; mặt dây bạc S925",
+   "danh_cho": [
+    "Người muốn điểm nhấn ở cổ mà không quá phô trương",
+    "Người thích phối cùng bông tai đồng bộ thành bộ trang sức"
+   ],
+   "chung": {
+    "ngan": "dễ phối nhiều loại dây chuyền, món quà tinh tế cho mọi dịp",
+    "mo": "Điểm nhấn thanh lịch ở cổ, dễ phối nhiều loại dây chuyền.",
+    "pt": "Mặt dây tựa gần trái tim, như một lá bùa hộ mệnh mang bình an và may mắn theo bên người đeo.",
+    "dang": "Mặt dây thanh lịch, dễ phối nhiều loại dây chuyền"
+   }
+  },
+  "day-chuyen": {
+   "ten": "Dây Chuyền",
+   "tim": "dây chuyền|vòng cổ|chuỗi cổ",
+   "dm": 37,
+   "slug": "day-chuyen-mat-day",
+   "tags": [112, 116, 113, 111, 114],
+   "hashtags": [
+    "#MatDayChuyen",
+    "#DayChuyenBac"
+   ],
+   "sku": "NK",
+   "danh": "chiếc dây chuyền",
+   "nay": "chiếc dây chuyền này",
+   "bo": "01 Dây chuyền",
+   "faq": "daychuyen",
+   "link": "dây chuyền &amp; mặt dây bạc S925",
+   "danh_cho": [
+    "Người muốn điểm nhấn ở cổ mà không quá phô trương",
+    "Người thích phối cùng bông tai đồng bộ thành bộ trang sức"
+   ],
+   "chung": {
+    "ngan": "dễ phối trang phục, món quà tinh tế cho người phụ nữ bạn trân quý",
+    "mo": "Điểm nhấn mềm mại ở cổ cho cả ngày thường lẫn dịp đặc biệt.",
+    "pt": "Sợi dây ôm trọn vòng cổ, tượng trưng cho sự gắn kết và dòng năng lượng luân chuyển hài hòa.",
+    "dang": "Dây chuyền hoàn chỉnh, đeo được ngay"
+   }
+  },
+  "lac-tay": {
+   "ten": "Lắc Tay",
+   "tim": "lắc tay|vòng tay|lắc đeo tay|vòng đeo tay|chuỗi tay",
+   "dm": 0,
+   "slug": "lac-tay",
+   "tags": [],
+   "hashtags": [
+    "#LacTayBac",
+    "#VongTayNu"
+   ],
+   "sku": "BR",
+   "danh": "chiếc lắc tay",
+   "nay": "chiếc lắc tay này",
+   "bo": "01 Lắc tay",
+   "faq": "lactay",
+   "link": "trang sức bạc S925",
+   "danh_cho": [
+    "Người muốn điểm nhấn ở cổ tay khi làm việc hay cầm ly nước",
+    "Người thích đeo một món thay cho đồng hồ trong dịp đặc biệt"
+   ],
+   "chung": {
+    "ngan": "nhẹ nhàng nơi cổ tay, món quà tinh tế cho người bạn yêu thương",
+    "mo": "Điểm nhấn nơi cổ tay, đẹp nhất khi đi cùng áo tay ngắn hoặc tay lỡ.",
+    "pt": "Chiếc lắc khép tròn quanh cổ tay, tượng trưng cho sự trọn vẹn và gắn kết.",
+    "dang": "Lắc tay nữ bạc S925"
+   }
+  }
+ },
+ "kieu": [
+  {
+   "loai": "bong-tai",
+   "tim": "4 cánh|bốn cánh|cỏ (?:bốn|4) lá",
+   "kieu": "Nụ 4 Cánh Hoa Mini",
+   "ngan_ten": "Bông Tai 4 Cánh",
+   "sku": "E4",
+   "danh": "đôi bông tai nụ 4 cánh hoa",
+   "bo": "01 Đôi bông tai nụ 4 cánh hoa mini",
+   "ngan_dau": "Bông tai nụ 4 cánh hoa mini bạc S925",
+   "ngan": "tối giản, thanh lịch, điểm sáng tinh tế cho mọi phong cách từ công sở đến dạ tiệc",
+   "mo": "Điểm sáng tinh tế cho mọi phong cách, từ công sở đến dạ tiệc.",
+   "pt": "Đôi bông tai nụ 4 cánh cân đối giúp cân bằng năng lượng và tôn lên khí sắc rạng rỡ của gương mặt.",
+   "dang": "Nụ 4 cánh hoa mini, đinh tán · nút chặn bạc chắc chắn",
+   "nu": true
+  },
+  {
+   "loai": "bong-tai",
+   "tim": "\\bnụ\\b|3 cánh|ba cánh|đinh tán",
+   "kieu": "Nụ",
+   "ngan_ten": "Bông Tai",
+   "sku": "E3",
+   "danh": "đôi bông tai nụ",
+   "bo": "01 Đôi bông tai nụ",
+   "ngan_dau": "Bông tai nụ bạc S925",
+   "ngan": "nhỏ xinh, nhẹ nhàng, dễ phối, món quà tinh tế cho người bạn yêu thương",
+   "mo": "Nhỏ xinh, nhẹ nhàng, dễ phối — món quà tinh tế cho người thương.",
+   "pt": "Đôi bông tai nụ thanh thoát giúp cân bằng năng lượng và tôn lên nét duyên dịu dàng.",
+   "dang": "Nụ đinh tán · nút chặn bạc chắc chắn",
+   "nu": true
+  },
+  {
+   "loai": "nhan",
+   "tim": "ổ (?:đá )?cổ điển|đá tấm|solitaire",
+   "kieu": "",
+   "ngan_ten": "Nhẫn",
+   "sku": "RG",
+   "danh": "chiếc nhẫn",
+   "bo": "01 Nhẫn nữ",
+   "codien": true,
+   "ngan": "Lựa chọn tinh tế cho lời cầu hôn, quà kỷ niệm hay món quà tự thưởng",
+   "mo": "Lựa chọn tinh tế cho lời cầu hôn, quà kỷ niệm hay món quà tự thưởng.",
+   "pt": "Vòng nhẫn khép kín tượng trưng cho sự trọn vẹn, viên mãn và gắn kết bền lâu — nơi mọi điều tốt đẹp tuần hoàn không dứt.",
+   "dang": "Ổ đá cổ điển"
+  },
+  {
+   "loai": "mat-day",
+   "tim": "4 cánh|bốn cánh|cỏ (?:bốn|4) lá",
+   "kieu": "4 Cánh Hoa",
+   "ngan_ten": "Mặt Dây Cỏ Bốn Lá",
+   "sku": "PC",
+   "danh": "mặt dây cỏ bốn lá",
+   "bo": "01 Mặt dây cỏ bốn lá",
+   "ngan_dau": "Mặt dây cỏ bốn lá may mắn — bạc S925",
+   "vien_chu": true,
+   "ngan": "",
+   "mo": "Biểu tượng của may mắn, hạnh phúc và hy vọng.",
+   "pt": "Cỏ bốn lá là biểu tượng may mắn hiếm có: mỗi chiếc lá tượng trưng cho một điều tốt lành — niềm tin, hy vọng, tình yêu và vận may.",
+   "dang": "Mặt cỏ bốn lá"
+  },
+  {
+   "loai": "mat-day",
+   "tim": "3 cánh|ba cánh",
+   "kieu": "3 Cánh Hoa",
+   "ngan_ten": "Mặt Dây 3 Cánh Hoa",
+   "sku": "PF",
+   "danh": "mặt dây 3 cánh hoa",
+   "bo": "01 Mặt dây 3 cánh hoa",
+   "ngan_dau": "Mặt dây 3 cánh hoa bạc S925",
+   "vien_chu": true,
+   "ngan": "nét hoa mềm mại, nữ tính, dễ phối trang phục",
+   "mo": "Nét hoa mềm mại, nữ tính.",
+   "pt": "Mặt dây cánh hoa như đóa hoa hé nở, gửi gắm ước nguyện khởi sắc và hạnh phúc đơm hoa.",
+   "dang": "Mặt 3 cánh hoa"
+  },
+  {
+   "loai": "mat-day",
+   "tim": "mặt (?:dây )?(?:đơn|trơn|tròn|cổ điển)",
+   "kieu": "",
+   "ngan_ten": "Mặt Dây",
+   "sku": "PP",
+   "danh": "mặt dây",
+   "bo": "01 Mặt dây",
+   "ngan": "lấp lánh hiện đại với mức giá dễ tiếp cận, món quà tinh tế cho mọi dịp",
+   "mo": "Lấp lánh hiện đại, mức giá dễ tiếp cận, hợp mọi dịp.",
+   "pt": "Mặt dây tựa gần trái tim, như một lá bùa hộ mệnh mang bình an và may mắn theo bên người đeo.",
+   "dang": "Mặt dây thanh lịch, dễ phối nhiều loại dây chuyền"
+  },
+  {
+   "loai": "day-chuyen",
+   "tim": "xuyên tâm",
+   "kieu": "Xuyên Tâm",
+   "ngan_ten": "Dây Chuyền",
+   "sku": "NK",
+   "danh": "chiếc dây chuyền",
+   "bo": "01 Dây chuyền xuyên tâm",
+   "ngan_dau": "Dây chuyền xuyên tâm bạc S925",
+   "ngan": "viên ngọc xoay chuyển mềm mại trên chuỗi bạc, tinh hoa của đại dương dành cho người phụ nữ bạn trân quý",
+   "mo": "Thiết kế xuyên tâm để viên ngọc xoay chuyển mềm mại theo từng bước đi.",
+   "pt": "Viên ngọc xuyên tâm xoay chuyển linh hoạt, tượng trưng cho dòng năng lượng và tài lộc luân chuyển không ngừng.",
+   "dang": "Xuyên tâm (through-drilled) — viên ngọc xoay chuyển linh hoạt"
+  }
+ ],
+ "da_khac": [
+  [
+   "RUB",
+   "Ruby",
+   "ruby|hồng ngọc"
+  ],
+  [
+   "SAP",
+   "Sapphire",
+   "sapphire|saphir|lam ngọc"
+  ],
+  [
+   "PER",
+   "Peridot",
+   "peridot"
+  ],
+  [
+   "AQU",
+   "Aquamarine",
+   "aquamarine"
+  ],
+  [
+   "OPA",
+   "Opal",
+   "\\bopal\\b"
+  ],
+  [
+   "EME",
+   "Emerald",
+   "emerald|ngọc lục bảo"
+  ],
+  [
+   "RQZ",
+   "Thạch Anh Hồng",
+   "thạch anh hồng|rose quartz"
+  ],
+  [
+   "QTZ",
+   "Thạch Anh",
+   "thạch anh(?! (?:tím|vàng|hồng))"
+  ],
+  [
+   "JAD",
+   "Ngọc Bích",
+   "ngọc bích|cẩm thạch|phỉ thúy|jade"
+  ],
+  [
+   "TOU",
+   "Tourmaline",
+   "tourmaline"
+  ],
+  [
+   "TUR",
+   "Turquoise",
+   "turquoise|ngọc lam"
+  ],
+  [
+   "MST",
+   "Đá Mặt Trăng",
+   "đá mặt trăng|moonstone"
+  ],
+  [
+   "LAP",
+   "Lapis Lazuli",
+   "lapis"
+  ],
+  [
+   "TAN",
+   "Tanzanite",
+   "tanzanite"
+  ],
+  [
+   "SPI",
+   "Spinel",
+   "spinel"
+  ],
+  [
+   "AGA",
+   "Mã Não",
+   "mã não|agate"
+  ],
+  [
+   "DIA",
+   "Kim Cương",
+   "kim cương"
+  ]
+ ]
+}

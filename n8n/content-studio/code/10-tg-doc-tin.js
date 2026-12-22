@@ -15,7 +15,9 @@ if (/^\/(start|help|huongdan)\b/i.test(text)) {
     '2) Nếu thiếu mô tả, gửi 1–2 dòng tên mẫu, chất liệu và người nhận. Sau đó bấm Soạn bài. Có cả ảnh và clip: chọn Bài ảnh, Video hoặc Tách hai bài, rồi duyệt riêng từng bài.\n' +
     '3) Xem bản nháp rồi bấm ✅ Đăng ngay / 🕚 / 🕗 Lên lịch, hoặc đổi ảnh, viết lại, hủy.\n' +
     'Lệnh: /dip <mã dịp> (vd /dip christmas) để soạn theo dịp lễ, /dip tat để bỏ; /bo để bỏ tư liệu chưa dùng.\n' +
-    'Viết lại: chọn giọng hoặc dịp. /sua <ID nháp> <mô tả mới> để thay thông tin. Video tối đa 20 MB.' } }];
+    'Viết lại: chọn giọng hoặc dịp. /sua <ID nháp> <mô tả mới> để thay thông tin. Video tối đa 20 MB.\n' +
+    'Bìa ghép: ghi “ghép làm bìa” (thêm “kiểu tạp chí” hoặc “kiểu lễ hội” nếu muốn). Bìa là ảnh mới, ảnh gốc vẫn đăng đủ.\n' +
+    'Mẫu chưa có trên web: bấm 🌐 Soạn bài website, hoặc /web <ID nháp> <loại, đá thiên nhiên hay nhân tạo, mấy li, bạc S925 xi gì, giá>. Gửi ảnh dạng Tệp để ảnh web sắc nét.' } }];
 }
 const dip = text.match(/^\/dip\s*(\S*)/i);
 if (dip) {
@@ -37,8 +39,10 @@ if (file) {
   return [{ json: { ...base, act: 'media', ...file, tooBig: file.bytes > 20 * 1024 * 1024, r2_key: 'inbox/' + ym + '/' + chat.replace('-', 'g') + '-' + m.message_id + '.' + file.ext } }];
 }
 const quoted=m.reply_to_message?.from?.is_bot ? String(m.reply_to_message.text||'') : '';
-const revise=quoted.match(/(?:BẢN NHÁP |\/sua )(D[a-z0-9]{2,35})\b/i)?.[1];
+const revise=quoted.match(/(?:BẢN NHÁP |BÀI WEB |\/sua )(D[a-z0-9]{2,35})\b/i)?.[1];
 if (revise && text && !text.startsWith('/')) return [{json:{...base,act:'revise',draft_id:revise,brief:text.slice(0,1000)}}];
+const web = text.match(/^\/web(?:\s+(D[A-Za-z0-9]{2,35}))?(?:\s+([\s\S]+))?$/i);
+if (web) return [{json: web[1] ? {...base,act:'revise',draft_id:web[1].replace(/W$/i,'')+'W',brief:(web[2]||'').trim().slice(0,1000)} : {...base,act:'reply',reply:'Dùng /web <ID bản nháp> [thông tin thêm] để soạn bài sản phẩm cho opalina.vn. Ví dụ: /web D2612221030i52 thiên nhiên, giá 1.994.000'}}];
 const fix = text.match(/^\/sua\s+(D[A-Za-z0-9]{2,35})\s+([\s\S]+)/i);
 if (fix) return [{json:{...base,act:'revise',draft_id:fix[1],brief:fix[2].trim().slice(0,1000)}}];
 const desc = text.match(/^\/mota\s+#?(\d+)\s+([\s\S]+)/i);

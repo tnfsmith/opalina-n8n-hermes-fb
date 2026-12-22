@@ -123,10 +123,12 @@ if (theme && theme!=='auto' && !Object.hasOwn(THEME_KIT,theme)) return stop('Mã
 if (theme && theme !== 'light' && theme !== 'auto') occ = OCC.filter(o => o.theme === theme && o.ends_ms > now).sort((a, b) => a.starts_ms - b.starts_ms)[0] || { theme, title: (THEME_KIT[theme] || {}).name || theme, pitch: '' };
 else if (theme === 'auto') occ = active.find(o=>o.kind==='major' && THEME_KIT[o.theme]) || null;
 const pairOK=photos.length>=2 && photos[0].key!==photos[1].key;
-const avoidPair=/không ghép|bìa đơn|chỉ (?:trang trí|chỉnh) nhẹ|giữ (?:nguyên )?ảnh gốc/i.test(text);
-const wantsPair=pairOK && !avoidPair && /ghép (?:ảnh|hai|2|bìa)/i.test(text);
+const avoidPair=/không (?:ghép|gộp)|bìa đơn|chỉ (?:trang trí|chỉnh) nhẹ|giữ (?:nguyên )?ảnh gốc/i.test(text);
+// "ghép/gộp/kết hợp mấy ảnh này làm bìa" = dựng một ảnh bìa MỚI, đăng kèm đủ ảnh gốc. Kiểu bìa đọc từ ghi chú.
+const wantsPair=pairOK && !avoidPair && /(?:ghép|gộp|kết hợp|phối)\s+(?:\S+\s+){0,6}?(?:ảnh|hình|bìa|cover|hai|2|lại)|(?:làm|tạo|dựng|thiết kế)\s+(?:\S+\s+){0,3}?(?:bìa|cover)(?!\s*đơn)/i.test(text);
+const pairStyle=/(?:kiểu|style|phong cách|bìa)\s+tạp chí/i.test(text)?'pair_tapchi':/(?:kiểu|style|phong cách|bìa)\s+lễ hội|rực rỡ|lung linh/i.test(text)?'pair_lehoi':'pair';
 const image_mode=!photos.length?'none': old && !['daily','event'].includes(style) && !b.brief ? old.image_mode :
-  /giữ (?:nguyên )?ảnh gốc/i.test(text)?'original':(pairOK && !avoidPair && (wantsPair || old?.image_mode==='pair') ? 'pair' : occ?'event':'light');
+  /giữ (?:nguyên )?ảnh gốc/i.test(text)?'original':(pairOK && !avoidPair && (wantsPair || isPair(old?.image_mode)) ? (wantsPair || !old ? pairStyle : old.image_mode) : occ?'event':'light');
 
 // 5. Lời nhắc Hermes (ngắn gọn)
 const pLine = p => '- id ' + p.id + ' | ' + p.name + ' | giá ' + (p.price ? (p.range ? 'từ ' : '') + vnd(p.price) : '?') + (p.regular ? ' (gốc ' + vnd(p.regular) + ')' : '') + (p.in_stock ? '' : ' | HẾT HÀNG') + ' | ' + p.link + (p.specs && scored.length ? ' | ' + p.specs : '');

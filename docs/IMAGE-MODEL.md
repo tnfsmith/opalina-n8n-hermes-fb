@@ -22,4 +22,5 @@ Thời gian: ~7–12 giây/ảnh trong lượt so sánh; trong workflow ~35 giâ
 - Ảnh đã thiết kế sẵn (ảnh đeo trên người + banner chữ) bị model dựng lại thành ảnh trải phẳng vì prompt cũ có "no people". Prompt mới giữ bố cục, góc chụp và người mẫu nếu có (`code/41-anh-chuan-bi.js`). Tốt nhất vẫn là gửi **ảnh chụp sản phẩm thô**, không gửi banner đã có chữ.
 - Kích thước ra: theo hướng ảnh gốc (dọc 1024x1536, ngang 1536x1024, còn lại 1024x1024), đọc từ header PNG/JPEG (`code/42-anh-data-url.js`).
 - Chỉ sửa **ảnh bìa** (ảnh đầu tiên). Các ảnh sau đăng nguyên gốc. Bản sửa được cache theo chế độ (`light`, `event_<dịp>`) trong `media_json`, bấm đổi qua lại không gọi model lại.
-- Không bao giờ để model vẽ chữ/logo: chữ AI hay sai chính tả. Logo nếu cần sẽ chèn bằng công cụ xác định (giai đoạn sau, xem PLAN).
+- Không bao giờ để model vẽ chữ/logo: chữ AI hay sai chính tả. Từ 22/12 logo được đóng bằng code (`code/ve-bia.js`) sau khi có ảnh, ở góc ít chi tiết nhất; prompt chỉ dặn model chừa một góc trống.
+- Bìa ghép và tiêu đề theo dịp vẽ bằng JS từ chính điểm ảnh gốc (không qua model), khổ 1080×1350, ~0,3–0,7 giây.

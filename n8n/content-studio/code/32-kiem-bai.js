@@ -57,7 +57,7 @@ if (j.rewrite && (src==='mẫu' || !String(out.caption).trim())) return [{json:{
 const videoText = j.split_video ? format(out.video_caption === out.caption ? '' : out.video_caption,true) : '';
 
 return [{ json: {
-  draft_id: j.draft_id, chat_id: j.chat_id, status: 'review', theme: j.theme || '', image_mode: autoPair?'pair':j.image_mode,
+  draft_id: j.draft_id, chat_id: j.chat_id, status: 'review', theme: j.theme || '', image_mode: autoPair && !/^pair/.test(j.image_mode) ? 'pair' : j.image_mode,
   product_ids: ids.join(','), product_json: JSON.stringify(prods.map(p => ({ id: p.id, name: p.name, price: p.price, link: p.link }))),
   caption, media_json: JSON.stringify(j.media), notes: j.notes, schedule_ms: 0, fb_post_id: '', permalink: '', error: '', attempts: 0,
   created_ms: Date.now(), updated_ms: Date.now(),
