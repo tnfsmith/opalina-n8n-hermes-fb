@@ -89,7 +89,7 @@
 **Đẩy:** `csPush` giữ 2 người dùng, `kenh`, `linkTrongBai`, `modelViet`, `dryRunPost: false`, `webReady: true`. Đọc lại 227 node, 296 dây nối, code khớp repo trừ Cấu hình. Trước khi đẩy bản live đúng `df0ac954`, không ai sửa tay. Không sửa workflow CSKH.
 **Publish:** 15:45, anh Thái chọn "Bật ngay" trên thẻ hỏi. Đọc lại `activeVersionId` = `ab8aaebf`, 227 node, đủ 4 trigger đang bật. Cần quay lại thì chọn bản `df0ac954` trong lịch sử phiên bản n8n.
 
-## 22/12/2026 22:30 VN — Claude · Rà kho (chỉ báo cáo) và chặn lưu trùng
+## 22/12/2026 20:50 VN — Claude · Rà kho (chỉ báo cáo) và chặn lưu trùng
 Anh Thái yêu cầu 20:20: dọn tài nguyên thừa trong bảng dữ liệu và R2, không xóa nhầm, không làm trùng, vẫn dùng lại được. Duyệt bản phác thảo 20:31 ("Duyệt như khuyến nghị"): làm bản chỉ báo cáo trước.
 **Vì sao phải đếm theo file:** bài đã hủy `D2612221154i21` có ảnh gốc đang được một bài đã đăng và một bản nháp ♻️ dùng. Xóa theo bài là mất ảnh.
 **Đổi gì:**
