@@ -50,7 +50,7 @@ Một `chat_id + media_group` có một menu. Không mặc định ưu tiên vid
 - Error workflow chung: node lỗi → Telegram.
 - Báo cáo tuần: số bài, giờ đăng, reach/engagement (`/{post}/insights`), comment nhận được.
 - Gợi ý chủ động: mỗi sáng nếu hôm qua không có bài thì nhắc; trong mùa dịp gợi ý 3 mẫu hợp dịp (dùng cách chấm điểm của telebot `src/autoplan.js`) và ảnh có sẵn trên opalina.vn để anh chỉ bấm duyệt.
-- Dọn `content_inbox` cũ (> 60 ngày) và `inbox/test/` trên R2.
+- Dọn `content_inbox` cũ và file thừa trên R2: báo cáo `/don` đã có, bước xóa chờ duyệt (docs/DON-KHO.md).
 
 ### Giai đoạn 3 — mở rộng
 - [x] Logo/khung thương hiệu chèn xác định cho mọi ảnh bìa; bìa ghép 3 kiểu × 18 dịp (22/12/2026).

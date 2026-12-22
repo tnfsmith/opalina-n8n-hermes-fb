@@ -26,6 +26,8 @@ const CFG = {
   ],
   // Con số giảm in TO trên bìa và dòng đầu bài: tiết kiệm từ mức này trở lên thì in số tiền, ít hơn thì in phần trăm. Con số kia vẫn in nhỏ bên cạnh.
   nguongGhiTien: 500000,
+  // Rà kho (/don): số ngày giữ thứ không còn bài nào dùng. bo: bài hủy, bìa thử, ảnh không chọn; rac: đồ chạy thử, file lỗi, file không ai nhắc tới; chu: tin chữ cũ; nhap: nháp bỏ quên thì nhắc.
+  giuNgay: { bo: 30, rac: 7, chu: 60, nhap: 60 },
   linkTrongBai: true,                   // false: chỉ in tên kênh, không in link (dùng khi Facebook giới hạn số bài có link của Page)
   // Model viết bài Facebook, gọi thẳng 9router. Để '' thì dùng Hermes như cũ. Model này lỗi thì bot tự chuyển sang Hermes. So sánh: docs/CONTENT-MODEL.md
   modelViet: 'cx/gpt-6.3-astra',
@@ -50,4 +52,5 @@ if (ran('TG: nhận tin (bot Content)')) {
   else route = 'ignore';
 } else if (ran('Lịch: đăng bài đến giờ (5 phút)')) route = 'post_due';
 else if (ran('Lịch: nhắc dịp lễ (8h05)')) route = 'occ';
+else if (ran('Lịch: rà kho (9h thứ Hai)')) route = 'don';
 return [{ json: { ...CFG, route, ...payload, now: Date.now() } }];

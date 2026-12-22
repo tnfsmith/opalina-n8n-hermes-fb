@@ -88,3 +88,13 @@
 **Đã kiểm:** 55/55 test offline, gồm đúng các câu trong ảnh anh gửi và vẽ thử mọi dịp × mọi kiểu. Chạy workflow.json trên n8n 2.50.17 cục bộ với dịch vụ giả lập: kho → ♻️ Dùng lại hoặc 👁 Xem → 💸 → "3tr 30%"; "30% 3tr6"; "3tr6 30%, quà giáng sinh rực rỡ"; 30% rồi "3tr"; "40%"; "bỏ sale"; đổi kiểu bằng nút và bằng chữ; tách ảnh/clip; bài web; đăng ngay và đăng theo lịch (Facebook giả lập nhận đúng chữ và đủ ảnh). Trên n8n thật: exec 941269 và 941294 "Chạy thử bằng tay" 35 giây, model thật, bài và bìa cùng in 3.000.000đ / 4.290.000đ / 30%, không node lỗi, không gọi Facebook. Chưa đăng bài thật nào từ bản này; chưa gõ thử trên Telegram thật.
 **Đẩy:** `csPush` giữ 2 người dùng, `kenh`, `linkTrongBai`, `modelViet`, `dryRunPost: false`, `webReady: true`. Đọc lại 227 node, 296 dây nối, code khớp repo trừ Cấu hình. Trước khi đẩy bản live đúng `df0ac954`, không ai sửa tay. Không sửa workflow CSKH.
 **Publish:** 15:45, anh Thái chọn "Bật ngay" trên thẻ hỏi. Đọc lại `activeVersionId` = `ab8aaebf`, 227 node, đủ 4 trigger đang bật. Cần quay lại thì chọn bản `df0ac954` trong lịch sử phiên bản n8n.
+
+## 22/12/2026 22:30 VN — Claude · Rà kho (chỉ báo cáo) và chặn lưu trùng
+Anh Thái yêu cầu 20:20: dọn tài nguyên thừa trong bảng dữ liệu và R2, không xóa nhầm, không làm trùng, vẫn dùng lại được. Duyệt bản phác thảo 20:31 ("Duyệt như khuyến nghị"): làm bản chỉ báo cáo trước.
+**Vì sao phải đếm theo file:** bài đã hủy `D2612221154i21` có ảnh gốc đang được một bài đã đăng và một bản nháp ♻️ dùng. Xóa theo bài là mất ảnh.
+**Đổi gì:**
+- `code/don.js` (`raKho`, `chuRaKho`): đếm người dùng từng file, chia nhóm, tính hạn giữ theo `giuNgay` ở Cấu hình. Lệnh `/don` và lịch 9h thứ Hai. Không có node xóa.
+- Chặn lưu trùng: MD5 của file, cột mới `ma_file` trong `content_inbox`, `code/15-file-co-san.js`. Tin nhận ảnh báo 🔁 và ID thiết kế cũ.
+- Bỏ khỏi kho ghi thời điểm vào `an`. Soạn bài: cùng một file gửi hai lần trong bộ chỉ tính một.
+- `scripts/n8n-push.js`: tự thêm cột `ma_file`, giữ `giuNgay` đang chạy. Tài liệu mới `docs/DON-KHO.md`; bỏ khuyến nghị lifecycle theo tuổi file.
+**Đã kiểm:** 61/61 test offline (6 test mới). n8n 2.50.17 cục bộ với dịch vụ giả lập: gửi lại ảnh, clip, album 2 ảnh + 1 clip (không tải thêm file nào), gửi lại sau `/bo`, soạn bài từ file dùng lại, tải R2 lỗi (không ghi `ma_file`), chạy thử bằng tay hai lần, `/don` với kho nhiều trang, R2 từ chối (báo cáo dừng, không phân loại), lịch thứ Hai có và không có `notifyChatIds`, script đẩy giữ cấu hình.

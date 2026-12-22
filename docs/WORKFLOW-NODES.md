@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (227 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (238 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -8,16 +8,21 @@ Nguồn: `n8n/content-studio/workflow.json` (227 node). Tên node là khóa: cod
 | Lịch: đăng bài đến giờ (5 phút) | scheduleTrigger | đọc/xử lý | Cấu hình |
 | Lịch: nhắc dịp lễ (8h05) | scheduleTrigger | đọc/xử lý | Cấu hình |
 | Chạy thử bằng tay | manualTrigger | đọc/xử lý | Cấu hình |
+| Lịch: rà kho (9h thứ Hai) | scheduleTrigger | đọc/xử lý | Cấu hình |
 | Cấu hình | code | đọc/xử lý | Việc gì? |
-| Việc gì? | switch | đọc/xử lý | TG: đọc tin (nhánh 0), TG: đọc nút (nhánh 1), Đăng: bài đã lên lịch (nhánh 2), Lịch dịp: hôm nay (nhánh 3), Thử: giả lập tư liệu (nhánh 4) |
+| Việc gì? | switch | đọc/xử lý | TG: đọc tin (nhánh 0), TG: đọc nút (nhánh 1), Đăng: bài đã lên lịch (nhánh 2), Lịch dịp: hôm nay (nhánh 3), Thử: giả lập tư liệu (nhánh 4), Dọn: đọc bài (nhánh 5) |
 | TG: đọc tin | code | đọc/xử lý | Tin loại gì? |
-| Tin loại gì? | switch | đọc/xử lý | Tư liệu: tin mới? (nhánh 0), Ghi chú: tin mới? (nhánh 1), TG: trả lời (nhánh 2), Bỏ tư liệu: lấy tư liệu (nhánh 3), TG: đọc nút (nhánh 4) |
+| Tin loại gì? | switch | đọc/xử lý | Tư liệu: tin mới? (nhánh 0), Ghi chú: tin mới? (nhánh 1), TG: trả lời (nhánh 2), Bỏ tư liệu: lấy tư liệu (nhánh 3), TG: đọc nút (nhánh 4), Dọn: đọc bài (nhánh 5) |
 | Tư liệu: tin mới? | dataTable | ghi | Tư liệu: giữ chỗ |
 | Tư liệu: giữ chỗ | dataTable | ghi | Đúng dung lượng? |
 | Đúng dung lượng? | if | đọc/xử lý | TG: tải file (nhánh 0), Tư liệu: chốt file (nhánh 1) |
 | TG: tải file | telegram | đọc/xử lý | Tư liệu: gắn thông tin |
 | Tư liệu: gắn thông tin | code | ghi | Tải được file? |
-| Tải được file? | if | đọc/xử lý | Tư liệu: lưu R2 (nhánh 0), Lỗi file Telegram? (nhánh 1) |
+| Tải được file? | if | đọc/xử lý | Tư liệu: dấu vân tay (nhánh 0), Lỗi file Telegram? (nhánh 1) |
+| Tư liệu: dấu vân tay | crypto | ghi | Tư liệu: file giống |
+| Tư liệu: file giống | dataTable | ghi | Tư liệu: có sẵn chưa? |
+| Tư liệu: có sẵn chưa? | code | ghi | Đã có file? |
+| Đã có file? | if | đọc/xử lý | Tư liệu thử? (nhánh 0), Tư liệu: lưu R2 (nhánh 1) |
 | Tư liệu: lưu R2 | s3 | ghi | Tư liệu thử? |
 | Tư liệu thử? | if | đọc/xử lý | Tư liệu: ghi inbox (nhánh 0), Tư liệu: chốt file (nhánh 1) |
 | Tư liệu: ghi inbox | dataTable | ghi | Thử: sang soạn bài |
@@ -228,5 +233,11 @@ Nguồn: `n8n/content-studio/workflow.json` (227 node). Tên node là khóa: cod
 | Đăng lỗi? | if | đọc/xử lý | TG: báo đăng lỗi (nhánh 0), TG: trả lời (nhánh 1) |
 | TG: báo đăng lỗi | telegram | ghi |  |
 | Lịch dịp: hôm nay | code | đọc/xử lý | TG: trả lời |
+| Dọn: đọc bài | dataTable | đọc/xử lý | Dọn: đọc tư liệu |
+| Dọn: đọc tư liệu | dataTable | đọc/xử lý | Dọn: các thư mục |
+| Dọn: các thư mục | code | đọc/xử lý | Dọn: từng thư mục |
+| Dọn: từng thư mục | splitInBatches | đọc/xử lý | Dọn: báo cáo (nhánh 0), Dọn: đọc file R2 (nhánh 1) |
+| Dọn: đọc file R2 | s3 | đọc/xử lý | Dọn: từng thư mục |
+| Dọn: báo cáo | code | đọc/xử lý | TG: trả lời |
 | Nhớ: bài đang mở? | code | đọc/xử lý | Nhớ: ghi |
 | Nhớ: ghi | dataTable | đọc/xử lý |  |

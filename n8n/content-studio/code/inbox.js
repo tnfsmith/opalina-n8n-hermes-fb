@@ -15,7 +15,7 @@ function briefQuestion(id) {
   return `Bộ #${id} · Anh gửi thêm 1–2 dòng: tên mẫu, chất liệu hoặc điểm nổi bật. Có thể thêm người nhận, dịp và giọng bài.\nVí dụ: Lắc tay bạc S925, xà cừ đen và ngọc biển 8 li. Quà Noel cho nàng thích sơ mi trắng.\nGửi ngay trong chat hoặc trả lời tin này. Không cần gửi lại ảnh.`;
 }
 function menuFor(rows,anchor) {
-  const p=rows.filter(r=>r.kind==='photo').length, v=rows.filter(r=>r.kind==='video').length;
+  const dem=k=>new Set(rows.filter(r=>r.kind===k).map(r=>r.r2_key||r.id)).size, p=dem('photo'), v=dem('video'); // cùng một file gửi hai lần chỉ tính một
   const needsBrief=!rows.some(r=>r.kind!=='theme' && hasBrief(r.text));
   const mixed=!!(p && v);
   const count=[p && p+' ảnh',v && v+' video'].filter(Boolean).join(' và ');

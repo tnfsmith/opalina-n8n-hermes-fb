@@ -23,7 +23,8 @@
 - Chữ gõ thẳng và chữ bấm trả lời phải ra cùng kết quả: cả hai đi qua `code/sua-bai.js` (`nutSua`, `themPct`). Bài đang mở lưu ở dòng `focus` (docs/DATA.md). Thêm nút mới trên bản nháp thì thêm mã nút vào danh sách trong `14-nho-ban-dang-mo.js`. Không để bot hỏi lại câu đã được trả lời.
 - Kiểu trang trí: `data/theme-kit.json` (`kieu`) + hình vẽ cùng mã trong `code/hoa-tiet.js`. Đúng phong tục Việt Nam, đọc docs/DIP-LE.md trước khi thêm. Tên kiểu trùng tên món đồ (hoa hồng, trái tim, ngọc trai) phải thêm vào danh sách cần chữ "trang trí" trong `code/kieu.js`.
 - Tin Telegram gửi dạng HTML và thoát `&`, `<`, `>` ngay trong node (hàm `thoat` ở build.mjs). Không dùng Markdown: dấu gạch dưới trong tên bot từng bị nuốt.
-- `kenh`, `linkTrongBai`, `modelViet`, `nguongGhiTien`: giá trị trên n8n thắng repo, script đẩy tự giữ.
+- `kenh`, `linkTrongBai`, `modelViet`, `nguongGhiTien`, `giuNgay`: giá trị trên n8n thắng repo, script đẩy tự giữ.
+- Dọn kho: đọc docs/DON-KHO.md trước khi đụng tới. **Không xóa file R2 hay dòng bảng, không thêm node xóa khi chưa có lời anh Thái.** File dùng chung giữa nhiều bài, chỉ được đếm theo file bằng `raKho` (`code/don.js`). Chỗ nào mới lưu khóa R2 thì phải khai vào `raKho` trong cùng commit.
 - Bài viết: đề bài trong `code/30-soan-chuan-bi.js` chép sang skill bằng `node scripts/gen-fb-skill.mjs` (cùng lệnh này sinh bảng giá mẫu, `dip-le.md`, `kieu-trang-tri.md`, `occasions.md`); luật trong `hermes/skills/opalina-fb-content/SKILL.md` và guardrails trong `code/32-kiem-bai.js` phải khớp nhau. Sửa một bên thì sửa bên kia.
 
 ## Sau khi làm
@@ -36,4 +37,5 @@
 - Tạo bot Telegram, tạo/sửa credential (Telegram, 9router, R2, Cloudflare, Facebook, WordPress), tạo mật khẩu ứng dụng WordPress.
 - Bấm ✅ Đăng lên web cho sản phẩm thật.
 - Publish/tắt workflow; đổi `dryRunPost`; thêm người vào `allowedUserIds`.
+- Xóa bất cứ thứ gì trên R2 hoặc trong Data Table, kể cả đồ chạy thử; đặt lifecycle R2.
 - Cài skill lên máy Hermes; đổi quy tắc Cloudflare; đổi gì trong telebot-shop.

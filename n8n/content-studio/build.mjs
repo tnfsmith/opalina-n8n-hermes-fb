@@ -21,8 +21,8 @@ const PITCH = Object.fromEntries(OCC.map(o => [o.theme, o.pitch]));
 const COVER = ['cover-kit', 'cover-font', 'logo'].map(f => { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/' + f + '.json'), 'utf8')); delete d._doc; return JSON.stringify(d); });
 const WEB = (() => { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/web-standard.json'), 'utf8')); delete d._doc; return JSON.stringify(d); })();
 // Mỗi tệp dùng chung chỉ chèn một lần, đúng thứ tự phụ thuộc. Khóa → tệp cần có.
-const CAN = { uuDai: ['uu-dai'], bai: ['uu-dai', 'bai'], gio: ['gio'], web: ['uu-dai', 'web-chuan'], kieu: ['kieu'], bia: ['kieu', 'bia'], suaBai: ['uu-dai', 'gio', 'kieu', 'sua-bai'], veBia: ['uu-dai', 'bia', 've-bia', 'hoa-tiet'], styles: ['styles'], inbox: ['inbox'] };
-const THU_TU = ['uu-dai', 'bai', 'gio', 'web-chuan', 'kieu', 'bia', 'sua-bai', 've-bia', 'hoa-tiet', 'styles', 'inbox'];
+const CAN = { uuDai: ['uu-dai'], bai: ['uu-dai', 'bai'], gio: ['gio'], web: ['uu-dai', 'web-chuan'], kieu: ['kieu'], bia: ['kieu', 'bia'], suaBai: ['uu-dai', 'gio', 'kieu', 'sua-bai'], veBia: ['uu-dai', 'bia', 've-bia', 'hoa-tiet'], styles: ['styles'], inbox: ['inbox'], don: ['uu-dai', 'bai', 'kieu', 'bia', 'don'] };
+const THU_TU = ['uu-dai', 'bai', 'gio', 'web-chuan', 'kieu', 'bia', 'sua-bai', 've-bia', 'hoa-tiet', 'styles', 'inbox', 'don'];
 const SAU = { 'web-chuan': `\nconst WEB = ${WEB};`, 'hoa-tiet': `\nconst COVER_KIT = ${COVER[0]};\nconst COVER_FONT = ${COVER[1]};\nconst LOGO = ${COVER[2]};` };
 const inject = (src, what) => { const co = new Set(what.flatMap(k => CAN[k] || [])); return THU_TU.filter(f => co.has(f)).map(f => code(f + '.js') + (SAU[f] || '') + '\n').join('') + '// ==== build.mjs chèn: ' + what.join(', ') + ' (sửa data/*.json, không sửa ở đây) ====\n' +
   (what.includes('OCC') ? 'const PITCH = ' + JSON.stringify(PITCH) + ';\nconst OCC = ' + JSON.stringify(OCC_ROWS) + '.map(([key, theme, label, kind, icon, date, s, e, title]) => ({ key, theme, label, kind, icon, date, starts_ms: s * 1000, ends_ms: e * 1000, title, pitch: PITCH[theme] || \'\' }));\n' : '') +
@@ -53,7 +53,7 @@ const jsNode = (name, pos, file, opts = {}) => N(name, 'n8n-nodes-base.code', 2,
 const dtRef = t => ({ __rl: true, mode: 'id', value: T[t][0], cachedResultName: T[t][1] });
 const dtGet = (name, pos, t, conds, extra = {}) => N(name, 'n8n-nodes-base.dataTable', 1, pos, { operation: 'get', dataTableId: dtRef(t), matchType: 'allConditions', filters: { conditions: conds }, returnAll: true }, { alwaysOutputData: true, ...extra });
 const SCHEMA = {
-  inbox: ['chat_id:string', 'msg_id:string', 'kind:string', 'r2_key:string', 'mime:string', 'bytes:number', 'text:string', 'media_group:string', 'used_by:string', 'created_ms:number'],
+  inbox: ['chat_id:string', 'msg_id:string', 'kind:string', 'r2_key:string', 'mime:string', 'bytes:number', 'text:string', 'media_group:string', 'used_by:string', 'created_ms:number', 'ma_file:string'],
   posts: ['draft_id:string', 'chat_id:string', 'status:string', 'theme:string', 'image_mode:string', 'product_ids:string', 'product_json:string', 'caption:string', 'media_json:string', 'notes:string', 'schedule_ms:number', 'fb_post_id:string', 'permalink:string', 'error:string', 'attempts:number', 'created_ms:number', 'updated_ms:number', 'meta_json:string'],
   watch: ['post_id:string', 'page_id:string', 'source:string', 'note:string', 'last_activity:string', 'active:boolean'],
 };
@@ -86,14 +86,15 @@ N('TG: nhận tin (bot Content)', 'n8n-nodes-base.telegramTrigger', 1.2, [X(0), 
 N('Lịch: đăng bài đến giờ (5 phút)', 'n8n-nodes-base.scheduleTrigger', 1.2, [X(0), Y(2)], { rule: { interval: [{ field: 'minutes', minutesInterval: 5 }] } });
 N('Lịch: nhắc dịp lễ (8h05)', 'n8n-nodes-base.scheduleTrigger', 1.2, [X(0), Y(4)], { rule: { interval: [{ field: 'cronExpression', expression: '5 8 * * *' }] } });
 N('Chạy thử bằng tay', 'n8n-nodes-base.manualTrigger', 1, [X(0), Y(6)], {});
+N('Lịch: rà kho (9h thứ Hai)', 'n8n-nodes-base.scheduleTrigger', 1.2, [X(0), Y(8)], { rule: { interval: [{ field: 'cronExpression', expression: '0 9 * * 1' }] } });
 jsNode('Cấu hình', [X(1), Y(3)], '00-cau-hinh.js');
-for (const t of ['TG: nhận tin (bot Content)', 'Lịch: đăng bài đến giờ (5 phút)', 'Lịch: nhắc dịp lễ (8h05)', 'Chạy thử bằng tay']) C(t, 'Cấu hình');
-SW('Việc gì?', [X(2), Y(3)], '={{ $json.route }}', ['msg', 'btn', 'post_due', 'occ', 'test']);
+for (const t of ['TG: nhận tin (bot Content)', 'Lịch: đăng bài đến giờ (5 phút)', 'Lịch: nhắc dịp lễ (8h05)', 'Chạy thử bằng tay', 'Lịch: rà kho (9h thứ Hai)']) C(t, 'Cấu hình');
+SW('Việc gì?', [X(2), Y(3)], '={{ $json.route }}', ['msg', 'btn', 'post_due', 'occ', 'test', 'don']);
 C('Cấu hình', 'Việc gì?');
 
 // ===== Lane A (y 0..2): tin nhắn → tư liệu =====
 jsNode('TG: đọc tin', [X(3), Y(-4)], '10-tg-doc-tin.js',{inject:['THEME_KIT','suaBai']}); C('Việc gì?', 'TG: đọc tin', 0);
-SW('Tin loại gì?', [X(4), Y(-4)], '={{ $json.act }}', ['media', 'note', 'reply', 'drop','revise']); C('TG: đọc tin', 'Tin loại gì?');
+SW('Tin loại gì?', [X(4), Y(-4)], '={{ $json.act }}', ['media', 'note', 'reply', 'drop','revise','don']); C('TG: đọc tin', 'Tin loại gì?');
 unseen('Tư liệu: tin mới?', [X(4),Y(-8)]); C('Tin loại gì?', 'Tư liệu: tin mới?',0);
 dtWrite('Tư liệu: giữ chỗ', [X(5), Y(-8)], 'inbox', 'msg_id', {chat_id:CHAT,msg_id:'={{ $json.msg_id }}',kind:'={{ $json.kind }}',r2_key:'={{ $json.r2_key }}',mime:'={{ $json.mime }}',bytes:'={{ $json.bytes }}',text:'={{ $json.text }}',media_group:'={{ $json.media_group }}',used_by:'uploading',created_ms:'={{ Date.now() }}'});
 C('Tư liệu: tin mới?', 'Tư liệu: giữ chỗ');
@@ -102,13 +103,20 @@ N('TG: tải file', 'n8n-nodes-base.telegram', 1.2, [X(5), Y(-5)], { resource: '
 C('Đúng dung lượng?', 'TG: tải file', 0);
 jsNode('Tư liệu: gắn thông tin', [X(6), Y(-5)], '11-tu-lieu-gan.js'); C('TG: tải file', 'Tư liệu: gắn thông tin');
 IF('Tải được file?', [X(7), Y(-5)], '={{ $json.ok }}'); C('Tư liệu: gắn thông tin', 'Tải được file?');
-s3Up('Tư liệu: lưu R2', [X(8), Y(-5)], '={{ $json.r2_key }}'); C('Tải được file?', 'Tư liệu: lưu R2', 0);
-IF('Tư liệu thử?', [X(9),Y(-6)], "={{ $('Cấu hình').first().json.route === 'test' }}"); C('Tư liệu: lưu R2','Tư liệu thử?');
-const M = "$('Tư liệu: gắn thông tin').item.json";
-dtWrite('Tư liệu: ghi inbox', [X(10), Y(-7)], 'inbox', 'msg_id', { chat_id: `={{ ${M}.chat_id }}`, msg_id: `={{ ${M}.msg_id }}`, kind: `={{ ${M}.kind }}`, r2_key: `={{ ${M}.r2_key }}`, mime: `={{ ${M}.mime }}`, bytes: `={{ ${M}.bytes || 0 }}`, text: `={{ ${M}.text }}`, media_group: `={{ ${M}.media_group }}`, used_by: '', created_ms: '={{ Date.now() }}' });
+// Gửi lại ảnh/clip cũ: so dấu vân tay nội dung, trùng thì dùng file đã có trên R2. Băm lỗi thì vẫn lưu như thường.
+N('Tư liệu: dấu vân tay', 'n8n-nodes-base.crypto', 1, [X(7), Y(-6)], { action: 'hash', type: 'MD5', binaryData: true, binaryPropertyName: 'data', dataPropertyName: 'ma_file', encoding: 'hex' }, { onError: 'continueRegularOutput' }); C('Tải được file?', 'Tư liệu: dấu vân tay', 0);
+dtGet('Tư liệu: file giống', [X(7.6), Y(-6)], 'inbox', [{ keyName: 'ma_file', keyValue: "={{ $json.ma_file || '-' }}" }], { onError: 'continueRegularOutput' }); C('Tư liệu: dấu vân tay', 'Tư liệu: file giống');
+jsNode('Tư liệu: có sẵn chưa?', [X(8.2), Y(-6)], '15-file-co-san.js'); C('Tư liệu: file giống', 'Tư liệu: có sẵn chưa?');
+IF('Đã có file?', [X(8.2), Y(-5)], '={{ $json.co_san }}'); C('Tư liệu: có sẵn chưa?', 'Đã có file?');
+s3Up('Tư liệu: lưu R2', [X(8.8), Y(-5)], '={{ $json.r2_key }}'); C('Đã có file?', 'Tư liệu: lưu R2', 1);
+IF('Tư liệu thử?', [X(9),Y(-6)], "={{ $('Cấu hình').first().json.route === 'test' }}"); C('Tư liệu: lưu R2','Tư liệu thử?'); C('Đã có file?','Tư liệu thử?',0);
+const M = "$('Tư liệu: có sẵn chưa?').item.json";
+dtWrite('Tư liệu: ghi inbox', [X(10), Y(-7)], 'inbox', 'msg_id', { chat_id: `={{ ${M}.chat_id }}`, msg_id: `={{ ${M}.msg_id }}`, kind: `={{ ${M}.kind }}`, r2_key: `={{ ${M}.r2_key }}`, mime: `={{ ${M}.mime }}`, bytes: `={{ ${M}.bytes || 0 }}`, text: `={{ ${M}.text }}`, media_group: `={{ ${M}.media_group }}`, used_by: '', created_ms: '={{ Date.now() }}', ma_file: `={{ $json.error ? '' : ${M}.ma_file }}` });
 C('Tư liệu thử?', 'Tư liệu: ghi inbox', 0);
+// File đã nằm trên R2: vừa lưu xong, hoặc có sẵn từ lần gửi trước
+const CO_FILE = "($('Tư liệu: có sẵn chưa?').isExecuted && ($('Tư liệu: có sẵn chưa?').first().json.co_san || $('Tư liệu: lưu R2').isExecuted && !$json.error))";
 update('Tư liệu: chốt file', [X(10),Y(-8)],'inbox',{msg_id:"={{ $('TG: đọc tin').first().json.msg_id }}",used_by:'uploading'},
-  {used_by:`={{ $('Tư liệu: lưu R2').isExecuted && !$json.error ? '' : 'upload_error' }}`,created_ms:'={{ Date.now() }}'});
+  {used_by:`={{ ${CO_FILE} ? '' : 'upload_error' }}`,r2_key:`={{ ${CO_FILE} ? $('Tư liệu: có sẵn chưa?').first().json.r2_key : $('TG: đọc tin').first().json.r2_key }}`,ma_file:`={{ ${CO_FILE} ? $('Tư liệu: có sẵn chưa?').first().json.ma_file : '' }}`,created_ms:'={{ Date.now() }}'});
 C('Tư liệu thử?', 'Tư liệu: chốt file',1); C('Đúng dung lượng?', 'Tư liệu: chốt file',1);
 IF('Lỗi file Telegram?', [X(8),Y(-4)], "={{ $('TG: đọc tin').isExecuted }}"); C('Tải được file?', 'Lỗi file Telegram?',1); C('Lỗi file Telegram?', 'Tư liệu: chốt file');
 N('Tư liệu: đợi album','n8n-nodes-base.wait',1.1,[X(11),Y(-8)],{resume:'timeInterval',amount:4,unit:'seconds'}); C('Tư liệu: chốt file','Tư liệu: đợi album');
@@ -418,6 +426,15 @@ C('Đăng lỗi?', 'TG: báo đăng lỗi', 0); C('Đăng lỗi?', 'TG: trả l�
 
 // ===== Lane H: nhắc dịp =====
 jsNode('Lịch dịp: hôm nay', [X(3), Y(8)], '90-lich-dip.js', { inject: ['OCC'] }); C('Việc gì?', 'Lịch dịp: hôm nay', 3); C('Lịch dịp: hôm nay', 'TG: trả lời');
+
+// ===== Lane I: rà kho (/don, 9h thứ Hai) — chỉ báo cáo, không có node xóa =====
+N('Dọn: đọc bài', 'n8n-nodes-base.dataTable', 1, [X(3), Y(24)], { operation: 'get', dataTableId: dtRef('posts'), returnAll: true }, { alwaysOutputData: true, executeOnce: true }); C('Việc gì?', 'Dọn: đọc bài', 5); C('Tin loại gì?', 'Dọn: đọc bài', 5);
+N('Dọn: đọc tư liệu', 'n8n-nodes-base.dataTable', 1, [X(4), Y(24)], { operation: 'get', dataTableId: dtRef('inbox'), returnAll: true }, { alwaysOutputData: true, executeOnce: true }); C('Dọn: đọc bài', 'Dọn: đọc tư liệu');
+jsNode('Dọn: các thư mục', [X(5), Y(24)], '97-don-thu-muc.js'); C('Dọn: đọc tư liệu', 'Dọn: các thư mục');
+// Đọc từng thư mục một lượt riêng: node S3 giữ dấu trang của thư mục trước, đọc chung một lượt sẽ sót file khi một tháng có trên 1.000 file.
+N('Dọn: từng thư mục', 'n8n-nodes-base.splitInBatches', 3, [X(6), Y(24)], { batchSize: 1, options: {} }); C('Dọn: các thư mục', 'Dọn: từng thư mục');
+N('Dọn: đọc file R2', 'n8n-nodes-base.s3', 1, [X(7), Y(24.6)], { operation: 'getAll', bucketName: BUCKET, returnAll: true, options: { folderKey: '={{ $json.thu_muc }}' } }, { credentials: CRED.r2, onError: 'continueRegularOutput', alwaysOutputData: true }); C('Dọn: từng thư mục', 'Dọn: đọc file R2', 1); C('Dọn: đọc file R2', 'Dọn: từng thư mục');
+jsNode('Dọn: báo cáo', [X(7), Y(23.5)], '98-don-bao-cao.js', { inject: ['THEME_KIT', 'don'] }); C('Dọn: từng thư mục', 'Dọn: báo cáo', 0); C('Dọn: báo cáo', 'TG: trả lời');
 
 // Viết lại → nối vào soạn bài
 // (Bài: đọc (viết lại) đã nối vào Catalog ở trên.)

@@ -66,7 +66,8 @@ test('Tách hai nháp, duyệt riêng: ảnh có bìa đã sửa + ảnh gốc, 
 test('Không dùng nút cũ, khác chat, file quá nhiều, album đang bận hoặc lỗi',()=>{
  for (const state of ['dropped','busy:D1','uploading','upload_error','D1'])assert.equal(compose('split',[{...rows[0],used_by:state},...rows.slice(1)]).empty,true);
  assert.equal(compose('split',rows.map(r=>({...r,chat_id:'9'}))).empty,true);
- assert.equal(compose('split',[...rows,{...rows[2],msg_id:'7:99',id:99}]).empty,true);
+ assert.equal(compose('split',[...rows,{...rows[2],msg_id:'7:99',id:99,r2_key:'file9'}]).empty,true);
+ assert.equal(compose('split',[...rows,{...rows[2],msg_id:'7:99',id:99}]).split_video.key,'file2'); // cùng một clip gửi hai lần: chỉ dùng một
  assert.equal(notify([{...rows[0],used_by:'menu'},...rows.slice(1)]).length,0);
  assert.equal(notify([{...rows[0],used_by:'upload_error'},...rows.slice(1)])[0].bad,true);
  assert.equal(notify(rows.map(r=>({...r,created_ms:1}))).length,1);
@@ -405,7 +406,7 @@ test('Bản trước, dùng lại, gỡ lịch: không mất bản nào, bản g
 test('Kho mẫu: lưu hai lần không trùng, tìm theo tên, lật trang vòng, bỏ khỏi kho không xóa bài',()=>{
  const luu=(row,act='kl')=>call('Kho: chụp bản lưu',{[btn]:[{chat_id,act,draft_id:row.draft_id}]},[row])[0],r=coMeta({},{ls:[{than:'cũ'}]}),a=luu(r);
  assert.equal(a.draft_id,luu({...r,updated_ms:99}).draft_id);assert.notEqual(a.draft_id,luu(nhanh('km',r,{arg:'p20'})).draft_id);assert.deepEqual([a.status,L.docMeta(a).tu,L.docMeta(a).ls.length],['saved','D1i1',0]);assert.match(a.draft_id,/^D1i1k\d{5}$/);
- assert.equal(luu(r,'kx')._ok,false);const x=luu({...r,status:'posted'},'kx');assert.equal(L.docMeta(x).an,true);assert.equal(x.status,'posted');
+ assert.equal(luu(r,'kx')._ok,false);const x=luu({...r,status:'posted'},'kx');assert.ok(L.docMeta(x).an>1e12);assert.equal(x.status,'posted');
  const mau=i=>({...a,draft_id:'D'+i+'k1',updated_ms:i,notes:i===3?'Nhẫn garnet đỏ':'Lắc tay bạc',meta_json:JSON.stringify({...L.docMeta(a),goc:i===2?'D1i1':'Dkhac',an:i===6})}),trang=(arg,goc='')=>call('Kho: dựng trang',{[btn]:[{chat_id,draft_id:goc,arg}]},[1,2,3,4,5,6].map(mau));
  const t=trang('luu:0','D1i1');assert.deepEqual(t.map(x=>x.draft_id||x.loai),['D2k1','D5k1','D4k1','D3k1','nav']);assert.match(t[4].text,/5 bản, trang 1\/2/);assert.equal(t[4].c_sau,'k|D1i1|luu:1');assert.equal(t[4].c_truoc,'k|D1i1|luu:1');
  assert.deepEqual(trang('luu:1').map(x=>x.draft_id||x.loai),['D1k1','nav']);assert.deepEqual(trang('luu:0:nhan garnet').map(x=>x.draft_id||x.loai),['D3k1','nav']);assert.match(trang('dang:0')[0].text,/Chưa có bài nào/);
@@ -516,4 +517,61 @@ test('Bìa: mọi dịp × mọi kiểu trang trí vẽ được, có dải giá
 test('Tin Telegram gửi dạng HTML có thoát ký tự: tên bot có dấu gạch dưới, dấu <, &, * không làm hỏng tin; bài Facebook giữ nguyên chữ',()=>{
  for(const n of w.nodes.filter(n=>n.type==='n8n-nodes-base.telegram')){const p=n.parameters;if(['file','callback'].includes(p.resource)||p.operation&&p.operation!=='sendMessage'){assert.ok(!p.additionalFields?.parse_mode,n.name);continue;}assert.equal(p.additionalFields?.parse_mode,'HTML',n.name);assert.match(p.text,/replace\(\/&\/g, '&amp;'\)\.replace\(\/<\/g/,n.name);}
  const kenh=[{ma:'tele',bat:true,icon:'🤖',chu:'Đặt hàng Telegram',link:'https://t.me/opalinasell_bot?start=x'}];assert.match(L.dungBai(L.docMeta(coMeta()),bai(),{...cfg,kenh}),/https:\/\/t\.me\/opalinasell_bot\?start=x/);
+});
+
+// ===== Rà kho (/don) và chặn gửi trùng =====
+const NG=86400e3, GIU={bo:30,rac:7,chu:60,nhap:60}, NAY=Date.UTC(2027,1,1,3), cach=n=>NAY-n*NG;
+const gocA=['inbox/2026/12/7-56.jpg','inbox/2026/12/7-57.jpg'], bia=(id,k)=>'edited/2026/12/'+id+'-'+k+'.jpg';
+const baiKho=(draft_id,status,ngay,them={})=>({draft_id,chat_id:'7',status,theme:'christmas',image_mode:'pair_lehoi',product_json:'[]',notes:'',caption:'x',created_ms:cach(ngay),updated_ms:cach(ngay),
+  media_json:JSON.stringify(gocA.map((key,i)=>({key,kind:'photo',mime:'image/jpeg',...(i?{}:{edits:{v3_pair_lehoi_christmas:bia('D1','lehoi'),v3_pair_light:bia('D1','light')}})}))),meta_json:JSON.stringify({v:1,goc:'D1',than:'x',the:[],ud:null,uk:'',cau:'',giong:'auto',ls:[]}),...them});
+const tep=(Key,ngay=50,Size=1000,ETag='"'+Key+'"')=>({Key,Size:String(Size),LastModified:new Date(cach(ngay)).toISOString(),ETag});
+const KHO=[...gocA,bia('D1','lehoi'),bia('D1','light')].map(k=>tep(k));
+const donKho=(posts,inbox=[],files=KHO)=>{const f=new Function('$','$input',nodes['Dọn: báo cáo'].jsCode.replace(/const cfg = \$\('Cấu hình'\)[\s\S]*$/,'')+'\nreturn {raKho,chuRaKho};')();const o=f.raKho({posts,inbox,files,now:NAY,giu:GIU});return {...o,chu:f.chuRaKho(o,NAY)}};
+test('Rà kho: bài đã hủy dùng chung ảnh với bài đã đăng thì ảnh vẫn được giữ',()=>{
+ const o=donKho([baiKho('D1','cancelled',45),baiKho('D2','posted',44),baiKho('D3','review',44)]);
+ assert.equal(o.giu.n,3);assert.deepEqual(o.ds.map(x=>[x.key,x.nhom]),[[bia('D1','light'),'thu']]);assert.deepEqual(o.baiHet,['D1']);assert.equal(o.thieu.length,0);
+ const het=donKho([baiKho('D1','cancelled',45)]);assert.equal(het.giu.n,0);assert.equal(het.het.n,4);assert.equal(het.het.nhom.huy.n,4);
+});
+test('Rà kho: mọi trạng thái còn sống và trạng thái lạ đều giữ; chưa đủ 30 ngày thì chưa dọn',()=>{
+ for(const st of ['review','scheduled','posting','posted','failed','saved','web_need','web_review','web_posting','web_posted','web_draft','web_failed','kieu_moi'])assert.equal(donKho([baiKho('D1',st,400)]).giu.n,3,st);
+ assert.equal(donKho([baiKho('D1','cancelled',29)]).het.n,0);assert.equal(donKho([baiKho('D1','cancelled',31)]).het.n,4);assert.equal(donKho([baiKho('D1','web_cancelled',31)]).het.n,4);
+ // hạn tính theo lần dùng muộn nhất; file vừa ghi trong 24 giờ thì bỏ qua
+ assert.equal(donKho([baiKho('D1','cancelled',90),baiKho('D2','cancelled',5)]).het.n,0);assert.equal(donKho([baiKho('D1','cancelled',90)],[],gocA.map(k=>tep(k,0.5))).het.n,0);
+});
+test('Rà kho: bài đã đăng bỏ khỏi kho chỉ dọn ảnh, giữ dòng; tính từ lúc bấm bỏ',()=>{
+ const m=an=>({meta_json:JSON.stringify({v:1,goc:'D1',than:'x',the:[],ud:null,uk:'',cau:'',ls:[],an})});
+ const o=donKho([baiKho('D1','posted',200,m(cach(40)))]);assert.equal(o.het.nhom.an.n,4);assert.deepEqual(o.baiHet,[]);
+ assert.equal(donKho([baiKho('D1','posted',200,m(cach(10)))]).het.n,0);assert.equal(donKho([baiKho('D1','posted',200,m(false))]).giu.n,3);
+ assert.deepEqual(donKho([baiKho('D1','saved',200,m(cach(40)))]).baiHet,['D1']);assert.equal(donKho([baiKho('D1','review',2,m(true))]).giu.n,3);
+});
+test('Rà kho: tư liệu, chữ cũ, chạy thử, file mồ côi, nháp bỏ quên, thiếu file',()=>{
+ const tin=(id,kind,used_by,ngay,r2_key='',chat='7')=>({id,msg_id:chat+':'+id,chat_id:chat,kind,used_by,r2_key,created_ms:cach(ngay)}), k=n=>'inbox/2026/12/7-'+n+'.jpg';
+ const o=donKho([baiKho('D2','posted',70),baiKho('D9','review',61),baiKho('Dt','review',9,{chat_id:'test',media_json:JSON.stringify([{key:'inbox/test/1.jpg',kind:'photo'}])})],
+  [tin(1,'photo','D2',70,k(1)),tin(2,'photo','',3,k(2)),tin(3,'video','dropped',31,k(3)),tin(4,'text','D2',61),tin(5,'text','D2',59),tin(6,'focus','focus',99),tin(7,'photo','Dt',9,'inbox/test/1.jpg','test'),tin(8,'photo','upload_error',8,k(8))],
+  [...KHO.slice(0,3),tep(k(1),70),tep(k(2),3),tep(k(3),31),tep(k(8),8),tep('inbox/test/1.jpg',9),tep('edited/2026/12/Dx.jpg',9),tep('edited/2026/12/Dy.jpg',6),tep('khac/x.jpg',90)]);
+ assert.deepEqual(Object.fromEntries(o.ds.map(x=>[x.key.split('/').pop(),x.nhom+(x.den<=NAY?'!':'')])),{'7-1.jpg':'khongchon!','7-2.jpg':'chuasoan','7-3.jpg':'bo!','7-8.jpg':'loi!','1.jpg':'test!','Dx.jpg':'mocoi!','Dy.jpg':'mocoi'});
+ assert.equal(o.tinHet,1);assert.deepEqual(o.quen,['D9']);assert.deepEqual(o.baiHet,['Dt']);assert.equal(o.thieu.length,0);assert.equal(o.tong.n,10);
+ const t=donKho([baiKho('D2','posted',5)],[],KHO.slice(1));assert.deepEqual(t.thieu,['D2']);assert.match(t.chu,/thiếu file trong kho: D2/);
+ const tr=donKho([baiKho('D2','posted',5)],[],[...KHO,tep(k(5),2,777,'"a"'),tep(k(6),2,777,'"a"'),tep(k(7),2,778,'"a"')]);assert.deepEqual(tr.trung,{n:1,b:777});
+});
+test('Rà kho: nghi ngờ thì dừng, và báo cáo luôn nói rõ chưa xóa gì',()=>{
+ assert.match(donKho([baiKho('D1','posted',5),baiKho('D2','cancelled',99,{media_json:'{hỏng'})]).chu,/DỪNG GIỮA CHỪNG\nBài D2 .*chưa xóa gì/s);
+ assert.match(donKho([]).loi,/rỗng/);
+ const bc=(list,them={},posts=[{...baiKho('D1','cancelled',45),updated_ms:Date.now()-45*NG}])=>call('Dọn: báo cáo',{'Cấu hình':[{...cfg,giuNgay:GIU,notifyChatIds:['7','8']}],'Dọn: đọc bài':posts,'Dọn: đọc tư liệu':[{}],...them},list);
+ assert.match(bc([{Key:'inbox/2026/12/a.jpg',Size:'1'},{error:'AccessDenied'}])[0].reply,/Không đọc được danh sách file trên R2 \(AccessDenied\)/);
+ assert.deepEqual(bc(KHO).map(x=>x.chat_id),['7','8']);const [d,...x]=bc(KHO,{'TG: đọc tin':[{chat_id:'5'}]});assert.equal(d.chat_id,'5');assert.equal(x.length,0);assert.match(d.reply,/Bot chưa xóa gì/);assert.ok(d.reply.length<4000);
+ assert.equal(bc(KHO.slice(0,3),{},[{...baiKho('D1','posted',0),updated_ms:Date.now()}]).length,0); // tuần không có gì: im lặng
+ // Bản này không được có node nào xóa file hay xóa dòng
+ assert.deepEqual(w.nodes.filter(n=>/delete|remove/i.test(String(n.parameters.operation||''))).map(n=>n.name),[]);
+ assert.equal(call('TG: đọc tin',{'Cấu hình':[{...cfg,m:{chat:{id:7},from:{id:7},message_id:1,text:'/don'}}]})[0].act,'don');
+});
+test('Gửi lại ảnh cũ: dùng file đã có, đồ thử và đồ thật không lẫn nhau',()=>{
+ const co=(goc,bam,co)=>{const it=goc.map(j=>({json:j,binary:{data:1}}));const f=new Function('$','$input',nodes['Tư liệu: có sẵn chưa?'].jsCode);return f(k=>({all:()=>k==='Tư liệu: gắn thông tin'?it:bam.map(json=>({json}))}),{all:()=>co.map(json=>({json}))})};
+ const g=(k,ok=true)=>({ok,r2_key:k}), [a]=co([g('inbox/2027/01/7-9.jpg')],[{ma_file:'aa'}],[{id:5,ma_file:'aa',r2_key:'inbox/2026/12/7-5.jpg'},{id:2,ma_file:'aa',r2_key:'inbox/2026/12/7-2.jpg'},{}]);
+ assert.deepEqual([a.json.co_san,a.json.r2_key,a.json.ma_file,!!a.binary],[true,'inbox/2026/12/7-2.jpg','aa',true]);
+ assert.equal(co([g('inbox/2027/01/7-9.jpg')],[{ma_file:'aa'}],[{id:1,ma_file:'aa',r2_key:'inbox/test/1.jpg'}])[0].json.co_san,false);
+ assert.deepEqual([co([g('inbox/2027/01/7-9.jpg')],[{error:'x'}],[{id:1,ma_file:'',r2_key:'inbox/2026/12/1.jpg'}])[0].json].map(j=>[j.co_san,j.r2_key,j.ma_file]),[[false,'inbox/2027/01/7-9.jpg','']]);
+ const hai=co([g('inbox/test/8.jpg'),g('inbox/test/9.jpg')],[{ma_file:'aa'},{ma_file:'bb'}],[{id:1,ma_file:'aa',r2_key:'inbox/test/1.jpg'}]);assert.deepEqual(hai.map(x=>[x.json.co_san,x.json.r2_key]),[[false,'inbox/test/8.jpg'],[false,'inbox/test/9.jpg']]);
+ const cu=rows.map((r,i)=>({...r,id:i+1,msg_id:'7:9'+i,media_group:'cu',used_by:'D2612221154i21'})),m=group=>call(ack,{'TG: đọc tin':[rows[0]]},group)[0].reply;
+ assert.match(m([...cu,...rows]),/Bộ này đã gửi trước đây, bot dùng lại file cũ.*\/xem D2612221154i21/);assert.match(m([cu[0],...rows]),/1 file trong bộ/);assert.match(m([...cu,...cu.map((r,i)=>({...r,id:r.id+cu.length,msg_id:'7:8'+i,used_by:'dropped'})),...rows.map(r=>({...r,id:r.id+50}))]),/\/xem D2612221154i21/,'gửi rồi bỏ một lần vẫn chỉ đúng thiết kế cũ');assert.doesNotMatch(m(rows),/🔁/);
 });

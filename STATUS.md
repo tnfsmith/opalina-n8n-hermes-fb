@@ -11,7 +11,8 @@ Cập nhật: 22/12/2026 15:50 (giờ VN), Claude.
 | Workflow `DCM19IahKqTTl0sT` | ✅ Live **`ab8aaebf`** (227 node, `webReady: true`, `dryRunPost: false`), Publish 15:45 22/12 theo lời anh Thái. Bản trước: `df0ac954` | Anh dùng thử trên Telegram | Anh Thái |
 | Bot Telegram Content | Credential giữ nguyên, gắn đủ 26 node trên bản mới | | |
 | `allowedUserIds`, `notifyChatIds` | Đã có người dùng, chưa bật nhắc dịp; không đổi | Tùy nhu cầu | Anh Thái |
-| R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được | Lifecycle `inbox/test/` 7 ngày | Anh Thái |
+| R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được. Không đặt lifecycle theo tuổi file (docs/DON-KHO.md) | | |
+| Dọn kho | Bản chỉ báo cáo (`/don`, 9h thứ Hai) và chặn lưu trùng: mã xong, đã chạy thử trên n8n giả lập | Đẩy, Publish; sau đó mới tới nút Dọn | Claude, anh Thái |
 | Credential Cloudflare sp.opalina | Token sống, không thấy account (thiếu Account Read) | Không cần cho MVP; sửa nếu muốn tự động hóa bucket | Anh Thái (tùy) |
 | Model ảnh | `cx/gpt-image-2.6-flare`, dự phòng `cx/gpt-image-2.5` | | |
 | Model viết bài | `cx/gpt-6.3-astra` gọi thẳng 9router, lỗi thì Hermes (docs/CONTENT-MODEL.md) | Tài khoản Antigravity (`ag/*`) trong 9router báo thiếu projectId, đăng nhập lại nếu muốn dùng | Anh Thái (tùy) |

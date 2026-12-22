@@ -37,7 +37,7 @@ if (ran('Bài: đọc (viết lại)')) {
   rows = selectInbox($('Soạn: tư liệu của chat').all().map(i=>i.json), chat_id, b.draft_id);
   if (!rows.length) return stop('Tư liệu chưa sẵn sàng hoặc đã xử lý. Dùng nút của đúng album mới nhất.');
   for (const r of rows) {
-    if (r.kind === 'photo' || r.kind === 'video') { media.push({ key: r.r2_key, kind: r.kind, mime: r.mime }); if (r.text) notes.push(r.text); }
+    if (r.kind === 'photo' || r.kind === 'video') { if (!media.some(x => x.key === r.r2_key)) media.push({ key: r.r2_key, kind: r.kind, mime: r.mime }); if (r.text) notes.push(r.text); }
     else if (r.kind === 'theme') theme = r.text;
     else if (r.text) notes.push(r.text);
   }
