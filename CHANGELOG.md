@@ -94,3 +94,16 @@
 **Đổi gì:** thêm `dashboard/` (Worker `opalina-content`: Tổng quan, Bài viết, Lịch đăng, Kho mẫu, Bài website, Dịp lễ, Hướng dẫn), `n8n/content-dashboard/` (workflow chỉ đọc), `scripts/n8n-push-dashboard.js`, `docs/DASHBOARD.md`. Khác plan ở hai chỗ: có D1 để giữ tài khoản và phiên (vì thêm mật khẩu riêng), khóa R2 chỉ cần quyền đọc ở giai đoạn này. Không sửa workflow của bot, không sửa telebot-shop.
 **Đã kiểm:** 16/16 test (Worker chạy thật trong workerd với Access, n8n, R2 giả; so danh sách và bìa với node `Kho: dựng trang` của bot). Workflow đọc và script đẩy chạy trên n8n 2.50.18 cục bộ: tạo, cập nhật, Publish, sai khóa bị từ chối, không lưu lượt chạy. Xem mọi màn hình trên máy tính và điện thoại, nền sáng và tối.
 **Chưa kiểm:** Access, D1, R2 và n8n thật; làm khi cài đặt theo docs/DASHBOARD.md.
+
+## 22/12/2026 20:50 VN — Claude · Rà kho (chỉ báo cáo) và chặn lưu trùng
+Anh Thái yêu cầu 20:20: dọn tài nguyên thừa trong bảng dữ liệu và R2, không xóa nhầm, không làm trùng, vẫn dùng lại được. Duyệt bản phác thảo 20:31 ("Duyệt như khuyến nghị"): làm bản chỉ báo cáo trước.
+**Vì sao phải đếm theo file:** bài đã hủy `D2612221154i21` có ảnh gốc đang được một bài đã đăng và một bản nháp ♻️ dùng. Xóa theo bài là mất ảnh.
+**Đổi gì:**
+- `code/don.js` (`raKho`, `chuRaKho`): đếm người dùng từng file, chia nhóm, tính hạn giữ theo `giuNgay` ở Cấu hình. Lệnh `/don` và lịch 9h thứ Hai. Không có node xóa.
+- Chặn lưu trùng: MD5 của file, cột mới `ma_file` trong `content_inbox`, `code/15-file-co-san.js`. Tin nhận ảnh báo 🔁 và ID thiết kế cũ.
+- Bỏ khỏi kho ghi thời điểm vào `an`. Soạn bài: cùng một file gửi hai lần trong bộ chỉ tính một.
+- Tải file từ Telegram và lưu R2 tự thử lại tối đa 3 lần. Lúc 20:37 một album thật 4 ảnh + 1 clip gửi cho bot, một ảnh đứt kết nối khi tải (exec 943428) làm cả bộ bị báo "Tải tư liệu chưa đủ". Đăng Facebook và WordPress vẫn không tự thử lại.
+- `scripts/n8n-push.js`: tự thêm cột `ma_file`, giữ `giuNgay` đang chạy. Tài liệu mới `docs/DON-KHO.md`; bỏ khuyến nghị lifecycle theo tuổi file.
+**Đã kiểm:** 62/62 test offline (7 test mới). n8n 2.50.17 cục bộ với dịch vụ giả lập: gửi lại ảnh, clip, album 2 ảnh + 1 clip (không tải thêm file nào), gửi lại sau `/bo`, soạn bài từ file dùng lại, tải R2 lỗi (không ghi `ma_file`), chạy thử bằng tay hai lần, `/don` với kho nhiều trang, R2 từ chối (báo cáo dừng, không phân loại), lịch thứ Hai có và không có `notifyChatIds`, script đẩy giữ cấu hình.
+**Trên n8n thật:** lưu bản nháp `14c9794b` (238 node, chưa Publish, live vẫn `ab8aaebf`; đọc lại code, dây nối, node S3 khớp repo, Cấu hình giữ nguyên), thêm cột `ma_file` vào `content_inbox`. Trước khi lưu, bản live khớp repo từng node. Exec 943511 chạy nhánh lịch rà kho trên R2 và bảng thật, dừng ở `Dọn: báo cáo`, không gửi tin: 60 file 41,4 MB; đang dùng 4 file; chưa có gì hết hạn giữ; 25 file trùng nội dung 22 MB.
+**Publish:** 20:57, anh Thái chọn "Bật và gộp ngay" trên thẻ hỏi. Trước đó exec 943552 "Chạy thử bằng tay" trên n8n thật 75 giây, 62 node, chỉ lỗi 2 node gửi Telegram như thường lệ, `ma_file` ghi đúng, không gọi Facebook hay WordPress. Exec 943572 gửi lại đúng 2 ảnh đó: nhận ra trùng cả hai, không lưu thêm. Đọc lại `activeVersionId` = `14c9794b`. Cần quay lại thì chọn bản `ab8aaebf` trong lịch sử phiên bản n8n.

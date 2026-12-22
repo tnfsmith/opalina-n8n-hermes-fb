@@ -26,6 +26,9 @@ Bìa nào cũng có logo Opalina ở góc trống, không đè sản phẩm. G�
 ## Giá, ưu đãi, kênh mua hàng, kho mẫu
 Gõ `3tr 30%` cùng ảnh hoặc gõ thẳng khi đang mở bài: khách trả 3.000.000đ, bài và bìa in giảm 30%, giá gốc 4.290.000đ, tiết kiệm 1.290.000đ. Tiết kiệm từ 500.000đ thì số tiền in to, ít hơn thì phần trăm in to. Bìa có dải giá riêng, không đè sản phẩm. Kênh mua hàng (web, Shopee, bot Telegram, Zalo, hotline) bật tắt trong node Cấu hình. Mọi bản nháp lưu 5 bản trước; `/kho` xem lại và ♻️ Dùng lại để đăng cùng mẫu với bìa, giá, lời văn khác. Chi tiết: [RUNBOOK §B2–B4](docs/RUNBOOK.md#b2-giá-và-khuyến-mãi).
 
+## Rà kho ảnh
+Gõ `/don` để xem kho R2 và hai bảng đang giữ gì: đang dùng, trong hạn giữ, hết hạn, trùng. Bản hiện tại chỉ báo cáo, không xóa. Gửi lại ảnh hoặc clip cũ thì bot dùng file đã có, không lưu thêm. Luật: [`docs/DON-KHO.md`](docs/DON-KHO.md).
+
 ## Đăng sản phẩm mới lên opalina.vn
 Mẫu chưa có trên web: bấm 🌐 Soạn bài website dưới bản nháp, hoặc `/web <ID nháp> <thông tin>`. Bot tự dựng tên, SKU, đường dẫn, danh mục, thẻ, phân loại (size nhẫn, mặt/dây/combo), thông số, ý nghĩa, phong thủy, FAQ, SEO Rank Math theo 33 bài đang bán; thiếu dữ kiện thì hỏi; gửi tệp HTML đọc trọn bài. Bấm ✅ Đăng lên web: ảnh gốc lên thư viện, sản phẩm tạo ở nháp, đủ mới công khai, bài Facebook đang chờ được gắn giá và link. Cài đặt: [RUNBOOK §H](docs/RUNBOOK.md#h-đăng-sản-phẩm-lên-website).
 
@@ -37,7 +40,7 @@ Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài
 2. [`AGENTS.md`](AGENTS.md) – luật cho agent khác: sửa ở đâu, build/đẩy thế nào, điều cấm.
 3. [`STATUS.md`](STATUS.md) – đang ở đâu, việc còn lại, việc chỉ anh Thái làm.
 4. [`docs/RUNBOOK.md`](docs/RUNBOOK.md) – vận hành hằng ngày, cài đặt lần đầu, xử lý sự cố.
-5. [`docs/DATA.md`](docs/DATA.md) – bảng dữ liệu, R2, credential, ID.
+5. [`docs/DATA.md`](docs/DATA.md) – bảng dữ liệu, R2, credential, ID; [`docs/DON-KHO.md`](docs/DON-KHO.md) – file nào còn dùng, file nào là rác.
 6. [`docs/IMAGE-MODEL.md`](docs/IMAGE-MODEL.md) – vì sao chọn `cx/gpt-image-2.6-flare`, kết quả thử.
 7. [`docs/CONTENT-MODEL.md`](docs/CONTENT-MODEL.md) – model viết bài đang dùng và cách so.
 8. [`docs/DIP-LE.md`](docs/DIP-LE.md) – phong tục, thói quen mua, kiểu trang trí từng dịp, kèm nguồn.

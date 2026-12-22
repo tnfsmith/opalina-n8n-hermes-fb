@@ -3,7 +3,7 @@
 ## Data Table (n8n, project Personal `Bhz8ZQLKTvHMuLek`)
 | Bảng | id | Dùng bởi | Cột |
 |---|---|---|---|
-| `content_inbox` | `3aln5lmWCPnI10E3` | Content Studio | chat_id, msg_id (khóa, dạng `chat:message_id`), kind (photo/video/text/link/theme/focus), r2_key, mime, bytes, text, media_group, used_by (xem vòng đời bên dưới), created_ms |
+| `content_inbox` | `3aln5lmWCPnI10E3` | Content Studio | chat_id, msg_id (khóa, dạng `chat:message_id`), kind (photo/video/text/link/theme/focus), r2_key, mime, bytes, text, media_group, used_by (xem vòng đời bên dưới), created_ms, **ma_file** (MD5 của file đã nằm trên R2, để không lưu trùng) |
 | `content_posts` | `QM4qP8onotrKcV9j` | Content Studio | draft_id (khóa, `DyyMMddHHmmi<id>`; thêm `V` cho video tách riêng, thêm `W` cho bài website), chat_id, status (review/scheduled/posting/posted/failed/cancelled; bài web: web_need/web_review/web_posting/web_posted/web_draft/web_failed/web_cancelled), theme, image_mode (light/event/pair/pair_tapchi/pair_lehoi/original/none, thêm đuôi `.<kiểu trang trí>` cho event và pair, ví dụ `pair_lehoi.banhtet`; bài web: web), product_ids, product_json, caption, media_json, notes, schedule_ms, fb_post_id, permalink, error, attempts, created_ms, updated_ms, **meta_json** (thêm 22/12). Status `saved` = bản lưu trong kho (ID có đuôi `k` + 5 số); ID `D…c1234` = bản nháp tạo bằng ♻️ Dùng lại |
 | `fb_pages` | `q4nyA0Hw0I5zHTXI` | CSKH ghi, Content Studio đọc | page_id, name, access_token (token Page), enabled, note |
 | `fb_watch_posts` | `GQO3ZP6chLCa0tMB` | Content Studio thêm bài mới; CSKH quét comment | post_id, page_id, source (`content`), note, last_activity, active |
@@ -14,7 +14,7 @@
 - `goc`: ID bản nháp đầu tiên của mẫu. Mọi bản nhân ra, bản lưu, bài web (`<goc>W`) dùng chung khóa này, nhờ vậy nút 🌐 và kho luôn khớp.
 - `than` thân bài, `the` hashtag, `cau` câu dẫn ưu đãi, `giong` giọng viết. `caption` luôn được dựng lại từ các phần này (`dungBai` trong `code/bai.js`), không cắt ghép chữ.
 - `ud` giá và ưu đãi đã đọc: `ma` nhãn, `thu` giá khách trả, `goc` giá gốc, `giam` phần trăm in ra (0 = không in), `pct` phần trăm chủ shop gõ, `bot` số tiền giảm đã gõ, `tiet_kiem`, `to` con số in to (`tien` hoặc `pct`), `den` hạn, `luat` phiên bản luật giá (`LUAT_GIA` trong `code/uu-dai.js`, hiện là 2). Dòng thiếu hoặc khác `luat` là bài tính theo luật cũ: `docMeta` tính lại khi đọc, trừ bài đã đăng. `uk` khóa ưu đãi dùng trong tên ảnh bìa.
-- `ls` tối đa 5 bản trước (thân bài, ghi chú, dịp, kiểu bìa). `an` = đã bỏ khỏi kho. `tu` = tạo từ bản nào.
+- `ls` tối đa 5 bản trước (thân bài, ghi chú, dịp, kiểu bìa). `an` = thời điểm bỏ khỏi kho (mili giây; dòng trước 22/12/2026 tối ghi `true`). `tu` = tạo từ bản nào.
 Bài web dùng `{v, goc, fb, fbn}`: `fb` bài Facebook đã mở, `fbn` ghi chú lúc soạn, khác ghi chú hiện tại thì nút đổi thành "Cập nhật bài web".
 Dòng cũ không có `meta_json` vẫn dùng được: `docMeta` tự tách từ `caption` và `notes`.
 
@@ -22,7 +22,7 @@ Dòng cũ không có `meta_json` vẫn dùng được: `docMeta` tự tách từ
 Bucket `opalina-media` (tạo 21/12/2026 bằng credential n8n "R2 sp.opalina@gmail.com"):
 - `inbox/YYYY/MM/<chat>-<message_id>.<ext>` ảnh/video gốc từ Telegram (`inbox/test/…` khi chạy thử).
 - `edited/YYYY/MM/<draft_id>-<chế độ>.jpg` ảnh bìa đã sửa.
-Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload multipart (không cần link công khai). Đề xuất lifecycle: xóa `inbox/test/` sau 7 ngày; giữ còn lại 365 ngày (đặt trong dashboard R2, anh làm).
+Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload multipart (không cần link công khai). Nhiều dòng, nhiều bài có thể trỏ cùng một file: không xóa theo bài, không đặt lifecycle theo tuổi cho `inbox/20…` và `edited/`. Luật giữ và dọn: [DON-KHO.md](DON-KHO.md).
 
 ## Credential n8n (chỉ ghi tên, không ghi khóa)
 | Tên | Loại | Trạng thái 21/12 | Dùng ở |

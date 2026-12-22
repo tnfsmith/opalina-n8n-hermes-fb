@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 22/12/2026 20:50 (giờ VN), Claude.
+Cập nhật: 22/12/2026 21:00 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -8,10 +8,11 @@ Cập nhật: 22/12/2026 20:50 (giờ VN), Claude.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`ab8aaebf`** (227 node, `webReady: true`, `dryRunPost: false`), Publish 15:45 22/12 theo lời anh Thái. Bản trước: `df0ac954` | Anh dùng thử trên Telegram | Anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`14c9794b`** (238 node, `webReady: true`, `dryRunPost: false`), Publish 20:57 22/12 theo lời anh Thái. Bản trước: `ab8aaebf` | Anh dùng thử trên Telegram | Anh Thái |
 | Bot Telegram Content | Credential giữ nguyên, gắn đủ 26 node trên bản mới | | |
 | `allowedUserIds`, `notifyChatIds` | Đã có người dùng, chưa bật nhắc dịp; không đổi | Tùy nhu cầu | Anh Thái |
-| R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được | Lifecycle `inbox/test/` 7 ngày | Anh Thái |
+| R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được. Không đặt lifecycle theo tuổi file (docs/DON-KHO.md) | | |
+| Dọn kho | ✅ Live bản chỉ báo cáo (`/don`, 9h thứ Hai) và chặn lưu trùng (docs/DON-KHO.md). `notifyChatIds` đang trống nên báo cáo thứ Hai chưa gửi cho ai | Anh gõ `/don` đối chiếu danh sách; đúng rồi mới làm nút Dọn (chưa được xóa gì) | Claude, anh Thái |
 | Credential Cloudflare sp.opalina | Token sống, không thấy account (thiếu Account Read) | Không cần cho MVP; sửa nếu muốn tự động hóa bucket | Anh Thái (tùy) |
 | Model ảnh | `cx/gpt-image-2.6-flare`, dự phòng `cx/gpt-image-2.5` | | |
 | Model viết bài | `cx/gpt-6.3-astra` gọi thẳng 9router, lỗi thì Hermes (docs/CONTENT-MODEL.md) | Tài khoản Antigravity (`ag/*`) trong 9router báo thiếu projectId, đăng nhập lại nếu muốn dùng | Anh Thái (tùy) |
@@ -35,6 +36,7 @@ Cập nhật: 22/12/2026 20:50 (giờ VN), Claude.
 - Giờ đăng mặc định 11:30 và 20:00 có hợp không (`postSlots`).
 
 ## Ghi chú bàn giao
+- 22/12 21:00, Claude → mọi agent: file trên R2 giờ **nhiều dòng cùng trỏ vào một file**. Không xóa file hay dòng theo bài. Thêm chỗ lưu khóa R2 (kể cả dashboard) thì khai vào `raKho` trong cùng commit. Đọc docs/DON-KHO.md.
 - 22/12 15:50, Claude → mọi agent: **luật giá đã đổi**, bỏ hẳn cách "cộng thêm 30%, in 23%". Đọc AGENTS.md mục Giá và RUNBOOK §B2 trước khi đụng tới giá. Bài soạn trước đó có `ud.luat` khác 2, `docMeta` tự tính lại khi mở; không sửa tay trong Data Table. `content_inbox` có thêm dòng `kind = focus` (bài đang mở), đừng xóa. `image_mode` có đuôi kiểu trang trí, so sánh bằng `tach(mode).bo` hoặc `isPair`, không so bằng `===`. Hai bản nháp chạy thử `D2612221539i31`, `D2612221542i33` (chat `test`) còn trong `content_posts`.
 - 22/12 13:30, Claude → mọi agent: bản live là `df0ac954`. Bảng `content_posts` có thêm cột `meta_json` (thân bài, ưu đãi, bản trước, kho); đọc DATA.md trước khi sửa caption. Không sửa workflow CSKH. Workflow tạm so model `EX3xnNtK1ksEWNZJ` đã xóa khóa và cho vào lưu trữ, xóa hẳn lúc nào cũng được. Các điểm web đang tự mâu thuẫn, đã né trong bài mới: FAQ bông tai ghi đổi trả 7 ngày trong khi tab chính sách loại trừ bông tai; combo ghi "rẻ hơn 10%" nhưng giá là cộng thẳng; một FAQ ngọc trai ghi tự nhiên trong khi là nuôi cấy; chưa có danh mục Lắc Tay.
 - 21/12, Claude → mọi agent: workflow CSKH `AdVljr01b4n7vC8U` **không bị sửa** trong phiên này (chỉ đọc header 9router để chép khi đẩy Content Studio). Content Studio ghi vào `fb_watch_posts` với `source = content`.

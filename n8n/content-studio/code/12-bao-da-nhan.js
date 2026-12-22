@@ -11,4 +11,7 @@ if (m.msg_id !== last.msg_id) return [];
 const key=m.media_group?first:last;
 const result={chat_id:m.chat_id,anchor:key.id,state:key.used_by};
 if (rows.some(r=>r.used_by==='upload_error')) return [{json:{...result,bad:true,reply:'Tải tư liệu chưa đủ. Dùng /bo rồi gửi lại cả bộ (mỗi file ≤ 20 MB).'}}];
-return [{json:{...result,bad:false,...menuFor(selectInbox(all,m.chat_id,String(key.id)),key.id)}}];
+// Ảnh/clip đã gửi trước đây: file được dùng lại (15-file-co-san.js), báo thêm một dòng để anh biết thiết kế cũ nằm ở bài nào.
+const menu=menuFor(selectInbox(all,m.chat_id,String(key.id)),key.id), daSoan=x=>/^D\d/.test(x.used_by||''), cu=rows.map(r=>all.filter(x=>x.id<first.id && x.r2_key && x.r2_key===r.r2_key).sort((a,b)=>daSoan(b)-daSoan(a)||b.id-a.id)[0]).filter(Boolean), bai=cu.find(daSoan)?.used_by; // ưu tiên lần gửi đã soạn thành bài
+if (cu.length) menu.reply+='\n\n🔁 '+(cu.length===rows.length?'Bộ này đã gửi trước đây':cu.length+' file trong bộ đã gửi trước đây')+', bot dùng lại file cũ, không lưu thêm.'+(bai?' Thiết kế cũ: /xem '+bai:'');
+return [{json:{...result,bad:false,...menu}}];

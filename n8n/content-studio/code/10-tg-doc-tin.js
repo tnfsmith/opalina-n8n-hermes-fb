@@ -18,7 +18,7 @@ if (/^\/(start|help|huongdan)\b/i.test(text)) {
     '💸 Giá và khuyến mãi: gõ “3tr 30%” là khách trả 3 triệu, bài ghi giảm 30%, giá gốc tự tính ngược ra khoảng 4,29 triệu, tiết kiệm 1,29 triệu. Tiết kiệm từ 500k trở lên thì số tiền được in to, ít hơn thì phần trăm in to. Chỉ gõ “3tr” là đổi giá, chỉ gõ “40%” là đổi mức giảm. Nhãn hiểu được: sale, hot, flash sale, siêu khuyến mãi, ngày đôi 1-1, black friday, tri ân khách hàng, tạ ơn, khai trương, nhãn “chữ tự đặt”; thêm “đến 31/12” nếu có hạn; “bỏ sale” để gỡ, “ẩn giá” để không in giá.\n' +
     '🎀 Trang trí: bấm nút 🎀 dưới bản nháp để chọn kiểu của dịp, hoặc gõ tên kiểu, ví dụ: trang trí bánh chưng bánh tét · kiểu dân gian ngày Tết · nền dải ngọc trai.\n' +
     '📂 Kho mẫu: /kho xem các bản đã lưu, đã đăng, đang hẹn; /kho <tên mẫu> để tìm; ♻️ Dùng lại tạo bản nháp mới từ mẫu cũ, bản cũ giữ nguyên. /lich xem bài đang hẹn. /xem <ID> mở lại bài kèm đủ nút.\n' +
-    'Lệnh khác: /dip <mã dịp> (vd /dip christmas) để soạn theo dịp lễ, /dip tat để bỏ; /bo để bỏ tư liệu chưa dùng.\n' +
+    'Lệnh khác: /dip <mã dịp> (vd /dip christmas) để soạn theo dịp lễ, /dip tat để bỏ; /bo để bỏ tư liệu chưa dùng; /don để rà kho: ảnh và bài nào còn dùng, cái nào dọn được.\n' +
     'Viết lại: chọn giọng hoặc dịp, hoặc trả lời bản nháp điều muốn đổi. /sua <ID nháp> <mô tả mới> để thay thông tin. Video tối đa 20 MB.\n' +
     'Bìa ghép: ghi “ghép làm bìa” (thêm “kiểu tạp chí” hoặc “kiểu lễ hội” nếu muốn). Bìa là ảnh mới, ảnh gốc vẫn đăng đủ.\n' +
     'Mẫu chưa có trên web: bấm 🌐 Soạn bài website, hoặc /web <ID nháp> <loại, đá thiên nhiên hay nhân tạo, mấy li, bạc S925 xi gì, giá>. Gửi ảnh dạng Tệp để ảnh web sắc nét.' } }];
@@ -31,6 +31,7 @@ if (dip) {
     reply: k ? '🎨 Bài tiếp theo sẽ ' + (k === 'tat' || k === 'off' ? 'dùng ảnh nhấn, không theo dịp.' : 'trang trí theo dịp: ' + k) : '🎨 Bài tiếp theo sẽ trang trí theo dịp đang tới gần.' } }];
 }
 if (/^\/bo\b/i.test(text)) return [{ json: { ...base, act: 'drop' } }];
+if (/^\/don\b/i.test(text)) return [{ json: { ...base, act: 'don' } }];
 const nut = (act, draft_id, arg = '', brief = '') => [{ json: { ...base, act: 'revise', nut: act, draft_id, arg, brief } }];
 const kho = text.match(/^\/kho\b\s*([\s\S]*)/i);
 if (kho) return nut('k', '', 'luu:0:' + kho[1].trim().slice(0, 60));

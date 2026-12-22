@@ -18,7 +18,7 @@
    ```
    Đúng khi dòng cuối ra `opalina-event-visual` 2.0.0, `opalina-fb-content` 3.0.0, `opalina-web-product` 1.2.0. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
 4. **Publish** workflow. Kiểm: nhắn `/start` → bot trả lời hướng dẫn.
-5. (Nên) R2 dashboard → bucket `opalina-media` → Lifecycle: xóa `inbox/test/` sau 7 ngày.
+5. R2: không đặt lifecycle xóa theo tuổi file (ảnh cũ vẫn được ♻️ dùng lại). Xem mục B5.
 
 ## B. Dùng hằng ngày
 1. Gửi một album cho một mẫu: tối đa 10 ảnh và 1 video; mỗi file ≤ 20 MB. Để mô tả chung trong caption album. Gửi cùng một lượt, không tách tin nếu muốn một menu. Dùng `/dip` trước nếu cần.
@@ -69,6 +69,11 @@ Bấm **🎀 Trang trí** dưới bản nháp để chọn 1 trong 6 kiểu, ho�
 Mở node **Cấu hình** trên n8n, mục `kenh`. Mỗi dòng một kênh: `bat: false` để tắt, chép dòng để thêm, đổi thứ tự dòng để đổi thứ tự in. Lưu rồi Publish. Bài soạn hoặc sửa sau đó dùng danh sách mới; lần đẩy code sau vẫn giữ danh sách trên n8n.
 `linkTrongBai: false` in tên kênh không kèm link. Dùng khi Facebook báo giới hạn số bài có link: từ 12/2025, mở rộng 9/2026, một số Page chưa đăng ký gói trả phí của Meta chỉ được 2 bài có link ngoài mỗi tháng ([Social Media Today](https://socialmediatoday.com/news/facebook-pages-get-charged-for-link-posts/830743)). Nhiều link trong một bài vẫn tính là một bài; link do Page viết ở bình luận cũng bị tính ([Blotato](https://www.blotato.com/blog/meta-one-link-limits)). Page chưa thấy thông báo này thì cứ để `true`.
 
+### B5. Rà kho ảnh (/don)
+Gõ `/don`: bot đếm kho ảnh và hai bảng, chia ra **đang dùng**, **trong hạn giữ**, **hết hạn giữ**, file trùng, nháp bỏ quên và bài thiếu file. Bản này chỉ báo cáo, không xóa gì. 9:00 thứ Hai bot tự gửi báo cáo cho `notifyChatIds` nếu có thứ cần xem.
+Gửi lại đúng ảnh hoặc clip cũ: bot dùng file đã có và chỉ ID thiết kế cũ, bấm `/xem <ID>` để mở lại thay vì soạn từ đầu.
+Tin "RÀ KHO DỪNG GIỮA CHỪNG": không đọc được R2 (kiểm credential "R2 sp.opalina@gmail.com") hoặc một bài có `media_json` hỏng (ID ghi trong tin). Luật đầy đủ: [DON-KHO.md](DON-KHO.md).
+
 ## C. Chạy thử (không đăng)
 n8n → workflow → nút Execute → chọn **From Chạy thử bằng tay**. Giả lập tin có ảnh `testImageUrls` + `testNote` (+ `testTheme`), chạy tới bản nháp, lưu `content_posts` với `chat_id = test`. Các node Telegram gửi sẽ báo lỗi vì chat "test" không có thật: bình thường. Xem kết quả ở node `Xem trước: chuẩn bị`.
 Thử đăng không lên Facebook: đặt `dryRunPost: true` trong Cấu hình.
@@ -78,6 +83,7 @@ Thử đăng không lên Facebook: đặt `dryRunPost: true` trong Cấu hình.
 |---|---|---|
 | Bot im lặng | Executions có lượt mới không? Workflow đã Publish? Credential Telegram đúng bot? | Nếu không có lượt: `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` (anh tự gõ, không dán token vào chat); Publish lại |
 | "Bot này chỉ dành cho quản trị" | ID chưa có trong `allowedUserIds` | Thêm ID |
+| "Tải tư liệu chưa đủ" | Một file trong album rớt mạng khi tải từ Telegram hoặc khi lưu R2. Bot đã tự thử 3 lần | `/bo`, gửi lại cả bộ. File đã lưu rồi thì bot dùng lại, không lưu thêm |
 | "Không tải được file" | File > 20MB (giới hạn Bot API) | Nén video hoặc gửi ảnh |
 | Bài không có giá/link, cảnh báo "Chưa nhận ra mẫu" | Mẫu chưa có trên opalina.vn, hoặc mô tả quá chung | Trả lời tin nháp bằng mô tả kèm đúng link sản phẩm opalina.vn |
 | "Đang dùng bài dự phòng" | Cả `9router: viết bài` và `Hermes: viết bài` đều lỗi? Xem execution | Bài mẫu vẫn đăng được; sửa Hermes rồi ♻️ |
