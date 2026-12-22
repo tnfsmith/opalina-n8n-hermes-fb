@@ -3,6 +3,7 @@
 const cfg = $('Cấu hình').first().json, b = $('TG: đọc nút').first().json, row = $('Sửa: đọc bài').first().json || {}, now = Date.now();
 const out = o => [{ json: o }], bao = reply => out({ _route: 'bao', chat_id: b.chat_id, reply });
 if (!row.draft_id || row.chat_id !== b.chat_id || /^web_/.test(row.status)) return bao('Không tìm thấy bài ' + (b.draft_id || '') + '. Gửi /kho để xem các bài đang có.');
+const lech = dashLech(row); if (lech) return bao(lech);
 const M = docMeta(row), xem = (...w) => out({ ...row, _route: 'xem', _warn: w });
 // Bài soạn trước khi đổi luật giá (22/12/2026): mở ra là ghép lại chữ và dựng lại bìa theo luật mới, không để số cũ lọt lên Facebook.
 if (b.act === 'v') return M.doi && row.status === 'review' ? out({ ...row, caption: baiHien(M, row, cfg), meta_json: luuMeta(M), _route: 'anh', _revision: row.updated_ms, updated_ms: now, _warn: ['Bài này soạn theo cách tính giá cũ, đã tính lại: ' + giaChu(M.ud) + '.'] }) : xem();
@@ -33,6 +34,12 @@ if (b.act === 'kn' || khoGia) { // bản nháp mới từ bất kỳ bản nào 
 if (b.act === 'u') return row.status === 'scheduled' ? out({ ...row, ...sua, _cu: 'scheduled', status: 'review', schedule_ms: 0, _warn: ['Đã gỡ lịch. Sửa xong nhớ hẹn giờ lại.'] }) : xem();
 if (row.status !== 'review' || row.fb_post_id) return xem(row.status === 'scheduled' ? 'Bài đang hẹn giờ. Bấm ✏️ Gỡ lịch để sửa rồi đổi.' : 'Bài này đã đóng nên không sửa trực tiếp. Bấm ♻️ Dùng lại để có bản nháp mới rồi đổi.');
 
+// Sửa thẳng lời bài trên web: chỉ thay thân bài; giá, kênh mua hàng, hashtag vẫn do bot ghép. Bản cũ nằm trong ls nên ↩️ là quay về được.
+if (b.act === 'sl') {
+  const than = b.brief.replace(/\r/g, '').split('\n').map(l => l.trimEnd()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  if (!than || than === M.than) return bao(than ? 'Lời bài không có gì thay đổi.' : 'Lời bài đang trống nên chưa lưu.');
+  const m = { ...M, than, ls: themBan(M, row) }; return out({ ...row, caption: dungBai(m, row, cfg), meta_json: luuMeta(m), ...sua, _warn: soiChu(than, M.ud) });
+}
 if (b.act === 'z') {
   if (!M.ls.length) return xem('Chưa có bản nào trước đó. Bot giữ 5 bản gần nhất sau mỗi lần viết lại hoặc đổi ưu đãi.');
   // Xoay vòng: bản đang xem được cất lại, bấm tiếp sẽ lùi tiếp rồi quay về, không mất bản nào.

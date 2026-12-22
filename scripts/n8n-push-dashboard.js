@@ -1,5 +1,6 @@
-// Đẩy n8n/content-dashboard/workflow.json (workflow CHỈ ĐỌC của content.opalina.vn) lên n8n.ainextbrain.com.
-// Dán vào Console của tab n8n đang đăng nhập, chọn file workflow.json ở ô góc trên trái, rồi gọi: await cdPush()
+// Đẩy hai workflow của content.opalina.vn lên n8n.ainextbrain.com: workflow.json (chỉ đọc) và workflow-lenh.json (ra lệnh), mỗi lần một tệp.
+// Dán vào Console của tab n8n đang đăng nhập, chọn tệp ở ô góc trên trái, rồi gọi: await cdPush()
+// Cổng ra lệnh cần bảng content_lenh: chạy scripts/n8n-push.js cho workflow của bot trước (script đó tạo bảng), Publish bot xong mới Publish cổng ra lệnh.
 // Có sẵn workflow cùng tên thì cập nhật, chưa có thì tạo. Script không Publish và không sửa workflow của bot, chỉ đọc node "Cấu hình" của bot để chép
 // kênh mua hàng, giờ đăng, mức in số tiền. Đổi các giá trị đó trên bot thì chạy lại script này.
 // Cần có trước: credential loại Header Auth tên "Opalina Dashboard (đọc)", Name = x-opalina-key, Value = khóa từ 32 ký tự (docs/DASHBOARD.md).
@@ -13,10 +14,19 @@
     const wf = JSON.parse(window.__cdText), nut = t => wf.nodes.find(n => n.name === t);
     const cred = (await goi('credentials')).find(c => c.type === 'httpHeaderAuth' && c.name === 'Opalina Dashboard (đọc)');
     if (!cred) return { err: 'Chưa có credential Header Auth tên "Opalina Dashboard (đọc)". Tạo trước rồi chạy lại, chưa đẩy gì.' };
-    nut('Cổng đọc').credentials = { httpHeaderAuth: { id: cred.id, name: cred.name } };
+    (nut('Cổng đọc') || nut('Cổng lệnh')).credentials = { httpHeaderAuth: { id: cred.id, name: cred.name } };
+    const LE = '__BANG_CONTENT_LENH__', canBang = wf.nodes.filter(n => n.parameters.dataTableId?.value === LE);
+    if (canBang.length) {
+      const d = await goi('projects/' + projectId + '/data-tables?take=250&filter=' + encodeURIComponent(JSON.stringify({ name: 'content_lenh' }))), t = (d.data || d).find(x => x.name === 'content_lenh');
+      if (!t) return { err: 'Chưa có bảng content_lenh. Đẩy workflow của bot bằng scripts/n8n-push.js trước.' }; for (const n of canBang) n.parameters.dataTableId.value = t.id;
+    }
+    if (nut('Gọi bot')) nut('Gọi bot').parameters.workflowId.value = botId;
+    let moi; if (nut('Cấu hình')) {
     const js = (await goi('workflows/' + botId)).nodes.find(n => n.name === 'Cấu hình').parameters.jsCode, bot = new Function(js.slice(js.indexOf('const CFG'), js.indexOf('\n};') + 3) + ' return CFG;')();
-    const cu = JSON.parse(nut('Cấu hình').parameters.jsCode.match(/json: (\{.*\}) \}\];$/s)[1]), moi = Object.fromEntries(Object.keys(cu).map(k => [k, bot[k] ?? cu[k]]));
+    const cu = JSON.parse(nut('Cấu hình').parameters.jsCode.match(/json: (\{.*\}) \}\];$/s)[1]);
+    moi = Object.fromEntries(Object.keys(cu).map(k => [k, bot[k] ?? cu[k]]));
     nut('Cấu hình').parameters.jsCode = nut('Cấu hình').parameters.jsCode.replace(/json: \{.*\} \}\];$/s, () => 'json: ' + JSON.stringify(moi) + ' }];');
+    }
     const co = (await goi('workflows?filter=' + encodeURIComponent(JSON.stringify({ name: wf.name })))).filter(w => w.name === wf.name && !w.isArchived);
     if (co.length > 1) return { err: 'Có ' + co.length + ' workflow cùng tên, xóa bớt rồi chạy lại.' };
     const than = { name: wf.name, nodes: wf.nodes, connections: wf.connections, settings: wf.settings };

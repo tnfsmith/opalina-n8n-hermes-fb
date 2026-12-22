@@ -1,18 +1,19 @@
-// Dashboard content.opalina.vn, giai đoạn 1: CHỈ XEM. Thứ tự cửa: Access (Google) → tên và mật khẩu → dữ liệu.
-// Không có đường nào ghi vào bài viết, n8n hay R2.
+// Dashboard content.opalina.vn. Thứ tự cửa: Access (Google) → tên và mật khẩu → dữ liệu.
+// Đường ghi duy nhất là POST /api/lenh (src/lenh.js): chuyển lệnh cho cổng trên n8n, bot mới là bên sửa và đăng bài. Không ghi gì vào R2.
 import { quaAccess } from "./access.js";
 import { aiDo, duongDangNhap } from "./auth.js";
 import { Loi, can, json, than } from "./chung.js";
 import { dip } from "./dip.js";
+import { congMo, raLenh, tinhTrang } from "./lenh.js";
 import { hoi } from "./n8n.js";
 import { tep } from "./r2.js";
 import { trangWeb } from "./trang-web.js";
 
 const TRANG = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
-const TINH = ["/app.js", "/style.css", "/logo.jpg", "/wordmark.png"];
+const TINH = ["/app.js", "/nut.js", "/style.css", "/logo.jpg", "/wordmark.png"];
 const MA = /^D[A-Za-z0-9]{2,40}$/;
 
-async function dinhTuyen(request, env, duong) {
+async function dinhTuyen(request, env, duong, moi) {
   const email = await quaAccess(request, env);
   if (duong === "/" || TINH.includes(duong)) {
     can(["GET", "HEAD"].includes(request.method), "method_not_supported", 405);
@@ -24,13 +25,17 @@ async function dinhTuyen(request, env, duong) {
   const anh = duong.startsWith("/api/anh/") ? duong.slice(9) : "", web = /^\/api\/bai\/([^/]+)\/web$/.exec(duong)?.[1];
   const ai = await aiDo(request, env, email, { nhung: Boolean(anh || web) });
   if (!ai) throw new Loi(401, "unauthorized");
-  can(["GET", "HEAD"].includes(request.method), "method_not_supported", 405);
   let r;
-  if (anh) r = await tep(request, env, anh);
+  const ghi = duong === "/api/lenh" && request.method === "POST";
+  can(ghi || ["GET", "HEAD"].includes(request.method), "method_not_supported", 405);
+  if (ghi) r = await raLenh(request, env, ai, email);
+  else if (duong === "/api/lenh") r = await congMo(env);
+  else if (duong.startsWith("/api/lenh/")) r = await tinhTrang(env, duong.slice(10));
+  else if (anh) r = await tep(request, env, anh);
   else if (web) { can(MA.test(web), "khong_thay", 404); r = trangWeb((await hoi(env, { viec: "bai", id: web })).bai); }
-  else if (duong === "/api/ds") r = json({ ...await hoi(env, { viec: "ds" }), nguoi: tenNguoi(env) });
+  else if (duong === "/api/ds") r = json({ ...await hoi(env, { viec: "ds" }, moi), nguoi: tenNguoi(env) });
   else if (duong === "/api/dip") r = json(dip());
-  else { const id = /^\/api\/bai\/([^/]+)$/.exec(duong)?.[1]; can(id && MA.test(id), "khong_thay", 404); r = json(await hoi(env, { viec: "bai", id })); }
+  else { const id = /^\/api\/bai\/([^/]+)$/.exec(duong)?.[1]; can(id && MA.test(id), "khong_thay", 404); r = json(await hoi(env, { viec: "bai", id }, moi)); }
   if (ai.giaHan) r.headers.append("set-cookie", ai.giaHan);
   return r;
 }
@@ -39,9 +44,9 @@ function tenNguoi(env) { try { const v = typeof env.NGUOI_DUNG === "string" ? JS
 
 export default {
   async fetch(request, env) {
-    const duong = new URL(request.url).pathname;
+    const { pathname: duong, searchParams } = new URL(request.url);
     let r;
-    try { r = await dinhTuyen(request, env, duong); }
+    try { r = await dinhTuyen(request, env, duong, searchParams.get("moi") === "1"); }
     catch (e) {
       if (!(e instanceof Loi)) console.error(JSON.stringify({ loi: String(e?.message || e).slice(0, 300), duong: duong.startsWith("/api/anh/") ? "/api/anh/" : duong }));
       const ma = e instanceof Loi ? e.message : "loi_he_thong", status = e instanceof Loi ? e.status : 500;

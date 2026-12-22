@@ -11,6 +11,12 @@
   if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.id = 'csUpload'; inp.setAttribute('aria-label', 'CS workflow upload');
     inp.style.cssText = 'position:fixed;top:60px;left:300px;z-index:999999'; document.body.appendChild(inp); }
   inp.onchange = async () => { window.__wfText = await inp.files[0].text(); console.log('Đã đọc', window.__wfText.length, 'ký tự'); };
+  const bangLenh = async H => {
+    const D = '/rest/projects/Bhz8ZQLKTvHMuLek/data-tables', tim = async () => { const d = (await (await fetch(D + '?take=250&filter=' + encodeURIComponent(JSON.stringify({ name: 'content_lenh' })), H)).json()).data; return (d?.data || d || []).find(t => t.name === 'content_lenh')?.id; };
+    const co = await tim(); if (co) return co;
+    const cot = [...['ma_lenh', 'draft_id', 'act', 'arg', 'ten', 'email', 'trang_thai', 'ket_qua', 'bai_moi'].map(name => ({ name, type: 'string' })), ...['created_ms', 'updated_ms'].map(name => ({ name, type: 'number' }))];
+    await fetch(D, { ...H, method: 'POST', body: JSON.stringify({ name: 'content_lenh', columns: cot }) }); return tim();
+  };
   window.csPush = async (targetId) => {
     const bid = localStorage.getItem('n8n-browserId');
     const H = { credentials: 'include', headers: { 'browser-id': bid, 'content-type': 'application/json' } };
@@ -31,6 +37,9 @@
       let co = await cot(); if (co.length && !co.includes(can)) { await fetch(TB, { ...H, method: 'POST', body: JSON.stringify({ name: can, type: 'string' }) }); co = await cot(); }
       if (!co.includes(can)) return { err: 'Chưa thêm được cột ' + can + ' (kiểu string) vào bảng ' + ten + ', chưa đẩy gì. Thêm tay trong Data tables rồi chạy lại.', cot: co };
     }
+    // Bảng content_lenh giữ sổ lệnh của dashboard. Tìm theo tên, chưa có thì tạo; không đụng bảng đang có.
+    const LENH = window.csBangLenh = await bangLenh(H), LE = '__BANG_CONTENT_LENH__'; if (!LENH) return { err: 'Chưa tạo được bảng content_lenh, chưa đẩy gì.' };
+    for (const n of wf.nodes) if (n.parameters.dataTableId?.value === LE) n.parameters.dataTableId.value = LENH;
     let replaced = 0;
     for (const n of wf.nodes) for (const p of (n.parameters.headerParameters?.parameters || [])) if (p.value === '__COPY_9ROUTER_AUTH__') { p.value = auth; replaced++; }
     if (!targetId) {
@@ -50,7 +59,7 @@
     // dryRunPost là công tắc của anh Thái: luôn giữ đúng giá trị đang chạy
     const dry = (curCfg.match(/dryRunPost: (true|false)/) || [])[1]; if (dry) cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(/dryRunPost: (true|false)/, 'dryRunPost: ' + dry);
     const r = await fetch('/rest/workflows/' + targetId, { ...H, method: 'PATCH', body: JSON.stringify({ name: wf.name, nodes: wf.nodes, connections: wf.connections, settings: { ...cur.settings, ...wf.settings }, versionId: cur.versionId }) });
-    const j = await r.json(); return { patched: r.status, versionId: j.data?.versionId, err: j.message, replaced, keptTelegram: !!tg, dryRunPost: dry, giuCauHinh: giu, nodes: wf.nodes.length, website };
+    const j = await r.json(); return { patched: r.status, versionId: j.data?.versionId, err: j.message, replaced, bangLenh: LENH, keptTelegram: !!tg, dryRunPost: dry, giuCauHinh: giu, nodes: wf.nodes.length, website };
   };
   return 'Chọn file workflow.json ở ô góc trên, rồi gọi csPush(...)';
 })();

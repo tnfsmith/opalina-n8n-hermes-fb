@@ -3,6 +3,7 @@ const row=$input.first().json||{};
 const reply=(route,text)=>[{json:{chat_id:b.chat_id,draft_id:b.draft_id,route,reply:text}}];
 if (!row.draft_id || row.draft_id!==b.draft_id || row.chat_id!==b.chat_id || row.status!=='review' || row.fb_post_id)
   return reply('stop', row.draft_id && row.chat_id===b.chat_id ? (row.status==='scheduled' ? 'Bài '+row.draft_id+' đang hẹn giờ. Gửi /xem '+row.draft_id+' rồi bấm ✏️ Gỡ lịch để sửa.' : 'Bài '+row.draft_id+' đã đóng nên không sửa trực tiếp. Gửi /xem '+row.draft_id+' rồi bấm ♻️ Dùng lại để có bản nháp mới.') : 'Không tìm thấy bản nháp này. Gửi /kho để xem các bài đang có.');
+const lech=dashLech(row); if (lech) return reply('stop',lech);
 const hint=`Hoặc trả lời BẢN NHÁP ${row.draft_id} điều muốn đổi, ví dụ: viết vui hơn, nhắc quà cho mẹ. Gửi lại tên mẫu và chất liệu nếu muốn thay mô tả.`;
 if (!hasBrief([row.notes,b.brief].filter(Boolean).join('\n'))) return reply('stop','Bản này thiếu mô tả sản phẩm. '+hint);
 if (!b.arg) return reply('styles','Viết lại '+row.draft_id+' theo phong cách nào?\n'+hint);

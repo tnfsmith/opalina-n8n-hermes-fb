@@ -4,6 +4,7 @@ const b = $('TG: đọc nút').first().json;
 const row = $input.first().json || {}, VN = 7 * 3600e3, now = Date.now(), p2 = v => String(v).padStart(2, '0');
 const bao = reply => [{ json: { _skip: true, chat_id: b.chat_id, draft_id: b.draft_id, reply } }];
 if (!row.draft_id || row.chat_id !== b.chat_id) return bao('Không tìm thấy bản nháp ' + b.draft_id + '.');
+const lech = dashLech(row); if (lech) return bao(lech);
 if (row.fb_post_id || !['review','scheduled','failed'].includes(row.status) || (row.status==='failed' && b.act!=='x')) return bao('Bài ' + row.draft_id + ' đã đóng, không đổi được. Muốn đăng lại: /xem ' + row.draft_id + ' rồi bấm ♻️ Dùng lại.');
 if (b.act === 'x') return [{ json: { ...row, previous:row.status, revision:row.updated_ms, status: 'cancelled', schedule_ms: 0, updated_ms: now, _skip: false, reply: '🗑 Đã hủy bản nháp ' + row.draft_id + '.', l1: '♻️ Mở lại bản này', c1: 'kn|' + row.draft_id, l2: '📂 Kho mẫu', c2: 'k||luu:0' } }];
 if (row.media_json && row.media_json!=='[]' && !hasBrief(row.notes)) return bao('Chưa lên lịch: gửi /sua '+row.draft_id+' kèm 1–2 dòng thông tin sản phẩm.');

@@ -7,6 +7,14 @@ export function chayDoc(body, rows, cauHinh = cfg) {
   const ctx = { "Cổng đọc": { body }, "Cấu hình": cauHinh }, $ = k => ({ first: () => ({ json: ctx[k] }), isExecuted: k in ctx });
   return new Function("$", "$input", code("Dựng kết quả"))($, { all: () => (rows.length ? rows : [{}]).map(json => ({ json })) })[0].json;
 }
+// Cổng lệnh: chạy đúng mã của hai node Đọc yêu cầu và Xét lệnh, bảng content_lenh giả trong tt.soLenh, lệnh tới bot nằm ở tt.botNhan.
+const wfLenh = JSON.parse(fs.readFileSync(new URL("../../n8n/content-dashboard/workflow-lenh.json", import.meta.url))), codeLenh = t => wfLenh.nodes.find(n => n.name === t).parameters.jsCode;
+export function chayLenh(body, tt) {
+  const q = new Function("$input", codeLenh("Đọc yêu cầu"))({ first: () => ({ json: { body } }) })[0].json, tra = { "Đọc yêu cầu": [q], "Lệnh: đọc": tt.soLenh.length ? tt.soLenh : [{}], "Bài: đọc": tt.rows.length ? tt.rows : [{}] };
+  const r = new Function("$", codeLenh("Xét lệnh"))(k => ({ first: () => ({ json: tra[k][0] }), all: () => tra[k].map(json => ({ json })) }))[0].json;
+  if (!r._chay) return r.tra;
+  const { lenh, _chay, ...dong } = r; tt.soLenh.push(dong); tt.botNhan.push(lenh); return { ok: true, luc: Date.now(), ma: dong.ma_lenh };
+}
 const H = 3600e3, N = 24 * H, nay = Date.now(), anh = (n, edits) => Array.from({ length: n }, (_, i) => ({ key: `inbox/2026/12/7-${10 + i}.jpg`, kind: "photo", mime: "image/jpeg", ...(i ? {} : { edits }) }));
 export const ud = { ma: "sale", ten: "SALE", icon: "🔥", thu: 3e6, goc: 429e4, giam: 30, pct: 30, tiet_kiem: 129e4, to: "tien", den: "", luat: 2 };
 export const bai = (draft_id, status, o = {}) => {

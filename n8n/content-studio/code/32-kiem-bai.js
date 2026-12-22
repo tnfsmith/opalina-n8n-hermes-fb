@@ -34,8 +34,8 @@ if (src === 'ai' && !ud.an && !ud.nhac.some(x => /nhiều giá/.test(x)) && coSo
 }
 warn.push(...ud.nhac);
 
-const BAN = [/chữa (khỏi|bệnh|lành)/i, /trị (bệnh|dứt)/i, /cam kết (100|tuyệt đối)/i, /rẻ nhất/i, /số\s?1\b/i, /tốt nhất (thị trường|việt nam)/i, /đảm bảo (giàu|phát tài|may mắn)/i, /\b(stk|số tài khoản|tài khoản ngân hàng|vietcombank|techcombank|mbbank)\b/i, /(?<![\d.,])\d{1,2}\s*%/, ...(ud.tiet_kiem > 0 || ud.ma && ud.ma !== 'hot' ? [] : [/giảm giá|khuyến mãi|flash sale|đang sale/i])];
-const money = /(?:giá\s*(?:từ\s*)?[:：]?\s*)?(?:\d{1,3}(?:[., ]\d{3}){1,3}(?:\s*(?:đồng|vnđ|vnd|đ|₫))?|\d+(?:[.,]\d+)?\s*(?:triệu|tr\d{0,3}|k|đồng|vnđ|vnd|đ|₫)(?![\p{L}\d])|\d{6,})/giu;
+const BAN = chuCam(ud);
+const money = chuTien();
 const sach = raw => String(raw || '').replace(/https?:\/\/\S+|#[\p{L}\d_]+|(?:\+?84|0)[ .-]?\d{2,3}[ .-]?\d{3}[ .-]?\d{3,4}/giu,'').replace(money,'');
 function copy(raw,video) {
   let cap = sach(raw).split(/\r?\n/).filter(l=>{

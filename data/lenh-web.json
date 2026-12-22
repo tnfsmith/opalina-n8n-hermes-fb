@@ -1,0 +1,21 @@
+{
+  "_doc": "Lệnh mà dashboard content.opalina.vn được gửi cho bot. Một nguồn cho ba nơi: Worker (dashboard/src/lenh.js), cổng lệnh trên n8n (n8n/content-dashboard/code/lenh.js) và node TG: đọc nút của bot. act trùng mã nút của bot, riêng sl (sửa lời trực tiếp) chỉ có trên web. arg: mẫu của tham số, không ghi nghĩa là phải để trống. chu: số ký tự tối đa của phần chữ kèm theo. phut: quá số phút này mà chưa có kết quả thì coi như lượt chạy đã hỏng.",
+  "v": { "ten": "Tính lại giá và dựng lại bìa", "phut": 20 },
+  "km": { "ten": "Đổi giá, ưu đãi", "arg": "^(p[1-9]\\d?|tat|an|sale|hot|flash|sieu|uudai|doi|bf|trian|taon|khai)?$", "chu": 160, "phut": 20 },
+  "sl": { "ten": "Sửa lời bài", "chu": 2200, "phut": 20 },
+  "r": { "ten": "Viết lại", "arg": "^(auto|editor|stylist|gift|sell|daily|event:[a-z0-9]{2,20})$", "chu": 600, "phut": 25 },
+  "o": { "ten": "Dùng ảnh gốc có logo", "phut": 10 },
+  "l": { "ten": "Tạo ảnh nhấn", "phut": 20 },
+  "e": { "ten": "Tạo ảnh dịp lễ", "phut": 20 },
+  "g": { "ten": "Dựng bìa ghép", "arg": "^(tapchi|lehoi)?$", "phut": 10 },
+  "tt": { "ten": "Đổi trang trí", "arg": "^[a-z0-9]{2,20}$", "phut": 20 },
+  "z": { "ten": "Lấy lại bản trước", "phut": 20 },
+  "kn": { "ten": "Dùng lại thành nháp mới", "phut": 20 },
+  "u": { "ten": "Gỡ lịch", "phut": 20 },
+  "s": { "ten": "Hẹn giờ đăng", "arg": "^20\\d{10}$", "phut": 3 },
+  "x": { "ten": "Hủy bài", "phut": 3 },
+  "kl": { "ten": "Lưu vào kho", "phut": 3 },
+  "kx": { "ten": "Bỏ khỏi kho", "phut": 3 },
+  "p": { "ten": "Đăng Facebook", "phut": 15 },
+  "f": { "ten": "Thử đăng lại", "phut": 15 }
+}

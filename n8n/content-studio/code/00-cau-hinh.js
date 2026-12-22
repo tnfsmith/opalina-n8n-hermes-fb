@@ -45,7 +45,8 @@ const CFG = {
 };
 const ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } };
 let route = 'test', payload = {};
-if (ran('TG: nhận tin (bot Content)')) {
+if (ran('Dash: nhận lệnh')) { route = 'btn'; payload = { dash: $('Dash: nhận lệnh').first().json }; } // lệnh từ content.opalina.vn đi chung đường với nút Telegram
+else if (ran('TG: nhận tin (bot Content)')) {
   const u = $('TG: nhận tin (bot Content)').first().json || {};
   if (u.callback_query) { route = 'btn'; payload = { cq: u.callback_query }; }
   else if (u.message || u.edited_message) { route = 'msg'; payload = { m: u.message || u.edited_message }; }

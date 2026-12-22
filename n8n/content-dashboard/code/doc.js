@@ -37,8 +37,12 @@ if (q.viec === 'bai') {
   }
   const M = docMeta(r), ph = postPhotos(media(r), r.image_mode, r.theme, cfg.maxPhotos, M.uk), mo = ['review', 'scheduled'].includes(r.status), nhac = [];
   if (mo && g.nAnh && !ph.logo) nhac.push('Ảnh bìa chưa có logo.'); else if (mo && ph.thieu) nhac.push('Bìa chưa có dòng ưu đãi.');
-  if (M.doi) nhac.push('Bài soạn theo cách tính giá cũ. Chữ bên dưới đã tính lại; mở bài trên bot để dựng lại bìa.');
+  if (M.doi) nhac.push('Bài soạn theo cách tính giá cũ. Chữ bên dưới đã tính lại; bấm Tính lại giá (hoặc mở bài trên bot) để dựng lại bìa.');
   if (ph.dropped) nhac.push('Album quá dài, sẽ bỏ ' + ph.dropped + ' ảnh cuối.');
-  return [{ json: { ok: true, luc, bai: { ...g, media: m, ghiChu, chu: baiHien(M, r, cfg), dang: ph.keys, coBia: ph.added, giong: M.giong || 'auto', nhac, truoc: M.ls.map(x => ({ luc: so(x.t), chu: String(x.than || '') })).reverse() } } }];
+  return [{ json: { ok: true, luc, bai: { ...g, media: m, ghiChu, chu: baiHien(M, r, cfg), dang: ph.keys, coBia: ph.added, giong: M.giong || 'auto', nhac,
+    // Phần cho các nút sửa: thân bài đang có, giá đang ghi, bố cục và các kiểu trang trí chọn được
+    than: String(M.than || ''), boCuc: tach(r.image_mode).bo, kieuMa: tach(r.image_mode).ma, kieuChon: g.nAnh ? dsKieu(r.theme || 'light').map(k => ({ ma: k.ma, ten: k.ten })) : [], doi: !!M.doi, gioDang: cfg.postSlots || [],
+    ud: M.ud ? { ma: String(M.ud.ma || '').replace(/:.*/, ''), thu: so(M.ud.thu), pct: so(M.ud.pct), den: M.ud.den || '', an: !!M.ud.an, tuWeb: !!M.ud.tuWeb } : null,
+    truoc: M.ls.map(x => ({ luc: so(x.t), chu: String(x.than || '') })).reverse() } } }];
 }
 return [{ json: { ok: false, luc, loi: 'viec_la' } }];

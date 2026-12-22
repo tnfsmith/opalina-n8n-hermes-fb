@@ -8,6 +8,7 @@ const stop = reply => [{json:{_skip:true, chat_id:b?.chat_id || row.chat_id, rep
 if (!row.draft_id || (manual && row.chat_id!==b.chat_id)) return stop('Không tìm thấy bản nháp của chat này.');
 if (row.fb_post_id || !(b?.act==='f' ? row.status==='failed' : ['review','scheduled'].includes(row.status)))
   return stop('Không đăng lại bài '+row.draft_id+' ('+({posted:'đã đăng',posting:'đang đăng',cancelled:'đã hủy',saved:'bản lưu trong kho',failed:'lần trước lỗi, dùng nút Thử đăng lại'}[row.status]||row.status)+'). Muốn đăng thêm lần nữa: /xem '+row.draft_id+' rồi bấm ♻️ Dùng lại.');
+const lech = manual && dashLech(row); if (lech) return stop(lech);
 let media;
 try { media=JSON.parse(row.media_json); } catch {}
 if (!Array.isArray(media) || media.some(m=>!m?.key || !['photo','video'].includes(m.kind)) ||

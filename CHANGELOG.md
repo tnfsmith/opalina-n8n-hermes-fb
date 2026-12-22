@@ -113,3 +113,13 @@ Anh Thái yêu cầu 20:20: dọn tài nguyên thừa trong bảng dữ liệu v
 **Đã làm:** merge PR #4; tạo Worker, D1, ứng dụng Access rồi mới gắn tên miền; đẩy và Publish workflow đọc `AZl29nIQmdXptwSB`. Bốn khóa ban đầu nằm ở dạng Text trên Cloudflare, đã đổi sang Secret. Workflow của bot không bị sửa.
 **Đã kiểm trên trang thật:** chưa đăng nhập thì mọi đường dẫn (cả `/app.js`, `/api/ds`) bị chuyển sang Google; webhook đọc trả 403 khi thiếu hoặc sai khóa và không lưu lượt chạy. Web hiện 11 bài, bằng đúng 20 dòng trong bảng trừ 9 dòng chạy thử. Mở cả 11 bài: mọi ảnh và clip tải được. Xem đủ Tổng quan, Bài viết, một bài đã đăng, Lịch, Kho, Dịp lễ, Bài website.
 **Chưa kiểm:** email ngoài danh sách; màn Bài website với dữ liệu thật (chưa có bài web nào).
+
+## 22/12/2026 22:40 VN — Claude (claude.ai/code) · dashboard giai đoạn 2: sửa, hẹn giờ, đăng bài từ web (chưa bật)
+**Vì sao:** anh Thái chọn "Làm giai đoạn 2" lúc 21:49: dựng trên bản nháp, chạy thử không đăng thật, bot giữ nguyên tới khi anh cho bật.
+**Đổi gì:**
+- Bot (238 → 262 node): thêm `Dash: nhận lệnh` (Execute Workflow Trigger), các cửa `Dash? …` trước node gửi Telegram, `Dash: kết quả` ghi bảng `content_lenh`. Đường đăng Facebook không đổi. Lệnh Telegram đi đúng dây cũ, chỉ thêm một cửa kiểm.
+- `code/dash.js` (so mốc sửa trước khi làm), `code/luat-chu.js` (tách từ `32-kiem-bai.js`, dùng chung cho lời sửa tay), `code/120-dash-ket-qua.js`. Lệnh mới `sl` sửa thẳng lời bài.
+- Cổng `n8n/content-dashboard/workflow-lenh.json`, danh sách lệnh `data/lenh-web.json`, Worker `src/lenh.js`, giao diện `public/nut.js`.
+- `Gọi bot` phải để chế độ `each`: ở `once` kèm nhánh lỗi, n8n 2.50 làm rỗng mảng vừa đưa đi nên bot chạy mà không có lệnh.
+**Đã kiểm:** 67/67 test workflow, 25/25 test Worker. n8n 2.50.18 cục bộ với Telegram, Facebook, R2, model giả: 14 lệnh so web với Telegram ra cùng dòng dữ liệu (kiểu trang trí tự chọn khác nhau vì suy từ mã bài); bấm đăng ba lần liền và web cùng Telegram bấm đăng: đều một bài; bài vừa sửa ở Telegram thì web dừng; gõ "3tr 30%" trên Telegram vẫn vào bài đang mở; sai khóa 403; bot tắt thì báo và không đổi gì. Trang thật bằng Chromium trên máy tính và cỡ điện thoại, kể cả máy đặt múi giờ khác.
+**Chưa kiểm:** n8n thật, Facebook thật. Bản live của bot vẫn `14c9794b`.

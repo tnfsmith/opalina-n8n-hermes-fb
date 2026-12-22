@@ -1,4 +1,4 @@
-// Giao diện dashboard, giai đoạn 1: chỉ xem. Mọi chữ lấy từ dữ liệu đều đặt bằng textContent, không ghép HTML.
+// Giao diện dashboard: khung trang, các danh sách, ngăn xem bài. Các nút sửa và đăng nằm ở nut.js. Mọi chữ lấy từ dữ liệu đều đặt bằng textContent, không ghép HTML.
 "use strict";
 const $ = id => document.getElementById(id), PHUT = 60e3, NGAY = 86400e3, VN = 7 * 3600e3;
 function el(the, tt = {}, ...con) {
@@ -23,7 +23,8 @@ const TT = { review: ["Chờ duyệt", "prepare"], scheduled: ["Đang hẹn", "s
 const GIONG = { auto: "Tự chọn", editor: "Tạp chí", stylist: "Phối đồ", gift: "Quà tặng", sell: "Bán hàng", daily: "Đời thường", event: "Theo dịp" };
 const LOI = { n8n_down: "Không kết nối được n8n. Có thể máy chạy n8n đang tắt hoặc mất mạng; bot Telegram lúc này cũng dừng.", n8n_off: "Workflow “Opalina: Content Dashboard (đọc)” chưa bật trên n8n.", n8n_key: "n8n từ chối khóa của dashboard. Kiểm tra N8N_READ_KEY trên Cloudflare có trùng với credential trên n8n không.", n8n_not_configured: "Chưa đặt N8N_READ_URL hoặc N8N_READ_KEY trên Cloudflare.",
   khong_thay: "Không tìm thấy bài này. Có thể bài vừa được dọn.", invalid_login: "Tên đăng nhập hoặc mật khẩu chưa đúng.", too_many_attempts: "Thử sai nhiều lần. Đợi 15 phút rồi thử lại.", invalid_key: "Khóa thiết lập chưa đúng.", weak_password: "Mật khẩu cần từ 10 ký tự.", invalid_username: "Tên gồm 3 đến 32 chữ thường không dấu, số, dấu chấm hoặc gạch.", setup_not_configured: "Chưa đặt SETUP_KEY (từ 32 ký tự) trên Cloudflare.",
-  access_denied: "Phiên đăng nhập Google không hợp lệ. Tải lại trang để đăng nhập lại.", het_phien_google: "Phiên đăng nhập Google đã hết hạn. Tải lại trang để đăng nhập lại.", mat_mang: "Mất kết nối mạng." };
+  access_denied: "Phiên đăng nhập Google không hợp lệ. Tải lại trang để đăng nhập lại.", het_phien_google: "Phiên đăng nhập Google đã hết hạn. Tải lại trang để đăng nhập lại.", mat_mang: "Mất kết nối mạng.",
+  ban_moi: "Bài vừa được sửa ở nơi khác nên lệnh chưa chạy. Trang đã mở bản mới nhất, xem lại rồi bấm lần nữa.", dang_ban: "Bài này đang chạy một lệnh khác. Đợi xong rồi bấm.", dang_dang: "Bài đang được đăng.", lenh_la: "Lệnh chưa đúng dạng. Kiểm tra lại phần vừa nhập.", bot_tat: "Workflow của bot trên n8n đang tắt nên chưa làm gì.", qua_nhieu: "Bấm quá nhiều lần trong một phút. Đợi một chút rồi thử lại." };
 const loiChu = e => LOI[e.message] || "Có lỗi (" + e.message + "). Thử lại sau ít phút.";
 
 async function api(duong, tt = {}) {
@@ -61,9 +62,9 @@ $("gate-form").addEventListener("submit", async ev => {
 
 // ===== Dữ liệu =====
 let D = { bai: [], luc: 0, nguoi: {} }, DIP = { lich: [], kieu: [] }, nhip = 0, dangTai = false, daCo = false;
-async function tai() {
-  if (dangTai) return; dangTai = true; $("lam-moi").disabled = true;
-  try { D = await api("ds"); daCo = true; $("bao").hidden = true; tinhTrang(true); }
+async function tai(moi) {
+  if (dangTai && moi !== true) return; dangTai = true; $("lam-moi").disabled = true;
+  try { D = await api(moi === true ? "ds?moi=1" : "ds"); daCo = true; $("bao").hidden = true; tinhTrang(true); }
   catch (e) { if ($("app").hidden) return; $("bao").textContent = loiChu(e) + (daCo ? " Đang hiện dữ liệu lúc " + luc(D.luc) + "." : ""); $("bao").hidden = false; tinhTrang(false); }
   finally { dangTai = false; $("lam-moi").disabled = false; }
   if (!$("app").hidden && !(daCo && man === "huong-dan")) ve();
@@ -99,7 +100,7 @@ function luoi(ds, khoa, dungThe, lop, rong) {
 function oTim(khoa, goiY) {
   let cho; return el("input", { type: "search", id: "tim", placeholder: goiY, "aria-label": goiY, value: loc[khoa] || "", oninput: ev => { clearTimeout(cho); loc[khoa] = ev.target.value; loc[khoa.replace("tim", "") + "n"] = 0; cho = setTimeout(ve, 220); } });
 }
-function bao(s) { const t = $("toast"); t.textContent = s; t.classList.add("show"); clearTimeout(bao.t); bao.t = setTimeout(() => t.classList.remove("show"), 2600); }
+function bao(s, xau = false) { const t = $("toast"); t.textContent = s; t.classList.toggle("hong", xau); t.classList.add("show"); clearTimeout(bao.t); bao.t = setTimeout(() => t.classList.remove("show"), Math.min(9000, 2200 + s.length * 45)); }
 
 // ===== Các màn hình =====
 const loc = {}; let man = "tong-quan";
@@ -134,7 +135,7 @@ const MAN = {
       const co = fb().filter(b => !b.an && ["saved", "posted"].includes(b.tt)), dipCo = [...new Map(co.filter(b => b.theme).map(b => [b.theme, b.dip]))], on = loc["kho.nhom"] || "saved", hop = co.filter(b => (!loc["kho.dip"] || b.theme === loc["kho.dip"]) && (!loc["kho.tim"] || khop(b, loc["kho.tim"])));
       return [tabs([["saved", "Đã lưu", hop.filter(b => b.tt === "saved").length], ["posted", "Đã đăng", hop.filter(b => b.tt === "posted").length]], on, k => { loc["kho.nhom"] = k; loc["kho.n"] = 0; ve(); }),
         el("div", { class: "toolbar" }, oTim("kho.tim", "Tìm tên mẫu, nội dung…"), el("select", { "aria-label": "Lọc theo dịp", onchange: ev => { loc["kho.dip"] = ev.target.value; ve(); } }, el("option", { value: "" }, "Mọi dịp"), dipCo.map(([k, t]) => el("option", { value: k, selected: loc["kho.dip"] === k }, t)))),
-        luoi(hop.filter(b => b.tt === on), "kho", the, "gridp", on === "saved" ? "Chưa lưu bản nào. Trên bot, bấm 💾 Lưu vào kho dưới bản nháp để giữ một thiết kế." : "Chưa có bài đã đăng nào khớp.")];
+        luoi(hop.filter(b => b.tt === on), "kho", the, "gridp", on === "saved" ? "Chưa lưu bản nào. Mở một bản nháp rồi bấm Lưu vào kho để giữ thiết kế đó." : "Chưa có bài đã đăng nào khớp.")];
     } },
   web: { ten: "Bài website", mo: "Bài sản phẩm cho opalina.vn", icon: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/>', so: () => web().filter(b => ["web_need", "web_review", "web_draft", "web_failed"].includes(b.tt)).length,
     ve() {
@@ -150,8 +151,9 @@ const MAN = {
         el("section", { class: "card" }, el("h2", {}, "Kiểu trang trí"), DIP.kieu.map(k => el("details", { open: loc["dip.mo"] === k.theme, ontoggle: ev => { if (ev.target.open) loc["dip.mo"] = k.theme; else if (loc["dip.mo"] === k.theme) loc["dip.mo"] = ""; } }, el("summary", {}, k.ten + " · " + k.kieu.length + " kiểu"), el("div", { class: "kieu" }, k.kieu.map(t => el("span", {}, t))), k.mua && el("p", { class: "note" }, k.mua), k.tranh && el("p", { class: "note" }, "Tránh: " + k.tranh)))) ];
     } },
   "huong-dan": { ten: "Hướng dẫn", mo: "Trang này làm được gì và xử lý khi gặp lỗi", icon: '<circle cx="12" cy="12" r="10"/><path d="M9.090 9a3 3 0 0 1 5.830 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
-    ve: () => [el("section", { class: "card" }, el("h2", {}, "Giai đoạn 1: chỉ xem"), el("p", {}, "Trang này đọc cùng dữ liệu với bot Telegram. Soạn, sửa, đổi giá, hẹn giờ và đăng bài vẫn làm trên bot. Sửa trên bot xong, bấm Làm mới là thấy; trang cũng tự cập nhật mỗi phút."), el("p", {}, "Muốn sửa một bài: mở bài, bấm Chép lệnh, dán vào bot Telegram.")),
-      el("section", { class: "card" }, el("h2", {}, "Khi gặp lỗi"), el("ul", {}, el("li", {}, "“Không kết nối được n8n”: kiểm tra máy chạy n8n và mạng ở shop. Bot Telegram cũng dừng trong lúc này."), el("li", {}, "“Chưa tải được ảnh”: tệp không còn trong kho ảnh, hoặc khóa kho ảnh trên Cloudflare đã hết hạn."), el("li", {}, "“Quá giờ hẹn mà chưa đăng”: n8n dừng đúng lúc tới giờ. Khi n8n chạy lại, bài được đăng ở lượt kế tiếp."), el("li", {}, "“Đăng lỗi”: mở Page kiểm tra bài đã lên chưa trước khi bấm Thử đăng lại trên bot.")))] },
+    ve: () => [bat ? el("section", { class: "card" }, el("h2", {}, "Sửa và đăng bài từ trang này"), el("p", {}, "Mở một bài Facebook là thấy các nút. Mỗi nút do chính bot Telegram làm, nên kết quả giống hệt khi bấm trên bot, và hai bên luôn cùng một bài."), el("ul", {}, el("li", {}, "Đăng ngay và hẹn giờ luôn hỏi lại, có bìa và trọn lời bài để xem lần cuối."), el("li", {}, "Bấm hai lần, hay web và Telegram cùng bấm đăng, thì vẫn chỉ có một bài trên Page."), el("li", {}, "Bài vừa được sửa trên bot thì trang mở bản mới nhất trước, không ghi đè."), el("li", {}, "Bot chỉ nhắn Telegram khi bài đã đăng hoặc đăng lỗi. Các lần sửa từ web không nhắn."), el("li", {}, "Soạn bài mới từ ảnh, và bài website, vẫn làm trên bot.")))
+      : el("section", { class: "card" }, el("h2", {}, "Đang ở chế độ chỉ xem"), el("p", {}, "Trang này đọc cùng dữ liệu với bot Telegram. Soạn, sửa, đổi giá, hẹn giờ và đăng bài làm trên bot. Sửa trên bot xong, bấm Làm mới là thấy; trang cũng tự cập nhật mỗi phút."), el("p", {}, "Muốn sửa một bài: mở bài, bấm Chép lệnh, dán vào bot Telegram.")),
+      el("section", { class: "card" }, el("h2", {}, "Khi gặp lỗi"), el("ul", {}, el("li", {}, "“Không kết nối được n8n”: kiểm tra máy chạy n8n và mạng ở shop. Bot Telegram cũng dừng trong lúc này."), el("li", {}, "“Chưa tải được ảnh”: tệp không còn trong kho ảnh, hoặc khóa kho ảnh trên Cloudflare đã hết hạn."), el("li", {}, "“Quá giờ hẹn mà chưa đăng”: n8n dừng đúng lúc tới giờ. Khi n8n chạy lại, bài được đăng ở lượt kế tiếp."), el("li", {}, "“Đăng lỗi”: mở Page kiểm tra bài đã lên chưa trước khi bấm Thử đăng lại."), el("li", {}, "“Không rõ kết quả”: lượt chạy trên n8n bị ngắt giữa chừng. Mở lại bài xem đang ở trạng thái nào rồi mới bấm tiếp.")))] },
 };
 
 function lich() {
@@ -188,26 +190,32 @@ let dangMo = "", truocDo = null;
 const hopTin = (ten, ...con) => el("section", { class: "box" }, el("h3", {}, ten), con);
 const bang = ds => el("dl", {}, ds.filter(x => x[1]).flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]));
 const ngoai = (href, chu) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, chu);
-async function moBai(id) {
+// yen = true: nạp lại bài đang mở sau một lệnh, giữ chỗ đang cuộn.
+async function moBai(id, yen = false) {
   const lan = dangMo = id, khung = $("ngan").firstElementChild, tom = D.bai.find(b => b.id === id), dong = el("button", { class: "close", type: "button", onclick: dongNgan }, "Đóng");
   if ($("ngan").hidden) truocDo = document.activeElement;
-  khung.replaceChildren(dong, el("div", { class: "d-head" }, el("h2", { id: "ngan-ten" }, tom?.ten || id), el("p", { class: "note" }, "Đang tải…"))); $("ngan").hidden = false; khung.focus();
-  let b; try { b = (await api("bai/" + encodeURIComponent(id))).bai; } catch (e) { if (dangMo === lan) khung.lastElementChild.lastElementChild.textContent = loiChu(e); return; }
+  if (!yen) { dangSua = null; khung.replaceChildren(dong, el("div", { class: "d-head" }, el("h2", { id: "ngan-ten" }, tom?.ten || id), el("p", { class: "note" }, "Đang tải…"))); $("ngan").hidden = false; khung.focus(); }
+  let b, ls = []; try { [b, ls] = await Promise.all([api("bai/" + encodeURIComponent(id) + (bat ? "?moi=1" : "")).then(v => v.bai), bat && !tom?.web ? api("lenh/" + encodeURIComponent(id)).then(v => v.lenh, () => []) : []]); } catch (e) { if (dangMo === lan && yen) bao(loiChu(e), true); else if (dangMo === lan) khung.lastElementChild.lastElementChild.textContent = loiChu(e); return; }
   if (dangMo !== lan) return;
-  const lenh = "/xem " + b.id, chep = el("div", { class: "actions" }, el("button", { type: "button", class: "small", onclick: async () => { try { await navigator.clipboard.writeText(lenh); bao("Đã chép. Dán vào bot Telegram để sửa bài."); } catch { bao("Gõ trên bot: " + lenh); } } }, "Chép lệnh sửa trên bot"), el("code", {}, lenh));
+  const lenh = "/xem " + b.id, chep = el("div", { class: "actions" }, el("button", { type: "button", class: "small", onclick: async () => { try { await navigator.clipboard.writeText(lenh); bao("Đã chép. Dán vào bot Telegram để sửa bài."); } catch { bao("Gõ trên bot: " + lenh); } } }, b.web || !bat ? "Chép lệnh sửa trên bot" : "Chép lệnh mở trên bot"), el("code", {}, lenh));
   const dau = el("div", { class: "d-head" }, el("h2", { id: "ngan-ten" }, b.ten), el("div", { class: "actions" }, chip(b), el("span", { class: "muted" }, thoiDiem(b)), b.link && ngoai(b.link, b.web ? "Xem trên opalina.vn" : "Xem trên Facebook")));
-  khung.replaceChildren(dong, dau, ...(b.web ? chiTietWeb(b) : chiTietBai(b)).flat(9).filter(Boolean), chep); khung.scrollTop = 0;
+  const cuon = yen ? khung.scrollTop : 0, moSan = yen ? [...khung.querySelectorAll("details[open]>summary")].map(n => n.textContent.split(" · ")[0]) : [];
+  dangSua = null; khung.replaceChildren(dong, dau, ...(b.web ? chiTietWeb(b) : chiTietBai(b, thaoTac(b, ls))).flat(9).filter(Boolean), chep);
+  for (const n of khung.querySelectorAll("details>summary")) if (moSan.includes(n.textContent.split(" · ")[0])) n.parentNode.open = true;
+  for (const n of khung.querySelectorAll("details .thao-tac")) if (khoaBai(b, ls)) n.disabled = true;
+  khung.scrollTop = cuon;
 }
 const oAnh = (k, nhan) => el("a", { href: anhUrl(k), target: "_blank", rel: "noopener" }, hinh(k), nhan && el("span", { class: "tag" }, nhan));
 const loiHop = b => b.loi && ["failed", "web_failed"].includes(b.tt) && el("section", { class: "box bad" }, el("h3", {}, "Lỗi lần đăng gần nhất"), el("p", {}, b.loi));
-function chiTietBai(b) {
+const khoaBai = (b, ls) => b.tt === "posting" || ls.some(l => l.tt === "cho");
+function chiTietBai(b, T) {
   const clip = b.media.filter(m => m.kind === "video"), w = D.bai.find(x => x.web && x.goc === b.goc && x.chat === b.chat);
-  return [loiHop(b), b.nhac.length > 0 && el("section", { class: "box alert" }, el("h3", {}, "Lưu ý"), b.nhac.map(t => el("p", {}, t))),
+  return [loiHop(b), b.nhac.length > 0 && el("section", { class: "box alert" }, el("h3", {}, "Lưu ý"), b.nhac.map(t => el("p", {}, t))), T.dau,
     b.dang.length > 0 && hopTin(b.dang.length + " ảnh, đúng thứ tự đăng", el("div", { class: "strip" }, b.dang.map((k, i) => oAnh(k, i === 0 ? (b.coBia ? "Bìa mới" : "Ảnh đầu") : "")))),
-    clip.map(m => hopTin("Clip", el("video", { controls: true, preload: "metadata", src: anhUrl(m.key) }))),
-    hopTin("Nội dung bài", el("div", { class: "cap" }, b.chu)),
+    T.bia, clip.map(m => hopTin("Clip", el("video", { controls: true, preload: "metadata", src: anhUrl(m.key) }))),
+    hopTin("Nội dung bài", el("div", { class: "cap" }, b.chu)), T.loi, T.gia,
     hopTin("Thông tin", bang([["Mã bài", b.id], ["Giá", b.gia], ["Ưu đãi", b.uuDai], ["Dịp", b.dip], ["Bìa", [b.bia, b.kieu].filter(Boolean).join(" · ")], ["Giọng viết", GIONG[b.giong] || b.giong], ["Người dùng", tenNguoi(b.chat)], ["Soạn lúc", luc(b.tao)], ["Ghi chú", b.ghiChu && el("span", { class: "cap" }, b.ghiChu)], ["Sản phẩm", /^https:\/\//.test(b.spLink) && ngoai(b.spLink, "Mở trên opalina.vn")], ["Bài web", w && el("a", { href: "#/web/" + w.id }, TT[w.tt]?.[0] || w.tt)]])),
-    b.truoc.length > 0 && el("section", { class: "box" }, el("h3", {}, b.truoc.length + " bản trước"), b.truoc.map(t => el("details", {}, el("summary", {}, luc(t.luc) || "Bản cũ"), el("div", { class: "cap" }, t.chu))))];
+    b.truoc.length > 0 && el("section", { class: "box" }, el("h3", {}, b.truoc.length + " bản trước"), b.truoc.map(t => el("details", {}, el("summary", {}, luc(t.luc) || "Bản cũ"), el("div", { class: "cap" }, t.chu)))), T.so];
 }
 function chiTietWeb(b) {
   const P = b.sanPham;
@@ -219,7 +227,7 @@ function chiTietWeb(b) {
     P?.phanLoai.length > 0 && hopTin(P.phanLoai.length + " phân loại", el("table", {}, el("thead", {}, el("tr", {}, ["Tên", "SKU", "Giá bán", "Giá gốc"].map(t => el("th", {}, t)))), el("tbody", {}, P.phanLoai.map(v => el("tr", {}, [v.ten, v.sku, v.gia, v.giaGoc].map(t => el("td", {}, t))))))),
     P && hopTin("Trọn bài như khách sẽ đọc", el("iframe", { src: "/api/bai/" + b.id + "/web", title: "Bài sản phẩm " + b.ten, loading: "lazy" }))];
 }
-function dongNgan() { location.hash = "#/" + man; }
+async function dongNgan() { if (dangSua?.() && !await hoiLai("Bỏ phần lời đang sửa?", "Bỏ sửa", el("p", {}, "Lời bài đang gõ chưa được lưu."), { xau: true })) return; dangSua = null; location.hash = "#/" + man; }
 
 // ===== Tài khoản =====
 function hopToi() {
@@ -232,20 +240,20 @@ function hopToi() {
 
 function theoDuong() {
   const [, m = "", id = ""] = location.hash.split("/"); man = MAN[m] ? m : "tong-quan"; ve();
-  if (/^D[A-Za-z0-9]{2,40}$/.test(id)) moBai(id); else if (!$("ngan").hidden) { dangMo = ""; $("ngan").hidden = true; $("ngan").firstElementChild.replaceChildren(); truocDo?.isConnected && truocDo.focus(); }
+  if (/^D[A-Za-z0-9]{2,40}$/.test(id)) moBai(id); else if (!$("ngan").hidden) { dangMo = ""; dangSua = null; $("ngan").hidden = true; $("ngan").firstElementChild.replaceChildren(); truocDo?.isConnected && truocDo.focus(); }
 }
 async function vao() {
   $("splash").hidden = true; $("gate").hidden = true; $("app").hidden = false; $("toi").textContent = "Tài khoản: " + toi.ten;
   api("dip").then(v => { DIP = v; ve(); }).catch(() => {});
-  clearInterval(nhip); nhip = setInterval(() => { if (!document.hidden) tai(); }, PHUT);
-  const t = tai(); theoDuong(); await t;
+  clearInterval(nhip); nhip = setInterval(() => { if (!document.hidden) { tai(); hoiCong(); } }, PHUT);
+  const t = tai(); hoiCong(); theoDuong(); await t;
 }
 addEventListener("hashchange", () => { if (!$("app").hidden) theoDuong(); });
-addEventListener("keydown", ev => { if (ev.key === "Escape") { if (!$("hop").hidden) $("hop").hidden = true; else if (!$("ngan").hidden) dongNgan(); } });
+addEventListener("keydown", ev => { if (ev.key === "Escape") { if (!$("hop").hidden) { if ($("hop").dong) $("hop").dong(); else $("hop").hidden = true; } else if (!$("ngan").hidden) dongNgan(); } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("app").hidden && Date.now() - D.luc > PHUT) tai(); });
 $("ngan").addEventListener("click", ev => { if (ev.target === $("ngan")) dongNgan(); });
 $("nguoi").addEventListener("change", ev => { giu.ghi("nguoi", ev.target.value); ve(); });
-$("lam-moi").addEventListener("click", tai); $("toi").addEventListener("click", hopToi);
+$("lam-moi").addEventListener("click", () => { tai(true); hoiCong(); }); $("toi").addEventListener("click", hopToi);
 const nen = t => { if (t) document.documentElement.dataset.theme = t; }; nen(giu.doc("nen", ""));
 $("sang-toi").addEventListener("click", () => { const r = document.documentElement, toiNay = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches, t = toiNay ? "light" : "dark"; nen(t); giu.ghi("nen", t); });
 (async () => { try { toi = await api("phien"); await vao(); } catch (e) { moCua(e.data || {}); if (e.message !== "unauthorized") $("gate-err").textContent = loiChu(e); } })();

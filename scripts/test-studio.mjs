@@ -182,7 +182,7 @@ test('Mô tả trước, ghi chú trong lúc tải, điều hướng và cache t
  assert.equal(call('Ảnh: chuẩn bị',{},[row])[0]._cacheKey,'v3_pair_christmas');
  assert.equal(call('Ảnh: chuẩn bị',{},[{...row,theme:'valentine'}])[0]._cacheKey,'v3_pair_valentine');
  assert.equal(w.connections['Thiếu mô tả?'].main[0][0].node,'TG: xin mô tả');
- assert.equal(w.connections['Viết lại: bước nào?'].main[0][0].node,'TG: chọn giọng');
+ assert.equal(w.connections['Viết lại: bước nào?'].main[0][0].node,'Dash? TG: chọn giọng');
  assert.equal(nodes['Bài: cập nhật nếu chưa đăng'].columns.value.notes,'={{ $json.notes }}');
 });
 test('Ghi chú cũ không áp lên bộ mới, nháp video tách chỉ tham chiếu ảnh khi viết lại',()=>{
@@ -579,4 +579,36 @@ test('Gửi lại ảnh cũ: dùng file đã có, đồ thử và đồ thật k
  const hai=co([g('inbox/test/8.jpg'),g('inbox/test/9.jpg')],[{ma_file:'aa'},{ma_file:'bb'}],[{id:1,ma_file:'aa',r2_key:'inbox/test/1.jpg'}]);assert.deepEqual(hai.map(x=>[x.json.co_san,x.json.r2_key]),[[false,'inbox/test/8.jpg'],[false,'inbox/test/9.jpg']]);
  const cu=rows.map((r,i)=>({...r,id:i+1,msg_id:'7:9'+i,media_group:'cu',used_by:'D2612221154i21'})),m=group=>call(ack,{'TG: đọc tin':[rows[0]]},group)[0].reply;
  assert.match(m([...cu,...rows]),/Bộ này đã gửi trước đây, bot dùng lại file cũ.*\/xem D2612221154i21/);assert.match(m([cu[0],...rows]),/1 file trong bộ/);assert.match(m([...cu,...cu.map((r,i)=>({...r,id:r.id+cu.length,msg_id:'7:8'+i,used_by:'dropped'})),...rows.map(r=>({...r,id:r.id+50}))]),/\/xem D2612221154i21/,'gửi rồi bỏ một lần vẫn chỉ đúng thiết kế cũ');assert.doesNotMatch(m(rows),/🔁/);
+});
+// ===== Lệnh từ dashboard content.opalina.vn =====
+const LENH=JSON.parse(fs.readFileSync(new URL('../data/lenh-web.json',import.meta.url)));delete LENH._doc;
+const ra=n=>(w.connections[n]?.main||[]).map(o=>(o||[]).map(c=>c.node)), dashCfg=(act,o={})=>({'Cấu hình':[{...cfg,route:'btn',dash:{ma:'m1',act,id:'D1a',arg:'',chu:'',rev:5,chat:'7',...o}}]});
+test('Web: mỗi lệnh trong danh sách đều có đường chạy trong bot; lệnh lạ dừng ngay',()=>{
+ const mach=nodes['Nút gì?'].rules.values.map(r=>r.conditions.conditions[0].leftValue).join('\n');
+ for(const [act,L] of Object.entries(LENH)){const arg=act==='s'?'202612252000':act==='r'?'gift':act==='tt'?'maidao':'';const [r]=call(btn,dashCfg(act,{arg,chu:L.chu?'chữ kèm':''}));assert.deepEqual([r.act,r.draft_id,r.arg,r.chat_id,r.user_id],[act,'D1a',arg,'7','web'],act);assert.ok(mach.includes('"'+act+'"'),act+' chưa có trong Nút gì?');}
+ for(const [act,o] of [['wp',{}],['w',{}],['c',{}],['x0',{}],['constructor',{}],['p',{arg:'1'}],['x',{chu:'a'}],['tt',{arg:'a|b'}],['s',{}],['x',{id:'../1'}],['x',{chat:''}]])assert.equal(call(btn,dashCfg(act,o)).length,0,act+JSON.stringify(o));
+});
+test('Web: không lệnh nào nhắn Telegram, trừ tin bài đã đăng hay đăng lỗi',()=>{
+ const di=new Set(['Nút gì?']),q=['Nút gì?'];while(q.length)for(const k of ra(q.pop()).flat())if(!di.has(k)){di.add(k);q.push(k);}
+ const gui=w.nodes.filter(n=>di.has(n.name)&&/\.telegram$/.test(n.type)&&n.name!=='TG: đáp nút').map(n=>n.name);assert.ok(gui.length>8);
+ for(const g of gui){const cha=Object.keys(w.connections).filter(k=>ra(k).flat().includes(g));assert.deepEqual(cha.filter(c=>di.has(c)&&!c.startsWith('Dash? ')&&!gui.includes(c)),[],g+' chưa có cửa Dash?');for(const c of cha.filter(c=>c.startsWith('Dash? '))){assert.deepEqual(ra(c)[1],[g],c);assert.ok(ra(c)[0].length&&ra(c)[0].every(k=>k==='Dash: kết quả'||!gui.includes(k)),c);}}
+ for(const n of w.nodes.filter(n=>n.name.startsWith('Dash? ')))assert.match(JSON.stringify(n.parameters),/Đăng: kết quả/,n.name);
+});
+test('Web: bài đã đổi so với bản đang xem thì mọi lệnh đều dừng; lệnh Telegram không bị ảnh hưởng',()=>{
+ const r={draft_id:'D1a',chat_id:'7',status:'review',updated_ms:9,media_json:'[]',meta_json:'{}',notes:'nhẫn garnet đỏ 7 li',caption:'x',image_mode:'original',product_json:'[]'},b=(act,arg='')=>({[btn]:[{chat_id:'7',act,draft_id:'D1a',arg,brief:''}]});
+ for(const [n,act] of [['Bài: đặt lịch / hủy','x'],['Bài: sửa nhanh','km']]){const d={...b(act,'an'),'Sửa: đọc bài':[r]};assert.match(call(n,{...d,...dashCfg(act)},[r])[0].reply,/vừa được sửa ở nơi khác/,n);assert.doesNotMatch(String(call(n,d,[r])[0].reply||''),/nơi khác/);assert.doesNotMatch(String(call(n,{...d,...dashCfg(act,{rev:9})},[r])[0].reply||''),/nơi khác/);}
+ const code=w.nodes.filter(n=>/dashLech\(/.test(n.parameters.jsCode||'')).map(n=>n.name);assert.ok(code.length>=6,code.join());
+});
+test('Web: sửa lời trực tiếp giữ giá, hashtag, bản cũ và nhắc câu không nên có',()=>{
+ const meta={v:1,goc:'D1a',than:'Lời cũ.',the:['#Opalina'],ud:null,uk:'',cau:'',giong:'auto',ls:[]},r={draft_id:'D1a',chat_id:'7',status:'review',updated_ms:5,media_json:'[]',meta_json:JSON.stringify(meta),notes:'nhẫn garnet đỏ 7 li',caption:'Lời cũ.',image_mode:'original',product_json:'[]',theme:''};
+ const sua=chu=>call('Bài: sửa nhanh',{...dashCfg('sl'),[btn]:[{chat_id:'7',act:'sl',draft_id:'D1a',arg:'',brief:chu}],'Sửa: đọc bài':[r]},[r])[0];
+ const a=sua('Lời mới.\n\n\n\nCam kết 100% đẹp.');assert.match(a.caption,/^[^]*Lời mới\.\n\nCam kết/);assert.match(a.caption,/#Opalina/);assert.equal(JSON.parse(a.meta_json).ls[0].than,'Lời cũ.');assert.match(a._warn.join(),/Xem lại câu/);
+ assert.match(sua('Lời cũ.').reply,/không có gì thay đổi/);assert.match(sua('').reply,/đang trống/);
+});
+test('Web: cổng ra lệnh có khóa, không lưu lượt chạy, đưa lệnh cho bot từng dòng một',()=>{
+ const c=JSON.parse(fs.readFileSync(new URL('../n8n/content-dashboard/workflow-lenh.json',import.meta.url))),n=Object.fromEntries(c.nodes.map(x=>[x.name,x]));
+ assert.equal(n['Cổng lệnh'].parameters.authentication,'headerAuth');assert.deepEqual([c.settings.saveDataSuccessExecution,c.settings.saveDataErrorExecution],['none','none']);
+ const g=n['Gọi bot'].parameters;assert.equal(g.mode,'each','ở chế độ once, bot chạy mà không nhận được lệnh');assert.equal(g.options.waitForSubWorkflow,false);assert.ok(!Object.keys(g.workflowInputs.value).some(k=>/email|key|khoa/.test(k)));
+ assert.ok(c.nodes.filter(x=>x.type.endsWith('dataTable')&&x.parameters.operation!=='get').every(x=>x.parameters.dataTableId.cachedResultName==='content_lenh'),'cổng chỉ ghi bảng content_lenh');
+ assert.ok(!c.nodes.some(x=>/telegram|facebook|s3/i.test(x.type)));
 });
