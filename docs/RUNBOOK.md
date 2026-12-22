@@ -7,6 +7,16 @@
    - Mở workflow `DCM19IahKqTTl0sT`, mở từng node có biểu tượng Telegram (trigger `TG: nhận tin (bot Content)`, `TG: tải file`, `TG: đáp nút`, `TG: trả lời`, `TG: trả lời + nút Soạn bài`, `TG: gửi ảnh xem trước`, `TG: gửi bài + nút duyệt`, `TG: báo đăng lỗi`) và chọn credential này. (Hoặc nhờ agent gắn hàng loạt bằng REST.)
 2. **Người được dùng bot:** nhắn `/start` cho bot sau khi Publish → bot trả lời "ID Telegram của bạn: 123…". Thêm ID vào `allowedUserIds` trong node **Cấu hình**; thêm chat ID của anh vào `notifyChatIds` để nhận nhắc dịp lễ mỗi sáng.
 3. **Skill Hermes:** trên máy Hermes (192.168.1.7): `git clone` repo này, `bash hermes/install.sh opalina_cskh`, khởi động lại Hermes. Skill nằm ở `~/.hermes/profiles/opalina_cskh/skills/opalina/opalina-fb-content/`, `.../opalina/opalina-event-visual/` và `.../opalina/opalina-web-product/` (mỗi thư mục có `SKILL.md` + `references/`). Không cài cũng chạy được (lời nhắc n8n đã đủ luật), cài thì bài đều giọng hơn.
+   Cài lần đầu hoặc cập nhật đều dùng đúng khối này (đăng nhập bằng user đang chạy Hermes; repo để riêng tư nên lần đầu git hỏi đăng nhập GitHub):
+   ```bash
+   cd ~
+   [ -d opalina-n8n-hermes-fb ] || git clone https://github.com/tnfsmith/opalina-n8n-hermes-fb.git
+   cd ~/opalina-n8n-hermes-fb && git checkout main && git pull && bash hermes/install.sh opalina_cskh
+   hermes -p opalina_cskh gateway restart
+   hermes -p opalina_cskh skills list | grep opalina
+   grep -m1 -H version ~/.hermes/profiles/opalina_cskh/skills/opalina/*/SKILL.md
+   ```
+   Đúng khi dòng cuối ra `opalina-event-visual` 2.0.0, `opalina-fb-content` 3.0.0, `opalina-web-product` 1.2.0. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
 4. **Publish** workflow. Kiểm: nhắn `/start` → bot trả lời hướng dẫn.
 5. (Nên) R2 dashboard → bucket `opalina-media` → Lifecycle: xóa `inbox/test/` sau 7 ngày.
 

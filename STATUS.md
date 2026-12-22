@@ -8,7 +8,7 @@ Cập nhật: 22/12/2026 15:50 (giờ VN), Claude.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | Live `df0ac954` (222 node). Bản sửa đợt 3 **`ab8aaebf`** (227 node) đã lưu trên n8n và chạy thử đạt, **chờ anh Thái cho Publish**. `webReady: true`, `dryRunPost: false` giữ nguyên | Publish theo lời anh, đối chiếu `activeVersionId` | Anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`ab8aaebf`** (227 node, `webReady: true`, `dryRunPost: false`), Publish 15:45 22/12 theo lời anh Thái. Bản trước: `df0ac954` | Anh dùng thử trên Telegram | Anh Thái |
 | Bot Telegram Content | Credential giữ nguyên, gắn đủ 26 node trên bản mới | | |
 | `allowedUserIds`, `notifyChatIds` | Đã có người dùng, chưa bật nhắc dịp; không đổi | Tùy nhu cầu | Anh Thái |
 | R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được | Lifecycle `inbox/test/` 7 ngày | Anh Thái |
@@ -17,7 +17,7 @@ Cập nhật: 22/12/2026 15:50 (giờ VN), Claude.
 | Model viết bài | `cx/gpt-6.3-astra` gọi thẳng 9router, lỗi thì Hermes (docs/CONTENT-MODEL.md) | Tài khoản Antigravity (`ag/*`) trong 9router báo thiếu projectId, đăng nhập lại nếu muốn dùng | Anh Thái (tùy) |
 | Skill Hermes | Live trên máy Hermes: hai skill 1.2.0. Repo: `opalina-fb-content` **3.0.0**, `opalina-event-visual` **2.0.0**, `opalina-web-product` **1.2.0**. Chưa cài bản mới thì bot vẫn chạy đúng vì đề bài gửi kèm đủ luật; riêng khi nhờ Hermes viết trực tiếp thì còn luật cũ | Chạy lệnh ở RUNBOOK §A mục 3 (`git pull && bash hermes/install.sh opalina_cskh`) rồi khởi động lại Hermes | Anh Thái |
 | Bìa ghép, logo, dải ưu đãi | 3 bố cục × 20 dịp × 82 lựa chọn trang trí (🎀), bìa mới + đủ ảnh gốc, logo và dải giá vẽ bằng code, không đè sản phẩm | | |
-| Giá, gõ thẳng vào bài đang mở, kênh mua hàng, kho mẫu, hẹn giờ | Luật giá số 2 và gõ thẳng có trong `ab8aaebf` (RUNBOOK §B2–B4) | | |
+| Giá, gõ thẳng vào bài đang mở, kênh mua hàng, kho mẫu, hẹn giờ | ✅ Live, luật giá số 2 (RUNBOOK §B2–B4) | | |
 | Đăng sản phẩm lên opalina.vn | ✅ Live, credential "WordPress opalina.vn" đã gắn. Chưa đăng thử sản phẩm thật nào | Thử một mẫu bằng 📥 Lưu nháp WP. Lắc tay chưa đăng được vì web chưa có danh mục Lắc Tay | Anh Thái |
 | Đăng Facebook | Đã thử hai đường chọn file tới tải R2 ở bản QA cách ly, không gọi Graph | Kiểm tra thật sau khi chủ shop duyệt | Anh Thái |
 | Lịch dịp | 109 dịp từ telebot (12/2026 → 12/2030) + 12 dịp âm lịch tự thêm (`data/occasions-them.json`), workflow nhúng 2 năm | Chạy lại `gen-occasions` đầu 2028 | |
