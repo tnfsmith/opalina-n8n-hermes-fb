@@ -1,5 +1,5 @@
 // Quyết định ảnh bìa: dựng bìa ghép (vẽ thuần JS), nhờ model trang trí (light/event) hay chỉ gắn logo (original).
-// Chế độ nào cũng có logo Opalina. THEME_KIT và bia.js do build.mjs chèn vào đầu node.
+// Chế độ nào cũng có logo Opalina. Bài có ưu đãi (meta.uk) thì bìa có thêm dải giá; đổi ưu đãi không gọi lại model ảnh. THEME_KIT, bai.js và bia.js do build.mjs chèn vào đầu node.
 const cfg = $('Cấu hình').first().json;
 const row = { ...$input.first().json };
 if (row._stop) return [{ json: { ...row, _edit: false } }];
@@ -7,10 +7,13 @@ let media = []; try { media = JSON.parse(row.media_json || '[]'); } catch (e) { 
 const ci = media.findIndex(m => m.kind === 'photo');
 const mode = row.image_mode || 'none', pair = isPair(mode), ai = ['light', 'event'].includes(mode);
 const tkey = pair || mode === 'event' ? (row.theme || 'light') : 'light';
-const cacheKey = coverKey(mode, tkey);
+const M = docMeta(row), uk = M.uk || '', ud = uk ? { ...M.ud, nhan: tenUuDai(M.ud, pair || mode === 'event' ? tkey : '') } : null;
+const cacheKey = coverKey(mode, tkey, uk), baseKey = coverKey(mode, tkey);
 const photos = media.filter(m => m.kind === 'photo').map(m => m.key);
 const kit = THEME_KIT[tkey] || THEME_KIT.light;
-const edit = ci >= 0 && mode !== 'none' && !(media[ci].edits && media[ci].edits[cacheKey]);
+const edits = (ci >= 0 && media[ci].edits) || {}, edit = ci >= 0 && mode !== 'none' && !edits[cacheKey];
+// Ảnh model trang trí đã có sẵn: chỉ nối dải giá vào bản đó, không gọi model lần nữa.
+const noi = edit && ai && uk && edits[baseKey] ? edits[baseKey] : '';
 // Giữ bố cục gốc: ảnh đeo trên người thì giữ người và dáng, chỉ làm đẹp nền/ánh sáng (21/12: ảnh đeo thực tế bị model dựng lại thành ảnh trải phẳng).
 const prompt = 'Retouch this jewelry photo for the Opalina Facebook Page. Keep the jewelry EXACTLY identical: same shape, stones, colors, ' +
   'silver/platinum metal tone, size, number of pieces, chain and every detail; do not redesign, re-color, duplicate, crop off or hide any part of it. ' +
@@ -24,6 +27,6 @@ const prompt = 'Retouch this jewelry photo for the Opalina Facebook Page. Keep t
   'Keep one outer corner calm and uncluttered for a small brand mark that will be added later. ' +
   'Do not add text, letters, logos, watermarks, hands or people.';
 const d = new Date(Date.now() + 7 * 3600e3), dir = 'edited/' + d.getUTCFullYear() + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + row.draft_id + '-';
-return [{ json: { ...row, _pair: pair, _ai: ai, _keys: pair ? photos.slice(0, 5) : photos.slice(0, 1), _media: media, _ci: ci, _cacheKey: cacheKey, _edit: edit, _cover: ci >= 0 ? media[ci].key : '',
+return [{ json: { ...row, _pair: pair, _ai: ai && !noi, _noi: !!noi, _ud: ud, _keys: noi ? [noi] : pair ? photos.slice(0, 5) : photos.slice(0, 1), _media: media, _ci: ci, _cacheKey: cacheKey, _edit: edit, _cover: ci >= 0 ? media[ci].key : '',
   _prompt: prompt, _model: cfg.imageModel, _fallback: cfg.imageFallback, _quality: cfg.imageQuality,
-  _editKey: dir + cacheKey + '.jpg', _plainKey: dir + 'v3_original.jpg' } }];
+  _baseKey: baseKey, _editKey: dir + cacheKey + '.jpg', _baseFile: dir + baseKey + '.jpg', _plainCache: coverKey('original', '', uk), _plainKey: dir + coverKey('original', '', uk) + '.jpg' } }];

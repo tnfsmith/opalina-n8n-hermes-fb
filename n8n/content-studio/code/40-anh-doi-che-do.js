@@ -3,7 +3,7 @@ const cfg = $('Cấu hình').first().json;
 const b = $('TG: đọc nút').first().json;
 const row = $input.first().json || {};
 if (!row.draft_id || row.chat_id!==b.chat_id || row.status!=='review' || row.fb_post_id || row.image_mode==='none')
-  return [{json:{_stop:true,chat_id:b.chat_id,reply:'Chỉ đổi ảnh cho bài ảnh đang chờ duyệt.'}}];
+  return [{json:{_stop:true,chat_id:b.chat_id,reply:!row.draft_id || row.chat_id!==b.chat_id ? 'Không tìm thấy bản nháp này. Gửi /kho để xem các bài đang có.' : row.image_mode==='none' ? 'Bài này không có ảnh để đổi bìa.' : 'Bài '+row.draft_id+' '+(row.status==='scheduled'?'đang hẹn giờ. Gửi /xem '+row.draft_id+' rồi bấm ✏️ Gỡ lịch để sửa.':'đã đóng. Gửi /xem '+row.draft_id+' rồi bấm ♻️ Dùng lại để có bản nháp mới.')}}];
 const now = Date.now(); const warn = [];
 let mode = b.act==='g' ? (['tapchi','lehoi'].includes(b.arg) ? 'pair_'+b.arg : 'pair') : b.act === 'o' ? 'original' : b.act === 'l' ? 'light' : 'event';
 let theme = row.theme || '';

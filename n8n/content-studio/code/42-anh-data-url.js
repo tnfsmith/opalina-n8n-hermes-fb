@@ -1,7 +1,7 @@
 // Ảnh bìa → data URL cho model ảnh 9router (cx/gpt-image-*: trường "image").
 const j = $('Ảnh: chuẩn bị').first().json;
 const it = $input.first();
-if (!it.binary || !it.binary.data) return [{ json: { ...j, image: '' } }];
+if (!it.binary || !it.binary.data) return [{ json: { image: '', message: 'không tải được ảnh gốc từ kho ảnh' } }]; // không có ảnh gốc thì không gọi model, tránh model tự vẽ ra sản phẩm
 const buf = await this.helpers.getBinaryDataBuffer(0, 'data');
 // Kích thước ảnh gốc (PNG/JPEG) để giữ hướng ảnh: dọc 1024x1536, ngang 1536x1024, còn lại vuông.
 function dims(b) {

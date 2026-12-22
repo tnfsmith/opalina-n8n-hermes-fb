@@ -14,8 +14,19 @@ const CFG = {
   editCoverOnly: true,                  // chỉ sửa ảnh bìa (ảnh đầu); các ảnh còn lại đăng nguyên gốc
   postSlots: ['11:30', '20:00'],        // giờ VN cho 2 nút "Lên lịch"
   maxPhotos: 10,
-  hotline: '07 8484 8888',
-  zalo: '0935.23.1818',
+  // === KÊNH MUA HÀNG in ở cuối mỗi bài Facebook, đúng thứ tự dưới đây. Sửa thẳng trong node này, lần đẩy code sau vẫn được giữ ===
+  // Thêm kênh: chép một dòng rồi sửa. Tắt tạm: bat: true → bat: false. Bỏ hẳn: xóa dòng.
+  // Kênh 'web' tự đổi thành link đúng sản phẩm khi mẫu đã có trên opalina.vn. Hotline dẫn về trang Liên hệ vì Facebook không cho bấm link gọi điện.
+  kenh: [
+    { ma: 'web', bat: true, icon: '🛍', chu: 'Website Opalina', link: 'https://opalina.vn' },
+    { ma: 'shopee', bat: true, icon: '🧡', chu: 'Shopee Mall', link: 'https://shopee.vn/opalina.vn' },
+    { ma: 'telegram', bat: true, icon: '🤖', chu: 'Trải nghiệm mua sắm độc lạ 100% trên Telegram @opalinasell_bot', link: 'https://t.me/opalinasell_bot?start=rF8C9QF2K' },
+    { ma: 'zalo', bat: true, icon: '💬', chu: 'Zalo 0935.23.1818', link: 'https://zalo.me/0935231818' },
+    { ma: 'hotline', bat: true, icon: '☎️', chu: 'Hotline 07 8484 8888', link: 'https://opalina.vn/lien-he/' },
+  ],
+  linkTrongBai: true,                   // false: chỉ in tên kênh, không in link (dùng khi Facebook giới hạn số bài có link của Page)
+  // Model viết bài Facebook, gọi thẳng 9router. Để '' thì dùng Hermes như cũ. Model này lỗi thì bot tự chuyển sang Hermes. So sánh: docs/CONTENT-MODEL.md
+  modelViet: 'cx/gpt-6.3-astra',
   occasionLeadDays: 7,                  // dịp bắt đầu trong N ngày tới thì nút 🎨 dùng dịp đó
   dryRunPost: false,                    // true: nút Đăng chỉ giả lập (không gọi Facebook, không ghi WordPress), để thử
   webReady: false,                      // true khi đã gắn credential WordPress; scripts/n8n-push.js tự bật khi tìm thấy credential
@@ -25,7 +36,7 @@ const CFG = {
     'https://opalina.vn/wp-content/uploads/2026/07/OPL-RG-GAR-7-scaled.jpg',
     'https://opalina.vn/wp-content/uploads/2026/07/OPL-RG-GAR-7-2-scaled.jpg'
   ],
-  testNote: 'nhẫn garnet đỏ 7 li, quà Noel cho bạn gái',
+  testNote: 'nhẫn garnet đỏ 7 li, quà Noel cho bạn gái, sale 30% 3tr',
   testTheme: 'christmas',
 };
 const ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } };

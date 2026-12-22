@@ -1,8 +1,8 @@
 // 🌐 Soạn bài sản phẩm cho opalina.vn: gom dữ kiện từ bản nháp Facebook + ghi chú, thiếu thì hỏi một lần, đủ thì nhờ Hermes viết phần riêng.
 // web-chuan.js và WEB (data/web-standard.json) do build.mjs chèn.
 const b = $('TG: đọc nút').first().json, now = Date.now();
-const fb = $('Web: đọc bài FB').first().json || {}, old = $('Web: đọc bài web').first().json || {};
-const id = b.draft_id.replace(/W$/i, ''), web_id = id + 'W';
+const fb = $('Web: đọc bài FB').first().json || {}, old = $('Web: đọc bài web').first().json || {}, goc = $('Web: tìm bài FB').first().json.goc;
+const id = fb.draft_id || goc, web_id = goc + 'W', W = rdJson(old.meta_json, {});
 const stop = reply => [{ json: { _route: 'stop', chat_id: b.chat_id, reply } }];
 if (!fb.draft_id || fb.chat_id !== b.chat_id) return stop('Không tìm thấy bản nháp ' + id + '. Gửi ảnh và mô tả để soạn bài trước, rồi bấm 🌐 Soạn bài website.');
 if (old.status === 'web_posted') return stop('Mẫu này đã đăng trên web: ' + old.permalink);
@@ -13,13 +13,16 @@ let known = []; try { known = JSON.parse(fb.product_json || '[]'); } catch (e) {
 if (known.length && !b.brief && !old.draft_id) return stop('Mẫu này đã có trên web: ' + known.map(p => p.link).join('\n') + '\nNếu thật ra là mẫu khác, gửi /web ' + id + ' kèm mô tả đúng.');
 const catalog = $('Web: sản phẩm hiện có').all().flatMap(i => Array.isArray(i.json) ? i.json : [i.json]).filter(p => p && p.id && p.name);
 if (!catalog.length) return stop('Chưa đọc được danh sách sản phẩm trên opalina.vn nên chưa kiểm trùng được. Thử lại sau ít phút.');
-const notes = [...new Set([...String(old.notes || fb.notes || '').split('\n'), ...String(b.brief || '').split('\n')].map(s => s.trim()).filter(Boolean))];
+// Bài web và bài Facebook dùng chung thông tin: dòng mới ghi ở bản nháp Facebook sau lần soạn web trước được đưa vào cuối, nên giá và ưu đãi luôn khớp.
+const dong = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean), daCo = new Set(dong(W.fbn)), fbMoi = dong(fb.notes).filter(x => !daCo.has(x));
+const notes = [...new Set([...(old.draft_id && old.notes ? [...dong(old.notes), ...fbMoi] : dong(fb.notes))])], day = x => { if (notes.includes(x)) notes.splice(notes.indexOf(x), 1); notes.push(x); };
+if (old.draft_id && old.notes) fbMoi.forEach(day);
 // Ghi chú mới phải đứng cuối kể cả khi trùng chữ cũ, vì ghi chú sau thắng.
-if (b.brief) { const l = b.brief.split('\n').map(s => s.trim()).filter(Boolean); for (const x of l) { notes.splice(notes.indexOf(x), 1); notes.push(x); } }
+dong(b.brief).forEach(day);
 const f = wFacts(notes, WEB);
 if (f.khong_ho_tro) return stop('🌐 BÀI WEB ' + web_id + '\n' + f.khong_ho_tro);
-const row = { draft_id: web_id, chat_id: b.chat_id, status: 'web_need', theme: '', image_mode: 'web', product_ids: String(old.product_ids || ''), product_json: '', caption: '', media_json: JSON.stringify(media), notes: notes.join('\n'), schedule_ms: 0, fb_post_id: '', permalink: '', error: '', attempts: Number(old.attempts || 0), created_ms: old.created_ms || now, updated_ms: now, _old: old.draft_id ? { status: old.status, updated_ms: old.updated_ms } : null };
-if (f.thieu.length) return [{ json: { ...row, _route: 'need', reply: '🌐 BÀI WEB ' + web_id + '\nCòn thiếu ' + f.thieu.length + ' thông tin để đăng đúng chuẩn opalina.vn:\n• ' + f.thieu.join('\n• ') + '\n\nTrả lời ngay tin này bằng một dòng là được, ví dụ: “thiên nhiên, 7 li, bạc S925 xi bạch kim, giá gốc 1.473.000 giá bán 1.178.000”.' } }];
+const row = { draft_id: web_id, chat_id: b.chat_id, status: 'web_need', theme: '', image_mode: 'web', product_ids: String(old.product_ids || ''), product_json: '', caption: '', media_json: JSON.stringify(media), notes: notes.join('\n'), schedule_ms: 0, fb_post_id: '', permalink: '', error: '', attempts: Number(old.attempts || 0), meta_json: JSON.stringify({ v: 1, goc, fb: id, fbn: String(fb.notes || '') }), created_ms: old.created_ms || now, updated_ms: now, _old: old.draft_id ? { status: old.status, updated_ms: old.updated_ms } : null };
+if (f.thieu.length) return [{ json: { ...row, _route: 'need', reply: '🌐 BÀI WEB ' + web_id + '\nCòn thiếu ' + f.thieu.length + ' thông tin để đăng đúng chuẩn opalina.vn:\n• ' + f.thieu.join('\n• ') + '\n\nTrả lời ngay tin này bằng một dòng là được, ví dụ: “thiên nhiên, 7 li, bạc S925 xi bạch kim, giá 1.178.000 sale 25%”. Giá là số thu về, giá niêm yết tự cộng thêm phần trăm.' } }];
 // Đọc bài thật cùng loại đang có trên web để Hermes theo đúng giọng và để biết khung có đổi không.
 const L = WEB.loai[f.loai], K = f.kieu === null ? null : WEB.kieu[f.kieu], D = WEB.da[f.da];
 const full = catalog.filter(p => /<h3>/.test(p.description || '')), same = full.filter(p => wFind(wPlain(p.name), L.tim) === 0), models = [...same, ...full.filter(p => !same.includes(p))].slice(0, 2);

@@ -15,5 +15,7 @@
  "reunify":    { "title": "Mừng Đại Lễ",        "dark": ["#6b1512", "#b8472c"], "light": ["#f8e6d2", "#fef8ee"], "accent": "#c8472c", "deco": "sao" },
  "double":     { "title": "Ngày Đôi Rực Rỡ",    "dark": ["#4a1238", "#a03a5e"], "light": ["#f7e2dc", "#fdf6f1"], "accent": "#c2465f", "deco": "ruybang" },
  "blackfriday": { "title": "Black Friday",      "dark": ["#0b0b0d", "#2f2a26"], "light": ["#e7e3dd", "#f8f5f0"], "accent": "#8d6b34", "deco": "ruybang" },
+ "thanks":     { "title": "Tri Ân Khách Hàng",  "dark": ["#4d1024", "#9c3b4f"], "light": ["#f6e4e0", "#fdf7f2"], "accent": "#b8455c", "deco": "hong" },
+ "thanksgiving": { "title": "Mùa Tạ Ơn",        "dark": ["#4a2410", "#a8622a"], "light": ["#f5e6d3", "#fdf8ef"], "accent": "#b5652a", "deco": "la" },
  "custom":     { "title": "Dấu Ấn Riêng Nàng",  "dark": ["#1f2a3a", "#4a5b72"], "light": ["#ece6df", "#fbf8f3"], "accent": "#a98654", "deco": "la" }
 }

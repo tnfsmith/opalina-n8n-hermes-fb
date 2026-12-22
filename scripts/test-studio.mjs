@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const w = JSON.parse(fs.readFileSync(new URL('../n8n/content-studio/workflow.json',import.meta.url)));
 const nodes = Object.fromEntries(w.nodes.map(n => [n.name,n.parameters]));
-const cfg = {maxPhotos:10, allowedUserIds:['7'], postSlots:['11:30','20:00'], occasionLeadDays:7};
+const KENH=[{ma:'web',bat:true,icon:'🛍',chu:'Website Opalina',link:'https://opalina.vn'},{ma:'zalo',bat:true,icon:'💬',chu:'Zalo',link:'https://zalo.me/0935231818'},{ma:'tat',bat:false,icon:'x',chu:'Kênh tắt',link:'https://tat.vn'}];
+const cfg = {maxPhotos:10, allowedUserIds:['7'], postSlots:['11:30','20:00'], occasionLeadDays:7, kenh:KENH, linkTrongBai:true};
 const items = rows => ({all:()=>rows.map(json=>({json})),first:()=>({json:rows[0]})});
 function call(name, data={}, input=[]) {
   const ctx = {'Cấu hình':[cfg],...data};
@@ -12,6 +13,7 @@ function call(name, data={}, input=[]) {
   const fn = new Function('$','$input','$getWorkflowStaticData',nodes[name].jsCode);
   return fn($,items(input),()=>({})).map(i=>i.json);
 }
+const see=(rows,src=rows,web={})=>call('Xem trước: chuẩn bị',{'Ảnh: ghi vào bài':src,'Xem trước: bài':rows},[web]);
 const chat_id='7', btn='TG: đọc nút', ack='Tư liệu: báo đã nhận?', prep='Soạn: chuẩn bị';
 const rows=['photo','photo','video'].map((kind,i)=>({id:6+i,chat_id,msg_id:'7:'+(3+i),kind,media_group:'12345678901234567',r2_key:'file'+i,ok:true,created_ms:30-i,used_by:'',text:i?'':'Lắc tay bạc S925 xi bạch kim đính xà cừ đen - ngọc biển 8li, giá 3tr6'}));
 const legacy={chat_id,draft_id:'D1',status:'posted',fb_post_id:'123',media_json:JSON.stringify(rows.map(r=>({key:r.r2_key,kind:r.kind})))};
@@ -52,8 +54,8 @@ test('Tách hai nháp, duyệt riêng: ảnh có bìa đã sửa + ảnh gốc, 
  const [image]=call('Ảnh: chuẩn bị',{},[checked]);assert.match(image._prompt,/EXACTLY identical/);assert.match(image._prompt,/brand mark/);assert.equal(image._ai,true);
  const saved=call('Ảnh: ghi vào bài',{'Ảnh: chuẩn bị':[image],'Bìa: kiểm JPEG':[{_ok:true,_key:'edited/cover.jpg',_cacheKey:image._cacheKey}],'R2: lưu ảnh đã sửa':[{}]});
  assert.equal(saved.length,2);assert.notEqual(saved[0].draft_id,saved[1].draft_id);assert.notEqual(saved[0].caption,saved[1].caption);
- for(const x of saved){assert.equal(x.status,'review');assert.equal(x.product_ids,'');assert.doesNotMatch(x.caption,/3tr6|buom|2\.990\.000/);assert.match(x.caption.split('🛍')[0],/\p{Extended_Pictographic}/u);}
- const preview=call('Xem trước: chuẩn bị',{'Ảnh: ghi vào bài':saved},saved);
+ for(const x of saved){assert.equal(x.status,'review');assert.equal(x.product_ids,'');assert.doesNotMatch(x.caption,/3tr6|buom|2\.990\.000/);assert.match(x.caption,/\n\nGiá 3\.600\.000đ\n\n🛍 Website Opalina: https:\/\/opalina\.vn\n💬 Zalo: https:\/\/zalo\.me/);assert.doesNotMatch(x.caption,/tat\.vn/);assert.match(x.caption.split('🛍')[0],/\p{Extended_Pictographic}/u);}
+ const preview=see(saved);
  assert.deepEqual(preview.map(p=>p.preview_key),['edited/cover.jpg','']);assert.match(preview[1].text,/BÀI VIDEO/);
  const route=x=>call('Đăng: danh sách media',{'Đăng: chọn bài':[x]});
  assert.deepEqual(route(saved[0]).map(x=>x.key),saved[0].image_mode==='light'?['edited/cover.jpg','file1']:['edited/cover.jpg','file0','file1']);assert.deepEqual(route(saved[1]),[{kind:'video',key:'file2'}]);
@@ -88,7 +90,7 @@ test('Đăng, lịch, đổi ảnh, viết lại đều bị chặn khi trạng 
   assert.deepEqual(nodes[k].filters.conditions.map(c=>c.keyName),['draft_id','chat_id','status','updated_ms']);
  }
  assert.equal(nodes['Tư liệu: khóa menu'].operation,'update');assert.equal(nodes['Soạn: khóa bộ tư liệu'].operation,'update');
- assert.equal(nodes['TG: duyệt video hoặc chữ'].inlineKeyboard.rows.length,2);
+ assert.equal(nodes['TG: duyệt video hoặc chữ'].inlineKeyboard.rows.length,3);
  assert.match(JSON.stringify(nodes['TG: duyệt video hoặc chữ']),/\$json\.draft_id/);
  assert.equal(nodes['TG: chọn cách tách'].inlineKeyboard.rows.flatMap(r=>r.row.buttons).length,4);
 });
@@ -143,9 +145,9 @@ test('Bìa ghép là ảnh MỚI đăng kèm đủ ảnh gốc, đúng ở xem t
  const [plan]=call('Ảnh: chuẩn bị',{},[mode]);assert.equal(plan._pair,true);assert.equal(plan._keys.length,2);
  const m=JSON.parse(draft.media_json);m[0].edits={v3_pair_light:'pair.jpg'};
  const pair={...mode,theme:'light',media_json:JSON.stringify(m)};
- assert.equal(call('Xem trước: chuẩn bị',{'Ảnh: ghi vào bài':[pair]},[pair])[0].preview_key,'pair.jpg');
+ assert.equal(see([pair])[0].preview_key,'pair.jpg');
  assert.deepEqual(call('Đăng: danh sách media',{'Đăng: chọn bài':[pair]}).map(x=>x.key),['pair.jpg','one','two']);
- const text=call('Xem trước: chuẩn bị',{'Ảnh: ghi vào bài':[pair]},[pair])[0].text;assert.match(text,/đăng 3 ảnh: 1 bìa mới \+ 2 ảnh gốc/);assert.doesNotMatch(text,/CHƯA CÓ LOGO/);
+ const text=see([pair])[0].text;assert.match(text,/đăng 3 ảnh: 1 bìa mới \+ 2 ảnh gốc/);assert.doesNotMatch(text,/CHƯA CÓ LOGO/);
  assert.equal(call('Ảnh: đổi chế độ',button('','g'),[{...draft,media_json:'[{"kind":"photo","key":"one"}]'}])[0]._stop,true);
 });
 
@@ -213,7 +215,7 @@ test('Model ảnh hỏng: dùng ảnh gốc có logo và báo rõ; dựng bìa h
  const plain=save({_ok:true,_plain:true,_why:'hết quota',_key:'goc.jpg',_cacheKey:'v3_original'},{'R2: lưu ảnh đã sửa':[{}]});
  assert.equal(plain.image_mode,'original');assert.match(plain._warn.join(),/hết quota/);
  assert.deepEqual(call('Đăng: danh sách media',{'Đăng: chọn bài':[plain]}).map(x=>x.key),['goc.jpg','two']);
- const bad=save({_ok:false,_why:'ảnh lỗi'},{});assert.match(call('Xem trước: chuẩn bị',{'Ảnh: ghi vào bài':[bad]},[bad])[0].text,/CHƯA CÓ LOGO/);
+ const bad=save({_ok:false,_why:'ảnh lỗi'},{});assert.match(see([bad])[0].text,/CHƯA CÓ LOGO/);
 });
 const KIT=JSON.parse(fs.readFileSync(new URL('../data/cover-kit.json',import.meta.url))),FONT=JSON.parse(fs.readFileSync(new URL('../data/cover-font.json',import.meta.url))),LOGO=JSON.parse(fs.readFileSync(new URL('../data/logo.json',import.meta.url)));
 const art=new Function('Buffer',fs.readFileSync(new URL('../n8n/content-studio/code/ve-bia.js',import.meta.url),'utf8')+';return {buildCover,stampLogo,loadLogo,writePng,readBmp,arrange}')(Buffer);
@@ -238,7 +240,7 @@ test('Logo ảnh đơn: tránh góc có chi tiết, góc nào cũng kín thì n�
 
 // ===== Đăng sản phẩm lên website =====
 const WEB=JSON.parse(fs.readFileSync(new URL('../data/web-standard.json',import.meta.url)));
-const web=new Function(fs.readFileSync(new URL('../n8n/content-studio/code/web-chuan.js',import.meta.url),'utf8')+';return {wFacts,wBuild,wCheck,wMoney}')();
+const web=new Function(fs.readFileSync(new URL('../n8n/content-studio/code/uu-dai.js',import.meta.url),'utf8')+fs.readFileSync(new URL('../n8n/content-studio/code/web-chuan.js',import.meta.url),'utf8')+';return {wFacts,wBuild,wCheck,wMoney}')();
 const other=[{id:1,name:'Sản phẩm khác',sku:'OPL-X-1',slug:'khac',permalink:'https://opalina.vn/san-pham/khac/',description:'<p>a</p>'}];
 const make=(note,ai={},cat=other)=>{const f=web.wFacts([].concat(note),WEB),warn=[],P=web.wBuild(f,ai,WEB,cat,warn);return {f,P,warn,...web.wCheck(P,f,WEB,cat,3)};};
 test('Web: đọc giá và dữ kiện kiểu người Việt gõ',()=>{
@@ -299,9 +301,9 @@ test('Web: sản phẩm luôn tạo ở nháp, đủ SEO, chữ ảnh; phân lo�
  const ok=V.map((v,i)=>({id:i+1,...v}));assert.equal(call('Web: kiểm phân loại',base,[{create:ok}])[0]._ok,true);assert.equal(call('Web: kiểm phân loại',base,[{create:ok.slice(1)}])[0]._ok,false);
 });
 test('Web: đăng xong thì gắn giá và link vào bài Facebook đang chờ duyệt, bài đã đăng thì không đụng',()=>{
- const k={status:'web_posted',permalink:'https://opalina.vn/san-pham/x/',product_ids:'5'},fb={draft_id:'D9',status:'review',fb_post_id:'',product_ids:'',caption:'Chào\n\n🛍 opalina.vn\n☎ Hotline'};
+ const k={status:'web_posted',permalink:'https://opalina.vn/san-pham/x/',product_ids:'5'},fb={draft_id:'D9',chat_id,status:'review',fb_post_id:'',product_ids:'',caption:'Chào\n\n🛍 opalina.vn\n☎ Hotline'};
  const go=o=>call('Web: gắn link bài FB',{'Web: kết quả':[k],[pick]:[wrow()]},[{...fb,...o}])[0];
- assert.match(go({}).caption,/Chào\n\nGiá 990\.000đ \(mặt dây\)\n\n🛍 Xem mẫu: https:\/\/opalina\.vn\/san-pham\/x\/\n☎/);assert.equal(go({status:'posted'})._fb,false);assert.equal(go({status:'scheduled'})._fb,false);
+ assert.match(go({}).caption,/Chào\n\nGiá 990\.000đ \(mặt dây, giá niêm yết 1\.250\.000đ, tiết kiệm 260\.000đ\)\n\n🛍 Xem mẫu này trên web: https:\/\/opalina\.vn\/san-pham\/x\/\n💬/);assert.equal(go({status:'posted'})._fb,false);assert.equal(go({status:'scheduled'})._fb,false);
 });
 test('Skill Hermes chép đúng prompt ảnh đang chạy, có đủ 3 skill trong bộ cài',()=>{
  const sk=fs.readFileSync(new URL('../hermes/skills/opalina-event-visual/SKILL.md',import.meta.url),'utf8'),blocks=sk.split(/^```.*\n/m).filter((_,i)=>i%2).map(b=>b.trim());
@@ -310,9 +312,125 @@ test('Skill Hermes chép đúng prompt ảnh đang chạy, có đủ 3 skill tro
   const scene=p._prompt.match(/Background and styling: (.*?)\. Balance/)[1];assert.equal(p._prompt,head.replace('<SCENE>',scene).replace('<ART DIRECTION> ',art+' '),mode);}
  const inst=fs.readFileSync(new URL('../hermes/install.sh',import.meta.url),'utf8');for(const s of fs.readdirSync(new URL('../hermes/skills/',import.meta.url)))assert.match(inst,new RegExp('for s in .*'+s));
 });
+test('Skill viết content chép đúng đề bài và bộ trang trí đang chạy',async()=>{
+ const {noiDung}=await import('./gen-fb-skill.mjs'),rd=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+ assert.equal(rd('hermes/skills/opalina-fb-content/references/de-bai-n8n.md'),noiDung(),'chạy node scripts/gen-fb-skill.mjs');assert.equal(rd('hermes/skills/opalina-event-visual/references/theme-kit.json'),rd('data/theme-kit.json'));
+});
 test('Logo đọc được trên mọi nền bìa: tương phản tối thiểu 4,5:1',()=>{
  const lin=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4,L=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]),hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
  const logo=art.loadLogo(LOGO),avg=v=>{const s=[0,0,0];let n=0;for(let p=0;p<v.rgba.length;p+=4)if(v.rgba[p+3]>200){n++;for(let k=0;k<3;k++)s[k]+=v.rgba[p+k];}return s.map(x=>x/n);};
  const low=[];for(const [t,v] of Object.entries(KIT)){if(t==='_doc')continue;for(const [tone,bg] of [['sang',v.dark[0]],['toi',v.light[1]]]){const [a,b]=[L(avg(logo[tone])),L(hex(bg))].sort((x,y)=>y-x),r=(a+.05)/(b+.05);if(r<4.5)low.push(t+' '+tone+' '+r.toFixed(1));}}
  assert.deepEqual(low,[]);
+});
+
+// ===== Giá, ưu đãi, kênh mua hàng, kho mẫu =====
+const src=f=>fs.readFileSync(new URL('../n8n/content-studio/code/'+f,import.meta.url),'utf8');
+const L=new Function(src('uu-dai.js')+src('bai.js')+src('gio.js')+';return {docUuDai,dongUuDai,chiUuDai,khoaUuDai,thayUuDai,dungBai,docMeta,docNgayGio,gioChu,tenUuDai,NHAN_UU_DAI}')();
+const ALL=async(name,data={},input=[],helpers={})=>{const ctx={'Cấu hình':[cfg],...data};const $=k=>({isExecuted:k in ctx,...items(ctx[k]||[])});const F=Object.getPrototypeOf(async function(){}).constructor;return (await new F('$','$input',nodes[name].jsCode).call({helpers},$,{all:()=>input,first:()=>input[0]})).map(i=>i.json);};
+test('Luật giá anh Thái chốt: giá gõ kèm mức giảm là giá thu về, niêm yết cộng thêm phần trăm, số giảm tính lại từ hai giá',()=>{
+ for(const [s,ten,thu,goc,giam] of [
+  ['sale 30% 3tr','SALE',3000000,3900000,23],['giá 3tr, giảm 30%','SALE',3000000,3900000,23],['Sales 30%, 3.000.000đ','SALE',3000000,3900000,23],['giá 3tr đang sale 30%','SALE',3000000,3900000,23],
+  ['siêu khuyến mãi 50% 990k','SIÊU KHUYẾN MÃI',990000,1485000,33],['ngày đôi 1-1 sale 20% 2tr5','NGÀY ĐÔI 1.1',2500000,3000000,16],['tri ân khách hàng 10% 5tr','TRI ÂN KHÁCH HÀNG',5000000,5500000,9],['tạ ơn 30% 3tr','MÙA TẠ ƠN',3000000,3900000,23],
+  ['flash sale 25% 1tr250 đến hết 25/12','FLASH SALE',1250000,1563000,20],['giá gốc 3tr9 còn 3tr','SALE',3000000,3900000,23],['giá 3tr giảm 500k','SALE',3000000,3500000,14],['nhãn “Quà cuối năm” 20% 2tr','QUÀ CUỐI NĂM',2000000,2400000,16],
+  ['hot 3tr','HOT',3000000,0,0],['giá 3tr6','',3600000,0,0],['bạc 92,5% giá 3tr','',3000000,0,0],['quà tri ân thầy cô, nhẫn bạc','',0,0,0],['nhẫn vàng 18k giá 5tr','',5000000,0,0],
+ ]){const u=L.docUuDai([s]);assert.deepEqual([u.ten,u.thu,u.goc,u.giam],[ten,thu,goc,giam],s);
+  const v=L.docUuDai([L.dongUuDai(u)]);assert.deepEqual([v.ten,v.thu,v.goc,v.den],[u.ten,u.thu,u.goc,u.den],'đọc lại '+s);}
+ assert.equal(L.docUuDai(['sale 30% 3tr','bỏ sale']).giam,0);assert.equal(L.docUuDai(['sale 30% 3tr','bỏ sale']).thu,3000000);
+ assert.equal(L.docUuDai(['sale 30% 3tr','ẩn giá']).thu,0);assert.equal(L.docUuDai(['sale 30% 3tr','giá 2tr']).goc,2600000);
+ assert.match(L.docUuDai(['sale 30%']).nhac.join(),/chưa có giá/);assert.match(L.docUuDai(['giá 3tr và 4tr']).nhac.join(),/nhiều giá/);assert.match(L.docUuDai(['nhẫn giá 3tr'],{price:2000000}).nhac.join(),/Web đang bán/);
+ const w=web.wFacts(['nhẫn garnet thiên nhiên 7 li bạc S925 sale 30% 3tr'],WEB);assert.deepEqual([w.gia,w.gia_ban],[3900000,3000000]);
+});
+const bai=(o={})=>({draft_id:'D1i1',chat_id,status:'review',theme:'christmas',image_mode:'pair',product_ids:'',product_json:'[]',notes:'Lắc tay bạc S925 xà cừ đen\nsale 30% 3tr',schedule_ms:0,fb_post_id:'',permalink:'',updated_ms:5,created_ms:1,media_json:JSON.stringify([{kind:'photo',key:'one',edits:{}},{kind:'photo',key:'two'}]),...o});
+const coMeta=(o={},m={})=>{const r=bai(o),{nhac,...ud}=L.docUuDai(r.notes),M={v:1,goc:'D1i1',than:'Câu mở.\n\nThân bài.',the:['#Opalina'],ud,uk:L.khoaUuDai(ud),cau:'Dịp đẹp để tặng.',giong:'auto',ls:[],...m};return {...r,meta_json:JSON.stringify(M),caption:L.dungBai(M,r,cfg)};};
+const nhanh=(act,row,o={},x={})=>call('Bài: sửa nhanh',{[btn]:[{chat_id,act,draft_id:row.draft_id,arg:'',brief:'',...o}],'Sửa: đọc bài':[row],...x})[0];
+test('Bài Facebook: ưu đãi in đầu bài bằng hai giá, không bao giờ in 30%; kênh mua hàng lấy từ Cấu hình',()=>{
+ const c=coMeta().caption;assert.match(c,/^🔥 SALE GIÁNG SINH · GIẢM 23%\n💰 Chỉ còn 3\.000\.000đ \(giá niêm yết 3\.900\.000đ, tiết kiệm 900\.000đ\)\n\nDịp đẹp để tặng\.\n\nCâu mở\./);assert.doesNotMatch(c,/30%/);
+ assert.match(c,/🛍 Website Opalina: https:\/\/opalina\.vn\n💬 Zalo: https:\/\/zalo\.me\/0935231818\n\n#Opalina$/);assert.doesNotMatch(c,/tat\.vn/);
+ const r=bai({product_json:JSON.stringify([{id:1,name:'A',link:'https://opalina.vn/san-pham/a/'}])});assert.match(L.dungBai(L.docMeta(coMeta()),r,cfg),/🛍 Xem mẫu này trên web: https:\/\/opalina\.vn\/san-pham\/a\//);
+ assert.doesNotMatch(L.dungBai(L.docMeta(coMeta()),r,{...cfg,linkTrongBai:false}),/https?:/);
+ const that=new Function('$',nodes['Cấu hình'].jsCode)(()=>({isExecuted:false}))[0].json;
+ for(const l of ['https://opalina.vn','https://shopee.vn/opalina.vn','https://t.me/opalinasell_bot?start=rF8C9QF2K','https://zalo.me/0935231818'])assert.ok(that.kenh.some(k=>k.bat&&k.link===l),l);
+ assert.match(src('00-cau-hinh.js'),/kenh:\s*\[[^\]]*\]/,'script đẩy giữ được danh sách kênh khi không có dấu ] trong dòng kênh');
+});
+test('Nút website luôn có ở bản nháp ảnh sau mọi thao tác và khớp trạng thái bài web; bài hẹn giờ, bài trong kho có bộ nút riêng',()=>{
+ const r=coMeta(),W=(status,o={})=>({draft_id:'D1i1W',chat_id,status,meta_json:JSON.stringify({v:1,goc:'D1i1',fb:'D1i1',fbn:r.notes}),...o}),nhan=w=>{const p=see([r],[r],w)[0];return [p.web_label,p.web_cb];};
+ for(const src of [[r],[{...r,_revision:5}],[]])assert.equal(see([r],src)[0].web_label,'🌐 Soạn bài website');
+ assert.deepEqual(nhan({}),['🌐 Soạn bài website','w|D1i1|D1i1']);assert.deepEqual(nhan(W('web_review')),['🌐 Xem bài website','wv|D1i1W']);assert.match(nhan(W('web_need'))[0],/thiếu tin/);assert.match(nhan(W('web_posted'))[0],/Đã có trên web/);
+ assert.deepEqual(nhan(W('web_review',{meta_json:JSON.stringify({fbn:'cũ'})})),['🌐 Cập nhật bài web','w|D1i1|D1i1']);
+ assert.equal(see([r])[0].kb,'anh');assert.equal(see([{...r,status:'scheduled',schedule_ms:Date.UTC(2026,11,25,13)}])[0].kb,'hen');assert.match(see([{...r,status:'scheduled',schedule_ms:Date.UTC(2026,11,25,13)}])[0].text,/ĐANG HẸN GIỜ 20:00 25\/12/);assert.equal(see([{...r,status:'posted'}])[0].kb,'kho');
+ for(const n of ['TG: gửi bài + nút duyệt','TG: bài đang hẹn giờ','TG: bài trong kho'])assert.match(JSON.stringify(nodes[n].inlineKeyboard),/web_label/,n);
+ const mat=call('Xem trước: bài',{...button('','o')},[{}])[0];assert.equal(mat._mat,true);assert.equal(see([mat])[0].kb,'bao');
+});
+test('Mọi nút trong workflow đều có đường xử lý và lời đáp, dữ liệu nút không quá 64 byte',()=>{
+ const acts=new Set();for(const n of w.nodes)for(const m of JSON.stringify(n.parameters).matchAll(/['"`]([a-z][a-z0-9]{0,2})\|/g))acts.add(m[1]);
+ const sw=JSON.stringify(nodes['Nút gì?'].rules);for(const a of acts){assert.ok(sw.includes('\\"'+a+'\\"'),'thiếu đường cho nút '+a);const [x]=call(btn,{'Cấu hình':[{...cfg,route:'btn',cq:{id:'1',data:a+'|D1|x',from:{id:7},message:{chat:{id:7}}}}]});assert.notEqual(x.answer,'OK','thiếu lời đáp '+a);}
+ assert.ok(['km','z','kn','v','u','k','kl','kx','wv','sd'].every(a=>acts.has(a)));
+ const goc='D2612221154i12345',big=call('Kho: dựng trang',{[btn]:[{chat_id,draft_id:goc,arg:'nhap:9:lắc tay bạc s925 xà cừ đen ngọc trai biển'}]},[])[0];for(const [k,v] of Object.entries(big))if(k.startsWith('c_'))assert.ok(Buffer.byteLength(v)<=64,v);
+ const p=see([{...coMeta(),draft_id:goc,meta_json:JSON.stringify({v:1,goc,ls:[]})}])[0];for(const v of [p.web_cb,p.kho_cb])assert.ok(Buffer.byteLength(v)<=64);
+});
+test('Đổi ưu đãi từ menu hoặc bằng một dòng trả lời: không viết lại bài, giữ thân bài, bìa có khóa riêng, giữ bản cũ',()=>{
+ const r=coMeta(),a=nhanh('km',r,{brief:'flash sale 20% 2tr đến 31/12'}),A=L.docMeta(a);
+ assert.equal(a._route,'anh');assert.equal(a._revision,5);assert.match(a.caption,/^⚡ FLASH SALE · GIẢM 16%\n💰 Chỉ còn 2\.000\.000đ .* · đến hết 31\/12\n\nCâu mở\./);assert.equal(A.uk,'flash-2400-2000-3112');assert.equal(A.ls.length,1);assert.equal(a.notes,'Lắc tay bạc S925 xà cừ đen\nflash sale 20% 2tr đến 31/12');
+ assert.equal(L.docMeta(nhanh('km',r,{arg:'p20'})).ud.goc,3600000);assert.equal(L.docMeta(nhanh('km',r,{arg:'sieu'})).ud.ten,'SIÊU KHUYẾN MÃI');assert.equal(L.docMeta(nhanh('km',r,{arg:'sieu'})).ud.thu,3000000);
+ const t=nhanh('km',r,{arg:'tat'});assert.match(t.caption,/\n\nGiá 3\.000\.000đ\n\n/);assert.equal(L.docMeta(t).uk,'');assert.doesNotMatch(nhanh('km',r,{arg:'an'}).caption,/\d{3}đ/);
+ assert.match(nhanh('km',coMeta({notes:'Lắc tay bạc'}),{arg:'p20'}).reply,/Chưa có giá/);assert.match(nhanh('km',r).reply,/BẢN NHÁP D1i1/);
+ assert.equal(nhanh('km',coMeta({theme:'light'}),{arg:'doi'}).theme,'double');assert.equal(nhanh('km',coMeta({theme:'christmas'}),{arg:'doi'}).theme,'christmas');
+ for(const status of ['scheduled','posted','saved'])assert.equal(nhanh('km',{...r,status},{arg:'p20'})._route,'xem');
+ // bản nháp cũ chưa có meta_json vẫn đổi được
+ const cu=bai({notes:'Lắc tay bạc S925',caption:'🖤 Câu cũ.\n\nThân cũ.\n\n🛍 opalina.vn\n☎ Hotline 07 · Zalo 09\n#Opalina #LacTay'}),n=nhanh('km',cu,{brief:'sale 30% 3tr'});assert.match(n.caption,/^🔥 SALE GIÁNG SINH · GIẢM 23%\n.*\n\n🖤 Câu cũ\.\n\nThân cũ\.\n\n🛍 Website/);assert.match(n.caption,/#Opalina #LacTay$/);
+});
+test('Bản trước, dùng lại, gỡ lịch: không mất bản nào, bản gốc không đổi',()=>{
+ const r=coMeta(),a={...nhanh('km',r,{brief:'hot 2tr'}),updated_ms:9},z=nhanh('z',a);assert.equal(z.caption,r.caption);assert.equal(z.notes,r.notes);assert.equal(L.docMeta(z).ls.length,1);
+ const zz=nhanh('z',{...z,updated_ms:10});assert.equal(zz.caption,a.caption);assert.equal(nhanh('z',r)._route,'xem');
+ let q=r;for(let i=1;i<9;i++)q=nhanh('km',q,{brief:'giá '+i+'tr'});assert.equal(L.docMeta(q).ls.length,5);
+ for(const status of ['posted','saved','scheduled','cancelled','review']){const k=nhanh('kn',{...r,status,fb_post_id:'9',permalink:'x',schedule_ms:7});assert.match(k.draft_id,/^D\d{10}c\d{4}$/);assert.deepEqual([k.status,k.fb_post_id,k.permalink,k.schedule_ms,k._revision,L.docMeta(k).goc],['review','','',0,null,'D1i1']);}
+ const u=nhanh('u',{...r,status:'scheduled',schedule_ms:7});assert.deepEqual([u.status,u._cu,u.schedule_ms,u._revision],['review','scheduled',0,5]);
+ // giá web mới nhất khi dùng lại, và mẫu vừa lên web thì có link
+ const s=nhanh('kn',{...coMeta({notes:'Nhẫn garnet'}),status:'posted',product_ids:'5',product_json:JSON.stringify([{id:5,name:'N',price:1000000,link:'https://opalina.vn/n'}])},{},{'Sửa: giá web':[{id:5,permalink:'https://opalina.vn/n',is_in_stock:false,prices:{price:'1200000',regular_price:'1500000'}}]});assert.match(s.caption,/Giá 1\.200\.000đ \(giá niêm yết 1\.500\.000đ/);assert.match(s._warn.join(),/HẾT HÀNG/);
+ assert.match(nhanh('kn',r,{},{'Sửa: đọc bài web':[{status:'web_posted',product_ids:'8',permalink:'https://opalina.vn/x',product_json:JSON.stringify({name:'X',regular:3900000,sale:3000000})}]}).caption,/Xem mẫu này trên web: https:\/\/opalina\.vn\/x/);
+});
+test('Kho mẫu: lưu hai lần không trùng, tìm theo tên, lật trang vòng, bỏ khỏi kho không xóa bài',()=>{
+ const luu=(row,act='kl')=>call('Kho: chụp bản lưu',{[btn]:[{chat_id,act,draft_id:row.draft_id}]},[row])[0],r=coMeta({},{ls:[{than:'cũ'}]}),a=luu(r);
+ assert.equal(a.draft_id,luu({...r,updated_ms:99}).draft_id);assert.notEqual(a.draft_id,luu(nhanh('km',r,{arg:'p20'})).draft_id);assert.deepEqual([a.status,L.docMeta(a).tu,L.docMeta(a).ls.length],['saved','D1i1',0]);assert.match(a.draft_id,/^D1i1k\d{5}$/);
+ assert.equal(luu(r,'kx')._ok,false);const x=luu({...r,status:'posted'},'kx');assert.equal(L.docMeta(x).an,true);assert.equal(x.status,'posted');
+ const mau=i=>({...a,draft_id:'D'+i+'k1',updated_ms:i,notes:i===3?'Nhẫn garnet đỏ':'Lắc tay bạc',meta_json:JSON.stringify({...L.docMeta(a),goc:i===2?'D1i1':'Dkhac',an:i===6})}),trang=(arg,goc='')=>call('Kho: dựng trang',{[btn]:[{chat_id,draft_id:goc,arg}]},[1,2,3,4,5,6].map(mau));
+ const t=trang('luu:0','D1i1');assert.deepEqual(t.map(x=>x.draft_id||x.loai),['D2k1','D5k1','D4k1','D3k1','nav']);assert.match(t[4].text,/5 bản, trang 1\/2/);assert.equal(t[4].c_sau,'k|D1i1|luu:1');assert.equal(t[4].c_truoc,'k|D1i1|luu:1');
+ assert.deepEqual(trang('luu:1').map(x=>x.draft_id||x.loai),['D1k1','nav']);assert.deepEqual(trang('luu:0:nhan garnet').map(x=>x.draft_id||x.loai),['D3k1','nav']);assert.match(trang('dang:0')[0].text,/Chưa có bài nào/);
+});
+test('Trả lời bản nháp: hiểu đúng đổi giá, hẹn giờ hay sửa lời; lệnh kho, lịch, mở lại bài',()=>{
+ const doc=(text,quote)=>{const [m]=call('TG: đọc tin',{'Cấu hình':[{...cfg,m:{chat:{id:7},from:{id:7},message_id:9,text,...(quote?{reply_to_message:{from:{is_bot:true},text:quote}}:{})}}]});const [b]=call(btn,{'Cấu hình':[{...cfg,route:'msg'}],'TG: đọc tin':[m]});return b?[b.act,b.draft_id,b.arg]:[m.act];};
+ const q='📝 BẢN NHÁP D2612221154i21\n…';assert.deepEqual(doc('sale 30% 3tr',q),['km','D2612221154i21','']);assert.deepEqual(doc('bỏ sale',q),['km','D2612221154i21','']);assert.deepEqual(doc('25/12 20:00',q),['s','D2612221154i21','']);assert.deepEqual(doc('viết vui hơn, nhắc quà cho mẹ',q),['r','D2612221154i21','auto']);assert.deepEqual(doc('giá 3tr','🌐 BÀI WEB D2612221154i21W'),['w','D2612221154i21W','']);
+ assert.deepEqual(doc('/kho lắc tay'),['k','','luu:0:lắc tay']);assert.deepEqual(doc('/lich'),['k','','hen:0']);assert.deepEqual(doc('/xem D1i1'),['v','D1i1','']);assert.deepEqual(doc('/xem D1i1W'),['wv','D1i1W','']);assert.deepEqual(doc('sale 30% 3tr'),['note']);assert.deepEqual(doc('sale 30% 3tr','👆 Ảnh bìa (ảnh nhấn) · D1i1'),['km','D1i1','']);assert.deepEqual(doc('/khoo'),['reply']);assert.deepEqual(doc('viết vui','📂 Bộ #5'),['note']);
+ const now=Date.UTC(2026,11,22,6),g=s=>{const t=L.docNgayGio(s,now);return t?new Date(t+7*3600e3).toISOString().slice(0,16):null;};assert.equal(g('25/12 20:00'),'2026-12-25T20:00');assert.equal(g('9h sáng 1/1'),'2027-01-01T09:00');assert.equal(g('20h30 mai'),'2026-12-23T20:30');assert.equal(g('30/2 9h'),null);assert.equal(g('lắc tay 8 li 20h'),null);
+ const lich=(o,row={})=>call('Bài: đặt lịch / hủy',{[btn]:[{chat_id,draft_id:'D1i1',arg:'',...o}]},[{...coMeta(),...row}])[0],mai=new Date(Date.now()+7*3600e3+2*86400e3).toISOString().slice(0,10).replace(/-/g,'');
+ const c=lich({act:'sd'});assert.equal(c.o.length,6);assert.ok(c.o.every(x=>/^s\|D1i1\|20\d{10}$/.test(x[1])));assert.equal(lich({act:'s',arg:mai+'2000'}).status,'scheduled');assert.match(lich({act:'s',arg:'202001012000'}).reply,/đã qua/);assert.match(lich({act:'s',brief:'lúc nào đó'}).reply,/Chưa hiểu/);assert.equal(lich({act:'x'}).c1,'kn|D1i1');
+});
+test('Viết lại: lời nhắn ngắn giữ mô tả, giá, kiểu bìa cũ; mô tả mới thay mô tả cũ nhưng không làm mất giá',()=>{
+ const viet=(brief,row=coMeta())=>call(prep,{[btn]:[{chat_id,act:'r',draft_id:'D1i1',arg:'auto',brief}],'Bài: đọc (viết lại)':[row],'Catalog: sản phẩm opalina.vn':catalog})[0];
+ const a=viet('viết vui hơn');assert.equal(a.notes,'Lắc tay bạc S925 xà cừ đen\nsale 30% 3tr\nviết vui hơn');assert.equal(a.image_mode,'pair');assert.equal(a.theme,'christmas');assert.match(a.messages[1].content,/VỪA YÊU CẦU, làm đúng: viết vui hơn/);assert.match(a.messages[1].content,/ƯU ĐÃI ĐÃ XÁC NHẬN: SALE GIÁNG SINH, có giảm giá/);
+ const b=viet('Nhẫn garnet đỏ 7 li');assert.equal(L.docUuDai(b.notes).goc,3900000);assert.doesNotMatch(b.notes,/xà cừ/);assert.equal(viet('sale ngày đôi 1-1, viết gọn').theme,'double');
+ const kq=o=>call('Kiểm bài',{[prep]:[a]},[{choices:[{message:{content:JSON.stringify({caption:'Câu mới. 🖤\n\nGiảm ngay 30% hôm nay.\n\nNhắn mình nhé.',uu_dai:'Mua quà lúc này vừa đẹp.',hashtags:[],...o})}}]}])[0],k=kq({}),K=L.docMeta(k);
+ assert.doesNotMatch(k.caption,/30%/);assert.match(k.caption,/GIẢM 23%[\s\S]*Mua quà lúc này vừa đẹp\.\n\nCâu mới/);assert.deepEqual([K.goc,K.ls.length,K.ls[0].than],['D1i1',1,'Câu mở.\n\nThân bài.']);
+ // Luật không đọc được thì lấy số AI đọc và báo để kiểm
+ const chu=viet('đổi lời',coMeta({notes:'Lắc tay bạc S925, ba triệu, bớt ba mươi phần trăm'})),x=call('Kiểm bài',{[prep]:[chu]},[{choices:[{message:{content:JSON.stringify({caption:'A 🖤',km:{nhan:'',phan_tram:30,gia:3000000}})}}]}])[0];assert.match(x.caption,/GIẢM 23%/);assert.match(x._warn.join(),/AI đọc giúp/);
+});
+test('Bìa có ưu đãi: dải giá nằm ngoài ảnh, đủ chữ, đổi giá không gọi lại model ảnh, hỏng một bản thì không ghi hai lần',async()=>{
+ const art2=new Function('Buffer',src('ve-bia.js')+';return {buildCover,addDeal,loadLogo}')(Buffer),logo=art2.loadLogo(LOGO),color=[1,250,3],u=L.docUuDai(['sale 30% 3tr đến 31/12']),deal={...u,nhan:'SALE GIÁNG SINH'};
+ for(const x of L.NHAN_UU_DAI)for(const ch of x[1]+' 0123456789.,%-·đến hết tiết kiệm')assert.ok(ch===' '||FONT.sans[ch],'thiếu chữ '+ch);
+ for(const style of ['','tapchi','lehoi'])for(const d of [deal,{...L.docUuDai(['hot']),nhan:'HOT'},{...L.docUuDai(['hot 2tr']),nhan:'HOT'}]){const set=[[600,800],[800,600],[700,700]].map(s=>flat(...s,color)),dem=c=>{let n=0;for(let p=0;p<c.d.length;p+=3)if(c.d[p]===1&&c.d[p+1]===250&&c.d[p+2]===3)n++;return n;};const c=art2.buildCover(set,'christmas',style,KIT,FONT,logo,d);assert.deepEqual([c.w,c.h],[1080,1350]);assert.ok(dem(c)>0.2*1080*1350);
+  let y0=0;for(let p=0;p<c.d.length;p+=3)if(c.d[p]===1&&c.d[p+1]===250&&c.d[p+2]===3)y0=Math.floor(p/3/1080);assert.ok(y0<(style==='tapchi'?1098:1074),style+' ảnh chạm dải giá');}
+ const im=flat(1000,1200,[9,8,7]),b=art2.addDeal(im,deal,deal.nhan,FONT);assert.ok(b.h>1300);assert.deepEqual(Buffer.from(b.d.subarray(0,1000*1200*3)),Buffer.from(im.d));
+ const r=coMeta({image_mode:'event'}),[p]=call('Ảnh: chuẩn bị',{},[r]);assert.deepEqual([p._ai,p._noi,p._cacheKey],[true,false,'v3_event_christmas_usale-3900-3000']);
+ const m=JSON.parse(r.media_json);m[0].edits={v3_event_christmas:'nen.jpg'};const [p2]=call('Ảnh: chuẩn bị',{},[{...r,media_json:JSON.stringify(m)}]);assert.deepEqual([p2._ai,p2._noi,p2._keys],[false,true,['nen.jpg']]);
+ const jpg=Buffer.alloc(6000);jpg[0]=255;jpg[1]=216;const kiem=n=>ALL('Bìa: kiểm JPEG',{'Ảnh: chuẩn bị':[p],'Bìa: dựng':[{ok:true,base:true},{ok:true,base:false}]},Array.from({length:2},(_,i)=>({json:{},...(i<n?{binary:{data:{}}}:{})})),{getBinaryDataBuffer:async()=>jpg});
+ const hai=await kiem(2);assert.deepEqual(hai.map(x=>x._cacheKey),['v3_event_christmas','v3_event_christmas_usale-3900-3000']);assert.deepEqual((await kiem(1)).map(x=>x._ok),[false]);
+ const [g]=call('Ảnh: ghi vào bài',{'Ảnh: chuẩn bị':[p],'Bìa: kiểm JPEG':hai,'R2: lưu ảnh đã sửa':[{},{}]});assert.equal(Object.keys(JSON.parse(g.media_json)[0].edits).length,2);assert.equal(see([g])[0].preview_key,hai[1]._key);
+ assert.equal(call('Đăng: danh sách media',{'Đăng: chọn bài':[g]})[0].key,hai[1]._key);
+});
+test('Bài web và bài Facebook dùng chung thông tin: đổi giá ở Facebook thì bài web soạn lại theo giá mới',()=>{
+ const fb=coMeta({notes:'Nhẫn garnet thiên nhiên 7 li bạc S925 giá 2tr\nsale 30% 3tr'}),old={draft_id:'D1i1W',chat_id,status:'web_review',notes:'Nhẫn garnet thiên nhiên 7 li bạc S925 giá 2tr\nxi bạch kim',updated_ms:1,meta_json:JSON.stringify({v:1,goc:'D1i1',fb:'D1i1',fbn:'Nhẫn garnet thiên nhiên 7 li bạc S925 giá 2tr'})};
+ const [f]=call('Web: tìm bài FB',{[btn]:[{chat_id,draft_id:'D1i1W',arg:''}]},[old]);assert.deepEqual([f.goc,f.fb_id],['D1i1','D1i1']);assert.deepEqual(call('Web: tìm bài FB',{[btn]:[{chat_id,draft_id:'D9c1',arg:'D1i1'}]},[{}])[0].fb_id,'D9c1');
+ const [x]=call('Web: chuẩn bị',{[btn]:[{chat_id,act:'w',draft_id:'D1i1',arg:'D1i1'}],'Web: tìm bài FB':[f],'Web: đọc bài FB':[fb],'Web: đọc bài web':[old],'Web: sản phẩm hiện có':other});
+ assert.equal(x.draft_id,'D1i1W');assert.match(x.notes,/xi bạch kim\nsale 30% 3tr$/);assert.deepEqual([x._facts.gia,x._facts.gia_ban],[3900000,3000000]);assert.equal(JSON.parse(x.meta_json).fbn,fb.notes);
+ assert.equal(call('Web: mở bài đã soạn',button('','wv'),[{...old,product_json:'{}'}])[0]._route,'xem');assert.equal(call('Web: mở bài đã soạn',button('','wv'),[{}])[0]._route,'bao');
 });

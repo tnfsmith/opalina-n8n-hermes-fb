@@ -1,0 +1,8 @@
+// 🌐 Xem bài website: mở lại bản đã soạn, không nhờ AI viết lại.
+const b = $('TG: đọc nút').first().json, r = $input.first().json || {};
+const bao = reply => [{ json: { _route: 'bao', chat_id: b.chat_id, reply } }];
+if (!r.draft_id || r.chat_id !== b.chat_id || !/^web_/.test(r.status)) return bao('Mẫu này chưa có bài website. Mở bản nháp Facebook rồi bấm 🌐 Soạn bài website.');
+if (r.status === 'web_posted') return bao('✅ Mẫu này đã có trên web: ' + r.permalink);
+if (r.status === 'web_posting') return bao('Bài web ' + r.draft_id + ' đang được đăng, chờ một chút nhé.');
+if (!['web_review', 'web_draft', 'web_failed'].includes(r.status) || !r.product_json) return bao('Bài web ' + r.draft_id + (r.status === 'web_cancelled' ? ' đã bỏ' : ' còn thiếu thông tin') + '. Mở bản nháp Facebook rồi bấm nút 🌐.');
+return [{ json: { ...r, _route: 'xem' } }];

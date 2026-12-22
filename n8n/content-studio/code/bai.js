@@ -1,0 +1,37 @@
+// ==== bai.js: dữ liệu đi kèm bản nháp (cột meta_json) và cách ghép bài Facebook (dùng chung) ====
+// Bài = dòng ưu đãi + câu ưu đãi + thân bài AI viết + giá + kênh mua hàng + hashtag. Chỉ ghép ở đây, nơi khác không cắt dán chữ trong caption.
+// meta: goc = mã bản nháp đầu tiên của mẫu (mọi kiểu, mọi lần đăng lại và bài web dùng chung), than = thân bài, the = hashtag, ud = ưu đãi (uu-dai.js),
+//       uk = khóa bìa theo ưu đãi, cau = câu ưu đãi AI viết, giong = phong cách, an = đã bỏ khỏi kho, ls = tối đa 5 bản trước.
+const rdJson = (s, d) => { try { const v = JSON.parse(s || ''); return v ?? d; } catch (e) { return d; } };
+const tienBai = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+const TEN_DIP = { christmas: 'GIÁNG SINH', newyear: 'NĂM MỚI', tet: 'TẾT', valentine: 'VALENTINE', women83: '8/3', mother: 'NGÀY CỦA MẸ', midautumn: 'TRUNG THU', women2010: '20/10', teacher: '20/11', national: 'QUỐC KHÁNH', reunify: 'ĐẠI LỄ', double: 'NGÀY ĐÔI', blackfriday: 'BLACK FRIDAY' };
+// Nhãn in ra bìa và bài: sale/ưu đãi chung thì ghép thêm tên dịp ("SALE GIÁNG SINH").
+const tenUuDai = (u, theme = '') => !u || !u.ma ? '' : TEN_DIP[theme] && ['sale', 'uudai'].includes(u.ma) ? (u.ma === 'sale' ? 'SALE ' : 'ƯU ĐÃI ') + TEN_DIP[theme] : u.ten;
+const giaChu = u => !u || !u.thu ? '' : (u.tu ? 'từ ' : '') + tienBai(u.thu) + (u.ghi || u.giam > 0 ? ' (' + [u.ghi, u.giam > 0 && 'giá niêm yết ' + tienBai(u.goc) + ', tiết kiệm ' + tienBai(u.tiet_kiem)].filter(Boolean).join(', ') + ')' : '');
+function docMeta(row) {
+  const m = rdJson(row && row.meta_json, null);
+  if (m && m.v) return { ...m, ls: Array.isArray(m.ls) ? m.ls : [] };
+  // Bản nháp có từ trước khi thêm cột meta_json: tách lại thân bài từ caption cũ
+  const cap = String(row?.caption || ''), at = cap.search(/\n+🛍 /), sp = rdJson(row?.product_json, [])[0];
+  const than = (at < 0 ? cap : cap.slice(0, at)).replace(/\n+Giá (?:từ )?[\d.]+đ[^\n]*\s*$/, '').trim(), the = (cap.match(/(?:^|\n)((?:#[\p{L}\d_]+[ \t]*)+)\s*$/u)?.[1] || '#Opalina').trim().split(/\s+/);
+  return { v: 1, goc: String(row?.draft_id || '').replace(/[VW]$/i, ''), than, the, ud: sp?.price ? { ma: '', ten: '', icon: '', thu: Number(sp.price), goc: 0, giam: 0, tiet_kiem: 0, den: '', tuWeb: true } : null, uk: '', cau: '', giong: 'auto', ls: [] };
+}
+// Kênh mua hàng lấy từ cfg.kenh. Kênh "web" tự đổi thành link đúng sản phẩm khi bài đã khớp mẫu trên opalina.vn.
+function kenhMua(cfg, sp) {
+  return (cfg.kenh || []).filter(k => k && k.bat !== false && k.chu).map(k => {
+    const dung = k.ma === 'web' && sp?.link, link = dung ? sp.link : k.link || '';
+    return [k.icon, (dung ? 'Xem mẫu này trên web' : k.chu) + (link && cfg.linkTrongBai !== false ? ': ' + link : '')].filter(Boolean).join(' ');
+  }).join('\n');
+}
+function dungBai(m, row, cfg) {
+  const u = m.ud, sp = rdJson(row.product_json, [])[0], ten = tenUuDai(u, row.theme), gia = giaChu(u), dau = [];
+  if (ten) {
+    dau.push((u.icon || '🎁') + ' ' + (u.ma === 'hot' ? 'MẪU ĐANG HOT' : ten) + (u.giam > 0 ? ' · GIẢM ' + u.giam + '%' : '') + (!gia && u.den ? ' · đến hết ' + u.den : ''));
+    if (gia) dau.push('💰 ' + (u.tu ? 'Giá ' : u.giam > 0 ? 'Chỉ còn ' : 'Giá ') + gia + (u.den ? ' · đến hết ' + u.den : ''));
+  }
+  return [dau.join('\n'), ten ? m.cau : '', String(m.than || '').slice(0, 2200), !ten && gia ? 'Giá ' + gia : '', kenhMua(cfg, sp), (m.the || []).join(' ')].filter(Boolean).join('\n\n');
+}
+// Giữ lại bản đang có trước khi sửa để bấm ↩️ là quay về được.
+const chupBan = (m, row) => ({ t: Number(row.updated_ms) || 0, than: m.than, the: m.the, ud: m.ud, uk: m.uk, cau: m.cau, giong: m.giong, n: row.notes, th: row.theme, im: row.image_mode, pi: row.product_ids, pj: row.product_json });
+const themBan = (m, row) => [...m.ls, chupBan(m, row)].slice(-5);
+// ==== hết bai.js ====

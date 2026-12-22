@@ -16,19 +16,6 @@ function wFind(text, pattern) {
   const m = new RegExp('(?<![\\p{L}\\d])(?:' + src + ')(?![\\p{L}])', 'u').exec(t);
   return m ? m.index : -1;
 }
-function wMoney(text) { // [{v, nhan}] theo thứ tự xuất hiện
-  const out = [], t = text.toLowerCase().normalize('NFC');
-  const re = /(\d+(?:[.,]\d{1,2})?)\s*(?:triệu|trieu|tr)\s*(rưỡi|\d{1,3}(?!\d))?(?![\p{L}])|(\d{1,3}(?:[., ]\d{3})+)(?!\d)\s*(?:đ|₫|vnđ|vnd|đồng)?|(?<!\d)(\d{2,5})\s*k(?![\p{L}\d])|(?<![\d.])([1-9]\d{5,7})(?!\d)/gu;
-  for (const m of t.matchAll(re)) {
-    let v = 0;
-    if (m[1]) { v = Number(m[1].replace(',', '.')) * 1e6; if (m[2] === 'rưỡi') v += 5e5; else if (m[2]) v += Number(m[2]) * 10 ** (6 - m[2].length); }
-    else if (m[3]) v = Number(m[3].replace(/\D/g, '')); else if (m[4]) v = Number(m[4]) * 1000; else v = Number(m[5]);
-    v = Math.round(v); if (v < 20000 || v > 5e8) continue;
-    const before = t.slice(Math.max(0, m.index - 22), m.index).split(/[,;.\n]|\d/).pop();
-    out.push({ v, nhan: /gốc|niêm yết|cũ|goc/.test(before) ? 'goc' : /dây(?! chuyền)|sợi/.test(before) ? 'day' : /bán|sale|giảm|còn|khuyến mãi|\bkm\b/.test(before) ? 'ban' : 'gia' });
-  }
-  return out;
-}
 // Dữ kiện chỉ lấy từ chữ của chủ shop. Ghi chú sau thắng ghi chú trước. Thiếu thì hỏi, không đoán.
 function wFacts(notes, S) {
   const list = (Array.isArray(notes) ? notes : String(notes || '').split('\n')).map(s => String(s).replace(/https?:\/\/\S+/g, ' ').trim()).filter(Boolean).reverse(), all = [...list].reverse().join('\n');
@@ -54,16 +41,11 @@ function wFacts(notes, S) {
   f.xi = last(n => wFind(n, 'sắc hồng|vàng hồng|rose gold|xi hồng|mạ hồng') >= 0 ? 'Sắc Hồng' : wFind(n, 'bạch kim|platin|platinum') >= 0 ? 'Xi Bạch Kim' : wFind(n, '(?:xi|mạ) vàng') >= 0 ? 'Xi Vàng' : null) || '';
   f.kieu = last(n => { const i = S.kieu.findIndex(k => k.loai === f.loai && wFind(n, k.tim) >= 0); return i < 0 ? null : i; });
   if (f.kieu !== null && S.kieu[f.kieu].sku === 'NK' && !['PRL', 'NNG'].includes(f.da)) f.kieu = null;
-  const money = last(n => { const m = wMoney(n).filter(x => x.nhan !== 'day'); return m.length ? m : null; }) || [];
-  const pick = k => { const v = [...new Set(money.filter(x => x.nhan === k).map(x => x.v))]; return v.length === 1 ? v[0] : v.length ? -1 : 0; };
-  let goc = pick('goc'), ban = pick('ban'), gia = pick('gia');
-  if (!goc && gia > 0 && ban > 0) { goc = gia; gia = 0; }
-  if (!goc && !gia && ban > 0) { gia = ban; ban = 0; }
-  if (goc > 0 && gia > 0 && !ban) { ban = gia; gia = 0; }
-  f.gia = goc > 0 ? goc : gia > 0 ? gia : 0; f.gia_ban = goc > 0 && ban > 0 ? ban : 0;
-  if ([goc, ban, gia].includes(-1)) { f.gia = 0; f.thieu.push('một giá bán rõ ràng (đang có nhiều con số khác nhau)'); }
-  else if (!f.gia) f.thieu.push('giá bán');
-  else if (f.gia_ban >= f.gia) { f.thieu.push('giá gốc phải cao hơn giá bán'); f.gia = 0; }
+  // Giá đọc theo luật chung ở uu-dai.js: số gõ kèm mức giảm là giá thu về, giá niêm yết cộng thêm phần trăm đó.
+  const u = docUuDai([...list].reverse()), nhieu = u.nhac.some(x => /nhiều giá/.test(x));
+  f.gia = u.giam ? u.goc : u.thu; f.gia_ban = u.giam ? u.thu : 0;
+  if (nhieu) f.thieu.push('một giá bán rõ ràng (đang có nhiều con số khác nhau)'); else if (!f.gia) f.thieu.push('giá bán');
+  if (u.giam > 50) f.canh_bao.push('mức giảm ' + u.giam + '% vượt trần 50% của khuyến mãi thông thường');
   const day = last(n => { const m = wMoney(n).filter(x => x.nhan === 'day'); return m.length ? m[m.length - 1].v : null; });
   f.gia_day = day ? { goc: day, ban: 0 } : { goc: S.day_le.goc, ban: S.day_le.ban };
   f.sku = last(n => (n.match(/\bOPL-[A-Z0-9]+(?:-[A-Z0-9]+){1,4}\b/i) || [])[0])?.toUpperCase() || '';
@@ -168,7 +150,7 @@ function wBuild(f, ai, S, catalog = [], warn = []) {
 }
 // ---- Kiểm bài: lỗi chặn đăng (loi) và điều cần nhìn lại (nhac) ----
 function wCheck(P, f, S, catalog = [], photos = 1) {
-  const loi = [], nhac = [], text = wPlain(P.html), heads = [...P.html.matchAll(/<h3>(.*?)<\/h3>/g)].map(m => wPlain(m[1]));
+  const loi = [], nhac = [...(f.canh_bao || [])], text = wPlain(P.html), heads = [...P.html.matchAll(/<h3>(.*?)<\/h3>/g)].map(m => wPlain(m[1]));
   let at = -1; for (const k of S.khung) { const i = heads.findIndex((h, n) => n > at && h.startsWith(k)); if (i < 0) { loi.push('thiếu hoặc sai thứ tự mục “' + k + '”'); break; } at = i; }
   for (const [k, v] of [['Ý nghĩa', /<h3>Ý nghĩa<\/h3>\n<p>(.*?)<\/p>/], ['Phong thủy', /<h3>Phong thủy<\/h3>\n<p>(.*?)<\/p>/]]) if ((P.html.match(v)?.[1] || '').length < 60) loi.push('mục ' + k + ' còn trống');
   if (!/Theo quan niệm|theo quan niệm|Là “viên đá/.test(text)) loi.push('phong thủy thiếu câu “theo quan niệm phong thủy”');

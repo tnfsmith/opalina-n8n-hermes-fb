@@ -17,7 +17,9 @@
 | women2010 | 20/10 | gửi trao yêu thương |
 | teacher | 20/11 | tri ân thầy cô, trang nhã |
 | culture | 24/11 | nét đẹp Việt, thủ công tinh xảo |
-| double | ngày đôi 1.1…12.12 | deal ngày đôi, nhanh tay (không bịa mức giảm) |
+| double | ngày đôi 1.1…12.12 | rộn ràng, gọn (mức giảm do chủ shop ghi) |
+| thanks | tri ân khách hàng | ấm, chân thành, cảm ơn người đã đồng hành |
+| thanksgiving | mùa Tạ ơn | ấm cúng, biết ơn, quà cho người thân |
 | blackfriday / supersunday / cybermonday | cuối tháng 11 | chỉ nói giảm khi có giá gốc và giá bán; không suy ra khan hàng |
 | christmas | Giáng sinh | quà lấp lánh, ấm áp |
 | newyear | Năm mới | đón năm mới rạng rỡ |
