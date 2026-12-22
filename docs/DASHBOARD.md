@@ -13,6 +13,12 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 - `n8n/content-dashboard/`: workflow chỉ đọc. Chèn thẳng `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js` của bot, nên giá, chữ, bìa khớp `/kho`, `/lich` (có test so trực tiếp với node `Kho: dựng trang`).
 - Workflow của bot `DCM19IahKqTTl0sT` không bị sửa. Gỡ dashboard thì bot chạy như cũ.
 
+## Đang chạy (22/12/2026)
+- Worker `opalina-content` ở tài khoản Cloudflare giữ opalina.vn, tự build từ nhánh `main` (Root `/dashboard`, không có build command, tắt Preview builds). D1 `opalina-content-db`.
+- Access: ứng dụng `Opalina content dashboard`, policy `Opalina content - Google emails`, chỉ Google, tắt đăng nhập qua Cloudflare One Client.
+- n8n: workflow `AZl29nIQmdXptwSB`, credential `Opalina Dashboard (đọc)`.
+- Khóa phải để loại **Secret**. Lỡ lưu loại Text thì bấm Edit, đổi Type sang Secret rồi Deploy, giá trị giữ nguyên.
+
 ## Các lớp bảo vệ
 1. Access đứng trước **cả tên miền**, chỉ email trong policy vào được. Danh sách email nằm trên Cloudflare, không ghi vào Git.
 2. Worker kiểm lại chữ ký Access (`iss`, `aud`, `exp`, `nbf`, RS256) ở mọi yêu cầu, kể cả tệp giao diện. Thiếu cấu hình hay Access bị gỡ thì trang đóng.
