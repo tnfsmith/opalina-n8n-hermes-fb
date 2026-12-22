@@ -12,7 +12,7 @@ Cập nhật: 22/12/2026 15:50 (giờ VN), Claude.
 | Bot Telegram Content | Credential giữ nguyên, gắn đủ 26 node trên bản mới | | |
 | `allowedUserIds`, `notifyChatIds` | Đã có người dùng, chưa bật nhắc dịp; không đổi | Tùy nhu cầu | Anh Thái |
 | R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được. Không đặt lifecycle theo tuổi file (docs/DON-KHO.md) | | |
-| Dọn kho | Bản chỉ báo cáo (`/don`, 9h thứ Hai) và chặn lưu trùng: đã lưu bản nháp trên n8n, đã chạy báo cáo với kho thật (exec 943511) | Publish theo lời anh Thái; sau đó mới tới nút Dọn | Claude, anh Thái |
+| Dọn kho | Bản chỉ báo cáo (`/don`, 9h thứ Hai) và chặn lưu trùng: đã lưu bản nháp `14c9794b` trên n8n, đã chạy báo cáo với kho thật (exec 943511) | Publish theo lời anh Thái; sau đó mới tới nút Dọn | Claude, anh Thái |
 | Credential Cloudflare sp.opalina | Token sống, không thấy account (thiếu Account Read) | Không cần cho MVP; sửa nếu muốn tự động hóa bucket | Anh Thái (tùy) |
 | Model ảnh | `cx/gpt-image-2.6-flare`, dự phòng `cx/gpt-image-2.5` | | |
 | Model viết bài | `cx/gpt-6.3-astra` gọi thẳng 9router, lỗi thì Hermes (docs/CONTENT-MODEL.md) | Tài khoản Antigravity (`ag/*`) trong 9router báo thiếu projectId, đăng nhập lại nếu muốn dùng | Anh Thái (tùy) |
