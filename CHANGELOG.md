@@ -56,3 +56,17 @@
 - Anh Thái nhờ đẩy workflow. Trước khi đẩy: bản trên n8n đúng `fb343593`, dây nối khớp commit `cbf27a0`, node chỉ khác ID người dùng, khóa 9router và giá trị mặc định n8n tự lược.
 - Đẩy bằng `scripts/n8n-push.js` qua trình duyệt của anh: bản nháp `9fc0d65b-42ce-4f7a-977c-f9c3732e525b`, 184 node, 234 dây nối. Đọc lại: code khớp repo (trừ Cấu hình), 18 node Telegram, 10 R2, 2 Hermes, 6 WordPress đủ credential; giữ 2 người dùng, `dryRunPost: false`; `webReady: true`. `activeVersionId` vẫn là `fb343593`. Không sửa workflow CSKH.
 - `n8n-push.js` giờ gộp cài đặt workflow đang có trên n8n (ví dụ `availableInMCP`) thay vì ghi đè. Chưa thử credential WordPress với web thật.
+
+## 22/12/2026 13:30 VN — Claude (claude.ai/code) · giá và ưu đãi, kênh mua hàng, kho mẫu, menu đồng bộ (Publish `df0ac954`)
+**Vì sao:** anh Thái nhờ (22/12 12:43): kênh mua hàng có link và dễ thêm bớt; bài Facebook hay hơn và chọn model; nổi bật sale/hot/ngày đôi/tri ân trên bìa và bài theo đúng chữ anh gõ; nút soạn bài website bị mất khi bấm menu khác; lưu mẫu để đăng lại; xong thì Publish và merge.
+**Đổi gì:**
+- Luật giá (anh chốt 12:44–12:46): giá ghi kèm mức giảm là giá thu về, niêm yết = giá đó cộng phần trăm, số giảm in ra tính từ hai giá. Một chỗ duy nhất đọc giá: `code/uu-dai.js`, dùng cho bài, bìa, bài web. AI đọc lại để đối chiếu, chỉ dùng khi luật không đọc được và có cảnh báo.
+- Bìa: dải giá + con dấu giảm giá vẽ bằng JS, chừa chỗ riêng; thêm dịp Tri Ân Khách Hàng, Mùa Tạ Ơn; đổi giá không gọi lại model ảnh.
+- Kênh mua hàng `kenh`, `linkTrongBai`, `modelViet` ở node Cấu hình; script đẩy giữ giá trị trên n8n.
+- Menu: mọi thao tác đi về một chỗ dựng tin xem trước nên luôn đủ nút. Trước đây lời mời đăng web là tin riêng chỉ gửi một lần khi soạn. Nút 🌐 đổi nhãn theo tình trạng bài web, có Về bài Facebook, Cập nhật bài web khi giá đổi.
+- Kho mẫu (`/kho`, `/lich`, `/xem`), 💾 Lưu, ♻️ Dùng lại, ↩️ 5 bản trước, 📅 hẹn ngày giờ, ✏️ gỡ lịch để sửa. Dữ liệu ở cột mới `meta_json`.
+- Viết bài: đề bài mới, gọi thẳng `cx/gpt-6.3-astra`, lỗi thì qua Hermes. So model: docs/CONTENT-MODEL.md.
+- Sửa lỗi cũ tìm ra khi thử: không đọc được ảnh gốc trên R2 thì vẫn gọi model ảnh với yêu cầu trống (có thể ra ảnh sản phẩm bịa). Giờ dừng và báo. Lệnh `/…` gõ sai không còn bị ghi thành mô tả sản phẩm.
+- Skill: `opalina-fb-content` 2.0.0 (đề bài chép tự động bằng `scripts/gen-fb-skill.mjs`), `opalina-event-visual` 1.4.0, `opalina-web-product` 1.1.0.
+**Đã kiểm:** 48/48 test offline. Chạy workflow.json trên n8n 2.50.17 cục bộ với dịch vụ giả lập: soạn ảnh, tách ảnh/clip, đổi 6 kiểu bìa, đổi giá bằng nút và bằng chữ, bài web soạn/thiếu tin/cập nhật/đăng, kho, dùng lại, bản trước, hẹn/gỡ/đăng theo lịch, Facebook từ chối rồi thử lại, 9router hết quota chuyển Hermes, model ảnh lỗi, bản nháp cũ không có `meta_json`, mất ảnh gốc, bấm nút cũ của bài đã đăng. Trên n8n thật: exec 940287 "Chạy thử bằng tay" 53 giây, model mới đọc được ảnh, nhận đúng nhẫn #1523, bìa và bài cùng in 3.000.000đ / 3.900.000đ / 23%, không gọi Facebook. Chưa đăng bài thật nào từ bản này.
+**Đẩy:** `csPush` thêm cột `meta_json`, giữ 2 người dùng, `dryRunPost: false`, `webReady: true`; đọc lại 222 node, 286 dây nối, code khớp repo trừ Cấu hình. Publish 13:25, `activeVersionId` = `df0ac954-0712-4202-a27b-e63b7ddb6e65`.
