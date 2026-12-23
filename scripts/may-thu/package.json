@@ -1,0 +1,1 @@
+{ "name": "opalina-may-thu", "private": true, "type": "module", "dependencies": { "node": "^24.24.0", "n8n": "2.50.18" } }

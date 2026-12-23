@@ -1,0 +1,10 @@
+import {them,doc,xoa,bam,dash,S,hong,sua} from './thu.mjs';
+for(const b of ['content_posts','content_inbox','content_lenh','content_config'])await xoa(b);await S();const N=Date.now(),H=36e5;
+const ud={ma:'sale',ten:'SALE',icon:'🔥',thu:36e5,goc:515e4,giam:30,pct:30,tiet_kiem:155e4,to:'tien',den:'',luat:2},p=(k,e)=>({key:'inbox/2026/12/'+k+'.jpg',kind:'photo',mime:'image/jpeg',...(e?{edits:e}:{})}),note='Lắc tay cỏ bốn lá bạc S925 xi bạch kim đính xà cừ đen - ngọc trai biển 8 li\n3tr6 30%';
+const bai=(id,status,media,meta={},o={})=>({draft_id:id,chat_id:'7',status,theme:'christmas',image_mode:'light',product_ids:'',product_json:'[]',caption:'x',media_json:JSON.stringify(media),notes:note,schedule_ms:0,fb_post_id:'1',permalink:'https://www.facebook.com/1',error:'',attempts:0,created_ms:N-50*H,updated_ms:N-30*H,meta_json:JSON.stringify({v:1,goc:'DL1',than:'x',the:[],ud,uk:'kX',ls:[],...meta}),...o});
+const K=(await import('node:fs')).readFileSync((process.env.REPO||'/home/user/opalina-n8n-hermes-fb')+'/n8n/content-studio/code/bia.js','utf8');const m=/coverKey = .*/.exec(K)?.[0];console.log(m);
+export const seed=[bai('DL1','posted',[p('g1',{[process.argv[2]||'v3_light_ukX']:'edited/2026/12/t1.jpg'}),p('g2')]),bai('DL2','posted',[{key:'inbox/2026/12/c1.mp4',kind:'video',mime:'video/mp4'}])];
+await them('content_posts',seed);
+await bam('w|DL1');
+await bam('wm|DL1W');
+const w=(await doc('content_posts')).find(x=>x.draft_id==='DL1W');console.log(w.status,w.media_json,w.product_json.slice(0,200));

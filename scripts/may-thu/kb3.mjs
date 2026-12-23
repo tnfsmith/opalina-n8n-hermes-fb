@@ -1,0 +1,11 @@
+import {doc,bam,dash,them,hong,sua,S} from './thu.mjs';
+const id='DL1W',w=async()=>(await doc('content_posts')).find(x=>x.draft_id===id), in_=async t=>{const r=await w();const M=JSON.parse(r.meta_json);console.log('  ROW',t,r.status,r.product_ids,r.permalink,JSON.parse(r.media_json).map(m=>m.key.split('/').pop()).join(),'wpm',JSON.stringify(M.wpm||{}),'len',M.len?.join(),'tl',JSON.stringify(M.tl||{}),'loi',r.error);return r;};
+const h=k=>{let x=0x811c9dc5;for(const c of k)x=Math.imul(x^c.charCodeAt(0),0x01000193)>>>0;return x.toString(36).padStart(7,'0');},[g1,g2,t1,c1]=['inbox/2026/12/g1.jpg','inbox/2026/12/g2.jpg','edited/2026/12/t1.jpg','inbox/2026/12/c1.mp4'].map(h);
+await bam('wm|'+id+'|d:'+t1);await in_('chinh=t1');
+let k=await dash({act:'wm',id,chu:[g1,t1,g2].join()});console.log('  LENH',k.lenh.trang_thai,k.lenh.ket_qua);await in_('web wm bo clip');
+k=await dash({act:'wd',id});console.log('  LENH',k.lenh.trang_thai,k.lenh.ket_qua);
+await bam('wp|'+id);let r=await in_('dang');console.log(JSON.stringify((await S()).wp.products.map(p=>({id:p.id,status:p.status,stock:p.stock_quantity,img:p.images.map(x=>x.id+':'+x.alt),vid:p.meta_data.find(m=>/woodmart/.test(m.key))?.value}))));
+await sua(+r.product_ids,{stock_quantity:4,manage_stock:true});
+k=await dash({act:'wu',id,chu:[g1,g2,t1,c1].join()});console.log('  LENH',k.lenh.trang_thai,k.lenh.ket_qua);await in_('wu');console.log(JSON.stringify((await S()).wp.products.map(p=>({id:p.id,status:p.status,stock:p.stock_quantity,img:p.images.map(x=>x.id+':'+x.alt),vid:p.meta_data.find(m=>/woodmart/.test(m.key))?.value}))));
+k=await dash({act:'wm',id,chu:[g1,g2,t1,c1].join(),rev:5});console.log('  LENH cu',k.lenh.trang_thai,k.lenh.ket_qua);
+await bam('w|DL1');await bam('wv|'+id);await bam('wm|'+id+'|t:'+t1);await bam('wu|'+id);await in_('wu tu bot');

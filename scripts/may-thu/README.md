@@ -1,0 +1,33 @@
+# Máy thử n8n chạy tại chỗ
+
+Chạy đúng workflow trong repo với Telegram, WordPress, R2, Facebook và model đều là giả. Không cần khóa thật, không chạm n8n thật. Ảnh, clip trong `mau/` là hình vẽ bằng mã.
+
+## Cài và chạy
+```bash
+cp -r scripts/may-thu /tmp/may-thu && cd /tmp/may-thu
+npm install                     # Node 24 và n8n 2.50.18, mất vài phút
+export REPO=/đường/dẫn/opalina-n8n-hermes-fb
+node gia.mjs &                  # máy giả, cổng 9100
+N8N_USER_FOLDER=$PWD/du N8N_PORT=5700 N8N_LISTEN_ADDRESS=127.0.0.1 \
+N8N_EXPRESSION_ENGINE=legacy N8N_DIAGNOSTICS_ENABLED=false \
+PATH=$PWD/node_modules/.bin:$PATH n8n start &
+# chờ http://127.0.0.1:5700/healthz/readiness trả 200
+node chay.mjs                   # tạo bảng, credential giả, nạp và bật workflow; ghi tt.json
+sleep 4                         # n8n cần vài giây mới nhận webhook sau khi bật
+node kb1.mjs
+```
+Sửa code trong repo thì build lại, chạy lại `chay.mjs` rồi kịch bản.
+
+## Tệp
+- `gia.mjs`: máy giả. `/_s` trả những gì đã nhận, `/_hong` cho tệp có tên chứa chuỗi đó tải lỗi, `/_sua` sửa sản phẩm giả.
+- `chay.mjs`: thay địa chỉ thật bằng máy giả, đổi trigger Telegram và lệnh dashboard thành webhook, tắt lịch chạy.
+- `thu.mjs`: `bam(nút)` giả bấm nút Telegram, `dash({act,id,…})` giả lệnh từ dashboard, `doc`, `them`, `xoa` cho bảng.
+- `kb1` tạo bài Facebook mẫu, soạn bài web, mở bảng ảnh. `kb2` bật tắt ảnh, đổi ảnh chính, clip tải lỗi rồi lưu lại. `kb3` lưu, đăng, cập nhật từ dashboard. `kb4` đăng bài Facebook. Chạy theo thứ tự.
+- `cong.mjs`: thử cổng đọc của dashboard trên cùng dữ liệu.
+- `xem.mjs`, `chup.cjs`: xem và chụp dashboard. Chép `xem.mjs` vào thư mục test của `dashboard/` (cạnh `may.js`, `mau.js`), chạy với `MAU=/tmp/may-thu/mau`, mở http://127.0.0.1:8099. `chup.cjs` cần Playwright.
+
+## Bẫy
+- Không dùng cổng 5679, n8n giữ cổng đó cho bộ chạy tác vụ.
+- `N8N_EXPRESSION_ENGINE=legacy` là bắt buộc khi máy không build được `isolated-vm`.
+- `tt.json` chứa cookie của n8n thử, `du/` là dữ liệu của nó. Không đưa hai thứ này vào Git.
+- Email và mật khẩu trong `chay.mjs` chỉ dùng cho n8n thử trên máy này.

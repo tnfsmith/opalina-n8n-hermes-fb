@@ -2,3 +2,6 @@
 *.env.local
 node_modules/
 /tmp/
+scripts/may-thu/tt.json
+scripts/may-thu/du/
+scripts/may-thu/bang-*.jpg

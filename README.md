@@ -74,6 +74,7 @@ Mới nhận việc: đọc [`docs/BAN-GIAO.md`](docs/BAN-GIAO.md) trước, r�
 | `scripts/gen-node-doc.mjs` | Sinh `docs/WORKFLOW-NODES.md` |
 | `scripts/gen-web-skill.mjs`, `scripts/gen-fb-skill.mjs` | Sinh tài liệu skill web; chép đề bài viết content và bộ trang trí vào skill |
 | `scripts/gen-logo.mjs`, `scripts/gen-cover-font.py` | Sinh logo; sinh nét chữ cho bìa |
+| `scripts/may-thu/` | n8n chạy tại chỗ với mọi dịch vụ giả, để thử luồng bot trước khi bật |
 | `scripts/n8n-push.js` | Dán vào Console tab n8n để tạo/cập nhật workflow từ `workflow.json` |
 
 ## Lệnh hay dùng
