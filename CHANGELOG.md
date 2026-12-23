@@ -177,3 +177,11 @@ Theo lựa chọn "Bật và thử một nháp" của anh Thái lúc 10:03.
 - **Lỗi bắt được khi thử:** `n8n-push-dashboard.js` cắt nhầm đoạn cấu hình sau khi node Cấu hình có phần luật chèn phía trên. Đã sửa và có test.
 - Thử trong máy bằng n8n 2.50.18, Telegram, R2, AI giả: đổi kênh rồi viết lại bài, đổi giờ rồi bấm nút hẹn, đổi model, xóa hẳn bảng, R2 từ chối khóa, hai người cùng lưu (cùng mục và khác mục), tắt cổng, máy tính và điện thoại. 13 trên 14 lệnh Facebook và 22 bước bài website như trước; lệnh còn lại (`r event:tet`) lệch vì phép so của kịch bản thử gọt nhầm khi bot tình cờ chọn trúng kiểu trang trí của dữ liệu mẫu.
 - Chưa thử trên n8n thật, R2 thật.
+
+## 23/12/2026 10:50 VN — Claude · bật giai đoạn 5
+Theo lựa chọn "Bật giai đoạn 5" của anh Thái lúc 10:35.
+- Tạo bảng `content_config` (`R4eTmCYJxSmaulCs`); Publish bot `c1f52532` (272 node), cổng đọc `d1bb0085` (6 node), cổng quản lý mới `qRhQarKbq1RW53Bu` bản `acabacfd` (16 node, không có node xóa); merge PR #13, Worker tự triển khai.
+- Vá thẳng lên bản live như giai đoạn 4. Trước khi đẩy, bot và cổng đọc khớp repo; đọc lại sau khi đẩy khớp từng node, Cấu hình và credential giữ nguyên. Gọi hai cổng không khóa hoặc sai khóa: 403.
+- Thử trên trang thật: lưu "số ngày trước dịp lễ" 7 → 8, lượt chạy 10:42 của bot đọc ra 8; bấm Về mặc định, trở lại 7. Bảng còn một dòng `occasionLeadDays` với giá trị rỗng, nghĩa là dùng node Cấu hình.
+- Màn Dọn dẹp với kho thật: 75 tệp (52,7 MB), 4 đang dùng, 0 hết hạn, 71 trong hạn giữ, sớm nhất 28/12. Đối chiếu riêng với hai bảng: ba bài còn sống nhắc tới 5 tệp, đúng 4 tệp đang dùng và 1 bìa đã thử. 10 tệp thuộc hai bài đã đăng nhưng đã bỏ khỏi kho.
+- Sửa nhỏ trên trang: tệp trùng nội dung có khung riêng, trước đó nằm dưới tiêu đề "Trong hai bảng dữ liệu".

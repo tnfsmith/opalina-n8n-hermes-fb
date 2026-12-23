@@ -150,19 +150,22 @@ Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboa
 
 **Dọn dẹp** chỉ báo cáo, không có nút xóa và cổng không có node xóa. Danh sách lấy từ đúng hàm `raKho` của `/don` (docs/DON-KHO.md); trang không tự xét tệp nào là rác. Nút xóa là việc riêng, cần lời anh Thái sau khi đối chiếu danh sách.
 
-### Thứ tự bật (chưa làm, cần lời anh Thái)
+### Thứ tự bật (✅ đã làm 10:40 23/12/2026)
 1. Bot: `scripts/n8n-push.js`. Script tạo bảng `content_config` nếu chưa có. So credential, Publish, thử một nút trên Telegram. Bảng còn trống nên bot chạy y như trước.
 2. `scripts/n8n-push-dashboard.js` với `workflow.json`, Publish; rồi `workflow-quan-ly.json`, Publish. Node `Dọn: đọc file R2` phải có credential R2, node cổng phải có credential `Opalina Dashboard (đọc)`.
 3. Merge PR: Worker tự triển khai, hai mục hiện ở menu trái. Không cần khóa Cloudflare mới.
 
 ### Quay lui
 - Tắt cổng quản lý: hai màn ẩn, cài đặt đã lưu vẫn có hiệu lực. Muốn bỏ hẳn cài đặt trên web thì bấm Về mặc định ở từng mục trước khi tắt.
+- Bản đang chạy: bot `c1f52532`, cổng đọc `d1bb0085`, cổng quản lý `qRhQarKbq1RW53Bu` (`acabacfd`), bảng `content_config` là `R4eTmCYJxSmaulCs`.
 - Bot có gì lạ: Publish lại bản `2a117161`; bản đó không đọc bảng nên về đúng node Cấu hình. Cổng đọc bản trước `10a231a3`. Bảng `content_config` để nguyên.
 
 ### Nghiệm thu giai đoạn 5
 - Đổi một kênh, soạn một nháp trên Telegram: cuối bài có kênh mới. Bấm Về mặc định, soạn lại: về kênh cũ.
 - Đổi giờ đăng: hai nút 🕗 dưới nháp mới trên Telegram đổi theo.
 - Số tệp ở màn Dọn dẹp khớp với `/don`.
+- ✅ 23/12: lưu "số ngày trước dịp lễ" 8 trên web, lượt chạy theo lịch kế tiếp của bot đã dùng 8; bấm Về mặc định thì về 7. Màn Dọn dẹp đọc R2 thật trong dưới 8 giây: 75 tệp, 4 đang dùng, 71 trong hạn giữ, 0 hết hạn; đối chiếu tay với hai bảng thì khớp.
+- Chưa thử trên thật: đổi kênh, đổi giờ, đổi model rồi soạn bài (đã thử trong máy).
 
 ## Sửa và triển khai
 - `cd dashboard && npm ci && npm test`. Test chạy Worker thật trong máy với Access, n8n, R2 giả; không gọi ra Internet.
