@@ -1,16 +1,17 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (271 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (272 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
-| TG: nhận tin (bot Content) | telegramTrigger | đọc/xử lý | Cấu hình |
-| Lịch: đăng bài đến giờ (5 phút) | scheduleTrigger | đọc/xử lý | Cấu hình |
-| Lịch: nhắc dịp lễ (8h05) | scheduleTrigger | đọc/xử lý | Cấu hình |
-| Chạy thử bằng tay | manualTrigger | đọc/xử lý | Cấu hình |
-| Lịch: rà kho (9h thứ Hai) | scheduleTrigger | đọc/xử lý | Cấu hình |
+| TG: nhận tin (bot Content) | telegramTrigger | đọc/xử lý | Cài đặt: đọc |
+| Lịch: đăng bài đến giờ (5 phút) | scheduleTrigger | đọc/xử lý | Cài đặt: đọc |
+| Lịch: nhắc dịp lễ (8h05) | scheduleTrigger | đọc/xử lý | Cài đặt: đọc |
+| Chạy thử bằng tay | manualTrigger | đọc/xử lý | Cài đặt: đọc |
+| Lịch: rà kho (9h thứ Hai) | scheduleTrigger | đọc/xử lý | Cài đặt: đọc |
+| Cài đặt: đọc | dataTable | đọc/xử lý | Cấu hình |
 | Cấu hình | code | đọc/xử lý | Việc gì? |
-| Dash: nhận lệnh | executeWorkflowTrigger | đọc/xử lý | Cấu hình |
+| Dash: nhận lệnh | executeWorkflowTrigger | đọc/xử lý | Cài đặt: đọc |
 | Việc gì? | switch | đọc/xử lý | TG: đọc tin (nhánh 0), TG: đọc nút (nhánh 1), Đăng: bài đã lên lịch (nhánh 2), Lịch dịp: hôm nay (nhánh 3), Thử: giả lập tư liệu (nhánh 4), Dọn: đọc bài (nhánh 5) |
 | TG: đọc tin | code | đọc/xử lý | Tin loại gì? |
 | Tin loại gì? | switch | đọc/xử lý | Tư liệu: tin mới? (nhánh 0), Ghi chú: tin mới? (nhánh 1), Dash? TG: trả lời (nhánh 2), Bỏ tư liệu: lấy tư liệu (nhánh 3), TG: đọc nút (nhánh 4), Dọn: đọc bài (nhánh 5) |

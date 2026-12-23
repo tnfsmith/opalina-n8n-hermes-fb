@@ -1,9 +1,10 @@
-// Dựng ba workflow n8n cho content.opalina.vn:
+// Dựng bốn workflow n8n cho content.opalina.vn:
 //   workflow.json      "Opalina: Content Dashboard (đọc)": chỉ có thao tác đọc bảng content_posts.
 //   workflow-lenh.json "Opalina: Content Dashboard (ra lệnh)": kiểm lệnh, ghi sổ content_lenh, gọi workflow của bot. Tắt workflow này là web trở lại chỉ xem.
 //   workflow-soan.json "Opalina: Content Dashboard (soạn bài)": bộ ảnh, clip tải từ web và các bộ đang chờ; ghi content_inbox, sổ content_lenh rồi gọi bot. Tắt workflow này là ẩn màn Soạn bài mới, phần khác vẫn chạy.
+//   workflow-quan-ly.json "Opalina: Content Dashboard (cài đặt, dọn dẹp)": đọc và lưu bảng content_config, rà kho ảnh (chỉ báo cáo, không có node xóa). Tắt workflow này là ẩn hai màn đó, bot vẫn dùng cài đặt đã lưu.
 //   node n8n/content-dashboard/build.mjs
-// Dùng lại code của bot (../content-studio/code) để giá, chữ, bìa trên web luôn khớp bot. Đổi các tệp đó thì build lại cả hai workflow.
+// Dùng lại code của bot (../content-studio/code) để giá, chữ, bìa trên web luôn khớp bot. Đổi các tệp đó thì build lại cả bot lẫn dashboard.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -11,19 +12,22 @@ const here = path.dirname(new URL(import.meta.url).pathname), root = path.resolv
 const KIT = JSON.parse(fs.readFileSync(path.join(root, 'data/theme-kit.json'), 'utf8')); delete KIT._doc;
 const KIT_GON = Object.fromEntries(Object.entries(KIT).map(([k, v]) => [k, { name: v.name, ...(v.kieu ? { kieu: v.kieu.map(({ ma, ten }) => ({ ma, ten })) } : {}) }]));
 
-// Năm giá trị cấu hình cần để dựng chữ và bìa. scripts/n8n-push-dashboard.js thay bằng giá trị đang chạy của bot khi đẩy.
+// Các giá trị trong node Cấu hình của bot mà cổng cần. scripts/n8n-push-dashboard.js thay bằng giá trị đang chạy của bot khi đẩy. Phần lưu trên web (bảng content_config) đè lên ở node "Cấu hình".
 export const KHOA_CFG = ['maxPhotos', 'kenh', 'nguongGhiTien', 'linkTrongBai', 'postSlots'];
 const goc = studio('00-cau-hinh'), CFG = new Function(goc.slice(goc.indexOf('const CFG'), goc.indexOf('\n};') + 3) + ' return CFG;')();
-const cauHinh = '// Bản chép từ node "Cấu hình" của bot. Đổi ở bot, rồi chạy lại scripts/n8n-push-dashboard.js.\nreturn [{ json: ' + JSON.stringify(Object.fromEntries(KHOA_CFG.map(k => [k, CFG[k]]))) + ' }];';
+const cauHinh = khoa => '// Bản chép từ node "Cấu hình" của bot. Đổi ở bot, rồi chạy lại scripts/n8n-push-dashboard.js.\nreturn [{ json: ' + JSON.stringify(Object.fromEntries(khoa.map(k => [k, CFG[k]]))) + ' }];';
+const gopWeb = studio('cai-dat') + "// Phần đã lưu trên web thắng node Cấu hình của bot, đúng như bot làm.\nreturn [{ json: gopCaiDat($('Cấu hình của bot').first().json, $('Cài đặt: đọc').all().map(i => i.json)) }];";
 
 const uid = name => crypto.createHash('md5').update('cd:' + name).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5');
 const N = (name, type, typeVersion, x, parameters, extra = {}) => ({ id: uid(name), name, type: 'n8n-nodes-base.' + type, typeVersion, position: [240 * x, 0], parameters, ...extra });
 const nodes = [
   // Credential Header Auth "Opalina Dashboard (đọc)" do chủ shop tạo; script đẩy gắn vào theo tên. Không có credential thì cổng từ chối mọi yêu cầu.
   N('Cổng đọc', 'webhook', 2.1, 0, { httpMethod: 'POST', path: 'opalina-dashboard-doc', authentication: 'headerAuth', responseMode: 'lastNode', responseData: 'firstEntryJson', options: {} }, { webhookId: uid('webhook') }),
-  N('Cấu hình', 'code', 2, 1, { jsCode: cauHinh }),
-  N('Bài: đọc hết', 'dataTable', 1, 2, { operation: 'get', dataTableId: { __rl: true, mode: 'id', value: 'QM4qP8onotrKcV9j', cachedResultName: 'content_posts' }, matchType: 'allConditions', filters: { conditions: [] }, returnAll: true }, { alwaysOutputData: true }),
-  N('Dựng kết quả', 'code', 2, 3, { jsCode: ['uu-dai', 'bai', 'kieu', 'bia'].map(studio).join('\n') + '\nconst THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/doc.js'), 'utf8') }),
+  N('Cấu hình của bot', 'code', 2, 1, { jsCode: cauHinh(KHOA_CFG) }),
+  N('Cài đặt: đọc', 'dataTable', 1, 2, { operation: 'get', dataTableId: { __rl: true, mode: 'id', value: '__BANG_CONTENT_CONFIG__', cachedResultName: 'content_config' }, matchType: 'allConditions', filters: { conditions: [] }, returnAll: true }, { alwaysOutputData: true, onError: 'continueRegularOutput' }),
+  N('Cấu hình', 'code', 2, 3, { jsCode: gopWeb }),
+  N('Bài: đọc hết', 'dataTable', 1, 4, { operation: 'get', dataTableId: { __rl: true, mode: 'id', value: 'QM4qP8onotrKcV9j', cachedResultName: 'content_posts' }, matchType: 'allConditions', filters: { conditions: [] }, returnAll: true }, { alwaysOutputData: true }),
+  N('Dựng kết quả', 'code', 2, 5, { jsCode: ['uu-dai', 'bai', 'kieu', 'bia'].map(studio).join('\n') + '\nconst THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/doc.js'), 'utf8') }),
 ];
 const connections = Object.fromEntries(nodes.slice(0, -1).map((n, i) => [n.name, { main: [[{ node: nodes[i + 1].name, type: 'main', index: 0 }]] }]));
 // Không lưu lượt chạy nào: dữ liệu vào của webhook có cả header chứa khóa.
@@ -92,3 +96,32 @@ const noiSoan = {}; chuoi(noiSoan, ['Cổng soạn', 'Đọc yêu cầu', 'Tư l
 nhanhLoi(noiSoan); day(noiSoan, 'Có dòng mới?', 'Lệnh: dựng', 1);
 fs.writeFileSync(path.join(here, 'workflow-soan.json'), JSON.stringify({ name: 'Opalina: Content Dashboard (soạn bài)', nodes: soan, connections: noiSoan, settings, pinData: {} }, null, 1) + '\n');
 console.log('OK', soan.length, 'node → n8n/content-dashboard/workflow-soan.json');
+
+// ===== Cổng quản lý: Cài đặt và Dọn dẹp =====
+export const KHOA_QL = [...new Set([...KHOA_CFG, 'modelViet', 'occasionLeadDays', 'giuNgay'])];
+const CONFIG = ['__BANG_CONTENT_CONFIG__', 'content_config'], COT_CONFIG = ['khoa:string', 'gia_tri:string', 'ten:string', 'updated_ms:number'];
+const BUCKET = 'opalina-media', chenDon = ['uu-dai', 'bai', 'kieu', 'bia', 'don'].map(studio).join('\n') + '\nconst THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n';
+const quanLy = [
+  N('Cổng quản lý', 'webhook', 2.1, 0, { httpMethod: 'POST', path: 'opalina-dashboard-quan-ly', authentication: 'headerAuth', responseMode: 'lastNode', responseData: 'firstEntryJson', options: {} }, { webhookId: uid('webhook-quan-ly') }),
+  N('Cấu hình của bot', 'code', 2, 1, { jsCode: cauHinh(KHOA_QL) }),
+  docBang('Cài đặt: đọc', 2, CONFIG, []), // ở đây đọc lỗi thì báo lỗi hẳn, không hiện nhầm mặc định thành cài đặt đang dùng
+  N('Cấu hình', 'code', 2, 3, { jsCode: gopWeb }),
+  N('Xét', 'code', 2, 4, { jsCode: studio('cai-dat') + fs.readFileSync(path.join(here, 'code/quan-ly.js'), 'utf8') }),
+  neu('Rà kho?', 5, '={{ $json._kho }}'),
+  docBang('Dọn: đọc bài', 6, ['QM4qP8onotrKcV9j', 'content_posts'], []),
+  docBang('Dọn: đọc tư liệu', 7, INBOX, []),
+  N('Dọn: các thư mục', 'code', 2, 8, { jsCode: studio('97-don-thu-muc') }),
+  N('Dọn: từng thư mục', 'splitInBatches', 3, 9, { batchSize: 1, options: {} }), // từng thư mục một lượt riêng, như /don của bot
+  N('Dọn: đọc file R2', 's3', 1, 10, { operation: 'getAll', bucketName: BUCKET, returnAll: true, options: { folderKey: '={{ $json.thu_muc }}' } }, { credentials: { s3: { id: 'oT7wtrygM578Xfhn', name: 'R2 sp.opalina@gmail.com' } }, onError: 'continueRegularOutput', alwaysOutputData: true }),
+  N('Dọn: danh sách', 'code', 2, 11, { jsCode: chenDon + fs.readFileSync(path.join(here, 'code/quan-ly-kho.js'), 'utf8') }),
+  neu('Có gì để lưu?', 6, '={{ $json._ghi }}'),
+  N('Cài đặt: tách dòng', 'code', 2, 7, { jsCode: 'return $input.first().json.dong.map(json => ({ json }));' }),
+  ghi('Cài đặt: lưu', 8, 'upsert', [{ keyName: 'khoa', condition: 'eq', keyValue: '={{ $json.khoa }}' }], chep(COT_CONFIG), COT_CONFIG, CONFIG),
+  N('Trả lời', 'code', 2, 9, { jsCode: "return [{ json: $('Xét').first().json.tra }];" }),
+];
+for (const n of quanLy) if (['Có gì để lưu?', 'Cài đặt: tách dòng', 'Cài đặt: lưu', 'Trả lời'].includes(n.name)) n.position[1] = 240;
+const noiQL = {}; chuoi(noiQL, ['Cổng quản lý', 'Cấu hình của bot', 'Cài đặt: đọc', 'Cấu hình', 'Xét', 'Rà kho?', 'Dọn: đọc bài', 'Dọn: đọc tư liệu', 'Dọn: các thư mục', 'Dọn: từng thư mục', 'Dọn: danh sách']);
+day(noiQL, 'Dọn: từng thư mục', 'Dọn: đọc file R2', 1); day(noiQL, 'Dọn: đọc file R2', 'Dọn: từng thư mục');
+day(noiQL, 'Rà kho?', 'Có gì để lưu?', 1); chuoi(noiQL, ['Có gì để lưu?', 'Cài đặt: tách dòng', 'Cài đặt: lưu', 'Trả lời']); day(noiQL, 'Có gì để lưu?', 'Trả lời', 1);
+fs.writeFileSync(path.join(here, 'workflow-quan-ly.json'), JSON.stringify({ name: 'Opalina: Content Dashboard (cài đặt, dọn dẹp)', nodes: quanLy, connections: noiQL, settings, pinData: {} }, null, 1) + '\n');
+console.log('OK', quanLy.length, 'node → n8n/content-dashboard/workflow-quan-ly.json');

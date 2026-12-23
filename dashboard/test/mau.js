@@ -2,7 +2,9 @@
 import fs from "node:fs";
 const wf = JSON.parse(fs.readFileSync(new URL("../../n8n/content-dashboard/workflow.json", import.meta.url)));
 const code = t => wf.nodes.find(n => n.name === t).parameters.jsCode;
-export const cfg = new Function(code("Cấu hình"))()[0].json;
+export const cfg = new Function(code("Cấu hình của bot"))()[0].json;
+// Node "Cấu hình" gộp bảng content_config lên cấu hình chép từ bot.
+export const gopCfg = rows => new Function("$", code("Cấu hình"))(k => ({ first: () => ({ json: cfg }), all: () => (k === "Cài đặt: đọc" ? rows : []).map(json => ({ json })) }))[0].json;
 export function chayDoc(body, rows, cauHinh = cfg) {
   const ctx = { "Cổng đọc": { body }, "Cấu hình": cauHinh }, $ = k => ({ first: () => ({ json: ctx[k] }), isExecuted: k in ctx });
   return new Function("$", "$input", code("Dựng kết quả"))($, { all: () => (rows.length ? rows : [{}]).map(json => ({ json })) })[0].json;
@@ -24,6 +26,17 @@ export function chaySoan(body, tt) {
   if (x._dong.length) { let id = Math.max(0, ...tt.tuLieu.map(r => r.id)); ra["Tư liệu: thêm"] = x._dong.map(d => ({ id: ++id, ...d })); tt.tuLieu.push(...ra["Tư liệu: thêm"]); }
   if (tt.dutSauGhi) { tt.dutSauGhi = false; throw new Error("đứt"); }
   const { lenh, ...dong } = new Function("$", codeSoan("Lệnh: dựng"))($)[0].json; tt.soLenh.push(dong); tt.botNhan.push(lenh); return { ok: true, luc: Date.now(), ma: dong.ma_lenh, bo: lenh.id };
+}
+// Cổng quản lý: chạy đúng mã node Xét và Dọn: danh sách; bảng content_config giả nằm ở tt.caiDat, tệp trên R2 ở tt.tepR2.
+const wfQL = JSON.parse(fs.readFileSync(new URL("../../n8n/content-dashboard/workflow-quan-ly.json", import.meta.url))), codeQL = t => wfQL.nodes.find(n => n.name === t).parameters.jsCode;
+export const cfgQL = new Function(codeQL("Cấu hình của bot"))()[0].json;
+export function chayQuanLy(body, tt) {
+  const ra = { "Cổng quản lý": [{ body }], "Cấu hình của bot": [cfgQL], "Cài đặt: đọc": tt.caiDat.length ? tt.caiDat : [{}], "Dọn: đọc bài": tt.rows.length ? tt.rows : [{}], "Dọn: đọc tư liệu": tt.tuLieu.length ? tt.tuLieu : [{}] };
+  const $ = k => ({ isExecuted: k in ra, first: () => ({ json: ra[k][0] }), all: () => ra[k].map(json => ({ json })) }); ra["Cấu hình"] = [new Function("$", codeQL("Cấu hình"))($)[0].json];
+  const x = new Function("$", codeQL("Xét"))($)[0].json;
+  if (x._kho) return new Function("$", "$input", codeQL("Dọn: danh sách"))($, { all: () => tt.tepR2.map(json => ({ json })) })[0].json;
+  if (x._ghi) for (const d of x.dong) { const i = tt.caiDat.findIndex(r => r.khoa === d.khoa); if (i < 0) tt.caiDat.push({ ...d }); else tt.caiDat[i] = { ...tt.caiDat[i], ...d }; }
+  return x.tra;
 }
 const H = 3600e3, N = 24 * H, nay = Date.now(), anh = (n, edits) => Array.from({ length: n }, (_, i) => ({ key: `inbox/2026/12/7-${10 + i}.jpg`, kind: "photo", mime: "image/jpeg", ...(i ? {} : { edits }) }));
 export const ud = { ma: "sale", ten: "SALE", icon: "🔥", thu: 3e6, goc: 429e4, giam: 30, pct: 30, tiet_kiem: 129e4, to: "tien", den: "", luat: 2 };

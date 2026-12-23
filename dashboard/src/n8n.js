@@ -17,11 +17,11 @@ async function doc(env, body) {
   if (v?.ok !== true) throw new Loi(502, "n8n_down");
   return v;
 }
-export async function goi(env, url, body) {
+export async function goi(env, url, body, cho = 20000) {
   const khoa = env.N8N_READ_KEY;
   if (!url.startsWith("https://") || typeof khoa !== "string" || khoa.length < 32) throw new Loi(503, "n8n_not_configured");
   let r;
-  try { r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "x-opalina-key": khoa }, body, redirect: "manual", signal: AbortSignal.timeout(20000) }); }
+  try { r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "x-opalina-key": khoa }, body, redirect: "manual", signal: AbortSignal.timeout(cho) }); }
   catch { throw new Loi(502, "n8n_down"); }
   if (r.status === 401 || r.status === 403) throw new Loi(502, "n8n_key");
   if (r.status === 404) throw new Loi(502, "n8n_off");

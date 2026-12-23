@@ -6,6 +6,9 @@ export function giongNhau(a, b) {
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
+// Đường ghi chỉ nhận lời gọi từ chính trang này, thân là JSON.
+export const cungTrang = request => can(request.headers.get("sec-fetch-site") === "same-origin", "unauthorized", 403);
+export const laJson = request => can((request.headers.get("content-type") || "").startsWith("application/json"), "invalid_body", 415);
 // Đọc thân JSON nhỏ (đăng nhập). Quá cỡ hoặc hỏng thì từ chối.
 export async function than(request, max = 4000) {
   can(Number(request.headers.get("content-length") || 0) <= max, "invalid_body", 413);

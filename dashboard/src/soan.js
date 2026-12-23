@@ -1,7 +1,7 @@
 // Soạn bài mới từ web. Ảnh, clip đi thẳng từ trang này lên kho R2; bộ tư liệu, mô tả, giá, dịp giao cho cổng soạn bài trên n8n, bot soạn bằng đúng đường của Telegram.
 // Chống trùng: tên tệp là dấu vân tay nội dung nên tải lại không sinh tệp thứ hai; tệp bot đã có thì dùng lại; mỗi lần bấm có một mã, D1 và cổng chỉ cho mã đó chạy một lần.
 import DS from "../../data/soan-web.json";
-import { Loi, can, json, than } from "./chung.js";
+import { Loi, can, cungTrang, json, laJson, than } from "./chung.js";
 import { dungBang } from "./lenh.js";
 import { goi } from "./n8n.js";
 import { ghiDuoc, xemTep, ghiTep } from "./r2.js";
@@ -10,8 +10,6 @@ const KHOA = /^inbox\/\d{4}\/\d\d\/[A-Za-z0-9_-]{1,80}\.([a-z0-9]{3,4})$/;
 // Lý do cổng từ chối → mã HTTP. Câu chữ nằm ở public/app.js (LOI).
 const TU_CHOI = { bo_dong: 409, dang_ban: 409, thieu_mo_ta: 422, chon_cach: 422, nhieu_tep: 422, tep_la: 400, chat_la: 400, lenh_la: 400, bot_tat: 502 };
 const cong = (env, body) => goi(env, String(env.N8N_SOAN_URL || String(env.N8N_READ_URL || "").replace(/doc$/, "soan")), JSON.stringify(body));
-const cungTrang = request => can(request.headers.get("sec-fetch-site") === "same-origin", "unauthorized", 403);
-const laJson = request => can((request.headers.get("content-type") || "").startsWith("application/json"), "invalid_body", 415);
 
 // Màn Soạn bài mới: cổng tắt thì mo = false và trang ẩn màn này; chưa có khóa ghi thì vẫn soạn được bộ gửi từ Telegram.
 export async function dsBo(env) {

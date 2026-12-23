@@ -66,7 +66,7 @@ async function dang(b) {
 // ===== Giờ đăng =====
 const maGio = ms => { const x = ngayVN(ms); return "" + x.y + p2(x.m + 1) + p2(x.d) + p2(x.h) + p2(x.p); };
 function hopGio(b) {
-  const khung = b.gioDang?.length ? b.gioDang : ["11:30", "20:00"], o = [], nay = dauNgay(Date.now());
+  const khung = [...(b.gioDang?.length ? b.gioDang : ["11:30", "20:00"])].sort(), o = [], nay = dauNgay(Date.now());
   for (let n = 0; o.length < 6; n++) for (const s of khung) { const [h, m] = s.split(":").map(Number), t = nay + n * NGAY + h * 3600e3 + m * PHUT; if (t > Date.now() + 10 * PHUT && o.length < 6) o.push(t); }
   const chon = async t => {
     if (!(t > Date.now() + PHUT)) return bao("Giờ này đã qua. Chọn giờ khác.", true);
