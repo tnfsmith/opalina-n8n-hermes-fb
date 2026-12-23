@@ -143,3 +143,14 @@ Anh Thái yêu cầu 20:20: dọn tài nguyên thừa trong bảng dữ liệu v
 **Chưa thử:** R2 thật với khóa ghi, ảnh HEIC từ iPhone, AI viết bài thật từ bộ web.
 
 **Quay lui:** docs/DASHBOARD.md, mục Giai đoạn 3.
+
+## 23/12/2026 08:40 VN — Claude (claude.ai/code) · bật dashboard giai đoạn 3
+**Vì sao:** anh Thái nhắn "Tiếp tục thực hiện giai đoạn 3 ngay" và đã dán khóa ghi R2.
+
+**Đã làm:** đẩy và Publish bot `2d5a96f3` (270 node; trước khi đẩy bản live khớp repo, sau khi đẩy đọc lại khớp từng node, Cấu hình và credential giữ nguyên); merge PR #9, Worker tự triển khai; tạo và Publish cổng soạn bài `FhAdHHM8xEd4qTYg` (`72983cee`).
+
+**Đã thử trên trang thật:** một ảnh và một clip 5 MB từ web lên R2, bot soạn xong sau 58 giây (bản nháp `D2612230834i44`, đã hủy), không đăng Facebook. Hỏi lại đúng hai tệp đó thì kho báo đã có. Gọi cổng không có khóa bị chặn 403. Lịch 5 phút của bot chạy bình thường, webhook Telegram vẫn nhận.
+
+**Chưa thử thật:** nút Gửi sang Telegram, HEIC từ iPhone, clip gần 99 MB. Hai tệp thử `inbox/2026/12/w546d…mp4`, `wb433…jpg` còn trên R2.
+
+**Bẫy khi đẩy bằng bản vá:** dựng lại workflow từ bản live phải giữ `credentials` của node cũ; thiếu thì node R2 và Hermes mất khóa mà phép so nội dung không thấy. So thêm credential trước khi Publish.

@@ -1,6 +1,6 @@
 # Dashboard content.opalina.vn
 
-Giai đoạn 1 (xem) live từ 22/12/2026, theo phương án thêm mật khẩu riêng sau Google. Giai đoạn 2 (sửa, hẹn giờ, đăng bài Facebook từ web) live từ 22:30 cùng ngày: xem mục Giai đoạn 2. Giai đoạn 3 (soạn bài mới từ web) đã dựng và chạy thử ngày 23/12/2026, **chưa bật**: xem mục Giai đoạn 3. Plan đủ năm giai đoạn: https://claude.ai/artifact/8DppwqaMfTnt6cssHFG18G
+Giai đoạn 1 (xem) live từ 22/12/2026, theo phương án thêm mật khẩu riêng sau Google. Giai đoạn 2 (sửa, hẹn giờ, đăng bài Facebook từ web) live từ 22:30 cùng ngày: xem mục Giai đoạn 2. Giai đoạn 3 (soạn bài mới từ web) live từ 08:33 ngày 23/12/2026: xem mục Giai đoạn 3. Plan đủ năm giai đoạn: https://claude.ai/artifact/8DppwqaMfTnt6cssHFG18G
 
 ## Chạy thế nào
 ```
@@ -13,10 +13,10 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 - `n8n/content-dashboard/`: workflow chỉ đọc. Chèn thẳng `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js` của bot, nên giá, chữ, bìa khớp `/kho`, `/lich` (có test so trực tiếp với node `Kho: dựng trang`).
 - Tắt cổng ra lệnh thì trang tự về chỉ xem. Gỡ cả dashboard thì bot vẫn chạy như cũ.
 
-## Đang chạy (22/12/2026)
+## Đang chạy (23/12/2026)
 - Worker `opalina-content` ở tài khoản Cloudflare giữ opalina.vn, tự build từ nhánh `main` (Root `/dashboard`, không có build command, tắt Preview builds). D1 `opalina-content-db`.
 - Access: ứng dụng `Opalina content dashboard`, policy `Opalina content - Google emails`, chỉ Google, tắt đăng nhập qua Cloudflare One Client.
-- n8n: workflow đọc `AZl29nIQmdXptwSB`, workflow ra lệnh `3kNg0DVbPRs2RBSh`, bảng `content_lenh` `RVhdKrdfMHdLV1bn`, credential `Opalina Dashboard (đọc)`.
+- n8n: workflow đọc `AZl29nIQmdXptwSB`, workflow ra lệnh `3kNg0DVbPRs2RBSh`, workflow soạn bài `FhAdHHM8xEd4qTYg`, bảng `content_lenh` `RVhdKrdfMHdLV1bn`, credential `Opalina Dashboard (đọc)`.
 - Khóa phải để loại **Secret**. Lỡ lưu loại Text thì bấm Edit, đổi Type sang Secret rồi Deploy, giá trị giữ nguyên.
 
 ## Các lớp bảo vệ
@@ -25,7 +25,7 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 3. Tên và mật khẩu riêng (PBKDF2, khóa 15 phút khi sai 5 lần). Phiên gắn với đúng email Google đã mở nó.
 4. `workers_dev` và `preview_urls` tắt, không có địa chỉ vòng.
 5. Đường ghi (`POST /api/lenh`, từ giai đoạn 3 thêm `POST /api/soan`, `POST`/`PUT /api/tep`) cần cả Google, mật khẩu, header riêng và `sec-fetch-site: same-origin`; chỉ nhận lệnh có trong `data/lenh-web.json`; tối đa 30 lệnh mỗi phút một tài khoản. Worker chỉ thêm tệp mới vào R2 bằng khóa ghi riêng `R2_GHI_*`, không có mã xóa hay liệt kê. Token Facebook, WordPress, Telegram, 9router không lên Worker.
-6. Hai workflow của dashboard không lưu lượt chạy, vì dữ liệu vào của webhook có header chứa khóa.
+6. Ba workflow của dashboard không lưu lượt chạy, vì dữ liệu vào của webhook có header chứa khóa.
 
 ## Cài đặt lần đầu
 Đúng thứ tự này. **Tên miền gắn sau cùng**, khi Access đã có. Khóa do chủ shop tạo và dán thẳng vào Cloudflare, n8n; không gửi qua chat, không ghi vào repo.
@@ -97,7 +97,7 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 - **Không lẫn với Telegram.** Bộ từ web mang `media_group` = `web:<mã>`. Chưa bấm Gửi sang Telegram thì chữ gõ ở chat, `/dip`, `/bo` không đụng tới bộ đó. Bài thuộc tài khoản Telegram chọn trên màn (chỉ hiện khi có hơn một người, máy nhớ lựa chọn); chỉ người đã dùng bot mới chọn được.
 - Thiếu khóa ghi thì không tải lên được, vẫn soạn được bộ gửi từ Telegram.
 
-### Bật (cần lời anh Thái, đúng thứ tự)
+### Bật (đã làm 23/12/2026; đẩy bản mới sau này cũng theo thứ tự này, cần lời anh Thái)
 1. **Khóa ghi kho ảnh, anh Thái tạo:** tài khoản Cloudflare giữ bucket → R2 → API Tokens, Manage → Create Account API token → Object Read & Write, chỉ bucket `opalina-media`. Ở tài khoản giữ opalina.vn, Worker `opalina-content` → Settings → Variables and Secrets, thêm hai **Secret**: `R2_GHI_ACCESS_KEY_ID`, `R2_GHI_SECRET_ACCESS_KEY`. Khóa đọc cũ giữ nguyên.
 2. `scripts/n8n-push.js` với workflow của bot, Publish. Thử một nút trên Telegram.
 3. Merge PR: Worker tự triển khai. Màn mới chưa hiện vì cổng còn tắt.
