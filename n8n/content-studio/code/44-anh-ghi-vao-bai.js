@@ -11,11 +11,11 @@ if (j._edit && j._ci >= 0) {
   good.forEach((g, i) => { if (up[i] && !up[i].error) media[j._ci].edits = { ...(media[j._ci].edits || {}), [g._cacheKey]: g._key }; });
   const saved = r._ok && media[j._ci].edits?.[r._cacheKey] === r._key;
   if (saved) {
-    if (r._plain) { mode = 'original'; if (j._ai) warn.push('Model ảnh không trang trí được (' + r._why + '): bản nháp dùng ảnh gốc có logo. Bấm lại nút ảnh để thử lại.'); }
+    if (r._plain) { mode = j._plainMode || 'original'; if (j._ai) warn.push('Model ảnh không trang trí được (' + r._why + '): bản nháp dùng ảnh gốc có logo. Bấm lại nút ảnh để thử lại.'); }
   } else { mode = 'original'; warn.push('Không dựng được bìa (' + (r._why || 'lỗi lưu R2') + '): bản nháp đang dùng ảnh gốc.'); }
 }
 const row = { ...j, image_mode: mode, media_json: JSON.stringify(media), updated_ms: Date.now(), _warn: warn };
-for (const k of Object.keys(row)) if (/^_(media|ma|ci|ai|noi|ud|edit|keys|pair|cover|cacheKey|baseKey|baseFile|plainCache|prompt|model|fallback|quality|editKey|plainKey)$/.test(k)) delete row[k];
+for (const k of Object.keys(row)) if (/^_(media|ma|dai|plainMode|ci|ai|noi|ud|edit|keys|pair|cover|cacheKey|baseKey|baseFile|plainCache|prompt|model|fallback|quality|editKey|plainKey)$/.test(k)) delete row[k];
 // Tách sau khi sửa ảnh để chỉ chạy model ảnh một lần. Mỗi bài có id và trạng thái riêng.
 const result = [{json:row}];
 if (row._split) result.push({json:{...row,draft_id:row.draft_id+'V',image_mode:'none',media_json:JSON.stringify([row._split]),caption:row._videoText,meta_json:row._videoMeta || row.meta_json}});

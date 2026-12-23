@@ -27,7 +27,7 @@ const nodes = [
   N('Cài đặt: đọc', 'dataTable', 1, 2, { operation: 'get', dataTableId: { __rl: true, mode: 'id', value: '__BANG_CONTENT_CONFIG__', cachedResultName: 'content_config' }, matchType: 'allConditions', filters: { conditions: [] }, returnAll: true }, { alwaysOutputData: true, onError: 'continueRegularOutput' }),
   N('Cấu hình', 'code', 2, 3, { jsCode: gopWeb }),
   N('Bài: đọc hết', 'dataTable', 1, 4, { operation: 'get', dataTableId: { __rl: true, mode: 'id', value: 'QM4qP8onotrKcV9j', cachedResultName: 'content_posts' }, matchType: 'allConditions', filters: { conditions: [] }, returnAll: true }, { alwaysOutputData: true }),
-  N('Dựng kết quả', 'code', 2, 5, { jsCode: ['uu-dai', 'bai', 'kieu', 'bia'].map(studio).join('\n') + '\nconst THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/doc.js'), 'utf8') }),
+  N('Dựng kết quả', 'code', 2, 5, { jsCode: ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia'].map(studio).join('\n') + '\nconst THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/doc.js'), 'utf8') }),
 ];
 const connections = Object.fromEntries(nodes.slice(0, -1).map((n, i) => [n.name, { main: [[{ node: nodes[i + 1].name, type: 'main', index: 0 }]] }]));
 // Không lưu lượt chạy nào: dữ liệu vào của webhook có cả header chứa khóa.
@@ -100,7 +100,7 @@ console.log('OK', soan.length, 'node → n8n/content-dashboard/workflow-soan.jso
 // ===== Cổng quản lý: Cài đặt và Dọn dẹp =====
 export const KHOA_QL = [...new Set([...KHOA_CFG, 'modelViet', 'occasionLeadDays', 'giuNgay'])];
 const CONFIG = ['__BANG_CONTENT_CONFIG__', 'content_config'], COT_CONFIG = ['khoa:string', 'gia_tri:string', 'ten:string', 'updated_ms:number'];
-const BUCKET = 'opalina-media', chenDon = ['uu-dai', 'bai', 'kieu', 'bia', 'don'].map(studio).join('\n') + '\nconst THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n';
+const BUCKET = 'opalina-media', chenDon = ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'don'].map(studio).join('\n') + '\nconst THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n';
 const quanLy = [
   N('Cổng quản lý', 'webhook', 2.1, 0, { httpMethod: 'POST', path: 'opalina-dashboard-quan-ly', authentication: 'headerAuth', responseMode: 'lastNode', responseData: 'firstEntryJson', options: {} }, { webhookId: uid('webhook-quan-ly') }),
   N('Cấu hình của bot', 'code', 2, 1, { jsCode: cauHinh(KHOA_QL) }),

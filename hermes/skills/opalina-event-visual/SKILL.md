@@ -1,7 +1,7 @@
 ---
 name: opalina-event-visual
 description: Ảnh bìa trang sức Opalina theo dịp lễ Việt Nam, nhiều kiểu trang trí sang trọng, có logo, dải giá đúng số, giữ đúng sản phẩm.
-version: 2.1.0
+version: 2.2.0
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
@@ -49,6 +49,7 @@ Mỗi dịp có 3 đến 6 kiểu, tổng cộng 82 lựa chọn, danh sách đ�
 Ghi chú có giá kèm ưu đãi hoặc có nhãn (sale, hot, flash sale, siêu khuyến mãi, ngày đôi 1.1, black friday, tri ân khách hàng, tạ ơn, khai trương, nhãn tự đặt) thì n8n **tự vẽ** dải giá lên bìa bằng JS (`dealBar`, `addDeal` trong `code/ve-bia.js`): con dấu mang con số lớn, nhãn, giá khách trả, giá gốc gạch ngang, con số còn lại, hạn.
 - **Luật giá** (chủ shop chốt 22/12/2026): số tiền gõ là giá khách trả, phần trăm gõ là phần trăm in ra, giá gốc tính ngược. `3tr 30%` in 3.000.000đ, giá gốc 4.290.000đ, giảm 30%. **Không bao giờ in phần trăm khác con số chủ shop đã gõ.**
 - **Con dấu:** tiết kiệm từ 500.000đ trở lên thì in số tiền ("GIẢM 1,29 TRIỆU"), ít hơn thì in phần trăm ("GIẢM 30%"). Con số kia nằm trong nhãn nhỏ bên phải.
+- **Mẫu dải:** 12 mẫu, trong đó hai mẫu nhìn xuyên xuống nền bìa (Kính mờ trong suốt, Trong suốt viền vàng). Mỗi dịp và mỗi kiểu trang trí tự có một mẫu hợp màu; Vu Lan, 20/11, Ngày của Mẹ dùng mẫu nhã. Chủ shop đổi bằng nút **🏷 Dải giảm giá** hoặc gõ: "dải trong suốt", "dải xanh rêu", "dải tự chọn". Danh sách: [dai-giam-gia.md](references/dai-giam-gia.md).
 - **Combo:** con dấu, giá lớn, giá gốc và phần trăm là của cả bộ; dải cao thêm một hàng ghi "COMBO 2 MÓN" và giá, mức giảm từng món. Một món thì dải như thường.
 - Bìa ghép: chừa sẵn một dải phía dưới, ảnh không chạm vào. Bìa đơn: nối thêm dải bên dưới ảnh. **Không bao giờ in lên ảnh sản phẩm.**
 - Không nhờ model ảnh vẽ chữ, giá hay nhãn giảm giá: model hay viết sai số.

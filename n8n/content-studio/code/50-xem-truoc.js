@@ -37,6 +37,7 @@ const ba = j.status === 'failed' ? ['🔁 Thử đăng lại', 'f'] : ['saved', 
 return { json: { chat_id: j.chat_id, draft_id: j.draft_id, goc, nhac: alerts, preview_key: previewKey, text: (head + chuBai).slice(0, 4000),
   kb: dangSua ? (nP ? 'anh' : 'chu') : j.status === 'scheduled' ? 'hen' : 'kho', web_label, web_cb, prev_label: '↩️ Bản trước' + (M.ls.length ? ' (' + M.ls.length + ')' : ''), km_label: M.uk ? '💸 Đổi ưu đãi' : '💸 Giá, ưu đãi', kho_cb: 'k|' + goc + '|luu:0',
   ba_label: ba[0], ba_cb: ba[1] + '|' + j.draft_id,
+  dai_label: '🏷 Dải giảm giá: ' + (M.uk ? tenDai(j.image_mode, j.theme, M.ud) : 'chọn mẫu'),
   tt_label: '🎀 Trang trí: ' + (kieu || 'chọn kiểu'),
   photo_caption: '👆 Ảnh bìa (' + (MODE[bo] || '') + (kieu ? ' · ' + kieu : '') + ') · ' + j.draft_id } };
 });

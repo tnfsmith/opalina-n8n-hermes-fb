@@ -1,4 +1,4 @@
-// Nút 🖼/✨/🎨/🧩/🎀: đổi chế độ ảnh hoặc kiểu trang trí của bản nháp. OCC và THEME_KIT do build.mjs chèn vào đầu node.
+// Nút 🖼/✨/🎨/🧩/🎀/🏷: đổi chế độ ảnh, kiểu trang trí hoặc mẫu dải ưu đãi của bản nháp. OCC và THEME_KIT do build.mjs chèn vào đầu node.
 const cfg = $('Cấu hình').first().json;
 const b = $('TG: đọc nút').first().json;
 const row = $input.first().json || {};
@@ -6,6 +6,14 @@ if (!row.draft_id || row.chat_id!==b.chat_id || row.status!=='review' || row.fb_
   return [{json:{_stop:true,chat_id:b.chat_id,reply:!row.draft_id || row.chat_id!==b.chat_id ? 'Không tìm thấy bản nháp này. Gửi /kho để xem các bài đang có.' : row.image_mode==='none' ? 'Bài này không có ảnh để đổi bìa.' : 'Bài '+row.draft_id+' '+(row.status==='scheduled'?'đang hẹn giờ. Gửi /xem '+row.draft_id+' rồi bấm ✏️ Gỡ lịch để sửa.':'đã đóng. Gửi /xem '+row.draft_id+' rồi bấm ♻️ Dùng lại để có bản nháp mới.')}}];
 const lech = dashLech(row); if (lech) return [{json:{_stop:true,chat_id:b.chat_id,reply:lech}}];
 const now = Date.now(); const warn = [];
+if (b.act === 'dg') { // 🏷 mẫu dải ưu đãi (dai-gia.js): chỉ đổi dải, nền và ảnh giữ nguyên
+  const M = docMeta(row), chon = maDai(row.image_mode);
+  if (!b.arg) return [{json:{_stop:true,_menu:'dai',chat_id:b.chat_id,draft_id:row.draft_id,o:DAI_GIA.map(d=>[(d.ma===chon?'✅ ':'')+d.ten,'dg|'+row.draft_id+'|'+d.ma]),tu:(chon?'':'✅ ')+'Tự chọn theo dịp',
+    reply:'🏷 DẢI GIẢM GIÁ TRÊN BÌA · BẢN NHÁP '+row.draft_id+'\nĐang dùng: '+tenDai(row.image_mode,row.theme,M.ud)+(M.uk?'':'\nBài chưa có giá nên bìa chưa in dải. Chọn trước cũng được, gõ giá là dải hiện.')+'\nBấm một mẫu bên dưới, hoặc gõ thẳng, ví dụ: dải trong suốt · dải xanh rêu · dải nhũ vàng. Ảnh và nền bìa giữ nguyên.'}}];
+  if (b.arg !== 'auto' && !DAI_GIA.some(d => d.ma === b.arg)) return [{json:{_stop:true,chat_id:b.chat_id,reply:'Mẫu dải này không còn dùng. Bấm 🏷 ở bản nháp '+row.draft_id+' để chọn lại.'}}];
+  if (!M.uk) warn.push('Đã nhớ mẫu dải. Bài chưa có giá nên bìa chưa in dải, gõ giá (ví dụ 3tr 30%) là dải hiện.');
+  return [{json:{...row,_revision:row.updated_ms,caption:baiHien(M,row,cfg),meta_json:M.doi?luuMeta(M):row.meta_json,image_mode:ganDai(row.image_mode,b.arg==='auto'?'':b.arg),updated_ms:now,_warn:warn}}];
+}
 const cu = tach(row.image_mode), doiMau = b.act==='tt';
 let mode = doiMau ? cu.bo : b.act==='g' ? (['tapchi','lehoi'].includes(b.arg) ? 'pair_'+b.arg : 'pair') : b.act === 'o' ? 'original' : b.act === 'l' ? 'light' : 'event';
 let theme = row.theme || '', ma = cu.ma || 'auto';
@@ -34,4 +42,4 @@ if (mode === 'event' && !doiMau && !(theme && theme !== 'light' && THEME_KIT[the
 // Đổi sang dịp khác: dòng ưu đãi có tên dịp ("SALE GIÁNG SINH") phải đổi theo bìa; thân bài do model viết nên chỉ nhắc viết lại.
 const M = docMeta(row), khac = theme !== (row.theme || ''), moi = { ...row, theme }, caption = khac && M.ud?.ma ? dungBai(M, moi, cfg) : baiHien(M, row, cfg);
 if (khac && row.theme && row.theme !== 'light' && theme !== 'light') warn.push('Lời bài đang viết cho dịp ' + (THEME_KIT[row.theme]?.name || row.theme) + '. Bấm ♻️ Viết lại nếu muốn lời bài theo ' + (THEME_KIT[theme]?.name || theme) + '.');
-return [{ json: { ...moi, _revision:row.updated_ms, caption, meta_json: M.doi ? luuMeta(M) : row.meta_json, image_mode: datKieu(mode, theme, row.draft_id, ma), updated_ms: now, _warn: warn } }];
+return [{ json: { ...moi, _revision:row.updated_ms, caption, meta_json: M.doi ? luuMeta(M) : row.meta_json, image_mode: datKieu(ganDai(mode, cu.dai), theme, row.draft_id, ma), updated_ms: now, _warn: warn } }];

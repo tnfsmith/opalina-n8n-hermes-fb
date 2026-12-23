@@ -149,7 +149,9 @@ const boCuc=!photos.length?'none': old && !['daily','event'].includes(style) && 
   /giữ (?:nguyên )?ảnh gốc/i.test(lenh)?'original':(pairOK && !avoidPair && (wantsPair || isPair(cuMode.bo) || nhoSua && (tri || rucRo || tapChi)) ? (rucRo || tapChi || !isPair(cuMode.bo) ? pairStyle : cuMode.bo) : occ || tri ? 'event':'light');
 // Kiểu trang trí: kiểu được nêu tên, không thì giữ kiểu cũ của bản nháp nếu còn hợp dịp, bài mới thì mỗi bài một kiểu (kieu.js).
 const kieu=tri ? tri.ma : /^(pair|event)/.test(cuMode.bo) && (occ?.theme || 'light')===(old.theme || 'light') ? cuMode.ma : 'auto';
-const image_mode=datKieu(boCuc, occ?.theme || 'light', draft_id, kieu);
+// Mẫu dải ưu đãi: nêu trong ghi chú ("dải trong suốt"), không thì giữ mẫu đã chọn của bản nháp, bài mới thì tự chọn theo dịp.
+const daiGhi=lenh.split(/[\n.,;+]+/).map(timDai).filter(x=>x && x!=='menu').pop(), dai=daiGhi==='auto' ? '' : daiGhi || cuMode.dai;
+const image_mode=datKieu(boCuc==='none' ? boCuc : ganDai(boCuc,dai), occ?.theme || 'light', draft_id, kieu);
 
 // 5. Giá và ưu đãi đọc thẳng từ ghi chú (luật ở uu-dai.js). Mẫu khớp chắc trên web mới được lấy giá web.
 const ud = docUuDai(notes, sure ? scored[0].p : null);
@@ -191,7 +193,7 @@ const user = [
   'Tư liệu từ chủ shop: ' + (notes.length ? notes.join(' | ') : '(không có chữ, chỉ có ảnh)') + (b.brief && old ? '\nĐIỀU CHỦ SHOP VỪA YÊU CẦU, làm đúng: ' + String(b.brief).slice(0, 500) : ''),
   'Số ảnh đăng: ' + photos.length + ', số video: ' + (split ? 1 : videos.length) + '.',
   occ ? 'DỊP: ' + tenDip + '. Giọng: ' + bo_.mood + '.\nPhong tục và thói quen mua dịp này (hiểu để chọn cảnh, người nhận và lý do mua cho trúng, không chép lại thành bài): ' + bo_.mua + '\nDịp này tránh viết: ' + bo_.tranh + '.' : 'Không theo dịp lễ. Khách ngày thường: ' + bo_.mua,
-  occ && image_mode.includes('.') ? 'Bìa đang trang trí kiểu “' + tenKieu(image_mode, occ.theme) + '”: có thể nhắc nhẹ hình ảnh này một lần nếu hợp mạch, đừng tả tấm bìa.' : '',
+  occ && tach(image_mode).ma ? 'Bìa đang trang trí kiểu “' + tenKieu(image_mode, occ.theme) + '”: có thể nhắc nhẹ hình ảnh này một lần nếu hợp mạch, đừng tả tấm bìa.' : '',
   ud.ma ? 'ƯU ĐÃI ĐÃ XÁC NHẬN: ' + tenUuDai(ud, occ?.theme) + (ud.tiet_kiem > 0 ? ', có giảm giá' : ud.ma === 'hot' ? ', mẫu đang được hỏi nhiều, không phải giảm giá' : '') + (ud.den ? ', có hạn' : '') + '. Viết một câu vào uu_dai.' : 'Không có ưu đãi.',
   comboChu(ud) ? 'BÁN THEO COMBO' + (ud.mon ? ' ' + ud.mon.length + ' món: ' + ud.mon.map(m => m.ten.toLowerCase()).join(' + ') : '') + '. Viết cho cả bộ: nhắc đủ các món, nói vì sao đeo hoặc tặng cùng nhau thì hợp; câu chốt mời lấy trọn bộ. Không viết như chỉ bán một món.' : '',
   (sure ? 'Sản phẩm (đã khớp chắc):' : scored.length ? 'Sản phẩm có thể khớp:' : 'Danh mục opalina.vn (chọn mẫu khớp ảnh):'),

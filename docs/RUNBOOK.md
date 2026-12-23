@@ -16,7 +16,7 @@
    hermes -p opalina_cskh skills list | grep opalina
    grep -m1 -H version ~/.hermes/profiles/opalina_cskh/skills/opalina/*/SKILL.md
    ```
-   Đúng khi dòng cuối ra `opalina-event-visual` 2.1.0, `opalina-fb-content` 3.1.0, `opalina-web-product` 1.3.0. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
+   Đúng khi dòng cuối ra `opalina-event-visual` 2.2.0, `opalina-fb-content` 3.1.0, `opalina-web-product` 1.3.0. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
 4. **Publish** workflow. Kiểm: nhắn `/start` → bot trả lời hướng dẫn.
 5. R2: không đặt lifecycle xóa theo tuổi file (ảnh cũ vẫn được ♻️ dùng lại). Xem mục B5.
 
@@ -50,6 +50,10 @@
 | `combo mặt dây + dây bạc 2tr150 30%`, `set nhẫn và bông tai 1tr8` | một giá cho cả bộ |
 | `mặt dây + dây bạc 2tr150 30%` (một giá, không có chữ combo) | bot nói đang hiểu là giá sợi dây và chỉ cách gõ `combo 2tr150 30%` |
 | Đang mở bài combo: `dây 600`, `mặt dây 1tr7 20%`, `dây 40%`, `trọn bộ 2tr`, `bỏ dây` | đổi đúng món đó, đổi giá cả bộ, hoặc chỉ còn bán mặt dây |
+| Đang mở bài combo: `dây 600, trọn bộ 2tr`, `trọn bộ 2tr (dây 600)`, `mặt 1tr7, combo 2tr` | sửa giá món đó rồi đặt giá cả bộ, giữ đủ các món và mức giảm: 2.000.000đ, giá gốc cộng từ từng món |
+| Đang mở bài combo có giảm giá: `mặt dây 1tr7 + dây 600` | đổi giá hai món, giữ mức giảm đang có, bot nói rõ. Muốn hết giảm: `bỏ sale`, hoặc ghi `nguyên giá` sau món đó |
+| Gõ lại cả câu mô tả của bài đang mở kèm giá | sửa giá bài đó. Có một chữ tả món chưa có trong bài thì là mẫu khác |
+| `dây 600, trọn bộ 2tr` khi bài chưa có giá mặt dây | in giá trọn bộ 2.000.000đ, bot nói còn thiếu giá món nào |
 | `… + dây 550k 30%, combo 2tr` | combo có giá chốt riêng: trọn bộ 2.000.000đ, từng món ghi "mua lẻ" |
 | `combo nhẫn và bông tai 1tr8 30%` | combo một giá, không in giá từng món |
 | Bài đang là combo: `40%` · `dây 600k` · `combo 2tr` · `bán lẻ` | mọi món giảm 40% · chỉ đổi giá dây · đổi giá trọn bộ · chỉ bán món chính |
@@ -68,6 +72,8 @@ Gõ cả ba số mà không khớp nhau (`giá gốc 4tr2 còn 3tr giảm 30%`) 
 Bài đã đăng hoặc nằm trong kho mà gõ giá mới: bot tự tạo bản nháp mới, bản cũ giữ nguyên. Đổi giá không viết lại thân bài và không gọi lại model ảnh. Bài soạn theo luật cũ được tính lại khi mở.
 
 ### B2b. Trang trí theo dịp (🎀)
+Bấm **🏷 Dải giảm giá** dưới bản nháp để chọn 1 trong 12 mẫu dải, hoặc gõ: `dải trong suốt`, `dải kính mờ`, `dải xanh rêu`, `dải nhũ vàng`, `dải tự chọn`. Không chọn thì bot tự lấy mẫu hợp dịp. Đổi dải không gọi model ảnh, nền và ảnh giữ nguyên. Bìa ghép dựng trước ngày 23/12/2026 vẫn dùng được; bấm lại 🧩 là ra bố cục ảnh chính lớn. Danh sách: [dai-giam-gia.md](../hermes/skills/opalina-event-visual/references/dai-giam-gia.md).
+
 Bấm **🎀 Trang trí** dưới bản nháp để chọn 1 trong 6 kiểu, hoặc gõ thẳng: `trang trí bánh chưng bánh tét`, `kiểu dân gian ngày Tết`, `trang trí hoa mai`, `nền dải ngọc trai`. Danh sách đủ: [kieu-trang-tri.md](../hermes/skills/opalina-event-visual/references/kieu-trang-tri.md). Bản nháp mới tự xoay kiểu. Đổi sang kiểu của dịp khác thì bìa và nhãn ưu đãi theo dịp đó, bot nhắc bấm ♻️ nếu lời bài còn viết cho dịp cũ. Vì sao mỗi dịp trang trí và viết như vậy: [DIP-LE.md](DIP-LE.md).
 
 ### B3. Kho mẫu, đăng lại, quay về bản trước

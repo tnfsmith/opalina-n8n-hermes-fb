@@ -50,6 +50,8 @@ if (!b && mo?.id && chu && !(choMoi>mo.t)) {
   else if (act==='r') {
     // Vừa mở menu 💸 mà câu trả lời có kèm tên mẫu: chỉ lấy phần giá, không thay mô tả của bài.
     if (/^km/.test(mo.viec) && gan && moTa && gia && (gia.thu || gia.pct)) act='km';
+    // Gõ lại nguyên câu mô tả của chính bài đang mở kèm giá: là sửa giá bài đó, không phải mô tả cho một bộ ảnh cũ còn chờ.
+    else if (gan && gia && (gia.thu || gia.pct) && cungMau(row?.notes,text)) act='km';
     // Mô tả sản phẩm là cho mẫu mới, trừ khi vừa bấm Viết lại. Câu khác phải nói rõ muốn đổi gì.
     else if (!gan || (moTa ? !/^r/.test(mo.viec) : !(/^r/.test(mo.viec) || gia || doi))) act='';
   }
