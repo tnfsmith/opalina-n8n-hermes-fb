@@ -43,6 +43,19 @@ export function chayQuanLy(body, tt) {
   if (x._ghi) for (const d of x.dong) { const i = tt.caiDat.findIndex(r => r.khoa === d.khoa); if (i < 0) tt.caiDat.push({ ...d }); else tt.caiDat[i] = { ...tt.caiDat[i], ...d }; }
   return x.tra;
 }
+// Workflow đồng bộ: chạy đúng mã node "Cần làm gì?" và "<nguồn>: xét". tt.nguon[<nguồn hoặc thu>] = câu trả lời giả của nguồn (như node HTTP với fullResponse).
+const wfDB = JSON.parse(fs.readFileSync(new URL("../../n8n/content-dashboard/workflow-dong-bo.json", import.meta.url))), codeDB = t => wfDB.nodes.find(n => n.name === t).parameters.jsCode;
+const TEN_XET = { dip: "Lịch lễ: xét", model: "Model: xét", hermes: "Hermes: xét", web: "Sản phẩm: xét", thu: "Thử model: xét" };
+export function chayDongBo(body, tt) { // body = null: chạy theo lịch mỗi giờ
+  const ra = { "Cài đặt: đọc": tt.caiDat.length ? tt.caiDat : [{}], ...(body ? { "Cổng đồng bộ": [{ body }] } : {}) }, $ = k => ({ isExecuted: k in ra, first: () => ({ json: ra[k][0] }), all: () => ra[k].map(json => ({ json })) });
+  const viec = new Function("$", codeDB("Cần làm gì?"))($).map(i => i.json); let cuoi = { ok: false, loi: "lenh_la" };
+  for (const v of viec) {
+    if (!TEN_XET[v.nguon]) continue; ra["Cần làm gì?"] = [v]; ra["Cài đặt: đọc"] = tt.caiDat.length ? [...tt.caiDat] : [{}];
+    const d = new Function("$", "$input", codeDB(TEN_XET[v.nguon]))($, { first: () => ({ json: tt.nguon[v.nguon] }) })[0].json, { ok, loi, ...dong } = d;
+    const i = tt.caiDat.findIndex(r => r.khoa === dong.khoa); if (i < 0) tt.caiDat.push(dong); else tt.caiDat[i] = dong; cuoi = { ok: true, luc: Date.now(), khoa: dong.khoa, loi };
+  }
+  return body ? cuoi : viec.map(v => v.nguon);
+}
 const H = 3600e3, N = 24 * H, nay = Date.now(), anh = (n, edits) => Array.from({ length: n }, (_, i) => ({ key: `inbox/2026/12/7-${10 + i}.jpg`, kind: "photo", mime: "image/jpeg", ...(i ? {} : { edits }) }));
 export const ud = { ma: "sale", ten: "SALE", icon: "🔥", thu: 3e6, goc: 429e4, giam: 30, pct: 30, tiet_kiem: 129e4, to: "tien", den: "", luat: 2 };
 export const bai = (draft_id, status, o = {}) => {

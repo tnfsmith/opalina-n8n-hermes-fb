@@ -1,4 +1,4 @@
-// Đẩy bốn workflow của content.opalina.vn lên n8n.ainextbrain.com: workflow.json (chỉ đọc), workflow-lenh.json (ra lệnh), workflow-soan.json (soạn bài) và workflow-quan-ly.json (cài đặt, dọn dẹp), mỗi lần một tệp.
+// Đẩy năm workflow của content.opalina.vn lên n8n.ainextbrain.com: workflow.json (chỉ đọc), workflow-lenh.json (ra lệnh), workflow-soan.json (soạn bài), workflow-quan-ly.json (cài đặt, dọn dẹp) và workflow-dong-bo.json (đồng bộ nguồn), mỗi lần một tệp.
 // Dán vào Console của tab n8n đang đăng nhập, chọn tệp ở ô góc trên trái, rồi gọi: await cdPush()
 // Các cổng cần bảng content_lenh và content_config: chạy scripts/n8n-push.js cho workflow của bot trước (script đó tạo hai bảng), Publish bot xong mới Publish cổng ra lệnh.
 // Có sẵn workflow cùng tên thì cập nhật, chưa có thì tạo. Script không Publish và không sửa workflow của bot, chỉ đọc node "Cấu hình" của bot để chép
@@ -14,11 +14,17 @@
     const wf = JSON.parse(window.__cdText), nut = t => wf.nodes.find(n => n.name === t);
     const cred = (await goi('credentials')).find(c => c.type === 'httpHeaderAuth' && c.name === 'Opalina Dashboard (đọc)');
     if (!cred) return { err: 'Chưa có credential Header Auth tên "Opalina Dashboard (đọc)". Tạo trước rồi chạy lại, chưa đẩy gì.' };
-    (nut('Cổng đọc') || nut('Cổng lệnh') || nut('Cổng soạn') || nut('Cổng quản lý')).credentials = { httpHeaderAuth: { id: cred.id, name: cred.name } };
+    (nut('Cổng đọc') || nut('Cổng lệnh') || nut('Cổng soạn') || nut('Cổng quản lý') || nut('Cổng đồng bộ')).credentials = { httpHeaderAuth: { id: cred.id, name: cred.name } };
     for (const [LE, ten] of [['__BANG_CONTENT_LENH__', 'content_lenh'], ['__BANG_CONTENT_CONFIG__', 'content_config'], ['__BANG_CONTENT_XOAY__', 'content_xoay']]) {
       const canBang = wf.nodes.filter(n => n.parameters.dataTableId?.value === LE); if (!canBang.length) continue;
       const d = await goi('projects/' + projectId + '/data-tables?take=250&filter=' + encodeURIComponent(JSON.stringify({ name: ten }))), t = (d.data || d).find(x => x.name === ten);
       if (!t) return { err: 'Chưa có bảng ' + ten + '. Đẩy workflow của bot bằng scripts/n8n-push.js trước.' }; for (const n of canBang) n.parameters.dataTableId.value = t.id;
+    }
+    // Khóa 9router: chép từ node của bot đang chạy, không nằm trong repo.
+    const canKhoa = wf.nodes.flatMap(n => n.parameters.headerParameters?.parameters || []).filter(p => p.value === '__COPY_9ROUTER_AUTH__');
+    if (canKhoa.length) {
+      const k = (await goi('workflows/' + botId)).nodes.find(n => n.name === '9router: viết bài')?.parameters.headerParameters?.parameters.find(p => p.name === 'Authorization')?.value;
+      if (!k || /__COPY/.test(k)) return { err: 'Không đọc được khóa 9router từ node "9router: viết bài" của bot, chưa đẩy gì.' }; for (const p of canKhoa) p.value = k;
     }
     if (nut('Gọi bot')) nut('Gọi bot').parameters.workflowId.value = botId;
     let moi; if (nut('Cấu hình của bot')) {

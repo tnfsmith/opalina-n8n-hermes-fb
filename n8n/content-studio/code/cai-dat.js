@@ -7,6 +7,14 @@ const MODEL_VIET = [
   ['cx/gpt-6.2-sol', 'GPT 6.2 Sol', 'Rõ ràng, cụ thể, hơi hiền.'], ['cx/gpt-6.1-sol', 'GPT 6.1 Sol', 'Đúng ý nhưng khô.'], ['cx/gpt-6.1-terra', 'GPT 6.1 Terra', 'Đúng ý nhưng khô.'],
   ['cx/gpt-5.6-terra', 'GPT 5.6 Terra', 'Bản trước đây: đủ ý, phẳng, hay dùng câu mẫu.'], ['', 'Hermes', 'Không gọi 9router, Hermes viết trực tiếp.'],
 ];
+// Mục chỉ trang web dùng, không có trong node Cấu hình. cotLuoi: số bài mỗi hàng khi menu trái mở và đóng. dongBo: bao nhiêu giờ kiểm tra từng nguồn bên ngoài một lần, 0 = chỉ khi bấm.
+const NGUON_NGOAI = ['dip', 'model', 'hermes', 'web'], CHU_KY = [0, 6, 12, 24, 168, 720], MAC_DINH_WEB = { cotLuoi: { mo: 5, dong: 6 }, dongBo: { dip: 168, model: 24, hermes: 24, web: 24 } };
+// Bảng còn hai loại dòng do workflow "đồng bộ nguồn" ghi, không phải cài đặt: 'sync.<nguồn>' = kết quả kiểm tra gần nhất, 'thu:<model>' = kết quả thử một model của 9router.
+// Model ngoài MODEL_VIET chỉ dùng được khi đã có lần thử đạt (dat = true); lần thử sau lỗi không xóa dấu này, vì model lỗi lúc soạn thì Hermes viết thay.
+const docJson = s => { try { const v = JSON.parse(s); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } };
+const docDongBo = rows => Object.fromEntries(NGUON_NGOAI.map(k => [k, docJson((rows || []).find(r => r?.khoa === 'sync.' + k)?.gia_tri) || { luc: 0, thuLuc: 0, loi: '', du: null }]));
+const docThu = rows => Object.fromEntries((rows || []).filter(r => /^thu:./.test(r?.khoa || '')).map(r => [r.khoa.slice(4), docJson(r.gia_tri)]).filter(x => x[1]));
+const du = (v, khoa) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).sort().join() === [...khoa].sort().join();
 const nguyen = (v, tu, den) => Number.isSafeInteger(v) && v >= tu && v <= den, motDong = v => !/[\u0000-\u001f\u2028\u2029]/.test(v);
 // Mỗi luật nhận giá trị đã đọc từ JSON, trả '' nếu dùng được, hoặc câu nói rõ sai ở đâu.
 const LUAT_CAI_DAT = {
@@ -25,8 +33,10 @@ const LUAT_CAI_DAT = {
   linkTrongBai: v => typeof v === 'boolean' ? '' : 'Chọn có hoặc không in link.',
   postSlots: v => !Array.isArray(v) || v.length < 2 || v.length > 6 ? 'Cần từ 2 đến 6 giờ đăng.' : !v.every(s => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s)) ? 'Có giờ đăng chưa đúng dạng, ví dụ 20:00.' : new Set(v).size < v.length ? 'Có hai giờ đăng trùng nhau.' : '',
   nguongGhiTien: v => nguyen(v, 5e4, 1e8) ? '' : 'Mức tiền từ 50.000đ đến 100.000.000đ.',
-  modelViet: v => MODEL_VIET.some(m => m[0] === v) ? '' : 'Model này chưa được thử với bot.',
+  modelViet: (v, rows) => MODEL_VIET.some(m => m[0] === v) || typeof v === 'string' && Object.hasOwn(docThu(rows), v) && docThu(rows)[v].dat === true ? '' : 'Model này chưa được thử với bot.',
   occasionLeadDays: v => nguyen(v, 0, 60) ? '' : 'Số ngày từ 0 đến 60.',
+  cotLuoi: v => du(v, ['mo', 'dong']) && nguyen(v.mo, 5, 7) && nguyen(v.dong, 5, 7) ? '' : 'Mỗi hàng 5, 6 hoặc 7 bài.',
+  dongBo: v => du(v, NGUON_NGOAI) && NGUON_NGOAI.every(k => CHU_KY.includes(v[k])) ? '' : 'Chọn bao lâu kiểm tra một lần cho từng nguồn.',
 };
 // Dòng dùng được của từng khóa. Lỡ có hai dòng cùng khóa thì lấy dòng mới hơn.
 function docCaiDat(rows) {
@@ -34,7 +44,7 @@ function docCaiDat(rows) {
   for (const r of rows || []) {
     if (!r || !Object.hasOwn(LUAT_CAI_DAT, r.khoa || '') || o[r.khoa]?.luc > Number(r.updated_ms)) continue;
     let v; try { v = JSON.parse(r.gia_tri); } catch (e) {}
-    o[r.khoa] = { luc: Number(r.updated_ms) || 0, ten: String(r.ten || ''), ...(v !== undefined && !LUAT_CAI_DAT[r.khoa](v) ? { v } : r.gia_tri ? { hong: true } : {}) };
+    o[r.khoa] = { luc: Number(r.updated_ms) || 0, ten: String(r.ten || ''), ...(v !== undefined && !LUAT_CAI_DAT[r.khoa](v, rows) ? { v } : r.gia_tri ? { hong: true } : {}) };
   }
   return o;
 }
