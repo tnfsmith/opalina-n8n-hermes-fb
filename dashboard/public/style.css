@@ -99,3 +99,6 @@ iframe.thap{height:38vh}details.phu{border:0!important;padding:.1rem 0 .5rem}det
 .p.chon{position:relative;cursor:pointer;font-weight:400}.p.chon.on{border-color:var(--brand2);box-shadow:0 0 0 2px var(--brand2)}.p.chon.mo .pic{opacity:.45}.p.chon .so-thu{position:absolute;top:.4rem;left:.4rem;min-width:1.7rem;height:1.7rem;border-radius:99px;display:grid;place-items:center;background:var(--brand);color:#fff;font-weight:700;font-size:.85rem}.p.chon .ly{color:var(--s-review)}
 .so-ngay{width:5.5rem!important}.den-ngay{width:auto!important}input[type=radio]{width:1.1rem;height:1.1rem;flex:none;accent-color:var(--brand)}.cot-phai{position:sticky;top:.8rem}#xo-thu.cho{opacity:.6}#xo-thu .actions{margin-top:.8rem}.thu-tu{margin:0;padding-left:1.6rem;max-height:40vh;overflow:auto}.thu-tu li{padding:.2rem 0}.thu-tu li>span{display:inline-block;width:calc(100% - 5.6rem);vertical-align:middle;overflow-wrap:anywhere;font-size:.92rem}.thu-tu button{margin-left:.25rem}.dau-form{margin-top:0}.ev.du-kien{border-left-style:dashed;opacity:.85}
 @media(max-width:1000px){.cot-phai{position:static}}
+/* Phân trang */
+.pager{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;justify-content:flex-end;margin-top:.8rem}.pager select{width:auto;padding:.4rem .55rem}
+@media(max-width:700px){.pager{justify-content:center}#loc-trang span{display:none}}

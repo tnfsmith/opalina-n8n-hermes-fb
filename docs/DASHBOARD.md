@@ -174,6 +174,11 @@ Màn **Đăng lại** (`public/xoay.js`) tạo, sửa, tạm dừng, dừng hẳ
 - **Quay lui:** tạm dừng các lịch đang chạy, rồi Publish lại bot `717f20d0` và cổng quản lý `ba74451b`. Bản cũ không đọc bảng `content_xoay` nên không lịch nào chạy nữa; dòng đã xếp sẵn thì hủy ở màn Lịch đăng. Bảng để nguyên.
 - **Nghiệm thu:** tạo lịch một giờ gần nhất với một bài, xem lượt lên Page đúng giờ và tin 🔁 trên Telegram; tạm dừng thì các lượt dự kiến ở màn Lịch đăng biến mất.
 
+## Phân trang
+Bài viết, Kho mẫu, Bài website và Dọn dẹp chia trang như telebot.opalina.vn: ô **Mỗi trang** 10/20/30 ở góc trên (mặc định 20, nhớ theo trình duyệt), dưới danh sách có ‹ Trang trước, ô chọn trang và Trang sau ›. Màn danh sách mới dùng lại `phanTrang(ds, trang, sang, donVi)` hoặc `luoi(…)` trong `public/app.js` và khai `trang: () => true` trong `MAN` để hiện ô Mỗi trang; danh sách giữ trong `loc["<khóa>.t"]` (số trang, từ 0), đổi bộ lọc thì đặt lại 0.
+- Tải cho Worker nằm ở ảnh: mỗi ảnh là một lượt gọi. Chỉ ảnh của trang đang xem được tải; thẻ không đổi thì lượt tự làm mới giữ nguyên, không gọi lại ảnh. Ảnh gốc `inbox/` trình duyệt giữ một ngày, bìa vẽ lại giữ 5 phút.
+- Danh sách chữ vẫn về một lần (`/api/ds`, khoảng 0,5 KB mỗi bài) để đếm số, tìm, lọc và vẽ lịch; sang trang không gọi Worker. Khi kho lên vài nghìn bài thì tính tới việc chia ở cổng đọc trên n8n.
+
 ## Sửa và triển khai
 - `cd dashboard && npm ci && npm test`. Test chạy Worker thật trong máy với Access, n8n, R2 giả; không gọi ra Internet.
 - Đổi `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js`, `theme-kit.json` thì build lại **cả hai** workflow (`node n8n/content-dashboard/build.mjs`) và đẩy lại cả hai, nếu không giá trên web lệch với bot.
