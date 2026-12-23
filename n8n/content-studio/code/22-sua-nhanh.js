@@ -6,7 +6,7 @@ if (!row.draft_id || row.chat_id !== b.chat_id || /^web_/.test(row.status)) retu
 const lech = dashLech(row); if (lech) return bao(lech);
 const M = docMeta(row), xem = (...w) => out({ ...row, _route: 'xem', _warn: w });
 // Bài soạn trước khi đổi luật giá (22/12/2026): mở ra là ghép lại chữ và dựng lại bìa theo luật mới, không để số cũ lọt lên Facebook.
-if (b.act === 'v') return M.doi && row.status === 'review' ? out({ ...row, caption: baiHien(M, row, cfg), meta_json: luuMeta(M), _route: 'anh', _revision: row.updated_ms, updated_ms: now, _warn: ['Bài này soạn theo cách tính giá cũ, đã tính lại: ' + giaChu(M.ud) + '.'] }) : xem();
+if (b.act === 'v') return M.doi && row.status === 'review' ? out({ ...row, caption: baiHien(M, row, cfg), meta_json: luuMeta(M), _route: 'anh', _revision: row.updated_ms, updated_ms: now, _warn: [(M.ud?.mon ? 'Bài này soạn trước khi bot biết đọc combo, đã tính lại: ' : 'Bài này soạn theo cách tính giá cũ, đã tính lại: ') + giaChu(M.ud) + '.'] }) : xem();
 
 // Sản phẩm trên web: lấy giá mới nhất; mẫu vừa được đăng web từ bot thì gắn luôn link.
 const web = $('Sửa: đọc bài web').isExecuted ? $('Sửa: đọc bài web').first().json || {} : {}, W = web.status === 'web_posted' && web.product_ids ? rdJson(web.product_json, {}) : null;
@@ -43,7 +43,7 @@ if (b.act === 'sl') {
 if (b.act === 'z') {
   if (!M.ls.length) return xem('Chưa có bản nào trước đó. Bot giữ 5 bản gần nhất sau mỗi lần viết lại hoặc đổi ưu đãi.');
   // Xoay vòng: bản đang xem được cất lại, bấm tiếp sẽ lùi tiếp rồi quay về, không mất bản nào.
-  const ls = [...M.ls], c = ls.pop(), cud = capNhatUd(c.ud), m = { ...M, than: c.than, the: c.the, ud: cud, uk: khoaUuDai(cud), cau: c.cau, giong: c.giong, ls: [chupBan(M, row), ...ls] };
+  const ls = [...M.ls], c = ls.pop(), cud = capNhatUd(c.ud, c.n ?? row.notes), m = { ...M, than: c.than, the: c.the, ud: cud, uk: khoaUuDai(cud), cau: c.cau, giong: c.giong, ls: [chupBan(M, row), ...ls] };
   const r = { ...row, notes: c.n ?? row.notes, theme: c.th ?? row.theme, image_mode: c.im || row.image_mode, product_ids: c.pi ?? row.product_ids, product_json: c.pj || row.product_json };
   return out({ ...r, caption: dungBai(m, r, cfg), meta_json: luuMeta(m), ...sua, _warn: ['Đã lấy lại bản ' + (c.t ? 'lúc ' + gioChu(c.t) : 'trước') + '. Bấm ↩️ lần nữa để xem bản khác.'] });
 }
@@ -51,19 +51,25 @@ if (b.act === 'z') {
 // 💸 Giá và ưu đãi
 if (!b.arg && !b.brief) {
   const nay = hienCo(), gia = giaChu(nay), ten = tenUuDai(nay, row.theme);
-  return out({ _route: 'menu', chat_id: b.chat_id, draft_id: row.draft_id, reply: '💸 GIÁ VÀ ƯU ĐÃI · BẢN NHÁP ' + row.draft_id + '\nĐang ghi: ' + ([ten, nay?.an ? 'ẩn giá' : gia, nay?.den && 'đến ' + nay.den].filter(Boolean).join(' · ') || 'chưa có giá') +
-    '\n\nGõ thẳng vào chat, không cần bấm trả lời:\n• 3tr 30%\n• sale 20% 2tr5 đến 31/12\n• giá gốc 3tr9 còn 3tr\n• nhãn “Quà cuối năm” 15% 1tr8\nSố tiền là giá thu về, khách trả đúng số đó. Ví dụ 3tr 30%: khách trả ' + tien(3e6) + ', giá gốc ' + tien(giaNiemYet(3e6, 30)) + ', giảm 30%.\n\nHoặc bấm nhanh' + (nay?.thu ? ', giữ giá đang có:' : ' mức giảm rồi gõ giá:') });
+  return out({ _route: 'menu', chat_id: b.chat_id, draft_id: row.draft_id, reply: '💸 GIÁ VÀ ƯU ĐÃI · BẢN NHÁP ' + row.draft_id + '\nĐang ghi: ' + ([ten, nay?.an ? 'ẩn giá' : gia, nay?.den && 'đến ' + nay.den].filter(Boolean).join(' · ') || 'chưa có giá') + monChu(nay).map(x => '\n▫️ ' + x).join('') +
+    '\n\nGõ thẳng vào chat, không cần bấm trả lời:\n• 3tr 30%\n• sale 20% 2tr5 đến 31/12\n• giá gốc 3tr9 còn 3tr\n• nhãn “Quà cuối năm” 15% 1tr8\n• combo: 1tr6 30% + dây 550k 30%\nSố tiền là giá thu về, khách trả đúng số đó. Ví dụ 3tr 30%: khách trả ' + tien(3e6) + ', giá gốc ' + tien(giaNiemYet(3e6, 30)) + ', giảm 30%.' + (nay?.mon ? '\nBài này là combo: gõ 40% thì mọi món giảm 40%, gõ “dây 600k” thì chỉ đổi giá dây, gõ “combo 2tr” thì đổi giá trọn bộ, gõ “bán lẻ” thì chỉ bán ' + nay.mon[0].ten.toLowerCase() + '.' : ' Nối các món bằng dấu + thì bot cộng thành combo.') + '\n\nHoặc bấm nhanh' + (nay?.thu ? ', giữ giá đang có:' : ' mức giảm rồi gõ giá:') });
 }
 const dong = dongMoi();
 if (dong === null) return bao('Lựa chọn không còn dùng được. Gửi /xem ' + row.draft_id + ' để mở lại menu.');
 if (dong === '') return bao('👌 Đã nhớ giảm ' + b.arg.slice(1) + '% cho BẢN NHÁP ' + row.draft_id + '.\nGiờ chỉ cần gõ giá thu về, ví dụ: 3tr');
-return out({ ...dung({ ...row, ...cung }, thayUuDai(row.notes, dong), { ...M, ls: themBan(M, row) }), ...sua });
+return out({ ...dung({ ...row, ...cung }, thayUuDai(row.notes, dong), { ...M, ls: themBan(M, row) }, hieuCombo(dong)), ...sua });
 
+// Bài combo mà chỉ gõ một số tiền: nói rõ bot đã hiểu là giá cả combo hay giá món chính, kèm cách gõ cho ý còn lại.
+function hieuCombo(dong) {
+  const nay = hienCo(), g = b.brief && nay?.mon ? docDongGia(b.brief) : null; if (!g?.thu || g.mon || g.loai || g.combo || g.le) return [];
+  const chinh = nay.mon[0].ten.toLowerCase(), so = tien(g.thu); return [ganTong(nay.mon, g.thu) ? 'Hiểu ' + so + ' là giá trọn bộ combo. Nếu là giá riêng ' + chinh + ' thì gõ lại cả hai món, ví dụ: ' + so + ' + ' + nay.mon[1].ten.toLowerCase() + ' ' + tien(nay.mon[1].thu) : 'Hiểu ' + so + ' là giá riêng ' + chinh + '. Nếu là giá trọn bộ thì gõ: combo ' + so];
+}
 function hienCo() { return M.ud || docUuDai(row.notes, sp[0] || null); }
 // Dòng ưu đãi mới sau khi ghép chữ vừa gõ hoặc nút vừa bấm với giá đang có. '' = mới có mức giảm, chưa có giá; null = nút lạ.
 function dongMoi() {
   const nay = hienCo(), tho = String(b.brief || '').trim(); if (tho) return gopUuDai(nay, tho, sp[0] || null);
   const giu = nay?.thu && !nay.tuWeb ? nay : null, k = b.arg, nhan = chuNhan(k);
+  if (nay?.mon && (k === 'tat' || /^p\d/.test(k))) return gopUuDai(nay, k === 'tat' ? 'bỏ sale' : (nay.ma === 'hot' ? 'sale ' : 'giảm ') + k.slice(1) + '%', sp[0] || null);
   if (/^p\d{1,2}$/.test(k)) return !nay?.thu ? '' : [chuNhan(nay.ma && nay.ma !== 'hot' ? nay.ma : 'sale'), k.slice(1) + '%', giu ? tien(giu.thu) : '', nay.den ? 'đến ' + nay.den : ''].filter(Boolean).join(' ');
   if (k === 'tat') return 'bỏ sale' + (giu ? ', giá ' + tien(giu.thu) : '');
   if (k === 'an') return dongUuDai({ ...(nay || {}), ma: nay?.ma || '', den: nay?.den || '', an: true, tuWeb: false });

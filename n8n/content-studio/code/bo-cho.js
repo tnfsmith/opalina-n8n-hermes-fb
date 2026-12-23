@@ -70,7 +70,7 @@ function menuCho({ ds, bai, dau = '', tin = '', chu = '', chi = '', trang = 0 })
 function docHieu(rows) {
   const chu = rows.filter(r => r.kind !== 'theme' && r.text).map(r => String(r.text)); if (!chu.length) return '';
   const u = docUuDai(chu), gia = giaChu(u), kem = kemChu(u);
-  return ['📝 ' + catChu([...new Set(chu)].join(' · '), 220), gia && '💰 ' + gia, kem && '➕ ' + kem, ...u.nhac.map(x => '⚠️ ' + x)].filter(Boolean).join('\n');
+  return ['📝 ' + catChu([...new Set(chu)].join(' · '), 220), gia && '💰 ' + hoa(gia), ...(gia ? monChu(u).map(x => '▫️ ' + x) : []), kem && '➕ ' + kem, ...u.nhac.map(x => '⚠️ ' + x)].filter(Boolean).join('\n');
 }
 // Menu của một bộ: đúng các nút như lúc vừa gửi ảnh, kèm phần bot đã đọc được. them = dòng chữ sắp ghi vào bộ.
 function menuBo(all, b, dau = '', them = null) {

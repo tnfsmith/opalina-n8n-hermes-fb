@@ -9,15 +9,19 @@ const TEN_DIP = { christmas: 'GIÁNG SINH', newyear: 'NĂM MỚI', tet: 'TẾT',
 const tenUuDai = (u, theme = '') => !u || !u.ma ? '' : TEN_DIP[theme] && ['sale', 'uudai'].includes(u.ma) ? (u.ma === 'sale' ? 'SALE ' : 'ƯU ĐÃI ') + TEN_DIP[theme] : u.ten;
 // Con số in to ở dòng đầu (tiền hoặc phần trăm, uu-dai.js → inTo); con số còn lại nằm cạnh giá.
 const giamTo = u => !(u?.tiet_kiem > 0) ? '' : u.to === 'pct' ? 'GIẢM ' + chuPct(u.giam) : 'GIẢM NGAY ' + tienBai(u.tiet_kiem);
-const giaChu = (u, gon) => !u || !u.thu ? '' : (u.tu ? 'từ ' : '') + tienBai(u.thu) + (u.ghi || u.tiet_kiem > 0 ? ' (' + [u.ghi, u.tiet_kiem > 0 && 'giá gốc ' + tienBai(u.goc), u.tiet_kiem > 0 && u.giam > 0 && !(gon && u.to === 'pct') && 'giảm ' + chuPct(u.giam), u.tiet_kiem > 0 && !(gon && u.to !== 'pct') && 'tiết kiệm ' + tienBai(u.tiet_kiem)].filter(Boolean).join(', ') + ')' : '');
-// Dây bán kèm có giá riêng: in thành dòng riêng cạnh giá của mẫu, không cộng lẫn vào con số giảm trên bìa.
-const kemChu = u => !u?.kem || u.an ? '' : u.kem.ten + ': ' + tienBai(u.kem.thu) + (u.kem.pct ? ' (giá gốc ' + tienBai(u.kem.goc) + ', giảm ' + chuPct(u.kem.pct) + ')' : '') + (u.thu && !u.tu ? ' · trọn bộ ' + tienBai(u.thu + u.kem.thu) : '');
+// Combo (uu-dai.js → u.combo): con số trong bài và trên bìa là của cả bộ, từng món in thành dòng riêng bên dưới.
+const comboChu = u => !u?.combo || u.an ? '' : 'combo' + (u.soMon ? ' ' + u.soMon + ' món' : '');
+const giaChu = (u, gon) => { const so = giaSo(u, gon), cb = so && comboChu(u); return cb ? cb + ' ' + so : so; };
+const giaSo = (u, gon) => !u || !u.thu ? '' : (u.tu ? 'từ ' : '') + tienBai(u.thu) + (u.ghi || u.tiet_kiem > 0 ? ' (' + [u.ghi, u.tiet_kiem > 0 && 'giá gốc ' + tienBai(u.goc), u.tiet_kiem > 0 && u.giam > 0 && !(gon && u.to === 'pct') && 'giảm ' + chuPct(u.giam), u.tiet_kiem > 0 && !(gon && u.to !== 'pct') && 'tiết kiệm ' + tienBai(u.tiet_kiem)].filter(Boolean).join(', ') + ')' : '');
+const monChu = u => !u?.mon || u.an ? [] : u.mon.map(m => m.ten + ': ' + (u.tong ? 'mua lẻ ' : '') + tienBai(m.thu) + (!u.tong && m.goc ? ' (giá gốc ' + tienBai(m.goc) + ', giảm ' + chuPct(m.giam) + ')' : ''));
+// Mới biết giá sợi dây bán kèm, chưa có giá món chính nên chưa cộng thành combo được.
+const kemChu = u => !u?.kem || u.an ? '' : u.kem.ten + ': ' + tienBai(u.kem.thu) + (u.kem.pct ? ' (giá gốc ' + tienBai(u.kem.goc) + ', giảm ' + chuPct(u.kem.pct) + ')' : '');
 function docMeta(row) {
   const m = rdJson(row && row.meta_json, null);
   if (m && m.v) {
     // Bài chưa đăng còn giữ ưu đãi tính theo luật giá cũ: tính lại, doi = true để nơi dùng ghép lại caption (baiHien).
-    const cu = m.ud && m.ud.luat !== LUAT_GIA && !['posted', 'posting', 'cancelled'].includes(row.status), ud = cu ? capNhatUd(m.ud) : m.ud;
-    return { ...m, ud, uk: cu ? khoaUuDai(ud) : m.uk, ...(cu && ud.tiet_kiem > 0 ? { doi: true } : {}), ls: Array.isArray(m.ls) ? m.ls : [] };
+    const cu = m.ud && m.ud.luat !== LUAT_GIA && !['posted', 'posting', 'cancelled'].includes(row.status), ud = cu ? capNhatUd(m.ud, row.notes) : m.ud;
+    return { ...m, ud, uk: cu ? khoaUuDai(ud) : m.uk, ...(cu && (ud.mon || m.ud.luat !== 2 && ud.tiet_kiem > 0) ? { doi: true } : {}), ls: Array.isArray(m.ls) ? m.ls : [] };
   }
   // Bản nháp có từ trước khi thêm cột meta_json: tách lại thân bài từ caption cũ
   const cap = String(row?.caption || ''), at = cap.search(/\n+🛍 /), sp = rdJson(row?.product_json, [])[0];
@@ -32,13 +36,13 @@ function kenhMua(cfg, sp) {
   }).join('\n');
 }
 function dungBai(m, row, cfg) {
-  const u = m.ud, sp = rdJson(row.product_json, [])[0], ten = tenUuDai(u, row.theme), gia = giaChu(u, !!ten), kem = kemChu(u), dau = [];
+  const u = m.ud, sp = rdJson(row.product_json, [])[0], ten = tenUuDai(u, row.theme), gia = giaSo(u, !!ten), kem = kemChu(u), cb = gia && comboChu(u), mon = gia ? monChu(u).map(x => '▫️ ' + x) : [], dau = [];
   if (ten) {
-    dau.push((u.icon || '🎁') + ' ' + (u.ma === 'hot' ? 'MẪU ĐANG HOT' : ten) + (giamTo(u) && ' · ' + giamTo(u)) + (!gia && u.den ? ' · đến hết ' + u.den : ''));
-    if (gia) dau.push('💰 ' + (u.tu ? 'Giá ' : u.tiet_kiem > 0 ? 'Chỉ còn ' : 'Giá ') + gia + (u.den ? ' · đến hết ' + u.den : ''));
-    if (kem) dau.push('➕ ' + kem);
+    dau.push((u.icon || '🎁') + ' ' + (u.ma === 'hot' ? 'MẪU ĐANG HOT' : ten) + (cb && ' · ' + cb.toUpperCase()) + (giamTo(u) && ' · ' + giamTo(u)) + (!gia && u.den ? ' · đến hết ' + u.den : ''));
+    if (gia) dau.push('💰 ' + (cb ? u.tiet_kiem > 0 && !u.tu ? 'Trọn bộ chỉ còn ' : 'Trọn bộ ' : u.tu ? 'Giá ' : u.tiet_kiem > 0 ? 'Chỉ còn ' : 'Giá ') + gia + (u.den ? ' · đến hết ' + u.den : ''));
+    dau.push(...mon); if (kem) dau.push('➕ ' + kem);
   }
-  return [dau.join('\n'), ten ? m.cau : '', String(m.than || '').slice(0, 2200), !ten && (gia || kem) ? [gia && 'Giá ' + gia, kem && '➕ ' + kem].filter(Boolean).join('\n') : '', kenhMua(cfg, sp), (m.the || []).join(' ')].filter(Boolean).join('\n\n');
+  return [dau.join('\n'), ten ? m.cau : '', String(m.than || '').slice(0, 2200), !ten && (gia || kem) ? [gia && 'Giá ' + (cb && cb + ': ') + gia, ...mon, kem && '➕ ' + kem].filter(Boolean).join('\n') : '', kenhMua(cfg, sp), (m.the || []).join(' ')].filter(Boolean).join('\n\n');
 }
 const luuMeta = m => { const { doi, ...x } = m; return JSON.stringify(x); }; // doi chỉ là cờ lúc đọc, không ghi lại
 // Chữ của bài theo đúng luật giá hiện hành. Bài đã đăng thì giữ nguyên chữ đã đăng.

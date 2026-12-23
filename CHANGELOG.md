@@ -203,3 +203,22 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 11:33.
 - Vá thẳng lên bản live: chỉ đổi node có khác, đối chiếu mã băm từng node với repo trước khi đẩy, đọc lại sau khi đẩy khớp hết, credential và Cấu hình giữ nguyên.
 - Cho đoạn mã mới đọc bảng thật (không ghi, không gửi tin): `/cho` ra đúng 5 mẫu đang chờ, "Bộ #49 …" vào đúng bài đã soạn từ bộ 49.
 - Quay lại: Publish bot `c1f52532`, cổng đọc `d1bb0085`, cổng soạn `72983cee`, cổng quản lý `acabacfd`.
+
+## 23/12/2026 14:00 VN — Claude · phân biệt giá combo và giá lẻ (chưa bật)
+**Vì sao:** anh Thái báo lúc 13:43: "Mặt dây … 1tr6 30% + dây bạc xi bạch kim 550k 30%" là combo hai món, mức giảm của combo là tổng hai mức giảm, nhưng dòng đầu bài và bìa chỉ in giá mặt dây.
+- `code/uu-dai.js`: nhiều món nối bằng `+` (hoặc `và`, `kèm`, hoặc danh sách dưới chữ "combo") là combo. Mỗi món tính giá gốc và mức giảm riêng rồi cộng lại: trọn bộ 2.150.000đ, giá gốc 3.076.000đ, giảm 926.000đ (30%). Hiểu cả giá chốt cho combo, một mức giảm chung, món không giảm. `LUAT_GIA` = 3.
+- Một món thì in y như trước. Nhiều mẫu giá lẻ nối bằng dấu phẩy thì không cộng, không in bừa, bot chỉ cách gõ.
+- Bài: "COMBO 2 MÓN · GIẢM NGAY 926.000đ", giá trọn bộ, rồi từng món. Đề bài dặn AI viết cho cả bộ. Cảnh báo "AI hiểu giá là…" không còn báo nhầm với giá tổng.
+- Bìa: con dấu, giá lớn, giá gốc là của cả bộ; dải giá cao thêm một hàng ghi "COMBO 2 MÓN" và giá, mức giảm từng món. Chữ hàng này viết hoa vì font bìa chỉ đủ dấu ở chữ hoa.
+- Sửa giá bài combo: `40%`, `dây 600k`, `combo 2tr`, `bán lẻ`, hoặc gõ lại cả dòng; gõ trần một số tiền thì bot nói rõ đã hiểu là giá cả bộ hay giá món chính. Trang content.opalina.vn có ô "Giá từng món".
+- Bài website: phân loại Mặt dây, Dây lấy giá từng món; giá chốt combo vào phân loại Combo.
+- Bản nháp soạn trước đó: mở ra (`/xem`) là tính lại chữ và dựng lại bìa cho cả bộ. Bài đã đăng giữ nguyên. Bài một món không phải vẽ lại.
+- Sửa kèm: dòng riêng "dây 550k 30%" từng áp luôn 30% cho món chính ở dòng khác.
+- Kiểm: 96 bài test bot, 46 bài test dashboard. So với bản đang chạy: 864 câu giá một món cho kết quả y hệt, 12 bìa một món trùng từng điểm ảnh. Chạy thật trên n8n 2.50.18 trong máy với Telegram, R2, AI giả: gửi album kèm mô tả combo, soạn bài, ghép bìa, `2tr`, `bán lẻ`, nút 20%, mở lại bản nháp cũ (ảnh và clip).
+- Đổi bot, cổng đọc, cổng quản lý; cổng soạn và cổng ra lệnh giữ nguyên. Chưa chạy trên n8n thật.
+
+## 23/12/2026 14:05 VN — Claude · bật bản hiểu giá combo
+Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 14:01.
+- Publish cổng đọc `55c5ef26`, cổng quản lý `3f3e09c4`, bot `6ce2430f` (290 node); merge PR #16. Cổng soạn và cổng ra lệnh không đổi.
+- Vá thẳng lên bản live: 25 node đổi mã (bot 23, mỗi cổng 1), mã băm từng node khớp repo, đọc lại sau khi đẩy khớp hết; đường nối, credential và Cấu hình giữ nguyên.
+- Quay lại: Publish bot `a6f4b66d`, cổng đọc `5e98a06d`, cổng quản lý `1e12a9a7`.

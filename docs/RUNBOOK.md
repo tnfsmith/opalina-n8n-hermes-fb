@@ -16,7 +16,7 @@
    hermes -p opalina_cskh skills list | grep opalina
    grep -m1 -H version ~/.hermes/profiles/opalina_cskh/skills/opalina/*/SKILL.md
    ```
-   Đúng khi dòng cuối ra `opalina-event-visual` 2.0.0, `opalina-fb-content` 3.0.0, `opalina-web-product` 1.2.0. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
+   Đúng khi dòng cuối ra `opalina-event-visual` 2.1.0, `opalina-fb-content` 3.1.0, `opalina-web-product` 1.3.0. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
 4. **Publish** workflow. Kiểm: nhắn `/start` → bot trả lời hướng dẫn.
 5. R2: không đặt lifecycle xóa theo tuổi file (ảnh cũ vẫn được ♻️ dùng lại). Xem mục B5.
 
@@ -45,6 +45,11 @@
 | Gõ | Bài và bìa in ra |
 |---|---|
 | `3tr 30%`, `30% 3tr`, `sale 30% 3tr`, `giá 3tr giảm 30%` | khách trả 3.000.000đ, giá gốc 4.290.000đ, giảm 30%, tiết kiệm 1.290.000đ |
+| `1tr6 30% + dây 550k 30%`, `nhẫn 1tr 30% + bông tai 800k 20%` | **combo**: mỗi món giảm riêng, bài và bìa in tổng: trọn bộ 2.150.000đ, giá gốc 3.076.000đ, giảm 926.000đ, rồi tới từng món |
+| `… + dây 550k 30%, combo 2tr` | combo có giá chốt riêng: trọn bộ 2.000.000đ, từng món ghi "mua lẻ" |
+| `combo nhẫn và bông tai 1tr8 30%` | combo một giá, không in giá từng món |
+| Bài đang là combo: `40%` · `dây 600k` · `combo 2tr` · `bán lẻ` | mọi món giảm 40% · chỉ đổi giá dây · đổi giá trọn bộ · chỉ bán món chính |
+| `nhẫn 1tr, bông tai 800k` (dấu phẩy, không ghi combo) | hai giá lẻ khác nhau: chưa in giá, bot chỉ cách gõ |
 | `3tr6` (bài đang có 30%) | đổi giá, giữ 30% |
 | `40%` (bài đang có 3tr) | đổi mức giảm, giữ 3tr |
 | `giá gốc 3tr9 còn 3tr` | dùng đúng hai giá |

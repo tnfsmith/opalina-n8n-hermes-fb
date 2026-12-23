@@ -93,22 +93,24 @@ function docGia(s) {
 }
 const giaGoc = (thu, pct) => { const b = thu < 1e6 ? 1e3 : 1e4; return Math.ceil(thu / (1 - pct / 100) / b - 1e-9) * b; }; // cùng cách làm tròn với bot (giaNiemYet trong uu-dai.js)
 const tien = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".") + "đ";
-function dongGia({ nhan, pct, gia, den }) {
+function dongGia({ nhan, pct, gia, den, combo }) {
   const n = docGia(gia), p = Number(pct) || 0, d = /^\d{4}-(\d\d)-(\d\d)$/.exec(den || "");
-  return [nhan || (p ? "sale" : ""), p ? p + "%" : "", n ? n / 1e3 + "k" : "", d ? "đến " + d[2] + "/" + d[1] : ""].filter(Boolean).join(" ");
+  return [nhan || (p ? "sale" : ""), combo && n ? "combo" : "", p ? p + "%" : "", n ? n / 1e3 + "k" : "", d ? "đến " + d[2] + "/" + d[1] : ""].filter(Boolean).join(" ");
 }
 // Bốn ô giá dùng chung cho bài đã có và bộ mới. docOGia trả dòng giá để gửi bot, "" nếu bỏ trống, null nếu gõ sai (đã báo).
 function khungGia(u) {
   const den = /^(\d\d?)\/(\d\d?)/.exec(u.den || ""), x = ngayVN(Date.now()), nam = den && Date.UTC(x.y, den[2] - 1, +den[1]) < Date.now() - 60 * NGAY ? x.y + 1 : x.y;
-  return [el("div", { class: "luoi-nhap" }, el("label", {}, "Giá khách trả", el("input", { name: "gia", inputmode: "text", autocomplete: "off", placeholder: "3tr, 890k…", value: u.thu ? tien(u.thu) : "" })), el("label", {}, "Giảm (%)", el("input", { name: "pct", type: "number", min: "1", max: "90", step: "1", inputmode: "numeric", value: u.pct || "" })),
-      el("label", {}, "Nhãn", el("select", { name: "nhan" }, el("option", { value: "" }, "Không nhãn"), NHAN.map(([k, t], i) => el("option", { value: k, selected: NHAN_MA[u.ma] === i }, t)))), el("label", {}, "Đến ngày", el("input", { name: "den", type: "date", value: den ? nam + "-" + p2(den[2]) + "-" + p2(den[1]) : "" }))), el("p", { class: "note goi-y" })];
+  return [el("div", { class: "luoi-nhap" }, el("label", {}, u.combo ? "Giá trọn bộ" : "Giá khách trả", el("input", { name: "gia", inputmode: "text", autocomplete: "off", placeholder: "3tr, 890k…", value: u.thu ? tien(u.thu) : "" })), el("label", {}, "Giảm (%)", el("input", { name: "pct", type: "number", min: "1", max: "90", step: "1", inputmode: "numeric", value: u.pct || "" })),
+      el("label", {}, "Nhãn", el("select", { name: "nhan" }, el("option", { value: "" }, "Không nhãn"), NHAN.map(([k, t], i) => el("option", { value: k, selected: NHAN_MA[u.ma] === i }, t)))), el("label", {}, "Đến ngày", el("input", { name: "den", type: "date", value: den ? nam + "-" + p2(den[2]) + "-" + p2(den[1]) : "" }))), el("p", { class: "note goi-y" }), u.mon?.length > 0 && el("p", { class: "note" }, "Bài bán theo " + u.combo + ". " + u.mon.join(" · ") + ". Muốn đổi giá từng món thì ghi vào ô bên dưới, nối các món bằng dấu +."),
+    u.mon?.length > 0 && el("label", {}, "Giá từng món", el("input", { name: "mon", type: "text", maxlength: "110", autocomplete: "off", placeholder: "mặt dây 1tr6 30% + dây 550k 30%" }))];
 }
 function docOGia(f) {
-  const v = { nhan: f.nhan.value, pct: f.pct.value, gia: f.gia.value, den: f.den.value };
+  const mon = f.mon?.value.trim(); if (mon) return [f.nhan.value, mon, dongGia({ den: f.den.value })].filter(Boolean).join(" ");
+  const v = { nhan: f.nhan.value, pct: f.pct.value, gia: f.gia.value, den: f.den.value, combo: !!f.mon };
   if (v.gia.trim() && !docGia(v.gia)) { f.gia.focus(); bao("Chưa hiểu giá này. Gõ như 3tr, 890k hoặc 3.000.000.", true); return null; }
   return v.nhan || v.pct || v.gia.trim() ? dongGia(v) : "";
 }
-function goiYGia(f) { const n = docGia(f.gia.value), p = Number(f.pct.value) || 0; f.querySelector(".goi-y").textContent = n && p > 0 && p < 95 ? "Khách trả " + tien(n) + ", giá gốc " + tien(giaGoc(n, p)) + "." : n ? "Khách trả " + tien(n) + "." : p ? "Không ghi giá thì bot lấy giá trên opalina.vn, nếu mẫu đã có trên web." : ""; }
+function goiYGia(f) { const n = docGia(f.gia.value), p = Number(f.pct.value) || 0; f.querySelector(".goi-y").textContent = f.mon ? (n ? "Khách trả " + tien(n) + " cho trọn bộ." : "") : n && p > 0 && p < 95 ? "Khách trả " + tien(n) + ", giá gốc " + tien(giaGoc(n, p)) + "." : n ? "Khách trả " + tien(n) + "." : p ? "Không ghi giá thì bot lấy giá trên opalina.vn, nếu mẫu đã có trên web." : ""; }
 function hopGia(b) {
   const f = el("form", { oninput: () => goiYGia(f), onsubmit: ev => { ev.preventDefault(); const d = docOGia(f); if (d === "") bao("Nhập giá, phần trăm giảm hoặc chọn nhãn.", true); else if (d) lam(b, "km", "", d); } },
     khungGia(b.ud || {}), el("div", { class: "actions" }, el("button", { class: "primary" }, "Áp giá"), el("button", { type: "button", onclick: () => lam(b, "km", "an") }, "Ẩn giá"), el("button", { type: "button", onclick: () => lam(b, "km", "tat") }, "Tắt ưu đãi")));
