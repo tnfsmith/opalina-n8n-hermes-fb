@@ -196,3 +196,10 @@ Theo lựa chọn "Bật giai đoạn 5" của anh Thái lúc 10:35.
 - Bot 290 node (trước 272). Code giá dùng chung nên ba cổng dashboard đọc, soạn, quản lý cũng đổi; cổng ra lệnh giữ nguyên.
 - Kiểm: 90 bài test bot, 46 bài test dashboard; chạy thật trên n8n 2.50.18 trong máy với Telegram, R2, AI giả: album lỗi, nhiều bộ, menu, lật trang, bấm hai lần cùng lúc, soạn bài, sửa giá, `/bo`.
 - Chưa chạy trên n8n thật.
+
+## 23/12/2026 13:30 VN — Claude · bật bản hiểu số bộ
+Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 11:33.
+- Publish bot `a6f4b66d` (290 node), cổng đọc `5e98a06d`, cổng soạn `c394ab56`, cổng quản lý `1e12a9a7`; merge PR #15. Cổng ra lệnh không đổi.
+- Vá thẳng lên bản live: chỉ đổi node có khác, đối chiếu mã băm từng node với repo trước khi đẩy, đọc lại sau khi đẩy khớp hết, credential và Cấu hình giữ nguyên.
+- Cho đoạn mã mới đọc bảng thật (không ghi, không gửi tin): `/cho` ra đúng 5 mẫu đang chờ, "Bộ #49 …" vào đúng bài đã soạn từ bộ 49.
+- Quay lại: Publish bot `c1f52532`, cổng đọc `d1bb0085`, cổng soạn `72983cee`, cổng quản lý `acabacfd`.
