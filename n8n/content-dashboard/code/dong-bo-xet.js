@@ -7,10 +7,10 @@ const khongDau = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 const ngayVN = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
 const mocNgay = s => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)), CACH = 86400e3;
 
-// Lịch lễ Việt Nam công khai của Google, dạng iCalendar.
+// Lịch lễ Việt Nam công khai của Google, dạng iCalendar. Google ghi dấu tiếng Việt tách rời nên phải gộp lại (NFC) trước khi so chữ.
 function docLich(chu) {
   if (typeof chu !== 'string' || !/BEGIN:VCALENDAR/.test(chu)) return null;
-  const goc = s => s.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
+  const goc = s => s.normalize('NFC').replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
   return chu.replace(/\r?\n[ \t]/g, '').split('BEGIN:VEVENT').slice(1).map(v => ({ ngay: /^DTSTART[^:\r\n]*:(\d{8})/m.exec(v)?.[1], ten: goc(/^SUMMARY[^:\r\n]*:(.*)$/m.exec(v)?.[1] || '') })).filter(e => e.ngay && e.ten);
 }
 const DIP_GOOGLE = { tet: t => /\btet\b|\bgiao thua\b/.test(t) && !/trung thu|duong lich|doan ngo|thieu nhi|han thuc/.test(t), newyear: t => /tet duong lich|nam moi duong lich|new year/.test(t), midautumn: t => /trung thu/.test(t), women83: t => /quoc te phu nu/.test(t), women2010: t => /phu nu viet nam/.test(t), reunify: t => /giai phong|thong nhat/.test(t),
@@ -36,7 +36,7 @@ if (NGUON === 'thu') { // cùng điều kiện nhận bài với node "9router t
 }
 if (!loi) {
   if (NGUON === 'dip') { const ds = docLich(than); if (ds?.length >= 5) moi = soLich(ds); }
-  if (NGUON === 'model') { const ds = Array.isArray(than?.data) ? [...new Set(than.data.map(m => String(m?.id || '')))].filter(id => /^[\w][\w.:/-]{1,79}$/.test(id) && !/image|embed|tts|whisper|audio|speech|rerank|moderation|video|transcri/i.test(id)) : []; if (ds.length) moi = { ds: ds.sort().slice(0, 200) }; }
+  if (NGUON === 'model') { const ds = Array.isArray(than?.data) ? [...new Set(than.data.map(m => String(m?.id || '')))].filter(id => /^[\w][\w.:/-]{1,79}$/.test(id) && !/image|embed|tts|whisper|audio|speech|rerank|moderation|video|transcri|lyria|genie|robotics|banana|imagen|\bveo|deep-research|antigravity|:batch$/i.test(id)) : []; if (ds.length) moi = { ds: ds.sort().slice(0, 1000) }; }
   if (NGUON === 'hermes') { if (Array.isArray(than?.data)) moi = { ds: than.data.map(m => String(m?.id || '').slice(0, 80)).filter(Boolean).slice(0, 10) }; }
   if (NGUON === 'web') { if (Array.isArray(than)) moi = { so: Number(r.headers?.['x-wp-total']) || than.length }; }
   if (!moi) loi = 'Trả về dữ liệu không đọc được';

@@ -68,3 +68,10 @@ test("Workflow đồng bộ chỉ ghi content_config, khóa 9router chỉ là ch
   for (const n of wf.nodes.filter(n => /httpRequest/.test(n.type))) { const k = n.parameters.headerParameters?.parameters || []; assert.equal(k.length > 0, n.parameters.url.startsWith("http://192.168.1.201:20128/"), n.name); for (const p of k) assert.equal(p.value, "__COPY_9ROUTER_AUTH__"); }
   assert.equal(wf.settings.saveDataSuccessExecution, "none");
 });
+test("Dữ liệu thật: Google ghi dấu tách rời, 9router có vài trăm model lẫn model ảnh, nhạc", async () => {
+  m.tt.nguon.dip = ics([[dip("tet"), "Tết Nguyên Đán"], [dip("national"), "Quốc khánh"], [dip("midautumn"), "Tết Trung Thu"], [cong(dip("women83"), 45), "Giỗ Tổ Hùng Vương"], [cong(dip("women83"), 56), "Ngày nghỉ Ngày Quốc tế Lao động"]].map(([d, t]) => [d, t.normalize("NFD")]));
+  let [s, k] = await kiem({ nguon: "dip" }); assert.deepEqual([s, k.loiNguon], [200, ""]); const du = k.cai.dongBo.dip.du; assert.deepEqual(du.lech, []); assert.equal(du.khop.length, 3);
+  assert.deepEqual(du.them.map(x => x.ten), ["Giỗ Tổ Hùng Vương", "Nghỉ bù Ngày Quốc tế Lao động"]);
+  const chu = Array.from({ length: 450 }, (_, i) => "nous/hang/model-" + i); m.tt.nguon.model = { statusCode: 200, data: JSON.stringify({ data: [...chu, "zz/cuoi", "gemini/lyria-4", "gemini/nano-banana-pro", "nous/a/b:batch", "gemini/genie-4"].map(id => ({ id })) }) };
+  [s, k] = await kiem({ nguon: "model" }); assert.deepEqual([s, k.loiNguon], [200, ""]); assert.equal(k.cai.dongBo.model.du.ds.length, 451); assert.ok(k.cai.moi.some(x => x.ma === "zz/cuoi")); m.tt.nguon.model = tot().model; await kiem({ nguon: "model" });
+});

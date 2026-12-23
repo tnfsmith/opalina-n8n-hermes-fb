@@ -21,7 +21,6 @@ async function hoiCai() {
 async function luuCai() {
   const ds = caiDoi(); if (!ds.length || dangLuu) return;
   if (ds.includes("nguongGhiTien") && !VE_GOC.has("nguongGhiTien") && !SUA.nguongGhiTien) { $("cai-nguong").focus(); return bao("Chưa hiểu mức tiền này. Gõ như 500k hoặc 1tr.", true); }
-  if (ds.includes("modelViet") && !VE_GOC.has("modelViet") && modelChuaThu()) { $("ds-model").scrollIntoView({ block: "center" }); return bao("Bấm Thử model này trước khi lưu.", true); }
   dangLuu = true; veLuu();
   try { const v = await gui("cai-dat", { rev: QL.rev, doi: Object.fromEntries(ds.map(k => [k, VE_GOC.has(k) ? null : SUA[k]])) }); datCai(v); bao("Đã lưu. Bot dùng cài đặt mới từ bây giờ."); }
   catch (e) {
@@ -70,7 +69,7 @@ const CHU_KY = [[6, "6 giờ một lần"], [12, "12 giờ một lần"], [24, "
 const NGUON = {
   dip: { ten: "Dịp lễ", tu: () => "Ngày các dịp do app tính sẵn" + (DIP.den ? " tới năm " + ngayVN(DIP.den).y : "") + ", cùng quy tắc với bot bán hàng Telegram, kèm vài dịp âm lịch thêm riêng. Mỗi lần đồng bộ, app so với lịch lễ Việt Nam của Google để phát hiện ngày lệch và hiện thêm ngày lễ khác ở màn Dịp lễ.",
     kq: d => ["Khớp " + d.khop.length + " dịp" + (d.lech.length ? ", lệch " + d.lech.length + " dịp" : ", không có dịp nào lệch") + (d.them.length ? ". Có thêm " + d.them.length + " ngày lễ khác" : "") + ".", d.lech.length > 0 && el("ul", { class: "xau" }, d.lech.map(x => el("li", {}, x.ten + ": app ghi " + ngaySo(x.app) + ", Google ghi " + ngaySo(x.google))))] },
-  model: { ten: "Model viết bài", tu: () => "Danh sách model đang có trên 9router của shop. Model mới hiện ở mục Người viết bài Facebook, thử đạt mới chọn được. App không tự đổi model đang dùng.", kq: d => ["9router đang có " + d.ds.length + " model viết chữ" + (QL.moi.length ? ", " + QL.moi.length + " model chưa thử với bot" : "") + "."] },
+  model: { ten: "Model viết bài", tu: () => "Danh sách model đang có trên 9router của shop. Model mới tìm được ở mục Người viết bài Facebook, thử đạt mới chọn được. App không tự đổi model đang dùng.", kq: d => ["9router đang có " + d.ds.length + " model viết chữ" + (QL.moi.length ? ", " + QL.moi.length + " model chưa thử với bot" : "") + "."] },
   hermes: { ten: "Hermes viết dự phòng", tu: () => "Profile opalina_cskh trên máy Hermes: viết thay khi model lỗi, và viết bài website. Model bên trong Hermes chỉnh trên máy Hermes; ở đây chỉ kiểm tra Hermes có trả lời không.", kq: () => ["Hermes đang trả lời."] },
   web: { ten: "Sản phẩm opalina.vn", tu: () => "Bot đọc thẳng giá, link và tồn kho từ website mỗi lần soạn hoặc đăng lại, nên luôn mới. Ở đây chỉ kiểm tra website có trả lời không.", kq: d => ["Website đang trả lời, có " + d.so + " sản phẩm."] },
 };
@@ -92,18 +91,22 @@ function veNguon() {
 }
 async function kiemNguon(viec) {
   if (dangKiem) return; dangKiem = viec.model ? "thu" : viec.nguon; veNguon(); let v;
-  try { v = await gui("dong-bo", viec); dangKiem = ""; datNguon(v.cai); bao(v.loiNguon ? (viec.model || NGUON[viec.nguon].ten) + ": " + v.loiNguon + "." : viec.model ? viec.model + " dùng được. Bấm Lưu để bot viết bằng model này." : "Đã kiểm tra " + NGUON[viec.nguon].ten + ".", Boolean(v.loiNguon)); }
+  try { v = await gui("dong-bo", viec); dangKiem = ""; datNguon(v.cai); if (viec.model && !v.loiNguon) { thuMa = ""; if (SUA && $("ds-model")) { SUA.modelViet = viec.model; doiModel(); } } bao(v.loiNguon ? (viec.model || NGUON[viec.nguon].ten) + ": " + v.loiNguon + "." : viec.model ? viec.model + " dùng được. Bấm Lưu để bot viết bằng model này." : "Đã kiểm tra " + NGUON[viec.nguon].ten + ".", Boolean(v.loiNguon)); }
   catch (e) { bao(loiChu(e), true); }
   finally { dangKiem = ""; veNguon(); veLuu(); }
 }
 let doiModel = () => {};
 function dungModel(doi) { doiModel = doi; return oModel(); }
-const modelChuaThu = () => QL.moi.find(m => m.ma === SUA.modelViet);
+let thuMa = "";
+// Chọn trong các model đã thử. Model khác trên 9router (có thể vài trăm) thì gõ để tìm, thử đạt mới vào danh sách chọn.
 function oModel() {
-  const S = SUA, md = QL.model.find(m => m.ma === S.modelViet), moi = modelChuaThu(), x = QL.dongBo.model, muc = m => el("option", { value: m.ma, selected: m.ma === S.modelViet }, (m.ten || m.ma) + (m.co === false ? " (9router không còn)" : ""));
-  return el("div", { id: "ds-model" }, el("label", {}, "Model", el("select", { onchange: ev => { S.modelViet = ev.target.value; doiModel(); $("ds-model").replaceWith(oModel()); } }, !md && !moi && el("option", { value: S.modelViet, selected: true }, S.modelViet + " (đang dùng)"), QL.moi.length ? [el("optgroup", { label: "Đã thử với bot" }, QL.model.map(muc)), el("optgroup", { label: "Có trên 9router, chưa thử" }, QL.moi.map(muc))] : QL.model.map(muc)), el("small", { class: "muted" }, md?.mo || "")),
+  const S = SUA, md = QL.model.find(m => m.ma === S.modelViet), x = QL.dongBo.model, cu = QL.moi.find(m => m.ma === thuMa), ban = dangKiem === "thu", muc = m => el("option", { value: m.ma, selected: m.ma === S.modelViet }, (m.ten || m.ma) + (m.co === false ? " (9router không còn)" : ""));
+  const thu = () => { if (!QL.moi.some(m => m.ma === thuMa)) return bao("Chọn một tên có trong danh sách 9router.", true); kiemNguon({ model: thuMa }); };
+  return el("div", { id: "ds-model" }, el("label", {}, "Model", el("select", { onchange: ev => { S.modelViet = ev.target.value; doiModel(); $("ds-model").replaceWith(oModel()); } }, !md && el("option", { value: S.modelViet, selected: true }, S.modelViet + " (đang dùng)"), QL.model.map(muc)), el("small", { class: "muted" }, md?.mo || "")),
     md?.co === false && el("p", { class: "xau" }, "9router không còn model này nên Hermes đang viết thay. Chọn model khác rồi lưu."),
-    moi && el("div", { class: "thu-model" }, el("button", { type: "button", disabled: Boolean(dangKiem), onclick: () => kiemNguon({ model: moi.ma }) }, dangKiem === "thu" ? "Đang thử, tối đa hơn một phút…" : "Thử model này"), el("span", { class: moi.loi ? "xau" : "muted" }, moi.loi ? "Lần thử trước: " + moi.loi + "." : "Cần thử một lần trước khi lưu, để chắc model trả lời đúng dạng bot cần.")),
+    QL.moi.length > 0 && el("div", {}, el("label", {}, "Thử model khác trên 9router", el("input", { id: "thu-ma", list: "ds-9router", value: thuMa, autocomplete: "off", spellcheck: "false", placeholder: "Gõ để tìm, ví dụ: gpt, claude, gemini", disabled: ban, oninput: ev => { thuMa = ev.target.value.trim(); }, onkeydown: ev => { if (ev.key === "Enter") { ev.preventDefault(); thu(); } } })),
+      el("datalist", { id: "ds-9router" }, QL.moi.map(m => el("option", { value: m.ma }))),
+      el("div", { class: "thu-model" }, el("button", { type: "button", disabled: Boolean(dangKiem), onclick: thu }, ban ? "Đang thử, tối đa hơn một phút…" : "Thử model này"), el("span", { class: cu?.loi ? "xau" : "muted" }, cu?.loi ? "Lần thử trước: " + cu.loi + "." : "Thử đạt thì model vào danh sách chọn ở trên. Thử không đổi model đang dùng."))),
     x?.luc ? el("p", { class: "note" }, "Danh sách 9router cập nhật lúc " + luc(x.luc) + ". Đổi chu kỳ ở mục Đồng bộ nguồn bên ngoài.") : false);
 }
 // Màn Dịp lễ: nguồn của lịch, dịp lệch ngày, và ngày lễ khác lấy từ lịch Google.
