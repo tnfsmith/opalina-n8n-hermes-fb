@@ -179,8 +179,8 @@ test('Mô tả trước, ghi chú trong lúc tải, điều hướng và cache t
  const pending=note(start,bare.map((r,i)=>i?r:{...r,used_by:'uploading',created_ms:Date.now()}));assert.equal(pending.silent,true);
  assert.equal(notify([...bare,{...pending,id:90,used_by:''}]).filter(i=>i.needsBrief).length,0);
  const row={...draft,theme:'christmas',image_mode:'pair'};
- assert.equal(call('Ảnh: chuẩn bị',{},[row])[0]._cacheKey,'v3_pair_christmas');
- assert.equal(call('Ảnh: chuẩn bị',{},[{...row,theme:'valentine'}])[0]._cacheKey,'v3_pair_valentine');
+ assert.equal(call('Ảnh: chuẩn bị',{},[row])[0]._cacheKey,'v4_pair_christmas');
+ assert.equal(call('Ảnh: chuẩn bị',{},[{...row,theme:'valentine'}])[0]._cacheKey,'v4_pair_valentine');
  assert.equal(w.connections['Thiếu mô tả?'].main[0][0].node,'Dash? TG: xin mô tả');
  assert.equal(w.connections['Viết lại: bước nào?'].main[0][0].node,'Dash? TG: chọn giọng');
  assert.equal(nodes['Bài: cập nhật nếu chưa đăng'].columns.value.notes,'={{ $json.notes }}');
@@ -219,7 +219,7 @@ test('Model ảnh hỏng: dùng ảnh gốc có logo và báo rõ; dựng bìa h
  const bad=save({_ok:false,_why:'ảnh lỗi'},{});assert.match(see([bad])[0].text,/CHƯA CÓ LOGO/);
 });
 const KIT=JSON.parse(fs.readFileSync(new URL('../data/cover-kit.json',import.meta.url))),FONT=JSON.parse(fs.readFileSync(new URL('../data/cover-font.json',import.meta.url))),LOGO=JSON.parse(fs.readFileSync(new URL('../data/logo.json',import.meta.url)));
-const art=new Function('Buffer',fs.readFileSync(new URL('../n8n/content-studio/code/ve-bia.js',import.meta.url),'utf8')+fs.readFileSync(new URL('../n8n/content-studio/code/hoa-tiet.js',import.meta.url),'utf8')+';return {HOA_TIET,buildCover,stampLogo,loadLogo,writePng,readBmp,arrange}')(Buffer);
+const art=new Function('Buffer',fs.readFileSync(new URL('../n8n/content-studio/code/dai-gia.js',import.meta.url),'utf8')+fs.readFileSync(new URL('../n8n/content-studio/code/ve-bia.js',import.meta.url),'utf8')+fs.readFileSync(new URL('../n8n/content-studio/code/hoa-tiet.js',import.meta.url),'utf8')+';return {HOA_TIET,buildCover,stampLogo,loadLogo,writePng,readBmp,arrange}')(Buffer);
 const flat=(w,h,c)=>{const d=new Uint8Array(w*h*3);for(let i=0;i<d.length;i++)d[i]=c[i%3];return{w,h,d};};
 test('Bộ vẽ bìa: tiêu đề đủ chữ, mọi dịp × kiểu × số ảnh đều dựng được, ảnh không bị cắt hay che',()=>{
  delete KIT._doc;const logo=art.loadLogo(LOGO);
@@ -330,7 +330,7 @@ test('Logo đọc được trên mọi nền bìa: tương phản tối thiểu 
 
 // ===== Giá, ưu đãi, kênh mua hàng, kho mẫu =====
 const src=f=>fs.readFileSync(new URL('../n8n/content-studio/code/'+f,import.meta.url),'utf8');
-const L=new Function('THEME_KIT','cfg',src('uu-dai.js')+src('bai.js')+src('gio.js')+src('kieu.js')+src('sua-bai.js')+';return {cungMon,docUuDai,dongUuDai,chiUuDai,khoaUuDai,thayUuDai,gopUuDai,capNhatUd,dungBai,docMeta,docNgayGio,gioChu,tenUuDai,NHAN_UU_DAI,tach,dsKieu,timKieu,datKieu,kieuTuChon,tenKieu,nutSua,themPct}')(KIT,cfg);
+const L=new Function('THEME_KIT','cfg',src('uu-dai.js')+src('bai.js')+src('gio.js')+src('dai-gia.js')+src('kieu.js')+src('sua-bai.js')+';return {cungMon,docUuDai,dongUuDai,chiUuDai,khoaUuDai,thayUuDai,gopUuDai,capNhatUd,dungBai,docMeta,docNgayGio,gioChu,tenUuDai,NHAN_UU_DAI,tach,dsKieu,timKieu,datKieu,kieuTuChon,tenKieu,nutSua,themPct}')(KIT,cfg);
 const ALL=async(name,data={},input=[],helpers={})=>{const ctx={'Cấu hình':[cfg],...data};const $=k=>({isExecuted:k in ctx,...items(ctx[k]||[])});const F=Object.getPrototypeOf(async function(){}).constructor;return (await new F('$','$input',nodes[name].jsCode).call({helpers},$,{all:()=>input,first:()=>input[0]})).map(i=>i.json);};
 test('Luật giá anh Thái chốt 22/12: giá gõ là giá khách trả, phần trăm gõ là phần trăm in ra, giá gốc suy ngược',()=>{
  for(const [s,ten,thu,goc,giam] of [
@@ -433,7 +433,7 @@ test('Viết lại: lời nhắn ngắn giữ mô tả, giá, kiểu bìa cũ; m
  const chu=viet('đổi lời',coMeta({notes:'Lắc tay bạc S925, ba triệu, bớt ba mươi phần trăm'})),x=call('Kiểm bài',{[prep]:[chu]},[{choices:[{message:{content:JSON.stringify({caption:'A 🖤',km:{nhan:'',phan_tram:30,gia:3000000}})}}]}])[0];assert.match(x.caption,/GIẢM NGAY 1\.290\.000đ/);assert.match(x._warn.join(),/AI đọc giúp/);
 });
 test('Bìa có ưu đãi: dải giá nằm ngoài ảnh, đủ chữ, đổi giá không gọi lại model ảnh, hỏng một bản thì không ghi hai lần',async()=>{
- const art2=new Function('Buffer',src('ve-bia.js')+src('hoa-tiet.js')+';return {buildCover,addDeal,loadLogo}')(Buffer),logo=art2.loadLogo(LOGO),color=[1,250,3],u=L.docUuDai(['sale 30% 3tr đến 31/12']),deal={...u,nhan:'SALE GIÁNG SINH'};
+ const art2=new Function('Buffer',src('dai-gia.js')+src('ve-bia.js')+src('hoa-tiet.js')+';return {buildCover,addDeal,loadLogo}')(Buffer),logo=art2.loadLogo(LOGO),color=[1,250,3],u=L.docUuDai(['sale 30% 3tr đến 31/12']),deal={...u,nhan:'SALE GIÁNG SINH'};
  for(const x of L.NHAN_UU_DAI)for(const ch of x[1]+' 0123456789.,%-·đến hết tiết kiệm')assert.ok(ch===' '||FONT.sans[ch],'thiếu chữ '+ch);
  for(const style of ['','tapchi','lehoi'])for(const d of [deal,{...L.docUuDai(['hot']),nhan:'HOT'},{...L.docUuDai(['hot 2tr']),nhan:'HOT'}]){const set=[[600,800],[800,600],[700,700]].map(s=>flat(...s,color)),dem=c=>{let n=0;for(let p=0;p<c.d.length;p+=3)if(c.d[p]===1&&c.d[p+1]===250&&c.d[p+2]===3)n++;return n;};const c=art2.buildCover(set,'christmas',style,KIT,FONT,logo,d);assert.deepEqual([c.w,c.h],[1080,1350]);assert.ok(dem(c)>0.2*1080*1350);
   let y0=0;for(let p=0;p<c.d.length;p+=3)if(c.d[p]===1&&c.d[p+1]===250&&c.d[p+2]===3)y0=Math.floor(p/3/1080);assert.ok(y0<(style==='tapchi'?1084:1054),style+' ảnh chạm dải giá');}
@@ -501,7 +501,7 @@ test('Bài soạn theo luật giá cũ: mở ra, đổi ảnh, đăng đều ra 
 });
 test('Kiểu trang trí theo dịp: mỗi dịp lễ lớn có từ 3 kiểu, bản nháp mới tự xoay kiểu, đọc đúng tên kiểu, không nhầm tên mẫu',()=>{
  const TK=JSON.parse(fs.readFileSync(new URL('../data/theme-kit.json',import.meta.url)));
- const L2=new Function('THEME_KIT','cfg',src('uu-dai.js')+src('bai.js')+src('gio.js')+src('kieu.js')+src('sua-bai.js')+';return {timKieu,dsKieu,kieuTuChon,datKieu,tenKieu,nutSua}')(TK,cfg);
+ const L2=new Function('THEME_KIT','cfg',src('uu-dai.js')+src('bai.js')+src('gio.js')+src('dai-gia.js')+src('kieu.js')+src('sua-bai.js')+';return {timKieu,dsKieu,kieuTuChon,datKieu,tenKieu,nutSua}')(TK,cfg);
  for(const [th,v] of Object.entries(TK)){if(th==='_doc')continue;const ds=L2.dsKieu(th);assert.equal(ds.length,6,th);assert.equal(new Set(ds.map(k=>k.ma)).size,6);for(const k of ds){assert.ok(art.HOA_TIET[k.ma]||/^(thong|trang|sen|hoa|la|nen|phaohoa|sao|hoahong|bangiao)/.test(k.ma)||k.ma,th+k.ma);assert.ok(Buffer.byteLength('tt|D2612221154c12345|'+k.ma)<=64);assert.ok(Buffer.byteLength(k.ten)<=60);}
   if(v.kieu)for(const k of v.kieu)assert.ok(k.ten&&k.scene&&k.tu?.length,th+' '+k.ma+' thiếu dữ liệu');}
  for(const th of ['tet','thantai','christmas','midautumn','valentine','women83','women2010','teacher','newyear','mother','vulan','national','reunify','thattich','double','blackfriday','thanksgiving','culture'])assert.ok(TK[th].kieu.length>=3,th);
@@ -512,9 +512,9 @@ test('Kiểu trang trí theo dịp: mỗi dịp lễ lớn có từ 3 kiểu, b�
  const sale=call('Ảnh: đổi chế độ',{[btn]:[{chat_id,act:'tt',draft_id:'D1i1',arg:'banhtet'}]},[coMeta()])[0];assert.match(sale.caption,/^🔥 SALE TẾT · GIẢM NGAY/);assert.match(sale._warn.join(),/viết cho dịp Giáng sinh/);
 });
 test('Bìa: mọi dịp × mọi kiểu trang trí vẽ được, có dải giá, không đè lên ảnh sản phẩm; mọi chữ trên bìa có trong bộ chữ',()=>{
- const TK=JSON.parse(fs.readFileSync(new URL('../data/theme-kit.json',import.meta.url))),logo=art.loadLogo(LOGO),color=[1,250,3],L3=new Function('THEME_KIT','cfg',src('uu-dai.js')+src('bai.js')+src('gio.js')+src('kieu.js')+';return {dsKieu}')(TK,cfg);
+ const TK=JSON.parse(fs.readFileSync(new URL('../data/theme-kit.json',import.meta.url))),logo=art.loadLogo(LOGO),color=[1,250,3],L3=new Function('THEME_KIT','cfg',src('uu-dai.js')+src('bai.js')+src('gio.js')+src('dai-gia.js')+src('kieu.js')+';return {dsKieu}')(TK,cfg);
  const u=L.docUuDai(['3tr 30%']);let i=0;const xong=new Set();
- for(const th of Object.keys(KIT))for(const k of L3.dsKieu(th)){if(xong.has(k.ma)&&!(TK[th].kieu||[]).includes(k))continue;xong.add(k.ma);const style=['','tapchi','lehoi'][i++%3];
+ for(const th of Object.keys(KIT).filter(t=>t!=='_doc'))for(const k of L3.dsKieu(th)){if(xong.has(k.ma)&&!(TK[th].kieu||[]).includes(k))continue;xong.add(k.ma);const style=['','tapchi','lehoi'][i++%3];
   const c=art.buildCover([flat(600,800,color),flat(800,600,color)],th,style,KIT,FONT,logo,u,k.ma);assert.deepEqual([c.w,c.h],[1080,1350],th+k.ma);let n=0;for(let p=0;p<c.d.length;p+=3)if(c.d[p]===1&&c.d[p+1]===250&&c.d[p+2]===3)n++;assert.ok(n>.17*1080*1350,th+'.'+k.ma+' ảnh nhỏ '+n);}
  for(const m of Object.keys(art.HOA_TIET))assert.ok(xong.has(m),'họa tiết không dịp nào dùng: '+m);
 });
@@ -589,7 +589,7 @@ const LENH=JSON.parse(fs.readFileSync(new URL('../data/lenh-web.json',import.met
 const ra=n=>(w.connections[n]?.main||[]).map(o=>(o||[]).map(c=>c.node)), dashCfg=(act,o={})=>({'Cấu hình':[{...cfg,route:'btn',dash:{ma:'m1',act,id:'D1a',arg:'',chu:'',rev:5,chat:'7',...o}}]});
 test('Web: mỗi lệnh trong danh sách đều có đường chạy trong bot; lệnh lạ dừng ngay',()=>{
  const mach=nodes['Nút gì?'].rules.values.map(r=>r.conditions.conditions[0].leftValue).join('\n');
- for(const [act,L] of Object.entries(LENH)){const arg=act==='s'?'202612252000':act==='r'?'gift':act==='tt'?'maidao':'';const id=L.bai==='web'?'D1aW':'D1a',[r]=call(btn,dashCfg(act,{id,arg,chu:L.chu?'chữ kèm':''}));assert.deepEqual([r.act,r.draft_id,r.arg,r.chat_id,r.user_id],[act,id,arg,'7','web'],act);assert.ok(mach.includes('"'+act+'"'),act+' chưa có trong Nút gì?');}
+ for(const [act,L] of Object.entries(LENH)){const arg=act==='s'?'202612252000':act==='r'?'gift':act==='tt'?'maidao':act==='dg'?'kinh':'';const id=L.bai==='web'?'D1aW':'D1a',[r]=call(btn,dashCfg(act,{id,arg,chu:L.chu?'chữ kèm':''}));assert.deepEqual([r.act,r.draft_id,r.arg,r.chat_id,r.user_id],[act,id,arg,'7','web'],act);assert.ok(mach.includes('"'+act+'"'),act+' chưa có trong Nút gì?');}
  for(const [act,o] of [['wp',{}],['wd',{}],['wx',{}],['p',{id:'D1aW'}],['x',{id:'D1aW'}],['w',{arg:'../x'}],['wp',{id:'D1aW',arg:'D2'}],['c',{}],['x0',{}],['constructor',{}],['p',{arg:'1'}],['x',{chu:'a'}],['tt',{arg:'a|b'}],['s',{}],['x',{id:'../1'}],['x',{chat:''}]])assert.equal(call(btn,dashCfg(act,o)).length,0,act+JSON.stringify(o));
 });
 test('Web: không lệnh nào nhắn Telegram, trừ tin bài đã đăng hay đăng lỗi',()=>{
@@ -902,7 +902,7 @@ test('Bản nháp soạn trước khi có combo: mở ra là tính lại chữ v
  const mot=L.docMeta(coMeta({},{ud:{...cu,thu:3000000,goc:4290000,tiet_kiem:1290000},uk:'sale-4290-3000t30'}));assert.deepEqual([mot.ud.thu,mot.doi,mot.uk],[3000000,undefined,'sale-4290-3000t30']);
 });
 test('Bìa combo: dải giá cao thêm một hàng cho từng món, ảnh sản phẩm vẫn không bị che; một món thì dải giá như cũ',()=>{
- const a=new Function('Buffer',src('ve-bia.js')+src('hoa-tiet.js')+';return {buildCover,addDeal,loadLogo,dealBar,canvas}')(Buffer),logo=a.loadLogo(LOGO),color=[1,250,3],anh=flat(600,800,color),dem=c=>{let n=0;for(let p=0;p<c.d.length;p+=3)if(c.d[p]===1&&c.d[p+1]===250&&c.d[p+2]===3)n++;return n;};
+ const a=new Function('Buffer',src('dai-gia.js')+src('ve-bia.js')+src('hoa-tiet.js')+';return {buildCover,addDeal,loadLogo,dealBar,canvas}')(Buffer),logo=a.loadLogo(LOGO),color=[1,250,3],anh=flat(600,800,color),dem=c=>{let n=0;for(let p=0;p<c.d.length;p+=3)if(c.d[p]===1&&c.d[p+1]===250&&c.d[p+2]===3)n++;return n;};
  const mot=L.docUuDai(['3tr 30%']),hai=L.docUuDai([VO]),nam=L.docUuDai(['nhẫn 1tr 10% + bông tai 1tr 10% + lắc tay 1tr 10% + dây chuyền 1tr 10% + charm 1tr 10%']);
  const cao=u=>a.addDeal(anh,{...u,nhan:'SALE'},'SALE',FONT).h-800;assert.ok(cao(hai)>cao(mot)*1.4&&cao(hai)<cao(mot)*1.5);assert.equal(cao(nam),cao(hai));
  for(const u of [hai,nam])assert.equal(dem({d:a.addDeal(anh,{...u,nhan:'SALE'},'SALE',FONT).d.subarray(0,600*800*3)}),600*800);
@@ -916,4 +916,54 @@ test('Soạn bài combo: AI được dặn viết cho cả bộ, bot không báo
  const c=web.wFacts(['Mặt dây moissanite 8 li bạc S925 xi bạch kim 1tr6 30% + dây 550k 30%, combo 2tr'],WEB);assert.deepEqual([c.gia_ban,c.gia_combo],[1600000,{goc:3076000,ban:2000000}]);
  assert.match(web.wFacts(['Combo mặt dây và dây bạc S925 2tr 30%'],WEB).thieu.join(),/giá riêng của mặt dây/);
  const n=web.wFacts(['Nhẫn garnet 7 li bạc S925 1tr 30% + bông tai garnet 800k 30%'],WEB);assert.equal(n.gia_ban,1000000);assert.match(n.canh_bao.join(),/chỉ đăng nhẫn/);
+});
+
+// ===== Mẫu dải ưu đãi (dai-gia.js) =====
+const DG=new Function('THEME_KIT','cfg',src('uu-dai.js')+src('bai.js')+src('gio.js')+src('dai-gia.js')+src('kieu.js')+src('bia.js')+src('sua-bai.js')+';return {DAI_GIA,DAI_DIP,daiDung,timDai,ganDai,maDai,nutSua,coverKey,postPhotos,datKieu,tach,docUuDai}')(JSON.parse(fs.readFileSync(new URL('../data/theme-kit.json',import.meta.url))),cfg);
+test('Dải ưu đãi: 12 mẫu, mỗi dịp một mẫu hợp, phần lớn không phải màu đỏ; dịp trang nhã không dùng mẫu săn sale',()=>{
+ const ma=DG.DAI_GIA.map(d=>d.ma),TK=JSON.parse(fs.readFileSync(new URL('../data/theme-kit.json',import.meta.url))),CK=JSON.parse(fs.readFileSync(new URL('../data/cover-kit.json',import.meta.url)));
+ assert.equal(new Set(ma).size,12);assert.ok(['kinh','khung'].every(m=>ma.includes(m)));
+ for(const [th,o] of Object.entries(DG.DAI_DIP)){assert.ok(TK[th]||CK[th],th);assert.ok(o[''],th);for(const [k,m] of Object.entries(o)){assert.ok(ma.includes(m),th+k);assert.ok(!k||(TK[th]?.kieu||[]).some(x=>x.ma===k),th+' không có kiểu '+k);}}
+ for(const th of Object.keys(TK))if(th!=='_doc')assert.ok(DG.DAI_DIP[th],'thiếu mẫu dải cho dịp '+th);
+ for(const th of ['vulan','teacher','mother'])for(const m of Object.values(DG.DAI_DIP[th]))assert.ok(!['ve','son','ruybang'].includes(m),th);
+ const ra=Object.entries(TK).filter(([t])=>t!=='_doc').flatMap(([t,v])=>(v.kieu||[{ma:''}]).map(k=>DG.daiDung('pair.'+k.ma,t,{ma:'sale'}).ma));assert.ok(new Set(ra).size>=10,String(new Set(ra).size));assert.ok(ra.filter(m=>m==='son').length<ra.length/8);
+ assert.equal(DG.daiDung('pair.tuyet','christmas',{ma:'sale'}).ma,'kinh');assert.equal(DG.daiDung('pair.tuyet','christmas',{ma:'bf'}).ma,'den');assert.equal(DG.daiDung('pair.tuyet.nga','christmas',{ma:'bf'}).ma,'nga');assert.equal(DG.daiDung('light','christmas',null).ma,'kinh');
+});
+test('Dải ưu đãi: hiểu chữ gõ, không nhầm với kiểu trang trí, giá hay lời nhờ viết lại',()=>{
+ for(const [t,m] of [['dải trong suốt','khung'],['đổi dải giảm giá sang kính mờ','kinh'],['dải giảm giá màu xanh rêu nhé','reu'],['Cho dải giá màu đen','den'],['dải nhũ vàng','vang'],['dải đỏ viền vàng','son'],['dải trong suốt viền vàng','khung'],['band giảm giá transparent','khung'],['dải tự chọn','auto'],['đổi dải giảm giá','menu'],['dải hồng phấn','hong'],['dải ưu đãi kiểu ruy băng','ruybang']])assert.equal(DG.timDai(t),m,t);
+ for(const t of ['nền dải ngọc trai','trang trí dải lụa','dải ngân hà','3tr 30%','dải trong suốt 3tr 30%','viết vui hơn','kể về dải ngọc trai trắng của mẹ','giảm giá 30%','dây chuyền trắng'])assert.equal(DG.timDai(t),'',t);
+ assert.deepEqual(DG.nutSua('D1','dải trong suốt',Date.now()),['dg','khung']);assert.deepEqual(DG.nutSua('D1','đổi dải giảm giá',Date.now()),['dg','']);assert.equal(DG.nutSua('D1','3tr 30%',Date.now())[0],'km');assert.equal(DG.nutSua('D1','trang trí dải ngọc trai',Date.now())[0],'tt');assert.equal(DG.nutSua('D1W','dải trong suốt',Date.now())[0],'w');
+});
+test('Dải ưu đãi: chế độ ảnh và khóa bìa. Đổi dải không vẽ lại ảnh nền; bìa bản cũ vẫn dùng được; đổi trang trí, đổi dịp giữ mẫu dải đã chọn',()=>{
+ assert.deepEqual(DG.tach('pair.tuyet.kinh'),{bo:'pair',ma:'tuyet',dai:'kinh'});assert.deepEqual(DG.tach('pair.tuyet.xyz').dai,'');assert.equal(DG.ganDai('pair','kinh'),'pair..kinh');assert.equal(DG.ganDai('pair.tuyet.kinh',''),'pair.tuyet');
+ assert.equal(DG.coverKey('event.tuyet.kinh','christmas'),'v3_event.tuyet_christmas');assert.equal(DG.coverKey('pair.tuyet.kinh','christmas','sale-1'),'v4_pair.tuyet.kinh_christmas_usale-1');
+ const anh=edits=>[{kind:'photo',key:'a',edits},{kind:'photo',key:'b'}];
+ assert.deepEqual(DG.postPhotos(anh({'v3_pair.tuyet_christmas_uX':'cu.jpg'}),'pair.tuyet','christmas',10,'X').keys,['cu.jpg','a','b']);
+ assert.deepEqual(DG.postPhotos(anh({'v3_pair.tuyet_christmas_uX':'cu.jpg','v4_pair.tuyet_christmas_uX':'moi.jpg'}),'pair.tuyet','christmas',10,'X').keys,['moi.jpg','a','b']);
+ assert.equal(DG.postPhotos(anh({'v4_pair.tuyet_christmas':'nen.jpg'}),'pair.tuyet.kinh','christmas',10,'X').thieu,true);
+ assert.equal(DG.datKieu('pair.tuyet.kinh','christmas','D1','chau'),'pair.chau.kinh');assert.equal(DG.datKieu('light..kinh','','D1'),'light..kinh');assert.equal(DG.datKieu('none','','D1'),'none');
+ const doi=(o,b)=>call('Ảnh: đổi chế độ',{[btn]:[{chat_id,draft_id:'D1i1',arg:'',...b}]},[coMeta(o)])[0];
+ const menu=doi({image_mode:'pair.tuyet.nga'},{act:'dg'});assert.equal(menu._menu,'dai');assert.equal(menu.o.length,12);assert.deepEqual(menu.o.filter(x=>x[0].startsWith('✅')).map(x=>x[1]),['dg|D1i1|nga']);assert.ok(menu.o.every(x=>Buffer.byteLength(x[1])<=64));assert.match(menu.reply,/Giấy ngà/);
+ const m2=doi({image_mode:'pair.tuyet'},{act:'dg'});assert.match(m2.reply,/Kính mờ trong suốt \(tự chọn\)/);assert.match(m2.tu,/^✅/);
+ assert.equal(doi({image_mode:'pair.tuyet'},{act:'dg',arg:'reu'}).image_mode,'pair.tuyet.reu');assert.equal(doi({image_mode:'pair.tuyet.reu'},{act:'dg',arg:'auto'}).image_mode,'pair.tuyet');assert.equal(doi({image_mode:'original'},{act:'dg',arg:'reu'}).image_mode,'original..reu');
+ assert.match(doi({},{act:'dg',arg:'la'}).reply,/không còn dùng/);assert.equal(doi({image_mode:'pair.tuyet.reu'},{act:'tt',arg:'chau'}).image_mode,'pair.chau.reu');assert.equal(doi({image_mode:'pair.tuyet.reu'},{act:'g',arg:'lehoi'}).image_mode,'pair_lehoi.tuyet.reu');
+ assert.match(call('Ảnh: đổi chế độ',{[btn]:[{chat_id,act:'dg',draft_id:'D1i1',arg:'reu'}]},[bai({notes:'Lắc tay bạc',meta_json:''})])[0]._warn.join(),/chưa có giá/);
+ const m=JSON.parse(coMeta().media_json);m[0].edits={'v3_event.tuyet_christmas':'nen.jpg'};const [p]=call('Ảnh: chuẩn bị',{},[coMeta({image_mode:'event.tuyet.reu',media_json:JSON.stringify(m)})]);assert.deepEqual([p._noi,p._ai,p._dai.ma],[true,false,'reu']);
+});
+test('Dải ưu đãi: mẫu nào cũng đủ tương phản, không đè ảnh sản phẩm, ảnh đơn giữ nguyên từng điểm; ảnh chính combo lớn hơn bản cũ',()=>{
+ const V=new Function('Buffer',src('dai-gia.js')+src('ve-bia.js')+src('hoa-tiet.js')+';return {buildCover,addDeal,loadLogo,nenDai,canvas,hex,tuongPhan,decorate,backdrop,rng,DAI_GIA,CAO_COMBO}')(Buffer),logo=V.loadLogo(LOGO),color=[1,250,3],anh=flat(600,900,color),dem=(c,m=color)=>{let n=0;for(let p=0;p<c.d.length;p+=3)if(c.d[p]===m[0]&&c.d[p+1]===m[1]&&c.d[p+2]===m[2])n++;return n;};
+ const hai={...DG.docUuDai(['mặt dây 1tr6 30% + dây 550k 30%']),nhan:'SALE GIÁNG SINH'};assert.equal(hai.mon.length,2);
+ for(const D of V.DAI_GIA){const acc=V.hex('#6f97b8');
+  if(Array.isArray(D.nen))for(const n of D.nen)for(const k of ['chu','nhan']){const mau=D[k]?V.hex(D[k]):k==='chu'?[255,252,244]:V.hex('#fff0c2');assert.ok(V.tuongPhan(V.hex(n),mau)>=4.5||D.ma==='vang'&&V.tuongPhan(V.hex(n),mau)>=4,D.ma+' '+k+' '+n+' '+V.tuongPhan(V.hex(n),mau).toFixed(2));}
+  else for(const nen of [[10,26,51],[250,248,240],[128,128,128],null]){const c=V.canvas(600,200);for(let y=0;y<200;y++)for(let x=0;x<600;x++){const p=(y*600+x)*3,q=nen||((x>>5)+(y>>5)&1?[245,245,245]:[20,40,70]);c.d[p]=q[0];c.d[p+1]=q[1];c.d[p+2]=q[2];}const S=V.nenDai(c,20,20,560,160,D,acc,false,110);let xau=99;for(let y=48;y<152;y++)for(let x=50;x<550;x++){const p=(y*600+x)*3;xau=Math.min(xau,V.tuongPhan([c.d[p],c.d[p+1],c.d[p+2]],S.chu));}assert.ok(xau>=4.2,D.ma+' trên nền '+nen+': '+xau.toFixed(2));}
+  const im=flat(600,900,[9,8,7]),b=V.addDeal(im,hai,hai.nhan,FONT,D,acc);assert.ok(b.h>900);assert.deepEqual(Buffer.from(b.d.subarray(0,600*900*3)),Buffer.from(im.d),D.ma);
+  const c=V.buildCover([anh,flat(600,900,[250,1,3]),flat(600,900,[250,1,3]),flat(600,900,[250,1,3])],'christmas','',KIT,FONT,logo,hai,'tuyet',D);assert.deepEqual([c.w,c.h],[1080,1350]);assert.ok(dem(c)>.26*1080*1350,D.ma+' ảnh chính '+(dem(c)/1080/1350).toFixed(3)); // bản cũ: 0,21
+ }
+});
+test('Dải ưu đãi: nút trên bot, menu 12 mẫu, lệnh từ web và ghi chú khi soạn mới',()=>{
+ const text=JSON.stringify(nodes['TG: gửi bài + nút duyệt']);assert.match(text,/dg\|/);const menu=nodes['TG: menu dải giá'].inlineKeyboard.rows.flatMap(r=>r.row.buttons);assert.equal(menu.length,DG.DAI_GIA.length+2);
+ assert.equal(w.connections['Ảnh: đi đâu?'].main[3][0].node,'Dash? TG: menu dải giá');
+ const v=see([coMeta({image_mode:'pair.tuyet'})])[0];assert.equal(v.dai_label,'🏷 Dải giảm giá: Kính mờ trong suốt (tự chọn)');assert.match(see([coMeta({image_mode:'pair.tuyet.ve'})])[0].dai_label,/Vé ưu đãi$/);
+ const LENH=JSON.parse(fs.readFileSync(new URL('../data/lenh-web.json',import.meta.url)));for(const d of [...DG.DAI_GIA.map(x=>x.ma),'auto'])assert.match(d,new RegExp(LENH.dg.arg));
+ const soan=chu=>compose('photo',rows.map((r,i)=>i?r:{...r,text:chu}));assert.match(soan('Lắc tay bạc S925 đính xà cừ, giá 3tr6 giảm 30%\ndải trong suốt').image_mode,/\.khung$/);assert.doesNotMatch(soan('Lắc tay bạc S925 đính xà cừ, giá 3tr6').image_mode,/khung|kinh/);
 });

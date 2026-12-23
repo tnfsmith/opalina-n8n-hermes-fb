@@ -46,7 +46,7 @@ async function lam(b, act, arg = "", chu = "") {
   }
   if (dangMo === b.id) await moBai(b.id, true);
 }
-const VIEC = { v: "Tính lại giá", km: "Đổi giá", sl: "Sửa lời bài", r: "Viết lại", o: "Dùng ảnh gốc", l: "Tạo ảnh nhấn", e: "Tạo ảnh dịp lễ", g: "Dựng bìa ghép", tt: "Đổi trang trí", z: "Lấy bản trước", kn: "Dùng lại", u: "Gỡ lịch", s: "Hẹn giờ", x: "Hủy bài", kl: "Lưu vào kho", kx: "Bỏ khỏi kho", p: "Đăng Facebook", f: "Thử đăng lại", w: "Soạn bài website", wp: "Đăng lên opalina.vn", wd: "Lưu nháp WordPress", wx: "Bỏ bài website" };
+const VIEC = { v: "Tính lại giá", km: "Đổi giá", sl: "Sửa lời bài", r: "Viết lại", o: "Dùng ảnh gốc", l: "Tạo ảnh nhấn", e: "Tạo ảnh dịp lễ", g: "Dựng bìa ghép", tt: "Đổi trang trí", dg: "Đổi dải giảm giá", z: "Lấy bản trước", kn: "Dùng lại", u: "Gỡ lịch", s: "Hẹn giờ", x: "Hủy bài", kl: "Lưu vào kho", kx: "Bỏ khỏi kho", p: "Đăng Facebook", f: "Thử đăng lại", w: "Soạn bài website", wp: "Đăng lên opalina.vn", wd: "Lưu nháp WordPress", wx: "Bỏ bài website" };
 
 // Hỏi lại trước việc không quay lại được. Trả true khi bấm nút đồng ý.
 function hoiLai(ten, nut, con, { xau = false, tich = "" } = {}) {
@@ -134,7 +134,8 @@ function hopVietLai(b) {
 function hopBia(b) {
   const nut = (act, arg, t, on, tat) => el("button", { type: "button", class: "tab" + (on ? " on" : ""), "aria-pressed": String(on), disabled: tat, onclick: () => lam(b, act, arg) }, t), hai = b.nAnh > 1, bo = b.boCuc, ma = b.kieuMa;
   return [el("p", { class: "note" }, "Ảnh sản phẩm giữ nguyên, chỉ phần nền và khung đổi."), el("div", { class: "chips" }, nut("o", "", "Ảnh gốc có logo", bo === "original"), nut("l", "", "Ảnh nhấn", bo === "light"), nut("e", "", "Ảnh dịp lễ", bo === "event"), nut("g", "", "Ghép hai ảnh", bo === "pair", !hai), nut("g", "tapchi", "Ghép kiểu tạp chí", bo === "pair_tapchi", !hai), nut("g", "lehoi", "Ghép kiểu lễ hội", bo === "pair_lehoi", !hai)),
-    b.kieuChon.length > 0 && [el("h4", {}, "Trang trí"), el("div", { class: "chips" }, b.kieuChon.map(k => nut("tt", k.ma, k.ten, k.ma === ma, false)))]];
+    b.kieuChon.length > 0 && [el("h4", {}, "Trang trí"), el("div", { class: "chips" }, b.kieuChon.map(k => nut("tt", k.ma, k.ten, k.ma === ma, false)))],
+    b.daiChon?.length > 0 && [el("h4", {}, "Dải giảm giá"), el("div", { class: "chips" }, b.daiChon.map(k => nut("dg", k.ma, k.ten, k.ma === b.daiMa, false)))]];
 }
 
 // ===== Ghép vào ngăn xem bài =====

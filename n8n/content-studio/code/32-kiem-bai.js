@@ -64,7 +64,7 @@ for (const tag of ['#OpalinaPearl','#TrangSuc']) if (tags.length<3 && !tags.incl
 if (j.rewrite && (src==='mẫu' || !String(out.caption).trim())) return [{json:{_reject:true,chat_id:j.chat_id,reply:'Chưa viết lại được. Bản cũ vẫn giữ nguyên, anh thử lại sau nhé.'}}];
 let cau = ud.ma ? sach(out.uu_dai).replace(/\s+/g,' ').trim() : ''; if (cau.length > 160 || BAN.some(r=>r.test(cau))) cau = '';
 
-const image_mode = autoPair && !/^pair/.test(j.image_mode) ? datKieu('pair', j.theme || 'light', j.draft_id, tach(j.image_mode).ma || j.kieu || 'auto') : j.image_mode;
+const image_mode = autoPair && !/^pair/.test(j.image_mode) ? datKieu(ganDai('pair', maDai(j.image_mode)), j.theme || 'light', j.draft_id, tach(j.image_mode).ma || j.kieu || 'auto') : j.image_mode;
 const row = { draft_id: j.draft_id, chat_id: j.chat_id, status: 'review', theme: j.theme || '', image_mode,
   product_ids: ids.join(','), product_json: JSON.stringify(prods.map(p => ({ id: p.id, name: p.name, price: p.price, regular: p.regular || 0, range: !!p.range, link: p.link }))), notes: ghiChu };
 const { nhac, ...udGon } = ud, cu = j.old_meta;

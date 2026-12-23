@@ -1,7 +1,8 @@
 // ==== kieu.js: kiểu trang trí theo dịp (dùng chung cho nút 🎀, chữ gõ, bìa ghép, ảnh model) ====
 // image_mode = "<bố cục>" hoặc "<bố cục>.<ma>". bố cục: pair | pair_tapchi | pair_lehoi | event | light | original | none. ma = kiểu trong THEME_KIT[dịp].kieu.
+// Phần thứ ba ".<dai>" là mẫu dải ưu đãi anh tự chọn (dai-gia.js).
 // Không có ".<ma>" = kiểu đầu tiên của dịp, nên bìa của bản nháp cũ vẫn đúng. THEME_KIT do build.mjs chèn.
-const tach = mode => { const [bo, ma = ''] = String(mode || '').split('.'); return { bo, ma }; };
+const tach = mode => { const [bo, ma = ''] = String(mode || '').split('.'); return { bo, ma, dai: maDai(mode) }; };
 // Kiểu chỉ thuộc một dịp: gõ "trang trí bánh chưng" thì bìa chuyển hẳn sang dịp đó. Kiểu khác (hoa hồng, hộp quà…) dùng được ở mọi dịp.
 const KIEU_RIENG = { maidao: 'tet', banhtet: 'tet', dangian: 'tet', lixi: 'tet', quat: 'tet', trang: 'midautumn', ongsao: 'midautumn', banhtrungthu: 'midautumn', thongoc: 'midautumn', thong: 'christmas', chau: 'christmas', nganha: 'thattich' };
 const kieuCua = theme => (THEME_KIT[theme] || THEME_KIT.light).kieu || THEME_KIT.light.kieu;
@@ -13,9 +14,9 @@ const tenKieu = (mode, theme) => { const { bo, ma } = tach(mode); return !/^(pai
 const kieuTuChon = (id, theme) => { const a = kieuCua(theme); return a[[...String(id || '')].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 99991, 7) % a.length].ma; };
 // Ghép bố cục với kiểu: kiểu đang có không hợp dịp mới thì tự chọn kiểu khác. ma = 'auto' để chọn theo mã bản nháp.
 function datKieu(bo, theme, id, ma = 'auto') {
-  bo = tach(bo).bo; if (!/^(pair|event)/.test(bo)) return bo;
+  const { dai } = tach(bo); bo = tach(bo).bo; if (!/^(pair|event)/.test(bo)) return bo === 'none' ? bo : ganDai(bo, dai);
   const hop = ma === '' || ma !== 'auto' && timMa(ma, theme) && (!KIEU_RIENG[ma] || KIEU_RIENG[ma] === theme || kieuCua(theme).some(k => k.ma === ma));
-  const m = hop ? ma : kieuTuChon(id, theme); return bo + (m ? '.' + m : '');
+  const m = hop ? ma : kieuTuChon(id, theme); return ganDai(bo + (m ? '.' + m : ''), dai);
 }
 const XA_GIAO = /(?<![\p{L}])(?:trang trí|họa tiết|hoạ tiết|phong cách|chủ đề|thiết kế|kiểu|bìa|ảnh|nền|phông|style|đổi|chuyển|sửa|làm|dùng|thêm|chọn|lấy|sang|thành|qua|lại|theo|với|bằng|có|và|cho|của|một|cái|mẫu|bài|này|đi|nhé|nha|em|anh|giúp|mình|ạ|ơi|muốn|thử|xem|đẹp|hơn|nhiều|tí|chút|dịp|ngày|mùa|năm|mới|không khí|bộ|dải|tết|nguyên đán|noel|giáng sinh|trung thu|valentine|lễ|hoa)(?![\p{L}])|[-–.,;:!?“”"()/+&]/giu;
 // Tìm kiểu trong câu gõ. Trong câu dài chỉ nhận khi đứng sau chữ trang trí/họa tiết/nền/bìa/phong cách, để "nhẫn hoa hồng" không thành trang trí hoa hồng.

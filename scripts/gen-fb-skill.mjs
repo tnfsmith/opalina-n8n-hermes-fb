@@ -35,7 +35,12 @@ export function lichDip() {
   return ['# Lịch dịp', '', TU_DONG + ' Dịp lớn và ngày đôi lấy từ telebot-shop (`scripts/gen-occasions.mjs`); dịp âm lịch thêm ở `data/occasions-them.json`.', '', '| ngày | theme | dịp | loại | tiêu đề |', '|---|---|---|---|---|',
     ...o.map(x => `| ${x.date.slice(6)}/${x.date.slice(4, 6)}/${x.date.slice(0, 4)} | ${x.theme} | ${x.label} | ${x.kind} | ${x.title} |`), ''].join('\n');
 }
-export const TEP = { 'opalina-fb-content/references/de-bai-n8n.md': noiDung, 'opalina-fb-content/references/dip-le.md': dipLe, 'opalina-event-visual/references/kieu-trang-tri.md': kieuTrangTri, 'opalina-event-visual/references/occasions.md': lichDip };
+// Mẫu dải ưu đãi (code/dai-gia.js): tên, chữ gõ, dịp nào tự chọn mẫu nào.
+const DG = new Function(fs.readFileSync(new URL('../n8n/content-studio/code/dai-gia.js', import.meta.url), 'utf8') + ';return { DAI_GIA, DAI_DIP };')(), tenMau = m => DG.DAI_GIA.find(d => d.ma === m).ten;
+const TKD = JSON.parse(fs.readFileSync(new URL('../data/theme-kit.json', import.meta.url), 'utf8'));
+export const daiGia = () => '# Mẫu dải giảm giá trên bìa\n\nSinh từ `code/dai-gia.js` bằng `node scripts/gen-fb-skill.mjs`, không sửa tay.\n\n| Mã | Mẫu | Chữ gõ sau chữ “dải” |\n|---|---|---|\n' + DG.DAI_GIA.map(d => '| `' + d.ma + '` | ' + d.ten + ' | ' + d.tu.join(', ') + ' |').join('\n') +
+  '\n\n## Dịp nào tự dùng mẫu nào\n\n| Dịp | Mẫu chính | Riêng theo kiểu trang trí |\n|---|---|---|\n' + Object.entries(DG.DAI_DIP).map(([t, o]) => '| ' + (TKD[t]?.name || t) + ' | ' + tenMau(o['']) + ' | ' + Object.entries(o).filter(([k]) => k).map(([k, m]) => (TKD[t]?.kieu?.find(x => x.ma === k)?.ten || k) + ': ' + tenMau(m)).join('; ') + ' |').join('\n') + '\n';
+export const TEP = { 'opalina-event-visual/references/dai-giam-gia.md': daiGia,  'opalina-fb-content/references/de-bai-n8n.md': noiDung, 'opalina-fb-content/references/dip-le.md': dipLe, 'opalina-event-visual/references/kieu-trang-tri.md': kieuTrangTri, 'opalina-event-visual/references/occasions.md': lichDip };
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   for (const [f, lam] of Object.entries(TEP)) wr('hermes/skills/' + f, lam());
   wr('hermes/skills/opalina-event-visual/references/theme-kit.json', rd('data/theme-kit.json'));

@@ -10,13 +10,14 @@ for (let i = 0; i < items.length; i++) {
   if (im) photos.push(im);
 }
 if (photos.length < j._keys.length) return fail('chỉ đọc được ' + photos.length + '/' + j._keys.length + ' ảnh');
-const logo = loadLogo(LOGO), ud = j._ud, plain = !j._pair && !j._noi && (!j._ai || !!why), out = [];
+const kit = COVER_KIT[j.theme] || COVER_KIT.light, acc = hex(kit.kieu?.[j._ma]?.accent || kit.accent); // màu nhấn cho dải ruy băng, dải trong suốt
+const logo = loadLogo(LOGO), ud = j._ud, dai = j._dai || undefined, plain = !j._pair && !j._noi && (!j._ai || !!why), out = [];
 let im, spot = 'giữa chân bìa';
 if (j._noi) im = photos[0]; // bìa có logo đã dựng lần trước
-else if (j._pair) im = buildCover(photos, j.theme || 'light', j.image_mode.split('.')[0].slice(5), COVER_KIT, COVER_FONT, logo, ud, j._ma);
+else if (j._pair) im = buildCover(photos, j.theme || 'light', j.image_mode.split('.')[0].slice(5), COVER_KIT, COVER_FONT, logo, ud, j._ma, dai);
 else ({ im, spot } = stampLogo(photos[0], logo));
 if (!im) return fail('ảnh có tỉ lệ quá dài, không ghép được');
-if (!j._pair && ud) { if (j._ai && !plain) out.push([im, true]); im = addDeal(im, ud, plain ? ud.ten : ud.nhan, COVER_FONT); }
+if (!j._pair && ud) { if (j._ai && !plain) out.push([im, true]); im = addDeal(im, ud, plain ? ud.ten : ud.nhan, COVER_FONT, dai, acc); }
 out.push([im, false]);
 const kq = [];
 for (const [x, base] of out) kq.push({ json: { ok: true, why, plain, base, spot, w: x.w, h: x.h }, binary: { data: await this.helpers.prepareBinaryData(writePng(x), 'bia.png', 'image/png') } });

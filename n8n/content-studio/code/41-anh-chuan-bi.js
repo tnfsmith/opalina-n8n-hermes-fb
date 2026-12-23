@@ -27,6 +27,6 @@ const prompt = 'Retouch this jewelry photo for the Opalina Facebook Page. Keep t
   'Keep one outer corner calm and uncluttered for a small brand mark that will be added later. ' +
   'Do not add text, letters, logos, watermarks, hands or people.';
 const d = new Date(Date.now() + 7 * 3600e3), dir = 'edited/' + d.getUTCFullYear() + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + row.draft_id + '-';
-return [{ json: { ...row, _pair: pair, _ai: ai && !noi, _noi: !!noi, _ud: ud, _keys: noi ? [noi] : pair ? photos.slice(0, 5) : photos.slice(0, 1), _ma: ma, _media: media, _ci: ci, _cacheKey: cacheKey, _edit: edit, _cover: ci >= 0 ? media[ci].key : '',
+return [{ json: { ...row, _pair: pair, _ai: ai && !noi, _noi: !!noi, _ud: ud, _keys: noi ? [noi] : pair ? photos.slice(0, 5) : photos.slice(0, 1), _ma: ma, _dai: ud ? daiDung(mode, tkey, M.ud) : null, _plainMode: ganDai('original', maDai(mode)), _media: media, _ci: ci, _cacheKey: cacheKey, _edit: edit, _cover: ci >= 0 ? media[ci].key : '',
   _prompt: prompt, _model: cfg.imageModel, _fallback: cfg.imageFallback, _quality: cfg.imageQuality,
-  _baseKey: baseKey, _editKey: dir + cacheKey + '.jpg', _baseFile: dir + baseKey + '.jpg', _plainCache: coverKey('original', '', uk), _plainKey: dir + coverKey('original', '', uk) + '.jpg' } }];
+  _baseKey: baseKey, _editKey: dir + cacheKey + '.jpg', _baseFile: dir + baseKey + '.jpg', _plainCache: coverKey(ganDai('original', maDai(mode)), '', uk), _plainKey: dir + coverKey(ganDai('original', maDai(mode)), '', uk) + '.jpg' } }];
