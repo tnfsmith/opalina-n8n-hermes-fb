@@ -1,7 +1,8 @@
 // Lịch và nút bấm dùng cùng kiểm tra. Không đoán cách đăng bản nháp trộn từ phiên bản cũ.
+// Bài của lịch đăng lại trễ quá 2 giờ (máy đã tắt qua giờ đăng) thì thôi, làn Xoay sẽ gỡ: ưu đãi hay dịp có thể đã hết. Bài anh tự hẹn vẫn đăng như cũ.
 const manual = $('Bài: đọc (đăng)').isExecuted;
 const b = manual ? $('TG: đọc nút').first().json : null;
-const due = $input.all().map(i=>i.json).filter(r=>r.status==='scheduled' && r.schedule_ms>0 && r.schedule_ms<=Date.now()).sort((a,b)=>a.schedule_ms-b.schedule_ms);
+const due = $input.all().map(i=>i.json).filter(r=>r.status==='scheduled' && r.schedule_ms>0 && r.schedule_ms<=Date.now() && !(laDangLai(r.draft_id) && r.schedule_ms<Date.now()-XV.tre)).sort((a,b)=>a.schedule_ms-b.schedule_ms);
 const row = manual ? $input.first().json : due[0];
 if (!row) return [];
 const stop = reply => [{json:{_skip:true, chat_id:b?.chat_id || row.chat_id, reply}}];

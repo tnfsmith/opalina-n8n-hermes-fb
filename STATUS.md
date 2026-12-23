@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 23/12/2026 13:30 (giờ VN), Claude.
+Cập nhật: 23/12/2026 17:40 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -9,6 +9,7 @@ Cập nhật: 23/12/2026 13:30 (giờ VN), Claude.
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
 | Workflow `DCM19IahKqTTl0sT` | ✅ Live **`717f20d0`** (305 node, `webReady: true`, `dryRunPost: false`), Publish 17:00 23/12 theo lời anh Thái. Bản trước: `d1aa80b0` | Anh dùng thử trên Telegram | Anh Thái |
+| Lịch đăng lại, xoay vòng bài đã đăng: `/xoay` và màn Đăng lại trên web | 🟡 Xong mã, đã chạy thử trên n8n trong máy. Chưa đẩy lên n8n, chưa merge | Bật theo docs/DASHBOARD.md mục “Đăng lại theo lịch” khi anh đồng ý | Claude, anh Thái |
 | Bot hiểu số bộ, menu mẫu đang chờ | ✅ Live 13:25 23/12/2026, PR #15, cùng ba cổng dashboard đọc, soạn, quản lý. Bộ lỗi #37 từ 22/12 còn trong danh sách chờ | Gõ `/cho`, bấm bộ #37 để dùng phần đã nhận hoặc bỏ | Anh Thái |
 | Ảnh và clip gửi chung: lưu riêng từng phần, nhắc phần còn lại, `/tulieu` | ✅ Live 17:00 23/12/2026, PR #20, cùng hai cổng dashboard soạn, quản lý | Gõ `/tulieu 49` để đăng clip bộ #49 | Anh Thái |
 | Sửa bìa "COMBO 1 MÓN", gõ lại mô tả của bài đang mở | ✅ Live 16:44 23/12/2026, PR #19, cùng hai cổng dashboard đọc và quản lý | | |

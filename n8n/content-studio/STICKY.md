@@ -9,6 +9,7 @@ Album có ảnh và video: 1 menu chọn **Chỉ bài ảnh / Chỉ video / Tác
 
 - Tư liệu: R2 bucket **opalina-media** (credential R2 sp.opalina@gmail.com): `inbox/…` ảnh gốc, `edited/…` ảnh đã sửa.
 - 📦 Ảnh và clip gửi chung: mỗi phần lưu một dòng `tulieu` trong content_inbox, nhắc phần còn lại sau khi đăng, hẹn, hủy. `/tulieu` để mở. Luật: docs/DATA.md.
+- 🔁 Lịch đăng lại: `/xoay`, bảng `content_xoay`. Làn 5 phút xếp bài trước 10 phút, làn đăng bài hẹn đăng. Tắt cả tính năng: tắt node **Xoay: lịch đang chạy**. Luật: docs/DATA.md.
 - 🧹 Rà kho: `/don` hoặc 9h thứ Hai. **Chỉ báo cáo, không xóa.** File gửi trùng thì dùng lại file cũ (cột `ma_file`). Số ngày giữ: `giuNgay` ở **Cấu hình**. Luật: docs/DON-KHO.md.
 - Bảng: **content_inbox** (tư liệu), **content_posts** (bản nháp và bài), **fb_pages** (token Page), **fb_watch_posts** (bài mới đăng → luồng CSKH quét comment).
 - Dịp lễ: lịch Đẩy sales của telebot-shop (chèn sẵn vào code node, cập nhật bằng scripts/gen-occasions.mjs).

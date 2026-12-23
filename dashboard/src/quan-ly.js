@@ -1,4 +1,4 @@
-// Màn Cài đặt và màn Dọn dẹp. Worker không tự hiểu luật nào: cài đặt do cổng quản lý trên n8n soát bằng đúng tệp cai-dat.js của bot, rác do raKho của bot phân loại.
+// Màn Cài đặt, màn Dọn dẹp và màn Đăng lại. Worker không tự hiểu luật nào: cài đặt do cổng quản lý trên n8n soát bằng đúng tệp cai-dat.js của bot, rác do raKho của bot phân loại.
 // Không có đường xóa nào ở đây: Dọn dẹp chỉ báo cáo.
 import { Loi, can, cungTrang, json, laJson, than } from "./chung.js";
 import { dungBang } from "./lenh.js";
@@ -31,5 +31,32 @@ export async function luuCai(request, env, ai, email) {
     throw v.loi === "cai_dat_moi" ? new Loi(409, "cai_dat_moi") : v.loi === "lenh_la" ? new Loi(400, "lenh_la") : new Loi(502, "n8n_down");
   }
   await q("UPDATE lenh SET ket='nhan' WHERE ma=?", ma).run();
+  return json({ mo: true, ...v });
+}
+
+// ===== Đăng lại: lịch xoay vòng bài đã đăng (bảng content_xoay). Luật chọn bài nằm ở cổng trên n8n, cùng bản xoay.js với bot. =====
+// Cổng tắt, hoặc bản cổng cũ chưa biết lịch đăng lại, thì mo = false và trang ẩn màn này.
+export async function xemXoay(env) {
+  let v; try { v = await cong(env, { viec: "xoay" }, 30000); } catch (e) { if (e instanceof Loi && e.message === "n8n_off") return json({ mo: false }); throw e; }
+  if (v.loi === "viec_la" || v.loi === "lenh_la") return json({ mo: false }); can(v.ok, "n8n_down", 502); return json({ mo: true, ...v });
+}
+const TU_CHOI_XOAY = { lich_moi: 409, khong_thay: 404, lenh_la: 400 };
+// lam = thu: tính thử, không ghi gì. Các việc còn lại: mỗi bản của một lịch (ma + rev) chỉ một lượt lưu được đi, D1 giữ chỗ bằng khóa chính.
+export async function luuXoay(request, env, ai, email) {
+  cungTrang(request); laJson(request);
+  const { lam, ma = "", rev = 0, lich } = await than(request, 8000);
+  can(["thu", "bat", "doi", "dung", "chay", "huy"].includes(lam) && Number.isSafeInteger(rev) && rev >= 0 && (/^X[a-z0-9]{6,12}$/.test(ma) || lam === "thu" && ma === ""), "lenh_la");
+  can(["thu", "bat", "doi"].includes(lam) ? lich && typeof lich === "object" && !Array.isArray(lich) : lich === undefined, "lenh_la");
+  await dungBang(env);
+  const q = (sql, ...a) => env.DB.prepare(sql).bind(...a), khoa = "xoay-" + ma + "-" + rev, thu = lam === "thu"; let v;
+  if (!thu) {
+    can(await q("SELECT count(*) AS n FROM lenh WHERE ten=? AND luc>unixepoch()-60", ai.ten).first("n") < MOI_PHUT, "qua_nhieu", 429);
+    const cho = await q("INSERT INTO lenh(ma,ten,email,act,arg,bai) VALUES(?,?,?,'xoay',?,'-') ON CONFLICT(ma) DO UPDATE SET ten=excluded.ten, email=excluded.email, arg=excluded.arg, luc=unixepoch(), ket='' WHERE lenh.luc<unixepoch()-120", khoa, ai.ten, email, JSON.stringify({ lam, ma, lich })).run();
+    can(cho.meta.changes, "lich_moi", 409);
+  }
+  const nha = () => thu ? null : q("DELETE FROM lenh WHERE ma=?", khoa).run();
+  try { v = await cong(env, thu ? { viec: "xoay-thu", ma, lich } : { viec: "xoay-luu", lam, ma, rev, lich, ten: ai.ten }, 30000); } catch (e) { await nha(); throw e; }
+  if (!v.ok) { await nha(); if (v.loi === "lich_sai") return json({ loi: "lich_sai", chu: String(v.chu || "") }, 422); throw TU_CHOI_XOAY[v.loi] ? new Loi(TU_CHOI_XOAY[v.loi], v.loi) : new Loi(502, "n8n_down"); }
+  if (!thu) await q("UPDATE lenh SET ket='nhan' WHERE ma=?", khoa).run();
   return json({ mo: true, ...v });
 }

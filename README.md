@@ -27,6 +27,8 @@ Bìa nào cũng có logo Opalina ở góc trống, không đè sản phẩm. G�
 Gõ `3tr 30%` cùng ảnh hoặc gõ thẳng khi đang mở bài: khách trả 3.000.000đ, bài và bìa in giảm 30%, giá gốc 4.290.000đ, tiết kiệm 1.290.000đ. Tiết kiệm từ 500.000đ thì số tiền in to, ít hơn thì phần trăm in to. Bìa có dải giá riêng, không đè sản phẩm. Kênh mua hàng (web, Shopee, bot Telegram, Zalo, hotline) bật tắt trong node Cấu hình. Mọi bản nháp lưu 5 bản trước; `/kho` xem lại và ♻️ Dùng lại để đăng cùng mẫu với bìa, giá, lời văn khác. Chi tiết: [RUNBOOK §B2–B4](docs/RUNBOOK.md#b2-giá-và-khuyến-mãi).
 
 ## Rà kho ảnh
+Gõ `/xoay` hoặc “đăng ngày 2 lần 8h sáng 18h chiều” để bot tự đăng xoay vòng các bài đã đăng, trong dịp hoặc trong số ngày anh chọn (RUNBOOK §B3c).
+
 Gõ `/don` để xem kho R2 và hai bảng đang giữ gì: đang dùng, trong hạn giữ, hết hạn, trùng. Bản hiện tại chỉ báo cáo, không xóa. Gửi lại ảnh hoặc clip cũ thì bot dùng file đã có, không lưu thêm. Luật: [`docs/DON-KHO.md`](docs/DON-KHO.md).
 
 ## Đăng sản phẩm mới lên opalina.vn
@@ -74,7 +76,7 @@ Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài
 ## Lệnh hay dùng
 ```bash
 node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs   # sau mỗi lần sửa code/data
-node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs   # kiểm tra offline sau build
+node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs scripts/test-xoay.mjs   # kiểm tra offline sau build
 node scripts/gen-occasions.mjs ../telebot-shop > data/occasions.json   # khi telebot đổi lịch, hoặc đầu mỗi năm
 grep -rnE 'EAA[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9._-]{20,}|sk-[A-Za-z0-9]{20,}' . --exclude-dir=.git   # phải rỗng trước khi commit
 ```

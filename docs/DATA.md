@@ -7,6 +7,7 @@
 | `content_posts` | `QM4qP8onotrKcV9j` | Content Studio | draft_id (khóa, `DyyMMddHHmmi<id>`; thêm `V` cho video tách riêng, thêm `W` cho bài website), chat_id, status (review/scheduled/posting/posted/failed/cancelled; bài web: web_need/web_review/web_posting/web_posted/web_draft/web_failed/web_cancelled), theme, image_mode (light/event/pair/pair_tapchi/pair_lehoi/original/none, thêm đuôi `.<kiểu trang trí>` cho event và pair, ví dụ `pair_lehoi.banhtet`; bài web: web), product_ids, product_json, caption, media_json, notes, schedule_ms, fb_post_id, permalink, error, attempts, created_ms, updated_ms, **meta_json** (thêm 22/12). Status `saved` = bản lưu trong kho (ID có đuôi `k` + 5 số); ID `D…c1234` = bản nháp tạo bằng ♻️ Dùng lại |
 | `content_lenh` | `RVhdKrdfMHdLV1bn` | Cổng ra lệnh, cổng soạn bài, Content Studio | ma_lenh (khóa, mỗi lần bấm một mã), draft_id (lệnh của cổng soạn bài: `B<số bộ>`), act, arg, ten, email, trang_thai (cho/xong/loi), ket_qua, bai_moi (mã bài mới nếu lệnh tạo ra), created_ms, updated_ms. Không có khóa R2 nên không cần khai vào `raKho` |
 | `content_config` | `R4eTmCYJxSmaulCs` | Cổng quản lý ghi; bot, cổng đọc đọc | khoa (mỗi khóa một dòng), gia_tri (JSON; rỗng = dùng node Cấu hình), ten (người lưu), updated_ms. Không có khóa R2 nên không cần khai vào `raKho` |
+| `content_xoay` | script đẩy tìm theo tên, chưa có thì tạo | Content Studio, cổng quản lý | Mỗi dòng một lịch đăng lại: ma (khóa, `X…`), chat_id, ten, trang_thai (nhap/chay/dung/xong/huy), gio (JSON `["08:00","18:00"]`), theme, keo (`dip`, `n:5`, `ngay:2026-12-31`), bai (JSON mã bài gốc theo thứ tự), tiep (mã bài của lượt tới), nhat_ky (JSON 40 lượt gần nhất), nguoi, tu_ms, den_ms, luot_cuoi (lượt gần nhất đã nhận), cho_ms, created_ms, updated_ms (mốc sửa, dùng để không ghi đè nhau). Chỉ giữ mã bài, không giữ khóa R2 nên không cần khai vào `raKho` |
 | `fb_pages` | `q4nyA0Hw0I5zHTXI` | CSKH ghi, Content Studio đọc | page_id, name, access_token (token Page), enabled, note |
 | `fb_watch_posts` | `GQO3ZP6chLCa0tMB` | Content Studio thêm bài mới; CSKH quét comment | post_id, page_id, source (`content`), note, last_activity, active |
 
@@ -50,6 +51,13 @@ Một lần gửi có từ hai phần trở lên thì mỗi phần có một dò
 - Phần nào đã đăng, đã hẹn, đang có nháp **không ghi ở đây**, luôn suy từ `content_posts`. Bài biết mình thuộc bộ nào nhờ `meta_json.bo`; bài cũ chưa có `bo` thì so tệp và phải có sau lúc gửi bộ.
 - Dòng ảnh, clip, chữ của bộ bấm **💾 Lưu riêng · soạn sau** có `used_by = luu`: rời danh sách chờ, soạn tiếp từ dòng `tulieu`.
 - Bộ soạn trước 23/12/2026 không có dòng `tulieu`: bot nhận ra từ dòng ảnh, clip và ghi thêm khi mở bộ hoặc khi nhắc. Mã: `code/tu-lieu.js`, `code/18-tu-lieu.js`, `code/19-nhac-phan-con-lai.js`.
+
+## Bài đăng lại theo lịch (dòng `D<yymmddHHMM>x…0` trong `content_posts`)
+Luật ở `n8n/content-studio/code/xoay.js`, dùng chung cho bot, bộ hẹn giờ và cổng quản lý. Mỗi lượt sinh một dòng riêng, chép nguyên bài gốc; `meta_json.tu` = bài gốc, `meta_json.xoay` = lịch và số lượt. Nhận ra bằng `laDangLai(id)`.
+- Làn 5 phút tạo dòng `scheduled` trước giờ đăng khoảng 10 phút, rồi làn đăng bài đến giờ đăng như mọi bài hẹn. Lỗi ở làn này không chặn bài hẹn thường.
+- Chống trùng: mã dòng tính từ lịch và lượt nên chạy lại vẫn một dòng; `Xoay: giành lượt` phải ghi được `luot_cuoi` (khớp `updated_ms`) rồi mới tạo dòng. Đứt giữa chừng thì mất một lượt, không đăng hai lần.
+- Trễ quá 90 phút thì bỏ lượt; dòng đã tạo mà trễ quá 2 giờ thì không đăng và được gỡ.
+- Đổi `xoay.js` thì đẩy lại cả bot và cổng quản lý.
 
 ## Bài đang mở (dòng `focus` trong `content_inbox`)
 Mỗi chat một dòng: `msg_id = <chat>:focus`, `kind = used_by = focus`, `text` = ID bài đang mở, `media_group` = việc vừa làm (`xem`, `km`, `km:p30`, `r`, `tt`, `web`, `webxem`…), `created_ms` = lúc mở. Khi chủ shop vừa chọn một bộ ảnh chưa soạn thì `text` = số bộ, `media_group = bo`. Ghi bởi `Nhớ: bài đang mở?` → `Nhớ: ghi` mỗi khi bot hiện một bài hoặc chủ shop bấm nút trên bài. Đọc ở `Ghi chú: ghép đúng bộ` để chữ gõ thẳng vào đúng bài. Bộ ảnh gửi sau lúc mở bài được ưu tiên hơn. `used_by = focus` nên các bước gom ảnh, `/bo`, soạn bài không đụng tới dòng này.

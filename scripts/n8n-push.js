@@ -37,9 +37,10 @@
       let co = await cot(); if (co.length && !co.includes(can)) { await fetch(TB, { ...H, method: 'POST', body: JSON.stringify({ name: can, type: 'string' }) }); co = await cot(); }
       if (!co.includes(can)) return { err: 'Chưa thêm được cột ' + can + ' (kiểu string) vào bảng ' + ten + ', chưa đẩy gì. Thêm tay trong Data tables rồi chạy lại.', cot: co };
     }
-    // content_lenh giữ sổ lệnh của dashboard, content_config giữ cài đặt lưu trên web.
-    const BANG = { __BANG_CONTENT_LENH__: await bangTheoTen(H, 'content_lenh', ['ma_lenh', 'draft_id', 'act', 'arg', 'ten', 'email', 'trang_thai', 'ket_qua', 'bai_moi'], ['created_ms', 'updated_ms']), __BANG_CONTENT_CONFIG__: await bangTheoTen(H, 'content_config', ['khoa', 'gia_tri', 'ten'], ['updated_ms']) };
-    const LENH = window.csBangLenh = BANG.__BANG_CONTENT_LENH__; if (Object.values(BANG).some(v => !v)) return { err: 'Chưa tạo được bảng content_lenh hoặc content_config, chưa đẩy gì.', bang: BANG };
+    // content_lenh giữ sổ lệnh của dashboard, content_config giữ cài đặt lưu trên web, content_xoay giữ lịch đăng lại.
+    const BANG = { __BANG_CONTENT_LENH__: await bangTheoTen(H, 'content_lenh', ['ma_lenh', 'draft_id', 'act', 'arg', 'ten', 'email', 'trang_thai', 'ket_qua', 'bai_moi'], ['created_ms', 'updated_ms']), __BANG_CONTENT_CONFIG__: await bangTheoTen(H, 'content_config', ['khoa', 'gia_tri', 'ten'], ['updated_ms']),
+      __BANG_CONTENT_XOAY__: await bangTheoTen(H, 'content_xoay', ['ma', 'chat_id', 'ten', 'trang_thai', 'gio', 'theme', 'keo', 'bai', 'tiep', 'nhat_ky', 'nguoi'], ['tu_ms', 'den_ms', 'luot_cuoi', 'cho_ms', 'created_ms', 'updated_ms']) };
+    const LENH = window.csBangLenh = BANG.__BANG_CONTENT_LENH__; if (Object.values(BANG).some(v => !v)) return { err: 'Chưa tạo được bảng content_lenh, content_config hoặc content_xoay, chưa đẩy gì.', bang: BANG };
     for (const n of wf.nodes) if (BANG[n.parameters.dataTableId?.value]) n.parameters.dataTableId.value = BANG[n.parameters.dataTableId.value];
     let replaced = 0;
     for (const n of wf.nodes) for (const p of (n.parameters.headerParameters?.parameters || [])) if (p.value === '__COPY_9ROUTER_AUTH__') { p.value = auth; replaced++; }

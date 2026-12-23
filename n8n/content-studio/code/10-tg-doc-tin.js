@@ -21,6 +21,7 @@ if (/^\/(start|help|huongdan)\b/i.test(text)) {
     '🏷 Dải giảm giá trên bìa: bấm nút 🏷 dưới bản nháp, hoặc gõ: dải trong suốt · dải kính mờ · dải xanh rêu · dải nhũ vàng · dải tự chọn.\n' +
     '📂 Kho mẫu: /kho xem các bản đã lưu, đã đăng, đang hẹn; /kho <tên mẫu> để tìm; ♻️ Dùng lại tạo bản nháp mới từ mẫu cũ, bản cũ giữ nguyên. /lich xem bài đang hẹn. /xem <ID> mở lại bài kèm đủ nút.\n' +
     '📦 Tư liệu: gửi ảnh và clip chung một lần thì bot lưu riêng từng phần. Đăng, hẹn giờ hoặc hủy một bài xong, bot nhắc phần còn lại kèm nút. /tulieu xem lại mọi bộ, phần nào đã đăng, phần nào chưa. Mỗi clip là một bài.\n' +
+    '🔁 Đăng lại xoay vòng: /xoay để chọn bài đã đăng, giờ đăng và thời gian bằng nút, hoặc gõ: Đăng ngày 2 lần 8h sáng 18h chiều. Bot tự bỏ bài hết ưu đãi, hết hàng hay hết dịp, tạm dừng lúc nào cũng được.\n' +
     'Lệnh khác: /dip <mã dịp> (vd /dip christmas) để soạn theo dịp lễ, /dip tat để bỏ; /bo 49 để bỏ bộ #49, /bo để bỏ tư liệu chưa dùng; /don để rà kho: ảnh và bài nào còn dùng, cái nào dọn được.\n' +
     'Viết lại: chọn giọng hoặc dịp, hoặc trả lời bản nháp điều muốn đổi. /sua <ID nháp> <mô tả mới> để thay thông tin. Video tối đa 20 MB.\n' +
     'Bìa ghép: ghi “ghép làm bìa” (thêm “kiểu tạp chí” hoặc “kiểu lễ hội” nếu muốn). Bìa là ảnh mới, ảnh gốc vẫn đăng đủ.\n' +
@@ -60,6 +61,8 @@ if (file) {
   const ym = d.getUTCFullYear() + '/' + String(d.getUTCMonth() + 1).padStart(2, '0');
   return [{ json: { ...base, act: 'media', ...file, tooBig: file.bytes > 20 * 1024 * 1024, r2_key: 'inbox/' + ym + '/' + chat.replace('-', 'g') + '-' + m.message_id + '.' + file.ext } }];
 }
+// "Đăng ngày 2 lần 8h sáng 18h chiều", "xoay vòng bài Noel…", /xoay: lịch đăng lại bài đã đăng. Câu chỉ có một giờ vẫn là hẹn một bài như cũ.
+if (docXoay(text)) return nut('xv', '', 'go', text.slice(0, 300));
 const quoted=m.reply_to_message?.from?.is_bot ? String(m.reply_to_message.text||m.reply_to_message.caption||'') : '';
 const revise=quoted.match(/(?:BẢN NHÁP |BÀI WEB |BẢN LƯU |\/sua |· )(D\d[a-z0-9]{1,34})\b/i)?.[1];
 // Trả lời một bản nháp: việc gì do nutSua (sua-bai.js) quyết, giống hệt khi gõ thẳng (13-ghep-mo-ta.js).

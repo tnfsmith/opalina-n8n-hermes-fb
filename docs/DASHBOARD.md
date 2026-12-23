@@ -167,6 +167,13 @@ Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboa
 - ✅ 23/12: lưu "số ngày trước dịp lễ" 8 trên web, lượt chạy theo lịch kế tiếp của bot đã dùng 8; bấm Về mặc định thì về 7. Màn Dọn dẹp đọc R2 thật trong dưới 8 giây: 75 tệp, 4 đang dùng, 71 trong hạn giữ, 0 hết hạn; đối chiếu tay với hai bảng thì khớp.
 - Chưa thử trên thật: đổi kênh, đổi giờ, đổi model rồi soạn bài (đã thử trong máy).
 
+## Đăng lại theo lịch
+Màn **Đăng lại** (`public/xoay.js`) tạo, sửa, tạm dừng, dừng hẳn lịch xoay vòng bài đã đăng; màn Lịch đăng hiện thêm các lượt dự kiến. `GET /api/xoay` đọc, `POST /api/xoay` với `lam` = `thu` (tính thử, không ghi), `bat`, `doi`, `dung`, `chay`, `huy`. Cổng quản lý tính bằng đúng `xoay.js` của bot; trang không tự tính. Cổng chỉ ghi bảng `content_xoay` và gỡ bài hẹn của lịch vừa dừng, không gọi Facebook.
+- Chống ghi đè: mỗi lịch có `rev` = `updated_ms`, cổng chỉ ghi khi còn khớp; D1 giữ chỗ theo `ma` + `rev`. Bấm hai lần vẫn một lịch.
+- **Thứ tự bật (cần lời anh Thái):** 1) bot bằng `scripts/n8n-push.js` (tạo bảng `content_xoay` nếu chưa có), Publish; 2) `workflow-quan-ly.json` bằng `scripts/n8n-push-dashboard.js`, Publish; 3) merge PR để Worker triển khai. Trang mới gặp cổng cũ thì tự ẩn màn này. Cổng đọc, ra lệnh, soạn không đổi. Không cần khóa hay quy tắc Cloudflare mới.
+- **Quay lui:** tạm dừng các lịch đang chạy, rồi Publish lại bot `717f20d0` và cổng quản lý `ba74451b`. Bản cũ không đọc bảng `content_xoay` nên không lịch nào chạy nữa; dòng đã xếp sẵn thì hủy ở màn Lịch đăng. Bảng để nguyên.
+- **Nghiệm thu:** tạo lịch một giờ gần nhất với một bài, xem lượt lên Page đúng giờ và tin 🔁 trên Telegram; tạm dừng thì các lượt dự kiến ở màn Lịch đăng biến mất.
+
 ## Sửa và triển khai
 - `cd dashboard && npm ci && npm test`. Test chạy Worker thật trong máy với Access, n8n, R2 giả; không gọi ra Internet.
 - Đổi `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js`, `theme-kit.json` thì build lại **cả hai** workflow (`node n8n/content-dashboard/build.mjs`) và đẩy lại cả hai, nếu không giá trên web lệch với bot.

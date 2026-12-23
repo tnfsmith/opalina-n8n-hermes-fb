@@ -15,7 +15,7 @@
     const cred = (await goi('credentials')).find(c => c.type === 'httpHeaderAuth' && c.name === 'Opalina Dashboard (đọc)');
     if (!cred) return { err: 'Chưa có credential Header Auth tên "Opalina Dashboard (đọc)". Tạo trước rồi chạy lại, chưa đẩy gì.' };
     (nut('Cổng đọc') || nut('Cổng lệnh') || nut('Cổng soạn') || nut('Cổng quản lý')).credentials = { httpHeaderAuth: { id: cred.id, name: cred.name } };
-    for (const [LE, ten] of [['__BANG_CONTENT_LENH__', 'content_lenh'], ['__BANG_CONTENT_CONFIG__', 'content_config']]) {
+    for (const [LE, ten] of [['__BANG_CONTENT_LENH__', 'content_lenh'], ['__BANG_CONTENT_CONFIG__', 'content_config'], ['__BANG_CONTENT_XOAY__', 'content_xoay']]) {
       const canBang = wf.nodes.filter(n => n.parameters.dataTableId?.value === LE); if (!canBang.length) continue;
       const d = await goi('projects/' + projectId + '/data-tables?take=250&filter=' + encodeURIComponent(JSON.stringify({ name: ten }))), t = (d.data || d).find(x => x.name === ten);
       if (!t) return { err: 'Chưa có bảng ' + ten + '. Đẩy workflow của bot bằng scripts/n8n-push.js trước.' }; for (const n of canBang) n.parameters.dataTableId.value = t.id;

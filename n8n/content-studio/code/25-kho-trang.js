@@ -2,7 +2,7 @@
 const b = $('TG: đọc nút').first().json, fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
 const [muc = 'luu', tr = '0', ...kw] = String(b.arg || 'luu:0').split(':'), tim = fold(kw.join(' ')).trim(), MOI = 4;
 const MUC = { luu: ['saved', '💾 Đã lưu'], dang: ['posted', '✅ Đã đăng'], hen: ['scheduled', '🗓 Đang hẹn'], nhap: ['review', '📝 Đang soạn'] }, m = MUC[muc] ? muc : 'luu';
-const all = $input.all().map(i => i.json).filter(r => r.draft_id && r.chat_id === b.chat_id && r.status === MUC[m][0]).map(r => ({ r, M: docMeta(r) })).filter(x => !x.M.an);
+const all = $input.all().map(i => i.json).filter(r => r.draft_id && r.chat_id === b.chat_id && r.status === MUC[m][0] && !(m === 'dang' && laDangLai(r.draft_id))).map(r => ({ r, M: docMeta(r) })).filter(x => !x.M.an);
 const ten = x => rdJson(x.r.product_json, [])[0]?.name || String(x.r.notes || '').split('\n').find(l => l && !/^https?:/.test(l))?.slice(0, 80) || 'Mẫu chưa đặt tên';
 const hop = tim ? all.filter(x => { const t = fold([ten(x), x.r.notes, x.M.than, x.M.ud?.ten, x.r.draft_id].join(' ')); return tim.split(/\s+/).every(w => t.includes(w)); }) : all;
 const goc = b.draft_id, xep = m === 'hen' ? (a, c) => a.r.schedule_ms - c.r.schedule_ms : (a, c) => (goc ? (c.M.goc === goc) - (a.M.goc === goc) : 0) || c.r.updated_ms - a.r.updated_ms;

@@ -17,6 +17,7 @@ Anh Thái duyệt cách làm ngày 22/12/2026 lúc 20:31 (giờ VN). **Bản hi�
 - Ảnh, clip gốc và ảnh bìa đang chọn của bài đang soạn, đang hẹn, đang đăng, đã đăng, đăng lỗi, đã lưu kho, bài web.
 - Ảnh trang trí trước khi in dải giá của bìa đang chọn (để đổi giá không phải gọi lại model ảnh).
 - Ảnh, clip gửi chung đã lưu riêng (dòng `tulieu`, docs/DATA.md), kể cả khi bản nháp đã hủy. Chủ shop bấm **🗑 Bỏ khỏi tư liệu** thì mới tính hạn 30 ngày (`bo`), và chỉ khi không bài nào dùng tệp đó.
+- Bài gốc trong lịch đăng lại (`content_xoay`) là bài đã đăng nên luôn được giữ; bảng lịch chỉ ghi mã bài, không có khóa file (`scripts/test-xoay.mjs` kiểm).
 - Trạng thái lạ mà code chưa biết: coi là đang dùng.
 
 ## Hạn giữ với thứ không còn dùng

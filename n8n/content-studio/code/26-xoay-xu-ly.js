@@ -1,0 +1,75 @@
+// 🔁 Lịch đăng lại trên Telegram (xoay.js). Nút: xv|<mã lịch>|<việc>. Việc: m danh sách · moi lịch mới · v mở thẻ · g, g:0800-1800 giờ đăng · d, d:dip, d:n5 thời gian · e, e:<dịp> đổi dịp ·
+// b:<trang> chọn bài · c:<trang>:<mã bài> thêm, bớt một bài · a:<trang> chọn hết, bỏ hết · bat bật · dung tạm dừng · chay chạy tiếp · het dừng hẳn · go câu gõ tay (brief).
+// Ra: ghi = dòng bảng cần lưu (null là không đổi), rev = mốc sửa phải còn đúng, go = bài hẹn cần gỡ, tin = tin gửi đi, sua = số tin cần sửa tại chỗ ('' là gửi tin mới).
+const cfg = $('Cấu hình').first().json, b = $('TG: đọc nút').first().json, now = Date.now(), chat = b.chat_id, tinCu = String(cfg.cq?.message?.message_id || '');
+const posts = $input.all().map(i => i.json).filter(r => r.draft_id && r.chat_id === chat), map = dsDaDang(posts), ds = $('Xoay: đọc lịch').all().map(i => i.json).filter(r => r.ma && r.chat_id === chat).map(docLich).sort((a, c) => c.rev - a.rev);
+const [viec, ...them] = String(b.arg || 'm').split(':'), DANG = { nhap: '📝 chưa bật', chay: '🟢 đang chạy', dung: '⏸ tạm dừng', xong: '🏁 đã xong', huy: '⏹ đã dừng' }, con = x => ['chay', 'dung'].includes(x.tt);
+const ra = (reply, hang, o = {}) => [{ json: { chat_id: chat, ghi: null, rev: 0, moi: false, go: [], sua: ['m', 'moi', 'go'].includes(viec) && !them.length ? '' : tinCu, ...o, tin: { reply, ban_phim: banPhim(hang) } } }];
+const nut = (chu, x, v) => [[chu, 'xv|' + (x ? x.ma : '') + '|' + v]], tenNgan = (id, n = 30) => catChu(map.get(id)?.ten || id, n), luu = (x, o = {}) => ({ ghi: dongLich(x, now), rev: x.rev, moi: !x.rev, go: x.rev ? baiCanGo(x, posts) : [], ...o });
+const gioXep = x => xepGio(x.gio).join(', '), MO = [['📋 Các lịch đăng lại', 'xv||m']];
+
+function danhSach(dau = '') {
+  const co = ds.filter(x => x.tt !== 'nhap').sort((a, c) => con(c) - con(a) || c.rev - a.rev).slice(0, 5);
+  return ra([dau, '🔁 LỊCH ĐĂNG LẠI', co.length ? 'Bot tự đăng xoay vòng các bài đã đăng theo giờ anh chọn. Bấm một lịch để xem hoặc đổi:' : 'Chưa có lịch nào. Bấm ➕ để chọn bài đã đăng, giờ đăng và thời gian.'].filter(Boolean).join('\n'),
+    [...co.map(x => nut((DANG[x.tt] || '').split(' ')[0] + ' ' + catChu(x.ten, 24) + ' · ' + gioXep(x) + ' · ' + (DANG[x.tt] || '').split(' ').slice(1).join(' '), x, 'v')), nut('➕ Tạo lịch đăng lại mới', null, 'moi'), [['📂 Kho mẫu', 'k||dang:0']]]);
+}
+// Thẻ của một lịch: thông tin, các lượt sắp tới, điều cần biết, nút.
+function the(x, dau = '', o = {}) {
+  const thu = x.tt === 'chay' ? { x, sap: duKien(x, map, now) } : x.tt === 'xong' || x.tt === 'huy' ? { x, sap: [] } : chayTiep(x, map, now), sap = thu.sap || [], co = sap.filter(s => s.id), y = thu.x || x, log = x.log.filter(l => l.k === 'hen'), xong = log.filter(l => posts.some(p => p.draft_id === l.id && p.status === 'posted'));
+  const chu = [dau, '🔁 LỊCH ĐĂNG LẠI · ' + x.ten + ' (' + DANG[x.tt] + ')', '⏰ Mỗi ngày ' + x.gio.length + ' lần: ' + gioXep(x), '📅 ' + hoa(chuKeo(x)) + (y.den ? ' · hết ' + xvNgay(y.den).d : '') + (co.length ? ' · còn ' + co.length + ' lượt' : ''), '🖼 ' + x.bai.length + ' bài xoay vòng theo thứ tự' + (xong.length ? ' · đã đăng lại ' + xong.length + ' lượt' : ''),
+    sap.length ? '\n' + (x.tt === 'chay' ? 'Sắp tới:' : 'Khi bật, bot sẽ đăng:') + '\n' + sap.slice(0, 6).map(s => '• ' + gioChu(s.t) + ' · ' + (s.id ? tenNgan(s.id, 44) : 'bỏ qua, không có bài phù hợp')).join('\n') + (sap.length > 6 ? '\n… và ' + (sap.length - 6) + ' lượt nữa' : '') : '',
+    thu.loi ? '\n⚠️ ' + thu.loi : '', ...nhacLich(y, map, sap).map((w, i) => (i ? '' : '\n') + '⚠️ ' + w), x.tt === 'nhap' ? '\nBài đăng lại giữ nguyên bìa, giá và lời văn. Bot chỉ đăng sau khi anh bấm ▶️.' : ''].filter(Boolean).join('\n');
+  const sua = [nut('⏰ Đổi giờ đăng · ' + gioXep(x), x, 'g'), nut('📅 Đổi thời gian · ' + chuKeo(x), x, 'd'), nut('🖼 Chọn bài · ' + x.bai.length + ' bài', x, 'b:0')];
+  return ra(chu.slice(0, 3900), { nhap: [nut('▶️ BẬT LỊCH', x, 'bat'), ...sua, nut('🎀 Đổi dịp · ' + (x.theme ? tenDipXv(x.theme) : 'không theo dịp'), x, 'e'), MO], chay: [nut('⏸ Tạm dừng', x, 'dung'), ...sua, nut('⏹ Dừng hẳn lịch này', x, 'het'), MO], dung: [nut('▶️ Chạy tiếp', x, 'chay'), ...sua, nut('⏹ Dừng hẳn lịch này', x, 'het'), MO] }[x.tt] || [nut('▶️ Chạy lại lịch này', x, 'chay'), ...sua, MO], o);
+}
+function lichMoi(theme) {
+  const co = dipDangCo(map, now), dip = theme !== undefined ? theme : co[0]?.theme || '', cu = ds.find(x => x.tt === 'nhap'), coDip = !!(dip && dipLuc(dip, now));
+  return { ma: cu?.ma || maLich(now), chat, ten: tenLich(dip), tt: 'nhap', gio: cu?.gio?.length ? cu.gio : ['08:00', '18:00'], theme: dip, keo: coDip ? 'dip' : 'n:7', bai: baiMacDinh(map, dip, now), tiep: '', tu: 0, den: 0, luot: 0, log: [], nguoi: 'Telegram', cho: now, tao: cu?.tao || now, rev: cu?.rev || 0, hong: false };
+}
+function xong(x, dau) { const y = traLuot(x, posts, now); return the(y, dau, luu(y)); }
+function doi(x, moi, dau) { const r = doiLich(x, moi, map, now); return r.loi ? the(x, '⚠️ Chưa đổi được: ' + r.loi, { sua: tinCu }) : xong(r.x, dau); }
+if (!map.size) return ra('🔁 Chưa có bài nào đã đăng để đăng lại. Đăng bài đầu tiên xong rồi quay lại đây.', [[['📋 Các mẫu đang chờ', 'cn|ds']], [['📂 Kho mẫu', 'k||luu:0']]]);
+
+if (viec === 'go') {
+  const g = docXoay(b.brief) || {}, dem = { 1: ['20:00'], 2: cfg.postSlots?.slice(0, 2) || ['11:30', '20:00'], 3: ['08:00', '12:00', '20:00'], 4: ['08:00', '12:00', '16:00', '20:00'] }, gio = g.gio?.length ? g.gio.slice(0, XV.maxGio) : dem[g.lan] || null;
+  if (!gio && !g.keo && !g.theme) return danhSach(g.sai ? '⚠️ Giờ đăng chưa đúng. Ví dụ: ngày 2 lần 8h sáng 18h chiều' : '');
+  // Vừa mở mục giờ hoặc thời gian của lịch nào thì câu gõ áp vào lịch đó; không thì vào lịch nháp, chưa có nháp thì tạo mới.
+  const mo = ds.filter(x => x.cho > now - 30 * 60e3 && ['nhap', 'chay', 'dung'].includes(x.tt)).sort((a, c) => c.cho - a.cho)[0], x = mo && !(g.theme && g.theme !== mo.theme) ? mo : lichMoi(g.theme && dipLuc(g.theme, now) ? g.theme : undefined);
+  const lech = g.lan && g.gio?.length && g.lan !== g.gio.length ? '\n⚠️ Câu ghi ' + g.lan + ' lần nhưng có ' + g.gio.length + ' giờ, bot theo giờ đã ghi.' : '', keo = g.keo === 'dip' && !x.theme ? '' : g.keo;
+  return doi(x, { ...(gio ? { gio: xepGio(gio) } : {}), ...(keo ? { keo } : {}), cho: now }, '✍️ Đã hiểu: ' + [gio && 'mỗi ngày ' + gio.length + ' lần, ' + xepGio(gio).join(' và '), keo && chuKeo({ keo, theme: x.theme })].filter(Boolean).join(', ') + '.' + lech);
+}
+if (viec === 'm') return danhSach();
+if (viec === 'moi') { const x = lichMoi(); return the(x, x.theme ? '' : 'Hiện chưa có bài đã đăng nào thuộc một dịp đang bán.', luu(x)); }
+const x = ds.find(r => r.ma === b.draft_id); if (!x || x.hong) return danhSach('Không mở được lịch này.');
+if (viec === 'v') return the(x);
+if (viec === 'bat' || viec === 'chay') {
+  if (x.tt === 'chay') return the(x, 'Lịch này đang chạy rồi.');
+  const r = chayTiep(['nhap', 'dung'].includes(x.tt) ? x : { ...x, log: [] }, map, now); if (r.loi) return the(x, '⚠️ Chưa bật được: ' + r.loi);
+  const y = r.x; return xong(y, '✅ ' + (x.tt === 'nhap' ? 'Đã bật lịch.' : 'Lịch chạy tiếp.') + ' Lượt đầu: ' + gioChu(r.sap.find(s => s.id).t) + '.');
+}
+if (viec === 'dung' || viec === 'het') { if (!con(x)) return the(x); const y = { ...x, tt: viec === 'dung' ? 'dung' : 'huy' }; return xong(y, viec === 'dung' ? '⏸ Đã tạm dừng. Bot không đăng lại bài nào cho tới khi anh bấm chạy tiếp.' : '⏹ Đã dừng hẳn. Các bài đã lên Facebook vẫn giữ nguyên.'); }
+if (viec === 'g') {
+  const g = (them[0] || '').split('-').map(s => s.slice(0, 2) + ':' + s.slice(2)); if (them[0] && !kiemLich({ gio: g, bai: ['D100'], keo: 'n:1' })) return doi(x, { gio: g }, '⏰ Đã đổi giờ đăng.');
+  const mau = [['08:00', '18:00'], (cfg.postSlots || []).slice(0, 2), ['08:00'], ['20:00'], ['08:00', '12:00', '20:00']].filter((v, i, a) => v.length && a.findIndex(z => z.join() === v.join()) === i), y = { ...x, cho: now };
+  return ra('⏰ GIỜ ĐĂNG LẠI · ' + x.ten + '\nĐang đặt: ' + gioXep(x) + '\n\nBấm một mẫu, hoặc gõ thẳng giờ anh muốn, ví dụ:\n• ngày 2 lần 8h sáng 18h chiều\n• ngày 1 lần 20h30', [...mau.map(v => nut((v.join() === gioXep(x).replace(/ /g, '') ? '✅ ' : '') + v.length + ' lần: ' + v.join(' và '), x, 'g:' + v.map(s => s.replace(':', '')).join('-'))), nut('⬅️ Về lịch', x, 'v')], { ...luu(y), go: [] });
+}
+if (viec === 'd') {
+  const k = them[0] === 'dip' ? 'dip' : /^n\d{1,2}$/.test(them[0] || '') ? 'n:' + them[0].slice(1) : ''; if (k && !kiemLich({ gio: ['08:00'], bai: ['D100'], keo: k })) return doi(x, { keo: k }, '📅 Đã đổi thời gian.');
+  const o = x.theme && dipLuc(x.theme, now), y = { ...x, cho: now };
+  return ra('📅 ĐĂNG LẠI TRONG BAO LÂU · ' + x.ten + '\nĐang đặt: ' + chuKeo(x) + '\n\nBấm một mục, hoặc gõ, ví dụ: trong 10 ngày · đăng lại đến 31/12', [...(o ? [nut((x.keo === 'dip' ? '✅ ' : '') + 'Đến hết dịp ' + tenDipXv(x.theme) + ' (' + xvNgay(o.ends_ms).d + ')', x, 'd:dip')] : []), ...[2, 3, 5, 7, 14].map(n => nut((x.keo === 'n:' + n ? '✅ ' : '') + n + ' ngày', x, 'd:n' + n)), nut('⬅️ Về lịch', x, 'v')], { ...luu(y), go: [] });
+}
+if (viec === 'e') {
+  const co = dipDangCo(map, now); if (them.length && (them[0] === '' || co.some(d => d.theme === them[0]))) { const m = lichMoi(them[0]); return doi(x, { theme: m.theme, ten: m.ten, keo: m.theme ? 'dip' : x.keo === 'dip' ? 'n:7' : x.keo, bai: m.bai.length ? m.bai : x.bai }, m.bai.length ? '🎀 Đã chọn lại bài theo dịp.' : '⚠️ Chưa có bài nào phù hợp, giữ các bài đang chọn.'); }
+  return ra('🎀 CHỌN DỊP · ' + x.ten + '\nBot lấy các bài đã đăng của dịp đó, và dừng khi hết dịp.', [...co.slice(0, 5).map(d => nut((d.theme === x.theme ? '✅ ' : '') + d.ten + ' · ' + d.so + ' bài · hết ' + xvNgay(d.den).d, x, 'e:' + d.theme)), nut((x.theme ? '' : '✅ ') + 'Bài không theo dịp nào', x, 'e:'), nut('⬅️ Về lịch', x, 'v')]);
+}
+// Chọn bài: đúng dịp lên trước, mỗi trang 4 bài. ✅ đang chọn · ⚪ chưa chọn · 🚫 giờ không đăng lại được.
+if (['b', 'c', 'a'].includes(viec)) {
+  const xep = [...map.values()].filter(p => !p.an).sort((p, q) => (q.dip === x.theme) - (p.dip === x.theme) || q.dang - p.dang), MOI = 4, so = Math.max(1, Math.ceil(xep.length / MOI)), tr = Math.max(0, Number(them[0]) || 0) % so; let y = x, dau = '';
+  if (viec === 'c') { const id = them[1], ly = x.bai.includes(id) ? '' : xetBai(map.get(id), now); if (ly) dau = '🚫 “' + tenNgan(id) + '”: ' + ly + '.'; else if (!x.bai.includes(id) && x.bai.length >= XV.maxBai) dau = '⚠️ Tối đa ' + XV.maxBai + ' bài.'; else y = { ...x, bai: x.bai.includes(id) ? x.bai.filter(i => i !== id) : [...x.bai, id] }; }
+  const du = baiMacDinh(map, x.theme, now), het = du.length > 0 && du.every(id => x.bai.includes(id)); if (viec === 'a') y = { ...x, bai: het ? [] : [...new Set([...x.bai, ...du])].slice(0, XV.maxBai) };
+  if (y !== x) { const r = doiLich(x, { bai: y.bai }, map, now); if (r.loi) { y = x; dau = '⚠️ Chưa đổi được: ' + r.loi; } else y = traLuot(r.x, posts, now); }
+  const het2 = du.length > 0 && du.every(id => y.bai.includes(id)), trang = xep.slice(tr * MOI, (tr + 1) * MOI);
+  return ra([dau, '🖼 CHỌN BÀI ĐĂNG LẠI · ' + y.ten, 'Đang chọn ' + y.bai.length + '/' + xep.length + ' bài đã đăng. Bấm vào bài để thêm hoặc bớt.', '', ...trang.map((p, i) => (tr * MOI + i + 1) + '. ' + (y.bai.includes(p.id) ? '✅' : xetBai(p, now) ? '🚫' : '⚪') + ' ' + catChu(p.ten, 60) + '\n    ' + (p.clip ? 'clip' : 'ảnh') + ' · ' + [giaChu(p.M.ud, true).split(' (')[0], 'đăng ' + gioChu(p.dang), p.lan && 'đã đăng lại ' + p.lan + ' lần', p.dip && p.dip !== y.theme && tenDipXv(p.dip), xetBai(p, now)].filter(Boolean).join(' · '))].filter((s, i) => s || i === 3).join('\n'),
+    [...trang.map((p, i) => nut((y.bai.includes(p.id) ? '✅ ' : xetBai(p, now) ? '🚫 ' : '⚪ ') + (tr * MOI + i + 1) + '. ' + catChu(p.ten, 32), y, 'c:' + tr + ':' + p.id)), ...(so > 1 ? [nut(tr + 1 < so ? '▶️ Xem tiếp (' + (tr + 2) + '/' + so + ')' : '⏮ Về đầu danh sách', y, 'b:' + (tr + 1) % so)] : []), ...(du.length ? [nut(het2 ? '☐ Bỏ chọn hết' : '☑️ Chọn hết bài ' + (x.theme ? tenDipXv(x.theme) : 'dùng được'), y, 'a:' + tr)] : []), nut('✔️ Xong, về lịch', y, 'v')], y === x ? {} : luu(y));
+}
+return the(x);
