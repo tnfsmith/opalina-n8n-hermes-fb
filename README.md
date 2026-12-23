@@ -38,6 +38,7 @@ Mẫu chưa có trên web: bấm 🌐 Soạn bài website dưới bản nháp, h
 Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài · duyệt riêng**. Tách tạo hai ID và hai caption, không tự đăng. Chỉ sửa ảnh bìa; các ảnh khác giữ gốc. Clip dùng `/videos`, không chuyển album thành Reel. Bài đã đăng muốn đăng lại thì ♻️ Dùng lại. Chi tiết: [Sổ tay](docs/RUNBOOK.md#b-dùng-hằng-ngày) và [trạng thái](STATUS.md).
 
 ## Đọc theo thứ tự
+Mới nhận việc: đọc [`docs/BAN-GIAO.md`](docs/BAN-GIAO.md) trước, rồi [`docs/YEU-CAU-QUYET-DINH.md`](docs/YEU-CAU-QUYET-DINH.md) (anh Thái muốn gì, đã chốt gì).
 1. [`docs/PLAN.md`](docs/PLAN.md) – kiến trúc, quyết định, các giai đoạn, tiêu chí nghiệm thu.
 2. [`AGENTS.md`](AGENTS.md) – luật cho agent khác: sửa ở đâu, build/đẩy thế nào, điều cấm.
 3. [`STATUS.md`](STATUS.md) – đang ở đâu, việc còn lại, việc chỉ anh Thái làm.
@@ -47,7 +48,9 @@ Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài
 7. [`docs/CONTENT-MODEL.md`](docs/CONTENT-MODEL.md) – model viết bài đang dùng và cách so.
 8. [`docs/DIP-LE.md`](docs/DIP-LE.md) – phong tục, thói quen mua, kiểu trang trí từng dịp, kèm nguồn.
 9. [`docs/DASHBOARD.md`](docs/DASHBOARD.md) – dashboard content.opalina.vn: cách chạy, bảo mật, cài đặt.
-10. [`docs/WORKFLOW-NODES.md`](docs/WORKFLOW-NODES.md) – danh sách node (sinh tự động).
+10. [`docs/KINH-NGHIEM.md`](docs/KINH-NGHIEM.md) – đẩy n8n an toàn, dựng máy thử, các bẫy đã gặp.
+11. [`docs/ke-hoach/`](docs/ke-hoach/) – bản lưu hai kế hoạch anh Thái đã duyệt: dashboard và dọn rác.
+12. [`docs/WORKFLOW-NODES.md`](docs/WORKFLOW-NODES.md) – danh sách node (sinh tự động).
 
 ## Cấu trúc
 | Đường dẫn | Nội dung |
@@ -55,8 +58,8 @@ Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài
 | `n8n/content-studio/code/*.js` | Code của từng Code node (sửa ở đây) |
 | `n8n/content-studio/build.mjs` | Dựng `workflow.json`: node, dây nối, credential, chèn lịch dịp + bộ trang trí |
 | `n8n/content-studio/workflow.json` | Workflow đã dựng, **không chứa khóa** (khóa 9router là chỗ giữ `__COPY_9ROUTER_AUTH__`) |
-| `dashboard/` | Worker Cloudflare của content.opalina.vn: xem, sửa, hẹn giờ, đăng bài Facebook |
-| `n8n/content-dashboard/` | Hai workflow n8n cho dashboard: cổng đọc và cổng ra lệnh, dùng lại code của bot |
+| `dashboard/` | Worker Cloudflare của content.opalina.vn: soạn, sửa, hẹn giờ, đăng bài Facebook và website, lịch đăng lại, cài đặt |
+| `n8n/content-dashboard/` | Năm workflow n8n cho dashboard: cổng đọc, ra lệnh, soạn bài, quản lý, đồng bộ nguồn; dùng lại code của bot |
 | `n8n/content-studio/STICKY.md` | Ghi chú hiện trên canvas n8n |
 | `hermes/skills/opalina-fb-content/` | Skill Hermes viết bài (giọng thương hiệu, luật, ví dụ) |
 | `hermes/skills/opalina-event-visual/` | Skill Hermes làm ảnh theo dịp (prompt, bộ trang trí, lịch dịp) |
@@ -76,7 +79,7 @@ Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài
 ## Lệnh hay dùng
 ```bash
 node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs   # sau mỗi lần sửa code/data
-node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs scripts/test-xoay.mjs scripts/test-nguoi-nhan.mjs   # kiểm tra offline sau build
+node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs scripts/test-tu-lieu-web.mjs scripts/test-xoay.mjs scripts/test-nguoi-nhan.mjs   # kiểm tra offline sau build
 node scripts/gen-occasions.mjs ../telebot-shop > data/occasions.json   # khi telebot đổi lịch, hoặc đầu mỗi năm
 grep -rnE 'EAA[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9._-]{20,}|sk-[A-Za-z0-9]{20,}' . --exclude-dir=.git   # phải rỗng trước khi commit
 ```

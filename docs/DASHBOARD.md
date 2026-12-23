@@ -1,6 +1,6 @@
 # Dashboard content.opalina.vn
 
-Giai đoạn 1 (xem) live từ 22/12/2026, theo phương án thêm mật khẩu riêng sau Google. Giai đoạn 2 (sửa, hẹn giờ, đăng bài Facebook từ web) live từ 22:30 cùng ngày: xem mục Giai đoạn 2. Giai đoạn 3 (soạn bài mới từ web) live từ 08:33 ngày 23/12/2026: xem mục Giai đoạn 3. Giai đoạn 4 (bài website từ web) live từ 10:08 cùng ngày: xem mục Giai đoạn 4. Plan đủ năm giai đoạn: https://claude.ai/artifact/8DppwqaMfTnt6cssHFG18G
+Giai đoạn 1 (xem) live từ 22/12/2026, theo phương án thêm mật khẩu riêng sau Google. Giai đoạn 2 (sửa, hẹn giờ, đăng bài Facebook từ web) live từ 22:30 cùng ngày: xem mục Giai đoạn 2. Giai đoạn 3 (soạn bài mới từ web) live từ 08:33 ngày 23/12/2026: xem mục Giai đoạn 3. Giai đoạn 4 (bài website từ web) live từ 10:08 cùng ngày: xem mục Giai đoạn 4. Plan đủ năm giai đoạn: [ke-hoach/plan-dashboard.md](ke-hoach/plan-dashboard.md)
 
 ## Chạy thế nào
 ```

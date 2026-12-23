@@ -1,0 +1,62 @@
+# Kinh nghiệm khi sửa, thử và đẩy lên n8n
+
+Những chỗ đã vấp trong lúc dựng. Luật chính thức ở AGENTS.md; tệp này ghi cách làm an toàn và bẫy.
+
+## Đẩy bản mới lên n8n đang chạy
+Đẩy qua trình duyệt anh Thái đã đăng nhập n8n (tiện ích Claude trên Edge hoặc Chrome). Không có khóa API n8n trong repo.
+
+Hai cách:
+- **Cả workflow:** `scripts/n8n-push.js` cho bot, `scripts/n8n-push-dashboard.js` cho các cổng dashboard. Script giữ credential và cài đặt trên n8n.
+- **Vá từng node, an toàn hơn khi đổi ít:**
+  1. Đọc bản đang chạy, so với mã bản trong `STATUS.md`. Khác thì xem ai đã sửa gì. Anh Thái tự bấm Publish thì n8n chỉ dời vị trí node và bỏ tham số trùng mặc định, vô hại.
+  2. Dựng mã mới ngay trong tab n8n từ mã đang chạy cộng các đoạn thay đổi, so SHA-256 từng node với repo.
+  3. `PATCH`, đọc lại, so credential và node `Cấu hình`, rồi mới Publish (cần lời anh).
+  4. Ghi mã bản mới và mã bản trước vào `STATUS.md`, `CHANGELOG.md`.
+
+Nhiều phiên cùng làm thì báo nhau trước khi bật và làm lần lượt. `workflow*.json` và `WORKFLOW-NODES.md` là tệp sinh ra: gộp `main` xong thì build lại, không gộp tay.
+
+**Sửa tệp nào thì đẩy lại đâu**
+| Tệp trong `n8n/content-studio/code` | Đẩy lại |
+|---|---|
+| `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js`, `dai-gia.js`, `the-su-kien.js` | bot, cổng đọc, cổng quản lý |
+| `cai-dat.js` | bot, cổng đọc, cổng quản lý, đồng bộ nguồn |
+| `tu-lieu.js`, `tu-lieu-web.js` | bot, cổng đọc |
+| `inbox.js` | bot, cổng đọc, cổng soạn |
+| `xoay.js`, `gio.js`, `don.js`, `97-don-thu-muc.js` | bot, cổng quản lý |
+| các tệp còn lại | bot |
+
+Tệp trong `data/` (`theme-kit`, `occasions`, `occasions-them`, `lenh-web`, `soan-web`) cũng được chèn vào nhiều workflow. Bảng trên đối chiếu từ các workflow đã build ngày 23/12/2026.
+
+Chắc nhất là build rồi xem `git diff --stat` của các `workflow*.json`: tệp nào đổi thì đẩy workflow đó.
+
+## Chạy thử trong máy trước khi bật
+Test đơn vị không bắt được lỗi do chính n8n gây ra (ví dụ bàn phím Telegram bị bỏ trắng), nên thay đổi ở luồng bot phải chạy thử trên n8n trong máy:
+- Node 24, n8n 2.50.18: `npm i n8n@2.50.18 --ignore-scripts`, rồi vào `node_modules/sqlite3` chạy `npx prebuild-install -r napi`.
+- Biến môi trường: `N8N_LISTEN_ADDRESS=127.0.0.1`, `N8N_EXPRESSION_ENGINE=legacy` (isolated-vm không build được trong container). Tránh cổng 5679, n8n tự dùng.
+- Dựng máy chủ giả cho Telegram, Facebook, R2, WordPress, model viết; trỏ credential tới đó (Telegram có ô `baseUrl`).
+- Bật workflow xong chờ vài giây rồi mới gọi webhook.
+
+Thử giọng văn với model thật mà không đụng dữ liệu: tạo workflow tạm trên n8n thật, gửi đề bài dựng từ mã node của bot, đọc kết quả rồi xóa workflow đó.
+
+Thử sửa giá: so chuỗi sửa ngẫu nhiên với một phép tính độc lập. Danh sách câu cố định từng bỏ sót lỗi "COMBO 1 MÓN".
+
+## Bẫy
+**n8n**
+- Node Telegram bỏ trắng, không báo lỗi, khi cả bàn phím viết bằng một biểu thức. Vì vậy có tám node `TG: chọn mẫu 1…8`.
+- Tắt (Deactivate) một node thì dữ liệu vẫn đi xuyên qua. Muốn dừng tin gợi ý lịch thì tắt `Gợi ý: tính`, không tắt node đọc bảng.
+- Khóa 9router của workflow đồng bộ chép từ node `9router: viết bài`. Đổi khóa thì đẩy lại workflow đó.
+
+**Dữ liệu**
+- Không đổi `updated_ms` của bài đã đăng: đó là giờ bài lên Page.
+- `data/occasions.json` phải giữ các dịp đã qua, từ 12/2026.
+- Ảnh gửi lại dùng chung một tệp R2, nên trùng tệp chưa chắc cùng bộ. Bài biết bộ của mình nhờ `meta_json.bo`.
+- Dòng `sync.*`, `thu:*` trong `content_config` là kết quả, không phải cài đặt.
+- Google trả chữ Việt dấu tách rời (NFD): chuẩn hóa trước khi so.
+
+**Bìa và dashboard**
+- Font chữ thường trên bìa thiếu một số dấu tiếng Việt và bỏ qua không báo. Chữ mới trên bìa thì viết HOA. Chữ số vẽ trên canvas dùng font `COVER.sans`.
+- Các tệp trong `dashboard/public` dùng chung một không gian tên: trùng tên hàm ở ngoài cùng là hỏng cả trang (`trang.test.js` kiểm). Tên lớp CSS cũng dùng chung.
+
+**Cloudflare**
+- Bucket `opalina-media` nằm ở tài khoản Cloudflare khác với tài khoản giữ zone opalina.vn. Trình duyệt anh thường đăng nhập tài khoản giữ zone, nên không xem được R2 từ đó.
+- Gộp vào `main` là Worker `opalina-content` tự triển khai lại.
