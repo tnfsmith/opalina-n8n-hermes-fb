@@ -222,3 +222,21 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 14:01.
 - Publish cổng đọc `55c5ef26`, cổng quản lý `3f3e09c4`, bot `6ce2430f` (290 node); merge PR #16. Cổng soạn và cổng ra lệnh không đổi.
 - Vá thẳng lên bản live: 25 node đổi mã (bot 23, mỗi cổng 1), mã băm từng node khớp repo, đọc lại sau khi đẩy khớp hết; đường nối, credential và Cấu hình giữ nguyên.
 - Quay lại: Publish bot `a6f4b66d`, cổng đọc `5e98a06d`, cổng quản lý `1e12a9a7`.
+
+## 23/12/2026 14:55 VN — Claude · rà lại mọi cách gõ giá combo (chưa bật)
+**Vì sao:** anh Thái hỏi lúc 14:38: các trường hợp combo đã chuẩn chưa. Thử khoảng 110 cách gõ trên đúng mã đang chạy: cách gõ chính đúng hết, nhưng một số cách khác bị đọc sai mà bot không báo.
+- **In sai số:** `1.600k` đọc thành 600.000đ (cả giá một món); `combo mặt dây + dây 2tr150, giá gốc 3tr076` cộng thành 5.226.000đ; `dây bạc 550k, giá gốc 790k` cộng thành 1.340.000đ; tên món một dòng, giá dòng dưới thì chỉ còn giá sợi dây; `combo mặt 1tr6 và dây 550k còn 1tr9` ra giảm 71%; `không bán kèm dây` lại giữ sợi dây, bỏ mặt dây.
+- **Mất một món:** `dây 550 nghìn`, `dây 550 30%`, `dây (-30%)`; `combo mặt dây + dây 2tr150 30%` mất giá cả bộ.
+- **Sửa giá khi đang mở bài combo:** `mặt dây 1tr7 20%`, `dây 600`, `dây 40%`, `trọn bộ 2tr`, `bỏ dây` nay là đổi giá, trước đó bị coi là yêu cầu viết lại. Tên món khác loại với bài đang mở thì vẫn là mẫu mới.
+- Chưa chắc thì hỏi: một giá đứng sau sợi dây mà không có chữ combo, hoặc "giảm thêm 10% khi mua cả bộ" thì bot nói đang hiểu thế nào và chỉ dòng cần gõ. AI đọc giúp giá không cộng trùng giá sợi dây.
+- Kiểm: 99 bài test bot, 46 bài test dashboard. So 7.488 câu giá một món với bản đang chạy: câu có đơn vị tiền chỉ khác 22 câu, là lỗi giá gốc của sợi dây vừa sửa; còn lại là câu gõ số trần (`890 30%`) trước đây không ra giá. Chạy thật trên n8n 2.50.18 trong máy: gửi album, soạn, ghép bìa, sửa giá cho combo hai món, ba món, một giá, và giá lẻ.
+- Bản live lúc 14:10 do anh Thái Publish từ trình soạn: n8n tự lược các tham số trùng mặc định ở 45 node. Đã chạy thử với đúng kiểu lược đó, kết quả như cũ.
+- Bài test "Chọn bộ rồi gõ tiếp" hỏng khi máy chạy chậm quá 5 giây do mốc giờ trong bài test, đã sửa mốc.
+- Đổi bot, cổng đọc, cổng quản lý; cổng soạn và cổng ra lệnh giữ nguyên. Chưa chạy trên n8n thật.
+
+## 23/12/2026 15:34 VN — Claude · bật bản sửa các cách gõ combo
+Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 15:32.
+- Publish cổng đọc `ea1d6b14`, cổng quản lý `8a57865c`, bot `41c6f898` (290 node); merge PR #17. Cổng soạn và cổng ra lệnh không đổi.
+- Vá thẳng lên bản live `e2e653d5`: 25 node đổi mã, mã băm từng node khớp repo, đọc lại sau khi đẩy khớp hết; vị trí node anh Thái đã xếp, đường nối, credential và Cấu hình giữ nguyên.
+- Cho mã đang chạy đọc các nháp thật (không ghi, không gửi tin): nháp combo ra 2.150.000đ, nháp một món giữ nguyên số.
+- Quay lại: Publish bot `e2e653d5`, cổng đọc `55c5ef26`, cổng quản lý `3f3e09c4`.

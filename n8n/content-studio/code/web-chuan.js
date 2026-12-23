@@ -50,7 +50,7 @@ function wFacts(notes, S) {
   else if (u.combo && !mon.length && f.loai === 'mat-day') f.thieu.push('giá riêng của mặt dây và của sợi dây (đang chỉ có giá combo), ví dụ: 1tr6 30% + dây 550k 30%');
   if (mon.filter(m => m.loai !== 'day').length > 1) f.canh_bao.push('ghi chú là combo ' + mon.map(m => m.ten.toLowerCase()).join(' + ') + '; bài web này chỉ đăng ' + chinh.ten.toLowerCase() + ' với giá riêng của món đó');
   if (u.giam > 50) f.canh_bao.push('mức giảm ' + u.giam + '% vượt trần 50% của khuyến mãi thông thường');
-  const day = last(n => { const m = wMoney(n).filter(x => x.nhan === 'day'); return m.length ? m[m.length - 1].v : null; });
+  const day = last(n => { const m = wMoney(chuanGia(n)).filter(x => x.nhan === 'day'); return m.length ? m[m.length - 1].v : null; });
   f.gia_day = soi?.goc > soi?.thu ? { goc: soi.goc, ban: soi.thu } : soi ? { goc: soi.thu, ban: 0 } : day ? { goc: day, ban: 0 } : { goc: S.day_le.goc, ban: S.day_le.ban };
   f.gia_combo = u.tong && mon.length === 2 && soi ? { goc: u.goc || u.thu, ban: u.goc > u.thu ? u.thu : 0 } : null; // giá chốt riêng cho combo
   f.sku = last(n => (n.match(/\bOPL-[A-Z0-9]+(?:-[A-Z0-9]+){1,4}\b/i) || [])[0])?.toUpperCase() || '';

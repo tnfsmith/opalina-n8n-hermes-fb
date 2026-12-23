@@ -46,6 +46,10 @@
 |---|---|
 | `3tr 30%`, `30% 3tr`, `sale 30% 3tr`, `giá 3tr giảm 30%` | khách trả 3.000.000đ, giá gốc 4.290.000đ, giảm 30%, tiết kiệm 1.290.000đ |
 | `1tr6 30% + dây 550k 30%`, `nhẫn 1tr 30% + bông tai 800k 20%` | **combo**: mỗi món giảm riêng, bài và bìa in tổng: trọn bộ 2.150.000đ, giá gốc 3.076.000đ, giảm 926.000đ, rồi tới từng món |
+| `1.600k`, `1t6`, `1 triệu 6`, `550 nghìn`, `mặt dây 1600 30% + dây 550 30%`, `2tr3 -> 1tr6` | gõ tắt kiểu nào cũng ra cùng con số; số trần chỉ được hiểu là nghìn khi đứng cạnh tên món và đi với % hoặc với một món khác đã có giá |
+| `combo mặt dây + dây bạc 2tr150 30%`, `set nhẫn và bông tai 1tr8` | một giá cho cả bộ |
+| `mặt dây + dây bạc 2tr150 30%` (một giá, không có chữ combo) | bot nói đang hiểu là giá sợi dây và chỉ cách gõ `combo 2tr150 30%` |
+| Đang mở bài combo: `dây 600`, `mặt dây 1tr7 20%`, `dây 40%`, `trọn bộ 2tr`, `bỏ dây` | đổi đúng món đó, đổi giá cả bộ, hoặc chỉ còn bán mặt dây |
 | `… + dây 550k 30%, combo 2tr` | combo có giá chốt riêng: trọn bộ 2.000.000đ, từng món ghi "mua lẻ" |
 | `combo nhẫn và bông tai 1tr8 30%` | combo một giá, không in giá từng món |
 | Bài đang là combo: `40%` · `dây 600k` · `combo 2tr` · `bán lẻ` | mọi món giảm 40% · chỉ đổi giá dây · đổi giá trọn bộ · chỉ bán món chính |

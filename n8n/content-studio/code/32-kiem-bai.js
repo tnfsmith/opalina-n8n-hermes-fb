@@ -28,7 +28,9 @@ const km = out.km && typeof out.km === 'object' ? out.km : {}, kmGia = Math.roun
 if (src === 'ai' && !ud.an && !ud.nhac.some(x => /nhiều giá/.test(x)) && coSo && !docDongGia(ghiChu)?.huy) {
   const thieuGia = laGia && (!ud.thu || ud.tuWeb), thieuPct = laPct && !ud.tiet_kiem && !ud.pct;
   if (thieuGia || thieuPct) {
-    const them = docUuDai(ud.mon ? [dongUuDai(ud), 'giảm ' + kmPct + '%'] : [dongUuDai({ ...ud, tuWeb: false, thu: 0, goc: 0, bot: 0 }), [thieuPct || ud.pct ? 'giảm ' + (thieuPct ? kmPct : ud.pct) + '%' : '', 'giá ' + tien(thieuGia ? kmGia : ud.thu)].filter(Boolean).join(' ')].filter(Boolean), main);
+    // "mặt dây + dây bạc 2tr150": AI cũng chỉ thấy đúng con số đó thì đó là giá cả bộ, không cộng hai lần.
+    const caBo = thieuGia && ud.kem && [ud.kem.thu, ud.kem.goc].includes(kmGia);
+    const them = docUuDai(caBo ? ['combo ' + tien(ud.kem.thu) + (ud.kem.pct ? ' giảm ' + chuPct(ud.kem.pct) : '')] : ud.mon ? [dongUuDai(ud), 'giảm ' + kmPct + '%'] : [dongUuDai({ ...ud, tuWeb: false, thu: 0, goc: 0, bot: 0 }), [thieuPct || ud.pct ? 'giảm ' + (thieuPct ? kmPct : ud.pct) + '%' : '', 'giá ' + tien(thieuGia ? kmGia : ud.thu)].filter(Boolean).join(' ')].filter(Boolean), main);
     if (them.thu) { const dong = dongUuDai({ ...them, ma: ud.ma || them.ma, tuWeb: false }); ghiChu += '\n' + dong; ud = docUuDai(ghiChu, main); warn.push('AI đọc giúp giá/ưu đãi thành “' + dong + '”. Sai thì gõ lại, ví dụ: 3tr 30%'); }
   } else if (laGia && ud.thu && !ud.tuWeb && ![ud, ...(ud.mon || [])].some(x => [x.thu, x.goc].includes(kmGia))) warn.push('AI hiểu giá là ' + tien(kmGia) + ', bot đang in ' + (comboChu(ud) && comboChu(ud) + ' ') + tien(ud.thu) + '. Xem lại dòng giá.');
 }
