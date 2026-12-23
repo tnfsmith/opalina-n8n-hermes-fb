@@ -327,7 +327,7 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 17:33.
 - Kiểm: bài test mới `scripts/test-nguoi-nhan.mjs` cùng toàn bộ bài test bot và dashboard. **Chưa thử với model viết thật và n8n thật.**
 - Thứ tự bật: Publish cổng ra lệnh, bot, rồi mới merge (dashboard tự triển khai từ `main`). Quay lại: bot `5a8acce8`, cổng ra lệnh `4aa1c686`.
 
-## 23/12/2026 19:55 VN — Claude · bật giọng người nhận
+## 23/12/2026 19:51 VN — Claude · bật giọng người nhận
 Theo lựa chọn "Thử rồi bật và gộp luôn" của anh Thái lúc 19:42.
 - Cho model thật (`cx/gpt-6.3-astra`) viết 17 bài và một lượt sửa, đọc từng bài: người yêu, vợ, chồng, mẹ, mẹ chồng, đồng nghiệp, sếp, ảnh và video, có và không có dịp, một bài giọng Bán hàng để đối chứng. Lời đúng vai, không câu sáo.
 - Sửa sau khi đọc: phần cuối và câu ưu đãi phải là lời Opalina (trước đó có “size nhẫn của em”), nay có thêm chỗ soát; bớt lặp chuyện áo sơ mi trắng; ngoặc « » đổi thành “ ”.
