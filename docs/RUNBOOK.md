@@ -16,7 +16,7 @@
    hermes -p opalina_cskh skills list | grep opalina
    grep -m1 -H version ~/.hermes/profiles/opalina_cskh/skills/opalina/*/SKILL.md
    ```
-   Đúng khi dòng cuối ra `opalina-event-visual` 2.1.0, `opalina-fb-content` 3.1.0, `opalina-web-product` 1.3.0. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
+   Đúng khi dòng cuối ra `opalina-event-visual` 2.2.0, `opalina-fb-content` 3.1.0, `opalina-web-product` 1.3.0. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
 4. **Publish** workflow. Kiểm: nhắn `/start` → bot trả lời hướng dẫn.
 5. R2: không đặt lifecycle xóa theo tuổi file (ảnh cũ vẫn được ♻️ dùng lại). Xem mục B5.
 
@@ -68,6 +68,8 @@ Gõ cả ba số mà không khớp nhau (`giá gốc 4tr2 còn 3tr giảm 30%`) 
 Bài đã đăng hoặc nằm trong kho mà gõ giá mới: bot tự tạo bản nháp mới, bản cũ giữ nguyên. Đổi giá không viết lại thân bài và không gọi lại model ảnh. Bài soạn theo luật cũ được tính lại khi mở.
 
 ### B2b. Trang trí theo dịp (🎀)
+Bấm **🏷 Dải giảm giá** dưới bản nháp để chọn 1 trong 12 mẫu dải, hoặc gõ: `dải trong suốt`, `dải kính mờ`, `dải xanh rêu`, `dải nhũ vàng`, `dải tự chọn`. Không chọn thì bot tự lấy mẫu hợp dịp. Đổi dải không gọi model ảnh, nền và ảnh giữ nguyên. Bìa ghép dựng trước ngày 23/12/2026 vẫn dùng được; bấm lại 🧩 là ra bố cục ảnh chính lớn. Danh sách: [dai-giam-gia.md](../hermes/skills/opalina-event-visual/references/dai-giam-gia.md).
+
 Bấm **🎀 Trang trí** dưới bản nháp để chọn 1 trong 6 kiểu, hoặc gõ thẳng: `trang trí bánh chưng bánh tét`, `kiểu dân gian ngày Tết`, `trang trí hoa mai`, `nền dải ngọc trai`. Danh sách đủ: [kieu-trang-tri.md](../hermes/skills/opalina-event-visual/references/kieu-trang-tri.md). Bản nháp mới tự xoay kiểu. Đổi sang kiểu của dịp khác thì bìa và nhãn ưu đãi theo dịp đó, bot nhắc bấm ♻️ nếu lời bài còn viết cho dịp cũ. Vì sao mỗi dịp trang trí và viết như vậy: [DIP-LE.md](DIP-LE.md).
 
 ### B3. Kho mẫu, đăng lại, quay về bản trước

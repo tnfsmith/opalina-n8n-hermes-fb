@@ -240,3 +240,13 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 15:32.
 - Vá thẳng lên bản live `e2e653d5`: 25 node đổi mã, mã băm từng node khớp repo, đọc lại sau khi đẩy khớp hết; vị trí node anh Thái đã xếp, đường nối, credential và Cấu hình giữ nguyên.
 - Cho mã đang chạy đọc các nháp thật (không ghi, không gửi tin): nháp combo ra 2.150.000đ, nháp một món giữ nguyên số.
 - Quay lại: Publish bot `e2e653d5`, cổng đọc `55c5ef26`, cổng quản lý `3f3e09c4`.
+
+## 23/12/2026 16:30 VN — Claude · 12 mẫu dải giảm giá, có mẫu trong suốt, ảnh chính lớn hơn (chưa bật)
+**Vì sao:** anh Thái hỏi lúc 16:14: dải giảm giá chỉ toàn màu đỏ, có mẫu nào khác hợp từng dịp không, có mẫu trong suốt không, ảnh chính trên bìa combo có cần lớn hơn không.
+- **12 mẫu dải** (`code/dai-gia.js`): kính mờ trong suốt, trong suốt viền vàng, ruy băng lụa, vé ưu đãi, giấy ngà, nhũ vàng, đen viền vàng, xanh đêm, xanh rêu, đỏ mận, hồng phấn, đỏ son. Không chọn thì bot tự chọn theo dịp và kiểu trang trí (`DAI_DIP`), không còn mặc định đỏ. Mẫu trong suốt tự phủ thêm một lớp mỏng ở chỗ nền sáng để chữ luôn đọc được.
+- **Chọn mẫu:** nút 🏷 dưới bản nháp, gõ `dải trong suốt`, `dải xanh rêu`, `dải tự chọn`, `đổi dải giảm giá`, hoặc mục "Dải giảm giá" trên content.opalina.vn (lệnh `dg`). Lưu ở đoạn thứ ba của `image_mode` (docs/DATA.md). Đổi dải không gọi lại model ảnh.
+- **Ảnh chính lớn hơn khoảng 40%** trên bìa ghép: thu gọn tiêu đề, dải giá và logo. Không cắt ảnh, không gì che sản phẩm. Khóa ảnh bìa ghép lên `v4_`, thiếu thì đọc `v3_`; nháp cũ bấm 🧩 lại để có bố cục mới.
+- Bài chỉ có một món thì in "TRỌN BỘ", không in "COMBO 1 MÓN".
+- Nguồn tham khảo: khuyến mãi trang sức cao cấp dùng mảng vàng kim thay ngôi sao đỏ (confect.io, Beaverbrooks); Black Friday sang dùng đen, vàng champagne, ngà; ảnh trang sức nhỏ nên chiếm ít nhất khoảng một phần ba khung (adject.ai).
+- Kiểm: 104 bài test bot, 46 bài test dashboard; dựng đủ 83 cặp dịp và trang trí với ảnh thật từ opalina.vn. Chạy trên n8n 2.50.18 trong máy với Telegram và R2 giả: menu 14 nút, đổi dải bằng nút và bằng chữ, đổi trang trí giữ dải, đổi giá, về tự chọn, bài ảnh gốc, lệnh `dg` từ web (đúng và sai mã).
+- Đổi bot (292 node), cổng đọc, cổng ra lệnh, cổng quản lý; cổng soạn giữ nguyên. Skill `opalina-event-visual` 2.2.0. Chưa chạy trên n8n thật.

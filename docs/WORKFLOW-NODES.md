@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (290 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (292 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -115,8 +115,9 @@ Nguồn: `n8n/content-studio/workflow.json` (290 node). Tên node là khóa: cod
 | Ảnh: đổi chế độ | code | đọc/xử lý | Ảnh: đi đâu? |
 | Ảnh: chuẩn bị | code | đọc/xử lý | Sửa ảnh? |
 | Giữ bản cũ? | if | đọc/xử lý | Dash? TG: trả lời (nhánh 0), Ảnh: chuẩn bị (nhánh 1) |
-| Ảnh: đi đâu? | switch | đọc/xử lý | Ảnh: chuẩn bị (nhánh 0), Dash? TG: menu trang trí (nhánh 1), Dash? TG: trả lời (nhánh 2) |
+| Ảnh: đi đâu? | switch | đọc/xử lý | Ảnh: chuẩn bị (nhánh 0), Dash? TG: menu trang trí (nhánh 1), Dash? TG: trả lời (nhánh 2), Dash? TG: menu dải giá (nhánh 3) |
 | TG: menu trang trí | telegram | đọc/xử lý |  |
+| TG: menu dải giá | telegram | đọc/xử lý |  |
 | Sửa ảnh? | if | đọc/xử lý | Cần model ảnh? (nhánh 0), Ảnh: ghi vào bài (nhánh 1) |
 | R2: tải ảnh bìa | s3 | đọc/xử lý | Ảnh: data URL |
 | Cần model ảnh? | if | đọc/xử lý | R2: tải ảnh bìa (nhánh 0), Bìa: các tệp (nhánh 1) |
@@ -277,6 +278,7 @@ Nguồn: `n8n/content-studio/workflow.json` (290 node). Tên node là khóa: cod
 | Dash? TG: chọn giọng | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: chọn giọng (nhánh 1) |
 | Dash? TG: chọn dịp | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: chọn dịp (nhánh 1) |
 | Dash? TG: menu trang trí | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: menu trang trí (nhánh 1) |
+| Dash? TG: menu dải giá | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: menu dải giá (nhánh 1) |
 | Dash? TG: gửi ảnh xem trước | if | đọc/xử lý | Xem trước: tin kèm nút (nhánh 0), TG: gửi ảnh xem trước (nhánh 1) |
 | Dash? TG: gửi bài + nút duyệt | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: gửi bài + nút duyệt (nhánh 1) |
 | Dash? TG: duyệt video hoặc chữ | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: duyệt video hoặc chữ (nhánh 1) |

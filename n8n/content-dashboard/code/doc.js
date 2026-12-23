@@ -41,7 +41,7 @@ if (q.viec === 'bai') {
   if (ph.dropped) nhac.push('Album quá dài, sẽ bỏ ' + ph.dropped + ' ảnh cuối.');
   return [{ json: { ok: true, luc, bai: { ...g, media: m, ghiChu, chu: baiHien(M, r, cfg), dang: ph.keys, coBia: ph.added, giong: M.giong || 'auto', nhac,
     // Phần cho các nút sửa: thân bài đang có, giá đang ghi, bố cục và các kiểu trang trí chọn được
-    than: String(M.than || ''), boCuc: tach(r.image_mode).bo, kieuMa: tach(r.image_mode).ma, kieuChon: g.nAnh ? dsKieu(r.theme || 'light').map(k => ({ ma: k.ma, ten: k.ten })) : [], doi: !!M.doi, gioDang: cfg.postSlots || [],
+    than: String(M.than || ''), boCuc: tach(r.image_mode).bo, kieuMa: tach(r.image_mode).ma, kieuChon: g.nAnh ? dsKieu(r.theme || 'light').map(k => ({ ma: k.ma, ten: k.ten })) : [], daiMa: maDai(r.image_mode) || 'auto', daiChon: g.nAnh && M.uk ? [{ ma: 'auto', ten: 'Tự chọn theo dịp' }, ...DAI_GIA.map(d => ({ ma: d.ma, ten: d.ten }))] : [], doi: !!M.doi, gioDang: cfg.postSlots || [],
     ud: M.ud ? { ma: String(M.ud.ma || '').replace(/:.*/, ''), thu: so(M.ud.thu), pct: so(M.ud.pct), den: M.ud.den || '', an: !!M.ud.an, tuWeb: !!M.ud.tuWeb, combo: comboChu(M.ud), mon: monChu(M.ud) } : null,
     truoc: M.ls.map(x => ({ luc: so(x.t), chu: String(x.than || '') })).reverse() } } }];
 }
