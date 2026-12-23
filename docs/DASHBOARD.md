@@ -157,7 +157,7 @@ Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboa
 
 ### Quay lui
 - Tắt cổng quản lý: hai màn ẩn, cài đặt đã lưu vẫn có hiệu lực. Muốn bỏ hẳn cài đặt trên web thì bấm Về mặc định ở từng mục trước khi tắt.
-- Bản đang chạy (16:44 23/12): bot `985da241`, cổng đọc `4236a82b`, cổng soạn `c394ab56`, cổng quản lý `qRhQarKbq1RW53Bu` (`62d869de`); bản ngay trước: `41c6f898`, `ea1d6b14`, cổng soạn không đổi lần này, `8a57865c`, bảng `content_config` là `R4eTmCYJxSmaulCs`.
+- Bản đang chạy (17:00 23/12): bot `717f20d0`, cổng đọc `6ba7c3f6`, cổng ra lệnh `4aa1c686`, cổng soạn `9662811a`, cổng quản lý `qRhQarKbq1RW53Bu` (`ba74451b`); bản ngay trước: bot `d1aa80b0`, cổng soạn `c394ab56`, cổng quản lý `8e66ef6f`, hai cổng kia không đổi lần này.
 - Bot có gì lạ: Publish lại bản `2a117161`; bản đó không đọc bảng nên về đúng node Cấu hình. Cổng đọc bản trước `10a231a3`. Bảng `content_config` để nguyên.
 
 ### Nghiệm thu giai đoạn 5

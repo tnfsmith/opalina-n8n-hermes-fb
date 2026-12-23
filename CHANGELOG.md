@@ -291,3 +291,10 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 16:42. Đẩy sau 
 - Lỗi gặp khi chạy thử và đã sửa: gửi lại đúng ảnh cũ kèm giá mới thì phần soạn sau lấy nhầm giá lần gửi trước, vì hai bộ dùng chung tệp. Nay bài ghi số bộ trong `meta_json.bo`.
 - Kiểm (sau khi gộp PR #18, #19): 108 bài test bot, 13 bài test tư liệu, 46 bài test dashboard; chạy cả luồng trên n8n 2.50.18 trong máy với Telegram, R2, Facebook giả: tách, chỉ bài ảnh rồi soạn clip, bấm đúp, đăng ngay, hẹn, đổi giờ, hủy, đăng theo lịch, hai clip, bỏ và lấy lại, `/don`.
 - Đổi bot, cổng soạn (chỉ lời nhắn), cổng quản lý; cổng đọc và cổng ra lệnh giữ nguyên. Chưa chạy trên n8n thật.
+
+## 23/12/2026 17:00 VN — Claude · bật phần lưu riêng ảnh, clip và nhắc phần còn lại
+Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 16:55.
+- Publish cổng soạn `9662811a`, cổng quản lý `ba74451b`, bot `717f20d0` (305 node); merge PR #20. Cổng đọc và cổng ra lệnh không đổi.
+- Vá thẳng lên bản live `d1aa80b0`: 15 node đổi mã, 4 node đổi tham số, 13 node mới; mã băm từng node và toàn bộ đường nối khớp repo, đọc lại sau khi đẩy khớp hết. Credential và Cấu hình giữ nguyên.
+- Cho mã mới đọc dữ liệu thật (không ghi, không gửi tin): `/tulieu` ra 7 bộ, 6 bộ còn phần chưa đăng; bộ #49 đúng là ảnh đã đăng 16:03, clip chưa đăng.
+- Quay lại: Publish bot `d1aa80b0`, cổng quản lý `8e66ef6f`, cổng soạn `c394ab56`.
