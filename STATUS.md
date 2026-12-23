@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 23/12/2026 10:50 (giờ VN), Claude.
+Cập nhật: 23/12/2026 11:35 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -9,6 +9,7 @@ Cập nhật: 23/12/2026 10:50 (giờ VN), Claude.
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
 | Workflow `DCM19IahKqTTl0sT` | ✅ Live **`c1f52532`** (272 node, `webReady: true`, `dryRunPost: false`), Publish 10:38 23/12 theo lời anh Thái. Bản trước: `2a117161` | Anh dùng thử trên Telegram | Anh Thái |
+| Bot hiểu số bộ, menu mẫu đang chờ | Đã viết và thử trong máy (290 node), chưa bật. Cần đẩy bot và ba cổng dashboard đọc, soạn, quản lý | Cho phép Publish và merge | Anh Thái |
 | Bot Telegram Content | Credential giữ nguyên, gắn đủ 26 node trên bản mới | | |
 | `allowedUserIds`, `notifyChatIds` | Đã có người dùng, chưa bật nhắc dịp; không đổi | Tùy nhu cầu | Anh Thái |
 | R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được. Không đặt lifecycle theo tuổi file (docs/DON-KHO.md) | | |

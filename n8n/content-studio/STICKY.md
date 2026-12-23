@@ -1,5 +1,5 @@
 ## Content Studio · Opalina PEARL
-Thiếu mô tả: chờ 1–2 dòng trước khi soạn. Reply đúng bộ hoặc `/mota <số bộ> <mô tả>`. Viết lại: chọn giọng, dịp hoặc `/sua <ID nháp> <mô tả>`. Bìa ghép (🧩 thiệp, 📰 tạp chí, 🎉 lễ hội) là ảnh bìa mới vẽ từ 2–5 ảnh gốc theo dịp, đăng kèm đủ ảnh gốc. Bìa nào cũng có logo Opalina ở góc trống.
+Thiếu mô tả: chờ 1–2 dòng trước khi soạn. Gõ `Bộ #49 …`, `#49 …` hay mô tả trơn đều được; nhiều mẫu cùng chờ thì bot hiện menu để bấm (`/cho`). Viết lại: chọn giọng, dịp hoặc `/sua <ID nháp> <mô tả>`. Bìa ghép (🧩 thiệp, 📰 tạp chí, 🎉 lễ hội) là ảnh bìa mới vẽ từ 2–5 ảnh gốc theo dịp, đăng kèm đủ ảnh gốc. Bìa nào cũng có logo Opalina ở góc trống.
 
 🌐 Post Website: mẫu chưa có trên opalina.vn → nút Soạn bài website hoặc `/web <ID>`. Bài dựng theo `data/web-standard.json`, tạo nháp WooCommerce trước, đủ mới công khai. Cần credential WordPress API "WordPress opalina.vn" (RUNBOOK §H); chưa có thì các node WP: … bị tắt và `webReady: false`.
 
