@@ -241,6 +241,29 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 15:32.
 - Cho mã đang chạy đọc các nháp thật (không ghi, không gửi tin): nháp combo ra 2.150.000đ, nháp một món giữ nguyên số.
 - Quay lại: Publish bot `e2e653d5`, cổng đọc `55c5ef26`, cổng quản lý `3f3e09c4`.
 
+## 23/12/2026 16:33 VN — Claude · bìa in "COMBO 1 MÓN", mất giá mặt dây
+Bìa nháp `D2612231541c2275` lúc 15:55 in 2.000.000đ, "COMBO 1 MÓN", "DÂY LẺ 600.000đ". Đọc lại lượt chạy thật thì có hai lỗi:
+- 15:41 anh Thái gõ `dây 600, trọn bộ 2tr` trên một dòng. Bot coi dòng mới nhất có tên món là combo đầy đủ nên bỏ mặt dây và mức giảm. Giờ dòng nêu một món và giá cả bộ là câu sửa vào combo đang có (`mot` trong `docDongGia`, ghép ở `suaCombo` và `docUuDai`).
+- 15:54 anh gõ lại cả câu mô tả đủ hai món. Bot ghi vào bộ lỗi cũ #37 thay vì bài đang mở nên bìa vẫn sai. Giờ câu có giá mà mọi chữ tả món đều có trong ghi chú của bài đang mở là sửa giá bài đó (`cungMau`, `13-ghep-mo-ta.js`).
+
+Sửa cùng loại, tìm ra khi thử chuỗi sửa giá ngẫu nhiên:
+- `dây 600 trọn bộ 2tr`, `dây 600 / combo 2tr`, `trọn bộ 2tr, dây 600` từng ra 3.600.000đ hoặc 2.600.000đ.
+- Ghi chú ba dòng "mặt 1tr6 30%", "dây 600", "trọn bộ 2tr" từng ra 2.600.000đ.
+- Gõ lại giá hai món mà không nhắc phần trăm thì giữ mức giảm, như bài một món. Bớt món thì bot nói rõ món nào không còn.
+- `dây 600 nguyên giá`, `dây 600 đến 25/12` nhận cả số trần.
+- Mới biết giá một món và giá cả bộ thì in giá trọn bộ, bot nói còn thiếu giá món nào. Không còn combo một món.
+- Bài lấy giá mặt dây từ web giữ được giá trọn bộ.
+
+Kiểm: 103 bài test bot, 46 bài test dashboard. Bài test mới so 1.050 bước sửa giá với một phép tính viết riêng, cả khi gõ từng tin lẫn khi đọc cả ghi chú. 7.488 câu giá một món ra y như bản đang chạy. Chạy lại đúng chuỗi thao tác lúc 15:41 và 15:54 trên n8n 2.50.18 trong máy, có bộ lỗi cũ còn chờ: bài và bìa đúng.
+- Đổi bot, cổng đọc, cổng quản lý. Chưa chạy trên n8n thật.
+
+## 23/12/2026 16:44 VN — Claude · bật bản sửa combo rơi món
+Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 16:42.
+- Publish cổng đọc `4236a82b`, cổng quản lý `62d869de`, bot `985da241` (290 node); merge PR #19. Cổng soạn và cổng ra lệnh không đổi.
+- Vá thẳng lên bản live `41c6f898`: 25 node đổi mã, mã băm từng node khớp repo, đọc lại sau khi đẩy thì mọi phần khác giữ nguyên.
+- Cho mã mới đọc 24 bài thật (không ghi, không gửi tin): số in ra không đổi bài nào. Câu `dây 600, trọn bộ 2tr` trên ghi chú của `D2612231541c2275` ra đủ hai món, 2.000.000đ.
+- Quay lại: Publish bot `41c6f898`, cổng đọc `ea1d6b14`, cổng quản lý `8a57865c`.
+
 ## 23/12/2026 16:30 VN — Claude · 12 mẫu dải giảm giá, có mẫu trong suốt, ảnh chính lớn hơn (chưa bật)
 **Vì sao:** anh Thái hỏi lúc 16:14: dải giảm giá chỉ toàn màu đỏ, có mẫu nào khác hợp từng dịp không, có mẫu trong suốt không, ảnh chính trên bìa combo có cần lớn hơn không.
 - **12 mẫu dải** (`code/dai-gia.js`): kính mờ trong suốt, trong suốt viền vàng, ruy băng lụa, vé ưu đãi, giấy ngà, nhũ vàng, đen viền vàng, xanh đêm, xanh rêu, đỏ mận, hồng phấn, đỏ son. Không chọn thì bot tự chọn theo dịp và kiểu trang trí (`DAI_DIP`), không còn mặc định đỏ. Mẫu trong suốt tự phủ thêm một lớp mỏng ở chỗ nền sáng để chữ luôn đọc được.
