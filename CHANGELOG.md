@@ -362,3 +362,11 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 20:38.
 - Cho mã mới đọc bài thật (không ghi, không gửi tin): ra một lịch nháp Christmas2026 gồm 3 bài (hai bài ảnh, một bài clip), 8h và 18h đến hết dịp là 4 lượt.
 - Chưa bật lịch nào, chưa đăng lại bài nào lên Facebook.
 - Quay lại: Publish bot `8aae7bf8`, cổng đọc `6ba7c3f6`, cổng quản lý `eb257787`, revert PR #25.
+
+## 23/12/2026 21:50 VN — Claude · số cột lưới, đồng bộ nguồn bên ngoài, model lấy từ 9router
+Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì gộp, không cần nhắc lại).
+- Cài đặt có thêm **Số bài mỗi hàng** (5, 6, 7; mặc định 5 khi menu mở, 6 khi menu đóng) và **Đồng bộ nguồn bên ngoài**: lịch lễ Google, model trên 9router, Hermes, website; chọn chu kỳ hoặc bấm Kiểm tra ngay. Dữ liệu và luật: docs/DASHBOARD.md "Số cột và đồng bộ nguồn bên ngoài".
+- Không nguồn nào tự đổi ngày dịp lễ hay model đang dùng. Model ngoài danh sách phải bấm Thử model này và đạt mới chọn được; bot dùng cùng luật.
+- Publish bot `ad38f472` (chỉ node `Cấu hình`), cổng đọc `2028cdfd` (`Cấu hình`), cổng quản lý `efb3b44e` (`Cấu hình`, `Xét`), workflow mới `gHZTYEmTLHNa2Vze` (`06deeb88`, 17 node). Đọc lại sau khi đẩy: mã băm khớp repo, credential giữ nguyên.
+- Chạy thật lượt đầu (exec 955002) lộ hai lỗi mà dữ liệu giả không có, đã sửa: Google ghi dấu tiếng Việt tách rời (NFD) nên tên "Ngày nghỉ…" không rút gọn được; 9router có hơn 200 model nên danh sách bị cắt giữa chừng và lẫn model ảnh, nhạc. Danh sách chọn đổi thành ô gõ để tìm.
+- Quay lại: tắt workflow `gHZTYEmTLHNa2Vze`; Publish bot `c9a812d2`, cổng đọc `76fea689`, cổng quản lý `ebe30cb7`; revert PR #26. Dòng `sync.*`, `thu:*`, `cotLuoi`, `dongBo` trong `content_config` để nguyên, bản cũ không đọc.

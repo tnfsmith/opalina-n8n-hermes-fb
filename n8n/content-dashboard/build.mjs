@@ -1,8 +1,9 @@
-// Dựng bốn workflow n8n cho content.opalina.vn:
+// Dựng năm workflow n8n cho content.opalina.vn:
 //   workflow.json      "Opalina: Content Dashboard (đọc)": chỉ có thao tác đọc bảng content_posts.
 //   workflow-lenh.json "Opalina: Content Dashboard (ra lệnh)": kiểm lệnh, ghi sổ content_lenh, gọi workflow của bot. Tắt workflow này là web trở lại chỉ xem.
 //   workflow-soan.json "Opalina: Content Dashboard (soạn bài)": bộ ảnh, clip tải từ web và các bộ đang chờ; ghi content_inbox, sổ content_lenh rồi gọi bot. Tắt workflow này là ẩn màn Soạn bài mới, phần khác vẫn chạy.
 //   workflow-quan-ly.json "Opalina: Content Dashboard (cài đặt, dọn dẹp)": đọc và lưu bảng content_config, lịch đăng lại (bảng content_xoay), rà kho ảnh (chỉ báo cáo, không có node xóa). Tắt workflow này là ẩn hai màn đó, bot vẫn dùng cài đặt đã lưu.
+//   workflow-dong-bo.json "Opalina: Content Dashboard (đồng bộ nguồn)": mỗi giờ xem nguồn bên ngoài nào tới hạn (lịch lễ Google, model 9router, Hermes, opalina.vn), hoặc chạy ngay khi web bấm; chỉ ghi các dòng sync.* và thu:* của content_config. Tắt workflow này thì chỉ mất phần tự kiểm tra.
 //   node n8n/content-dashboard/build.mjs
 // Dùng lại code của bot (../content-studio/code) để giá, chữ, bìa trên web luôn khớp bot. Đổi các tệp đó thì build lại cả bot lẫn dashboard.
 import fs from 'node:fs';
@@ -151,3 +152,33 @@ chuoi(noiQL, ['Đăng lại?', 'Xoay: đọc lịch', 'Xoay: đọc bài', 'Xoay
 day(noiQL, 'Xoay: cần lưu?', 'Xoay: trả lời', 1); day(noiQL, 'Xoay: lịch mới?', 'Xoay: lưu lịch', 1); chuoi(noiQL, ['Xoay: lưu lịch', 'Xoay: bài cần gỡ', 'Xoay: gỡ bài hẹn', 'Xoay: trả lời']);
 fs.writeFileSync(path.join(here, 'workflow-quan-ly.json'), JSON.stringify({ name: 'Opalina: Content Dashboard (cài đặt, dọn dẹp)', nodes: quanLy, connections: noiQL, settings, pinData: {} }, null, 1) + '\n');
 console.log('OK', quanLy.length, 'node → n8n/content-dashboard/workflow-quan-ly.json');
+
+// ===== Đồng bộ nguồn bên ngoài =====
+const LICH = ['occasions', 'occasions-them'].flatMap(f => JSON.parse(fs.readFileSync(path.join(root, 'data/' + f + '.json'), 'utf8'))).filter(o => ['major', 'minor'].includes(o.kind)).map(({ key, theme, label, date }) => ({ key, theme, label, date })); // ngày đôi không có trong lịch Google
+const maXet = nguon => studio('cai-dat') + "const NGUON = '" + nguon + "';\n" + (nguon === 'dip' ? 'const LICH = ' + JSON.stringify(LICH) + ';\n' : 'const LICH = [];\n') + '// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/dong-bo-xet.js'), 'utf8');
+const hoi = (name, y, url, o = {}, extra = {}) => { const n = N(name, 'httpRequest', 4.2, 5, { url, ...o, options: { timeout: 30000, response: { response: { fullResponse: true, neverError: true, responseFormat: 'text', outputPropertyName: 'data' } }, ...o.options } }, { onError: 'continueRegularOutput', alwaysOutputData: true, ...extra }); n.position[1] = 160 * y; return n; };
+const KHOA_ROUTER = { sendHeaders: true, headerParameters: { parameters: [{ name: 'Authorization', value: '__COPY_9ROUTER_AUTH__' }] } }, MAY_ROUTER = 'http://192.168.1.201:20128/v1/', MAY_HERMES = 'http://192.168.1.7:8642/p/opalina_cskh/v1/';
+const NGUON = [
+  ['dip', 'Lịch lễ', 'Google: lịch lễ Việt Nam', 'https://calendar.google.com/calendar/ical/vi.vietnamese%23holiday%40group.v.calendar.google.com/public/basic.ics'],
+  ['model', 'Model', '9router: danh sách model', MAY_ROUTER + 'models', KHOA_ROUTER],
+  ['hermes', 'Hermes', 'Hermes: có trả lời không', MAY_HERMES + 'models', { authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth' }, { credentials: { httpHeaderAuth: { id: 'tuJpNj3yx6R2ApM3', name: 'Hermes Opalina CSKH (profile opalina_cskh)' } } }],
+  ['web', 'Sản phẩm', 'opalina.vn: sản phẩm', 'https://opalina.vn/wp-json/wc/store/v1/products?per_page=1'],
+  // Câu thử ngắn, đòi đúng dạng JSON có "caption" như bài thật. Không gửi ảnh, giá hay dữ liệu khách.
+  ['thu', 'Thử model', '9router: gọi thử model', MAY_ROUTER + 'chat/completions', { ...KHOA_ROUTER, method: 'POST', sendBody: true, specifyBody: 'json', jsonBody: `={{ JSON.stringify({ model: $json.model, messages: [{ role: 'user', content: 'Viết một câu tiếng Việt giới thiệu nhẫn bạc đính ngọc trai. Chỉ trả về JSON đúng dạng {"caption":"..."}.' }], max_tokens: 8000, stream: false }) }}`, options: { timeout: 80000 } }],
+];
+const dongBo = [
+  N('Cổng đồng bộ', 'webhook', 2.1, 0, { httpMethod: 'POST', path: 'opalina-dashboard-dong-bo', authentication: 'headerAuth', responseMode: 'lastNode', responseData: 'firstEntryJson', options: {} }, { webhookId: uid('webhook-dong-bo') }),
+  N('Lịch: mỗi giờ', 'scheduleTrigger', 1.2, 0, { rule: { interval: [{ field: 'cronExpression', expression: '0 23 * * * *' }] } }),
+  docBang('Cài đặt: đọc', 2, CONFIG, []),
+  N('Cần làm gì?', 'code', 2, 3, { jsCode: studio('cai-dat') + '// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/dong-bo-viec.js'), 'utf8') }),
+  N('Nguồn nào?', 'switch', 3.2, 4, { rules: { values: NGUON.map(([ma]) => ({ outputKey: ma, renameOutput: true, conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, combinator: 'and', conditions: [{ id: uid('nguon ' + ma), leftValue: '={{ $json.nguon }}', rightValue: ma, operator: { type: 'string', operation: 'equals' } }] } })) }, options: { fallbackOutput: 'extra' } }),
+  ...NGUON.map(([, , ten, url, o, extra], i) => hoi(ten, i - 2, url, o, extra)),
+  ...NGUON.map(([ma, ten], i) => { const n = N(ten + ': xét', 'code', 2, 6, { jsCode: maXet(ma) }); n.position[1] = 160 * (i - 2); return n; }),
+  ghi('Đồng bộ: lưu', 7, 'upsert', [{ keyName: 'khoa', condition: 'eq', keyValue: '={{ $json.khoa }}' }], chep(COT_CONFIG), COT_CONFIG, CONFIG),
+  N('Trả lời', 'code', 2, 8, { jsCode: "const x = $input.first().json, v = x.gia_tri ? JSON.parse(x.gia_tri) : null;\nreturn [{ json: v ? { ok: true, luc: Date.now(), khoa: x.khoa, loi: v.loi } : { ok: false, luc: Date.now(), loi: 'lenh_la' } }];" }),
+];
+dongBo[1].position[1] = 200;
+const noiDB = {}; chuoi(noiDB, ['Cổng đồng bộ', 'Cài đặt: đọc', 'Cần làm gì?', 'Nguồn nào?']); day(noiDB, 'Lịch: mỗi giờ', 'Cài đặt: đọc'); day(noiDB, 'Đồng bộ: lưu', 'Trả lời');
+NGUON.forEach(([, ten, hoiTen], i) => { day(noiDB, 'Nguồn nào?', hoiTen, i); chuoi(noiDB, [hoiTen, ten + ': xét', 'Đồng bộ: lưu']); }); day(noiDB, 'Nguồn nào?', 'Trả lời', NGUON.length);
+fs.writeFileSync(path.join(here, 'workflow-dong-bo.json'), JSON.stringify({ name: 'Opalina: Content Dashboard (đồng bộ nguồn)', nodes: dongBo, connections: noiDB, settings, pinData: {} }, null, 1) + '\n');
+console.log('OK', dongBo.length, 'node → n8n/content-dashboard/workflow-dong-bo.json');

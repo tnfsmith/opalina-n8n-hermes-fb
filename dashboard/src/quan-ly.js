@@ -13,6 +13,20 @@ export async function xemCai(env) {
 // Rà kho đọc từng thư mục trên R2 nên lâu hơn các lượt khác.
 export async function raKho(env) { const v = await cong(env, { viec: "kho" }, 55000); can(v.ok, "n8n_down", 502); return json(v); }
 
+// Kiểm tra ngay một nguồn bên ngoài, hoặc gọi thử một model của 9router. Workflow đồng bộ ghi kết quả vào content_config, rồi trang đọc lại qua cổng quản lý.
+// Không đổi cài đặt nào: chọn model vẫn phải bấm Lưu.
+export async function dongBo(request, env, ai, email) {
+  cungTrang(request); laJson(request); const { nguon, model } = await than(request, 500), thu = model !== undefined;
+  can(thu ? nguon === undefined && typeof model === "string" && /^\w[\w.:/-]{1,79}$/.test(model) : ["dip", "model", "hermes", "web"].includes(nguon), "lenh_la");
+  await dungBang(env); const q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
+  can(await q("SELECT count(*) AS n FROM lenh WHERE ten=? AND luc>unixepoch()-60", ai.ten).first("n") < MOI_PHUT, "qua_nhieu", 429);
+  await q("INSERT INTO lenh(ma,ten,email,act,arg,bai,ket) VALUES(?,?,?,'dong-bo',?,'-','nhan')", "dong-bo-" + crypto.randomUUID(), ai.ten, email, thu ? model : nguon).run();
+  const url = String(env.N8N_DONG_BO_URL || String(env.N8N_READ_URL || "").replace(/doc$/, "dong-bo")); let v;
+  try { v = await goi(env, url, JSON.stringify(thu ? { viec: "thu", model } : { viec: "nguon", nguon }), 90000); } catch (e) { if (e instanceof Loi && e.message === "n8n_off") throw new Loi(502, "dong_bo_tat"); throw e; }
+  can(v.ok, v.loi === "lenh_la" ? "lenh_la" : "n8n_down", v.loi === "lenh_la" ? 400 : 502);
+  return json({ loiNguon: String(v.loi || ""), cai: await (await xemCai(env)).json() });
+}
+
 // Hai người lưu cùng lúc: mỗi mốc sửa (rev) chỉ một lượt lưu được đi, D1 giữ chỗ bằng khóa chính. Lượt kia được báo mở bản mới thay vì ghi đè.
 export async function luuCai(request, env, ai, email) {
   cungTrang(request); laJson(request);

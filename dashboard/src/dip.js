@@ -10,5 +10,5 @@ export function dip(nay = Date.now()) {
   const kieu = Object.entries(KIT).filter(([k, v]) => k !== "_doc" && v.kieu?.length).map(([k, v]) => ({ theme: k, ten: v.name, mua: v.mua || "", tranh: v.tranh || "", kieu: v.kieu.map(x => x.ten) }));
   // Kim cương không nằm trong chuẩn đang bán; "không đá" là một lựa chọn riêng trên trang.
   const web = { loai: Object.values(WEB.loai).map(v => v.ten), da: [...Object.values(WEB.da).map(v => v.ten).filter(Boolean), ...WEB.da_khac.filter(([k]) => k !== "DIA").map(([, ten]) => ten)] };
-  return { lich, kieu, web };
+  return { lich, kieu, web, den: Math.max(...LICH.map(o => o.ends_ms)) };
 }

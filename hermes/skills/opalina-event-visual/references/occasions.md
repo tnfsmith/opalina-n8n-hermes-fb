@@ -4,6 +4,7 @@
 
 | ngày | theme | dịp | loại | tiêu đề |
 |---|---|---|---|---|
+| 12/12/2026 | double | Siêu sale 12.12 | double | SIÊU SALE 12.12 |
 | 25/12/2026 | christmas | Giáng sinh | major | MERRY CHRISTMAS |
 | 01/01/2027 | double | Siêu sale 1.1 | double | SIÊU SALE 1.1 |
 | 01/01/2027 | newyear | Năm mới 2027 | major | HAPPY NEW YEAR 2027 |

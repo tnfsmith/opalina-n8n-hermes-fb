@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import crypto from "node:crypto";
 import { Miniflare, Response, convertV4MiniflareOptions } from "miniflare";
-import { chayDoc, chayLenh, chayQuanLy, chaySoan, rowsMau } from "./mau.js";
+import { chayDoc, chayDongBo, chayLenh, chayQuanLy, chaySoan, rowsMau } from "./mau.js";
 export const DOI = "https://doi-thu.cloudflareaccess.com", AUD = "a".repeat(64), KHOA = "khoa-thiet-lap-chi-dung-de-thu-0123456789", N8N_KEY = "khoa-n8n-chi-dung-de-thu-0123456789abcd", EMAIL = "chu@example.com";
 const b64 = v => Buffer.from(typeof v === "string" ? v : JSON.stringify(v)).toString("base64url");
 export const cap = () => crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -13,7 +13,7 @@ export function the(doi = {}, { khoa = chinh.privateKey, kid = "k1", alg = "RS25
   return s + "." + crypto.sign("RSA-SHA256", Buffer.from(s), khoa).toString("base64url");
 }
 export async function mo({ rows = rowsMau, bindings = {}, anh } = {}) {
-  const tt = { rows, n8n: "chay", cong: "chay", soLenh: [], botNhan: [], tuLieu: [], kho: new Map(), congSoan: "chay", caiDat: [], lich: [], tepR2: [], congQL: "chay", goiN8n: [], goiR2: [], certs: 0 };
+  const tt = { rows, n8n: "chay", cong: "chay", soLenh: [], botNhan: [], tuLieu: [], kho: new Map(), congSoan: "chay", caiDat: [], lich: [], tepR2: [], congQL: "chay", nguon: {}, congDB: "chay", goiN8n: [], goiR2: [], certs: 0 };
   const mf = new Miniflare(convertV4MiniflareOptions({
     modules: [{ type: "ESModule", path: "index.js", contents: fs.readFileSync(new URL("../.build/index.js", import.meta.url), "utf8") }], modulesRoot: "/", compatibilityDate: "2026-11-01", d1Databases: ["DB"], port: 0,
     assets: { directory: new URL("../public", import.meta.url).pathname, binding: "ASSETS", routerConfig: { invoke_user_worker_ahead_of_assets: true, has_user_worker: true } },
@@ -28,6 +28,7 @@ export async function mo({ rows = rowsMau, bindings = {}, anh } = {}) {
         if (u.pathname.endsWith("/lenh")) return tt.cong === "chay" ? Response.json(chayLenh(body, tt)) : new Response("x", { status: tt.cong });
         if (u.pathname.endsWith("/soan")) return tt.congSoan === "chay" ? Response.json(chaySoan(body, tt)) : new Response("x", { status: tt.congSoan });
         if (u.pathname.endsWith("/quan-ly")) { if (tt.chamQL) await new Promise(r => setTimeout(r, tt.chamQL)); return tt.congQL === "chay" ? Response.json(chayQuanLy(body, tt)) : new Response("x", { status: tt.congQL }); }
+        if (u.pathname.endsWith("/dong-bo")) return tt.congDB === "chay" ? Response.json(chayDongBo(body, tt)) : new Response("x", { status: tt.congDB });
         return Response.json(chayDoc(body, tt.rows, undefined, tt.tuLieu));
       }
       if (u.hostname.endsWith("r2.cloudflarestorage.com")) {
