@@ -1,6 +1,6 @@
 # Dashboard content.opalina.vn
 
-Giai đoạn 1 (xem) live từ 22/12/2026, theo phương án thêm mật khẩu riêng sau Google. Giai đoạn 2 (sửa, hẹn giờ, đăng bài Facebook từ web) live từ 22:30 cùng ngày: xem mục Giai đoạn 2. Giai đoạn 3 (soạn bài mới từ web) live từ 08:33 ngày 23/12/2026: xem mục Giai đoạn 3. Giai đoạn 4 (bài website từ web) đã viết và thử trong máy, chờ anh Thái cho bật: xem mục Giai đoạn 4. Plan đủ năm giai đoạn: https://claude.ai/artifact/8DppwqaMfTnt6cssHFG18G
+Giai đoạn 1 (xem) live từ 22/12/2026, theo phương án thêm mật khẩu riêng sau Google. Giai đoạn 2 (sửa, hẹn giờ, đăng bài Facebook từ web) live từ 22:30 cùng ngày: xem mục Giai đoạn 2. Giai đoạn 3 (soạn bài mới từ web) live từ 08:33 ngày 23/12/2026: xem mục Giai đoạn 3. Giai đoạn 4 (bài website từ web) live từ 10:08 cùng ngày: xem mục Giai đoạn 4. Plan đủ năm giai đoạn: https://claude.ai/artifact/8DppwqaMfTnt6cssHFG18G
 
 ## Chạy thế nào
 ```
@@ -123,17 +123,18 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 - **Telegram** nhận tin khi sản phẩm đã đăng hoặc đăng lỗi. Soạn, lưu nháp, bỏ bài từ web thì không nhắn.
 - Ảnh đã lên thư viện WordPress mà bước sau hỏng trước khi có sản phẩm thì lần bấm lại tải ảnh lần nữa; ảnh thừa nằm trong thư viện, không gắn với sản phẩm nào.
 
-### Bật (cần lời anh Thái)
+### Thứ tự đẩy (đã bật 23/12/2026; làm lại như vầy khi đổi một trong ba workflow)
 1. `scripts/n8n-push.js` với workflow của bot, so credential rồi Publish. Node mới `WP: nháp đã có` phải có credential WordPress. Thử một nút trên Telegram.
 2. `scripts/n8n-push-dashboard.js` với `workflow.json` (cổng đọc) rồi `workflow-lenh.json` (cổng ra lệnh), Publish.
 3. Merge PR: Worker tự triển khai, nút hiện trong vòng một phút. Nút chỉ hiện khi cổng ra lệnh bản mới trả `web: true`.
 
 ### Quay lui
 - Chỉ tắt phần website: đặt biến `TAT_DANG_WEB` = `1` cho Worker. Nút ẩn, lệnh bị chặn, phần Facebook vẫn chạy; đăng web bằng bot.
-- Bot có gì lạ: đặt biến trên rồi Publish lại bản `2d5a96f3`.
+- Bot có gì lạ: đặt biến trên rồi Publish lại bản `2d5a96f3`. Cổng đọc bản trước `0ceda843`, cổng ra lệnh bản trước `2622aa71`.
 
 ### Nghiệm thu giai đoạn 4
-- Một sản phẩm thử nằm ở nháp WordPress đủ ảnh, phân loại, SEO; bấm lại không tạo sản phẩm thứ hai.
+- ✅ 23/12: lắc tay xà cừ đen thành nháp WordPress số 3180, đủ 2 ảnh, giá, SEO; bấm lại vẫn là 3180 và không tải ảnh lần nữa; khách mở link thấy 404. Mẫu này không có size.
+- Chưa thử trên web thật: sản phẩm có phân loại (nhẫn nhiều size), và nút Đăng.
 - Đăng từ web xong thì bài Facebook cùng mẫu đang chờ duyệt được gắn link.
 
 ## Sửa và triển khai

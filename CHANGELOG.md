@@ -161,3 +161,10 @@ Anh Thái yêu cầu 20:20: dọn tài nguyên thừa trong bảng dữ liệu v
 - Menu trái kéo được từ 190 đến 380 px, thu gọn còn icon, nhớ theo từng máy; nút Làm mới thành icon. Hộp xác nhận mở từ đầu nội dung thay vì cuối. Giá gốc báo trước trên trang làm tròn đúng như bot.
 - Thử trong máy bằng n8n 2.50.18 với WordPress, Telegram, R2 giả: thiếu thông tin, điền đủ, lưu nháp hai lần, đổi số li, đăng, hỏng giữa chừng rồi bấm lại, web và Telegram cùng bấm đăng, bỏ rồi soạn lại, nhánh Telegram như cũ. Chưa thử với WordPress thật.
 - Bot 271 node. Khi bật cần đẩy ba workflow: bot, cổng đọc, cổng ra lệnh.
+
+## 23/12/2026 10:15 VN — Claude · bật giai đoạn 4
+Theo lựa chọn "Bật và thử một nháp" của anh Thái lúc 10:03.
+- Publish bot `2a117161` (271 node), cổng đọc `10a231a3`, cổng ra lệnh `1f36ecc3`; merge PR #11, Worker tự triển khai. Trước khi đẩy, ba bản live khớp repo; sau khi đẩy đọc lại khớp từng node, Cấu hình và credential giữ nguyên.
+- Lần này không dùng `csPush`: vá thẳng lên bản live (chỉ đổi node có khác, mọi thứ khác lấy nguyên từ n8n, `WP: nháp đã có` dùng credential của `WP: tìm SKU`). Cách này không thể làm rơi credential như lần đẩy đầu của giai đoạn 3.
+- Thử thật từ content.opalina.vn: soạn bài website từ bài Facebook `D2612221601c4426` (78 giây), lưu nháp WordPress số 3180 (15 giây), bấm lại: vẫn 3180, vẫn ảnh 3178 và 3179, không tải ảnh lần nữa. Nháp không hiện với khách. Lượt Telegram trong cùng thời gian chạy bình thường trên bản mới.
+- Chưa thử trên web thật: sản phẩm có phân loại, nút Đăng.
