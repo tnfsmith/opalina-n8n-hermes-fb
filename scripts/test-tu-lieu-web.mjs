@@ -116,3 +116,6 @@ test('Đăng Facebook xong mà bài web chưa có ảnh, clip đó thì nhắc m
  const [o]=nhac(web({status:'web_posted',permalink:'L',product_ids:'5'}));assert.match(o.reply,/chưa có 1 ảnh trang trí, 1 clip/);for(const x of o.ban_phim.rows)assert.ok(Buffer.byteLength(x.row.buttons[0].additionalFields.callback_data)<=64);
  assert.equal(nhac(null).length,0);assert.equal(nhac(web({status:'web_cancelled'})).length,0);assert.equal(nhac(web({}, {}, H.chonTep(uv(BA)))).length,0);assert.equal(nhac(web({}, {tl:{bo:[h('inbox/c.mp4')],them:[]}})).length,0,'clip anh đã bỏ thì không nhắc');
 });
+test('Bảng ảnh trên Telegram có đủ chữ số để vẽ số trên từng ảnh',()=>{
+ const f=JSON.parse(/const COVER_FONT = (\{.*?\});\n/.exec(nodes['Tệp: ghép bảng ảnh'].jsCode)[1]);for(const c of '0123456789')assert.ok(f[c]?.[0]>0&&f[c][1],c);
+});

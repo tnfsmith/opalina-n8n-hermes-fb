@@ -50,7 +50,7 @@ const ROUTER_IMG = 'http://192.168.1.201:20128/v1/images/generations?response_fo
 const BUCKET = 'opalina-media';
 
 // Bảng ảnh đánh số chỉ cần chữ số trong bộ chữ của bìa.
-const CHU_SO = 'const COVER_FONT = ' + JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(COVER[1])).filter(([k]) => /^\d$/.test(k)))) + ';\n';
+const CHU_SO = 'const COVER_FONT = ' + JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(COVER[1]).sans).filter(([k]) => /^\d$/.test(k)))) + ';\n';
 
 const nodes = [], conns = {};
 const uid = name => crypto.createHash('md5').update('cs:' + name).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5');
@@ -495,11 +495,11 @@ tgSend('TG: chọn ngày giờ', [X(10), Y(4.4)], CHAT, '={{ $json.reply }}', [[
 // ===== Lane G: đăng =====
 dtGet('Đăng: bài đã lên lịch', [X(3), Y(6)], 'posts', [{ keyName: 'status', keyValue: 'scheduled' }]); C('Việc gì?', 'Đăng: bài đã lên lịch', 2);
 dtGet('Bài: đọc (đăng)', [X(6), Y(5.2)], 'posts', [{ keyName: 'draft_id', keyValue: btnDraft }, { keyName: 'chat_id', keyValue: btnChat }], { executeOnce: true }); C('Nút gì?', 'Bài: đọc (đăng)', 3);
-jsNode('Đăng: chọn bài', [X(7), Y(6)], '60-dang-chon-bai.js',{inject:['dash','inbox','bai','xoay']}); C('Đăng: bài đã lên lịch', 'Đăng: chọn bài'); C('Bài: đọc (đăng)', 'Đăng: chọn bài');
+jsNode('Đăng: chọn bài', [X(7), Y(6)], '60-dang-chon-bai.js',{inject:['OCC','dash','inbox','bai','xoay']}); C('Đăng: bài đã lên lịch', 'Đăng: chọn bài'); C('Bài: đọc (đăng)', 'Đăng: chọn bài');
 IF('Đăng được?', [X(8), Y(6)], '={{ !$json._skip }}'); C('Đăng: chọn bài', 'Đăng được?');
 N('Đăng: trả lời không đăng', 'n8n-nodes-base.code', 2, [X(9), Y(6.8)], { jsCode: "const j = $input.first().json;\nreturn [{ json: { chat_id: j.chat_id, reply: j.reply } }];" });
 C('Đăng được?', 'Đăng: trả lời không đăng', 1); C('Đăng: trả lời không đăng', 'TG: trả lời');
-update('Đăng: khóa bài', [X(9), Y(6)], 'posts', {...sameDraft,status:'={{ $json.status }}',updated_ms:'={{ $json.updated_ms }}'}, { status: 'posting', attempts: '={{ Number($json.attempts || 0) + 1 }}', updated_ms: '={{ Date.now() }}' });
+update('Đăng: khóa bài', [X(9), Y(6)], 'posts', {...sameDraft,status:'={{ $json.status }}',updated_ms:'={{ $json.updated_ms }}'}, { status: 'posting', caption: '={{ $json.caption }}', attempts: '={{ Number($json.attempts || 0) + 1 }}', updated_ms: '={{ Date.now() }}' });
 C('Đăng được?', 'Đăng: khóa bài', 0);
 dtGet('Page: lấy token', [X(10), Y(6)], 'pages', [{ keyName: 'page_id', keyValue: "={{ $('Cấu hình').first().json.pageId }}" }], { executeOnce: true }); C('Đăng: khóa bài', 'Page: lấy token');
 jsNode('Đăng: danh sách media', [X(11), Y(6)], '61-dang-danh-sach-media.js',{inject:['bia','bai']}); C('Page: lấy token', 'Đăng: danh sách media');

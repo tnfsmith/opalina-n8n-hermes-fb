@@ -16,7 +16,7 @@
    hermes -p opalina_cskh skills list | grep opalina
    grep -m1 -H version ~/.hermes/profiles/opalina_cskh/skills/opalina/*/SKILL.md
    ```
-   Đúng khi dòng cuối ra `opalina-event-visual` 2.2.0, `opalina-fb-content` 3.2.0, `opalina-web-product` 1.3.0. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
+   Đúng khi dòng cuối ra `opalina-event-visual` 2.2.0, `opalina-fb-content` 3.2.0, `opalina-web-product` 1.4.0. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
 4. **Publish** workflow. Kiểm: nhắn `/start` → bot trả lời hướng dẫn.
 5. R2: không đặt lifecycle xóa theo tuổi file (ảnh cũ vẫn được ♻️ dùng lại). Xem mục B5.
 
@@ -93,7 +93,9 @@ Bấm **🎀 Trang trí** dưới bản nháp để chọn 1 trong 6 kiểu, ho�
 ### B3c. Lịch đăng lại, xoay vòng bài đã đăng (`/xoay`)
 - **Bot tự gợi ý theo dịp.** Dịp đang bán có từ 2 bài đã đăng mà chưa có lịch thì bot gom thành **lịch nháp** và nhắn “💡 GỢI Ý LỊCH ĐĂNG LẠI”. Bài mới của dịp tự vào nháp. Đã có lịch thì bot chỉ hỏi **➕ Thêm vào lịch / Không thêm**, mỗi bài một lần. Bài đăng sau lượt cuối vẫn vào nhóm nhưng không đăng lại. Bấm **🗑 Bỏ gợi ý** thì dịp đó thôi gợi ý. Không lịch nào tự bật.
 - Bot nhắn trong khoảng 5 phút sau khi bài lên Page, từ 7h đến 22h; bài đăng đêm thì gợi ý lúc 8h05 sáng.
-- **Thẻ sự kiện**: bài nào cũng tự có một thẻ (`Christmas2026`, `NewYear2027`, `Tet2027`, `2-2-2027`, `20-10-2027`…). `/the` xem các nhóm, `/the Tet2027` hoặc `#Tet2027` lọc kho. Đổi thẻ: trên web, mở bài, mục Thông tin. Thẻ chỉ dùng nội bộ, không in lên bài Facebook.
+- **Thẻ sự kiện**: bài nào cũng tự có một thẻ (`Christmas2026`, `NewYear2027`, `Tet2027`, `2-2-2027`, `20-10-2027`…). `/the` xem các nhóm, `/the Tet2027` hoặc `#Tet2027` lọc kho. Đổi thẻ: trên web, mở bài, mục Thông tin.
+- **Hashtag sự kiện**: bài lên Facebook tự có hashtag theo thẻ, ngay sau `#Opalina`: `#Christmas2026`, `#Tet2027`. Facebook không nhận dấu gạch ngang và hashtag toàn số, nên `2-2-2027` thành `#Sale2_2_2027`, `20-10-2027` thành `#Ngay20_10_2027`. Bài đăng lại lấy hashtag theo ngày đăng lại. Đặt thẻ “Không thuộc sự kiện” thì không có. Bài đã lên Facebook từ trước không bị sửa.
+- **Cách xoay vòng** (nút 🔀, hoặc gõ “ảnh clip xen kẽ”, “2 ảnh 2 clip”, “cũ nhất trước”, “ngẫu nhiên” kèm giờ đăng): mỗi vòng mỗi bài đăng đúng một lần, bài lâu chưa đăng lên trước, bài vừa đăng không bị đăng lại sớm. Trên web bấm mũi tên ở Thứ tự xoay vòng là chuyển sang **Tự xếp**.
 - Gõ “đăng ngày 2 lần 8h sáng 18h chiều”, “xoay vòng bài Noel 8h 20h trong 5 ngày”, hoặc `/xoay`. Có nút **🔁 Lịch đăng lại** trong `/kho`; trên web là màn **Đăng lại**. Hai nơi cùng một danh sách lịch.
 - Bot tự chọn dịp đang có nhiều bài đã đăng nhất và tích sẵn bài của dịp đó (mẫu đăng nhiều lần chỉ lấy bản mới nhất). Đổi giờ, thời gian, dịp, từng bài bằng nút rồi bấm **▶️ BẬT LỊCH**. Chưa bấm thì chưa đăng gì.
 - Thời gian: đến hết dịp, trong 1 đến 60 ngày, hoặc đến một ngày. Mỗi ngày tối đa 6 giờ, cách nhau từ 30 phút; tối đa 40 bài.
@@ -163,7 +165,10 @@ build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại
 - Nút 🌐 luôn có dưới bản nháp ảnh và bài trong kho, nhãn đổi theo tình trạng bài web (Soạn, còn thiếu tin, Xem, Cập nhật, Đã có trên web). Đổi giá ở bài Facebook xong, bấm **Cập nhật bài web** để bài web theo giá mới. Hoặc gửi `/web <ID nháp> <loại, đá thiên nhiên hay nhân tạo, mấy li, bạc S925 xi gì, giá (và mức giảm nếu có)>`.
 - Thiếu dữ kiện thì bot hỏi; trả lời ngay tin "BÀI WEB …W" bằng một dòng. Giá viết kiểu 890k, 1tr250, 3tr6, 1.178.000 đều hiểu, theo luật ở mục B2.
 - Bot gửi tệp HTML đọc trọn bài + tin tóm tắt (tên, SKU, giá, phân loại, SEO, lỗi, nhắc). Có ⛔ thì nút đăng bị khóa tới khi sửa.
-- ✅ Đăng lên web: ảnh gốc (không dùng bìa trang trí) lên thư viện → sản phẩm nháp → phân loại → công khai. 📥 Lưu nháp WP dừng ở nháp. ♻️ Viết lại soạn lại. ❌ Bỏ bài web.
+- 🗂 **Ảnh, clip**: bot tự gom ảnh gốc, ảnh đã trang trí và clip của cùng một mẫu, kể cả khi chúng nằm ở nhiều bài Facebook hoặc clip gửi chung chưa đăng. Bấm nút là thấy bảng ảnh đánh số và nút cùng số: ✅ đang chọn, ⬜ đã bỏ, 🆕 mới có, ⭐ ảnh chính. Không tự chọn ảnh trang trí in giá khác giá web, ưu đãi đã hết hạn, dịp đã qua; mẫu chỉ giống tên thì để anh tự thêm. Tối đa 14 ảnh, 3 clip.
+- Sản phẩm đã lên web: chọn ở 🗂 rồi bấm **🔄 Cập nhật lên opalina.vn**. Chỉ ảnh và clip đổi; giá, chữ, tồn kho và ảnh, video anh thêm tay trong WordPress giữ nguyên. Tệp bỏ ra vẫn còn trong thư viện WordPress. Đăng Facebook một ảnh trang trí hay clip mới mà bài web chưa có thì bot nhắc một tin kèm nút.
+- Tồn kho: không ghi gì thì mặc định **10** (`ton_mac_dinh` trong `data/web-standard.json`), ghi `tồn kho 3` thì theo số đó. Sản phẩm đã có số tồn trong WordPress thì giữ số đó khi anh không ghi số mới.
+- ✅ Đăng lên web: ảnh và clip đã chọn lên thư viện → sản phẩm nháp → phân loại → công khai. Ảnh gốc lỗi thì dừng; ảnh trang trí hay clip lỗi thì vẫn đăng, tin báo ghi rõ phần thiếu. 📥 Lưu nháp WP dừng ở nháp. ♻️ Viết lại soạn lại. ❌ Bỏ bài web.
 - Đăng xong: mọi bản nháp Facebook cùng mẫu còn chờ duyệt được gắn link sản phẩm. Bài đã lên lịch hoặc đã đăng thì không đụng.
 
 **Sự cố:**
@@ -172,5 +177,6 @@ build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại
 | WordPress từ chối … | Mật khẩu ứng dụng sai/hết, tài khoản thiếu quyền, hoặc plugin bảo mật chặn REST API. Sửa credential rồi bấm lại |
 | SKU … đã có trên web | Mẫu đã có: bấm Bỏ bài web. Mẫu khác: trả lời tin bản nháp kèm mã mới, ví dụ `OPL-RG-GAR-7-V2` |
 | Tạo phân loại chưa đủ / Tải ảnh lên web lỗi | Sản phẩm đang là nháp, khách chưa thấy. Bấm Đăng lên web lại: bot tìm đúng nháp của mình (meta `_opalina_studio`) và làm tiếp, không tạo trùng |
+| … clip chưa lên được | Thường do clip nặng hơn giới hạn tải lên của WordPress. Tăng `upload_max_filesize` ở hosting hoặc gửi clip nhẹ hơn, rồi bấm cập nhật lại; tệp đã lên không bị tải lại |
 | web chưa có danh mục Lắc Tay | Tạo danh mục trong WooCommerce trước, báo người giữ repo thêm id vào `data/web-standard.json` |
 | khung bài trên web đã đổi | Cập nhật `data/web-standard.json`, chạy build + `scripts/gen-web-skill.mjs`, cài lại skill |

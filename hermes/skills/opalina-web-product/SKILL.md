@@ -1,7 +1,7 @@
 ---
 name: opalina-web-product
 description: Viết và kiểm bài sản phẩm cho website opalina.vn đúng khung chuẩn và SEO.
-version: 1.3.0
+version: 1.4.0
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
@@ -25,7 +25,8 @@ Website opalina.vn (WordPress + WooCommerce + Rank Math) có một khung bài s�
 2. Bot đọc ghi chú, tự rút loại, đá, thiên nhiên hay nhân tạo, li, xi, giá. Thiếu gì thì hỏi chủ shop một lần, không đoán. Giá theo luật chung (chủ shop chốt 22/12/2026): số tiền gõ là giá khách trả (sale_price), phần trăm gõ là phần trăm hiện trên web, giá gốc (regular_price) tính ngược. `3tr 30%`: sale_price 3.000.000, regular_price 4.290.000. Khi đang mở bài web, chủ shop gõ thẳng dòng giá hoặc thông số vào chat là bài web được cập nhật, không cần bấm trả lời.
 3. Bot dựng sẵn: tên, SKU, đường dẫn, danh mục, thẻ, thuộc tính, phân loại, thông số, khối cố định, FAQ, SEO, chữ mô tả ảnh. **Hermes chỉ viết phần riêng của dáng và (nếu đá chưa có lời chuẩn) phần đá.**
 4. Bot lọc câu Hermes, chấm lỗi, gửi tệp HTML đọc trọn bài + nút. Còn lỗi thì khóa nút đăng.
-5. Chủ shop bấm Đăng: ảnh gốc lên thư viện, sản phẩm tạo ở **nháp**, phân loại đủ mới **công khai**. Bài Facebook đang chờ duyệt được gắn giá và link.
+5. Bot tự gom ảnh gốc, ảnh đã trang trí và clip của mẫu từ mọi bài Facebook; chủ shop xem, bỏ hoặc thêm ở nút 🗂 Ảnh, clip. Ảnh trang trí in giá khác giá web hoặc của dịp đã qua thì không tự chọn. Tồn kho mặc định 10, chủ shop ghi số khác thì theo số đó.
+6. Chủ shop bấm Đăng: ảnh lên thư viện, clip vào thư viện video của sản phẩm, sản phẩm tạo ở **nháp**, phân loại đủ mới **công khai**. Bài Facebook đang chờ duyệt được gắn giá và link.
 
 ## Các khóa Hermes có thể được hỏi
 | Khóa | Viết gì |

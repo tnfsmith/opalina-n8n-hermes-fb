@@ -55,7 +55,7 @@ const go=(tt,chu)=>{const [r]=goi('TG: đọc tin',{'Cấu hình':[{...cfg,m:{ch
 const ma=(j,v)=>{const c=j.cb.find(c=>c.split('|')[2]===v);assert.ok(c,'thiếu nút '+v+': '+j.cb.join(' '));return c.split('|')[1];};
 
 test('Câu của anh Thái hiểu ngay; câu mô tả, giá, hẹn một bài vẫn đi đường cũ',()=>{
- NAY=at('2026-12-23T18:30');const tt=may(BA()), j=go(tt,'Đăng ngày 2 lần 8h sáng 18h chiều');assert.match(j.chu,/Đã hiểu: mỗi ngày 2 lần, 08:00 và 18:00/);assert.match(j.chu,/đến hết dịp Giáng sinh/i);assert.match(j.chu,/3 bài/);assert.match(j.chu,/• 08:00 24\/12 · nhẫn D1a/);assert.equal(tt.lich[0].trang_thai,'nhap','chưa bấm bật thì chưa chạy');
+ NAY=at('2026-12-23T18:30');const tt=may(BA()), j=go(tt,'Đăng ngày 2 lần 8h sáng 18h chiều');assert.match(j.chu,/Đã hiểu: mỗi ngày 2 lần, 08:00 và 18:00/);assert.match(j.chu,/đến hết dịp Giáng sinh/i);assert.match(j.chu,/3 bài/);assert.match(j.chu,/• 08:00 24\/12 · ảnh · nhẫn D1a/);assert.equal(tt.lich[0].trang_thai,'nhap','chưa bấm bật thì chưa chạy');
  const di=s=>goi('TG: đọc tin',{'Cấu hình':[{...cfg,m:{chat:{id:7},from:{id:7},message_id:5,text:s}}]})[0];
  for(const s of ['đăng lại ngày 2 lần 8h 18h trong 5 ngày','xoay vòng các bài giáng sinh 8h và 18h đến hết dịp','/xoay','/xoay@bot 8h 20h','mỗi ngày đăng 2 lần lúc 8h30 và 20h trong 1 tuần','đăng lại bài','8 và 18h'])assert.equal(di(s).nut,'xv',s);
  for(const s of ['3tr 30%','20h30 mai','25/12 20:00','8h sáng','nhẫn đeo mỗi ngày bạc S925 7 li','combo 2 món 8h','đăng lại 8h 25/12','Bộ #49 mặt dây bạc S925 1tr6 30%','viết vui hơn','lắc tay 8 li đeo ngày 2 lần đều đẹp','bảo hành 12 tháng, đổi trong 7 ngày','dây 600k, trọn bộ 2tr'])assert.notEqual(di(s).nut,'xv',s);
@@ -64,8 +64,8 @@ test('Đúng giờ, xoay đủ vòng, dừng khi hết dịp, mỗi lượt ch�
  NAY=at('2026-12-23T18:30');const tt=may(BA());let j=go(tt,'Đăng ngày 2 lần 8h sáng 18h chiều');j=tt.bam('bat',ma(j,'bat'));assert.match(j.chu,/Đã bật lịch\. Lượt đầu: 08:00 24\/12/);assert.match(j.chu,/đang chạy/);
  tt.toi('2026-12-28T12:00');
  assert.deepEqual(tt.fb.map(f=>gioVN(f.t)+' '+f.tu),['12-24 08:00 D1a','12-24 18:00 D1b','12-25 08:00 D1c','12-25 18:00 D1a']);
- assert.equal(tt.lich[0].trang_thai,'xong');assert.match(tt.tin.at(-1),/đã xong, đăng lại 4 lượt/);assert.match(tt.tin[0],/🔁 Đã đăng lại, lượt 1 .*\n.*\nLượt tới: 18:00 24\/12 · nhẫn D1b/);assert.match(tt.tin[3],/lượt cuối/);
- assert.equal(new Set(tt.posts.map(p=>p.draft_id)).size,tt.posts.length);assert.equal(tt.fb[0].caption,'Lời bài D1a','giữ nguyên lời đã duyệt');
+ assert.equal(tt.lich[0].trang_thai,'xong');assert.match(tt.tin.at(-1),/đã xong, đăng lại 4 lượt/);assert.match(tt.tin[0],/🔁 Đã đăng lại, lượt 1 .*\n.*\nLượt tới: 18:00 24\/12 · ảnh · nhẫn D1b/);assert.match(tt.tin[3],/lượt cuối/);
+ assert.equal(new Set(tt.posts.map(p=>p.draft_id)).size,tt.posts.length);assert.equal(tt.fb[0].caption,'Lời bài D1a\n\n#Christmas2026','giữ nguyên lời đã duyệt, chỉ thêm hashtag sự kiện');
  const m=JSON.parse(tt.posts.find(p=>p.draft_id===tt.fb[0].id).meta_json);assert.equal(m.goc,'D1a');assert.match(tt.fb[0].id,/^D2612240800x[a-z0-9]+0$/);
 });
 test('Đứt giữa chừng, chạy chồng, chạy lại: không bao giờ đăng hai lần một lượt',()=>{
@@ -157,7 +157,7 @@ test('Đang mùa Giáng sinh: đủ 2 bài thì tự có lịch nháp, bài mớ
  NAY=at('2026-12-15T10:00');const tt=may([]);tt.dangMoi('D1a');assert.deepEqual(tt.goiY(),[],'một bài thì chưa gợi ý');NAY+=H;tt.dangMoi('D1b',{theme:'light'});
  let [t]=tt.goiY();assert.match(t.chu,/GỢI Ý LỊCH ĐĂNG LẠI · Giáng sinh · Christmas2026/);assert.match(t.chu,/2 bài/);assert.match(t.chu,/08:00, 18:00/);assert.deepEqual(t.nut,['▶️ BẬT LỊCH','📝 Xem và sửa','🗑 Bỏ gợi ý này']);assert.equal(tt.lich[0].trang_thai,'nhap');assert.deepEqual(bai1(tt),['D1a','D1b']);
  NAY+=5*60e3;assert.deepEqual(tt.goiY(),[],'không nhắn lại cùng một việc');assert.equal(tt.lich.length,1);
- NAY+=H;tt.dangMoi('D1c');[t]=tt.goiY();assert.match(t.chu,/Đã thêm “nhẫn D1c.*3 bài/);assert.deepEqual(bai1(tt),['D1a','D1b','D1c']);
+ NAY+=H;tt.dangMoi('D1c');[t]=tt.goiY();assert.match(t.chu,/Đã thêm bài ảnh “nhẫn D1c.*3 bài/);assert.deepEqual(bai1(tt),['D1a','D1b','D1c']);
  tt.toi('2026-12-16T12:00');assert.equal(tt.fb.length,0,'nháp không tự đăng');assert.deepEqual(tt.sang(),[]);
  // web hoặc bot mở nháp trước khi làn gợi ý chạy vẫn thấy đủ bài
  NAY+=H;tt.dangMoi('D1d');assert.match(tt.bam('v',tt.lich[0].ma).chu,/4 bài/);
@@ -166,12 +166,12 @@ test('Đang mùa Giáng sinh: đủ 2 bài thì tự có lịch nháp, bài mớ
 test('Đã có lịch: bài mới chỉ được đề xuất; thêm hay không là do anh; không hỏi lại, không trùng',()=>{
  NAY=at('2026-12-20T10:00');const tt=may([bai('D1a','2026-12-18T09:00'),bai('D1b','2026-12-19T09:00')]);let [t]=tt.sang(),j=tt.bam('bat',tt.lich[0].ma);const m=tt.lich[0].ma;
  NAY+=H;tt.dangMoi('D1c');[t]=tt.goiY();assert.match(t.chu,/Có bài mới chưa nằm trong lịch/);assert.deepEqual(t.cb,['xv|'+m+'|t:D1c','xv|'+m+'|k:D1c','xv|'+m+'|v']);assert.deepEqual(bai1(tt),['D1a','D1b'],'chưa bấm thì lịch giữ nguyên');assert.deepEqual(tt.sang(),[],'chỉ hỏi một lần');
- assert.match(tt.bam('v',m).chu,/1 bài mới của dịp này/);j=tt.bam('t:D1c',m);assert.match(j.chu,/Đã thêm “nhẫn D1c/);assert.deepEqual(bai1(tt),['D1a','D1b','D1c']);assert.equal(tt.lich[0].trang_thai,'chay');j=tt.bam('t:D1c',m);assert.match(j.chu,/đã xử lý rồi/);assert.deepEqual(bai1(tt),['D1a','D1b','D1c'],'bấm hai lần không trùng');
+ assert.match(tt.bam('v',m).chu,/1 bài mới của dịp này/);j=tt.bam('t:D1c',m);assert.match(j.chu,/Đã thêm bài ảnh “nhẫn D1c/);assert.deepEqual(bai1(tt),['D1a','D1b','D1c']);assert.equal(tt.lich[0].trang_thai,'chay');j=tt.bam('t:D1c',m);assert.match(j.chu,/đã xử lý rồi/);assert.deepEqual(bai1(tt),['D1a','D1b','D1c'],'bấm hai lần không trùng');
  NAY+=H;tt.dangMoi('D1d');tt.goiY();j=tt.bam('k:D1d',m);assert.match(j.chu,/giữ lịch như cũ/);assert.deepEqual(tt.sang(),[]);assert.doesNotMatch(tt.bam('v',m).chu,/bài mới của dịp/);
  // bỏ một bài khỏi lịch thì không gợi ý lại bài đó
  tt.bam('c:0:D1a',m);assert.deepEqual(tt.sang(),[]);assert.doesNotMatch(tt.bam('v',m).chu,/bài mới của dịp/);
  // đăng lại cùng mẫu: bản mới thế chỗ bản cũ, không thêm bài thứ hai của mẫu đó
- NAY+=H;tt.dangMoi('D1b2',{meta:{goc:'D1b'}});[t]=tt.goiY();assert.ok(t);tt.bam('t:*',m);assert.deepEqual(bai1(tt),['D1b2','D1c']);
+ NAY+=H;tt.dangMoi('D1b2',{meta:{goc:'D1b'}});[t]=tt.goiY();assert.ok(t);tt.bam('t:*',m);assert.deepEqual(bai1(tt),['D1c','D1b2']);
  // cùng một bộ ảnh soạn thành bài khác cũng là một mẫu
  NAY+=H;tt.dangMoi('D1c9',{media_json:tt.posts.find(p=>p.draft_id==='D1c').media_json});tt.goiY();tt.bam('t:*',m);assert.deepEqual(bai1(tt),['D1b2','D1c9']);
 });
@@ -206,4 +206,68 @@ test('Web: thấy nháp và bài mới, bật nháp, thêm, bỏ qua, đổi th�
  NAY+=H;tt.dangMoi('D1d');tt.dangMoi('D1e');v=web(tt,{viec:'xoay'});assert.deepEqual(v.lich[0].cho,['D1d','D1e']);v=web(tt,{viec:'xoay-luu',lam:'them',ma:m,rev:v.lich[0].rev,bai:['D1d']});assert.deepEqual([v.lich[0].bai,v.lich[0].cho],[['D1b','D1c','D1d'],['D1e']]);v=web(tt,{viec:'xoay-luu',lam:'khong',ma:m,rev:v.lich[0].rev,bai:['D1e']});assert.deepEqual(v.lich[0].cho,[]);assert.equal(web(tt,{viec:'xoay-luu',lam:'them',ma:m,rev:v.lich[0].rev,bai:['D1la']}).loi,'lich_moi');
  const r=tt.posts.find(p=>p.draft_id==='D1e'),x=chay(nQL['Xoay: xét'].jsCode,{'Cổng quản lý':[{body:{viec:'xoay-the',id:'D1e',rev:r.updated_ms,the:'Tet2027'}}],'Cấu hình':[cfg],'Xoay: đọc lịch':[{}],'Xoay: đọc bài':tt.posts})[0];assert.equal(x.tra.the,'Tet2027');assert.equal(JSON.parse(x._the.meta_json).nhan,'Tet2027');assert.equal(JSON.parse(x._the.meta_json).goc,'D1e');
  for(const [o,loi] of [[{the:'<b>'},'lenh_la'],[{rev:1},'ban_moi'],[{id:'D9'},'khong_thay']])assert.equal(web(tt,{viec:'xoay-the',id:'D1e',rev:r.updated_ms,the:'Tet2027',...o}).loi,loi);
+});
+
+// ---- Cách xoay vòng ----
+const clip=(id,dang,o={})=>bai(id,dang,{media_json:JSON.stringify([{key:'inbox/'+id+'.mp4',kind:'video'}]),...o}), loai=ds=>ds.map(id=>/c/.test(id)?'c':'a').join('');
+const dau=phan.slice(0,phan.indexOf('// ==== hết xoay.js ===='))+phan.match(/^const PITCH = .*\n(?:const OCC = .*\n?)/m)[0], XX=new Function('Date',dau+'\nreturn {dsDaDang,xepLai,lichTrong,duKien,chonLuot,docXoay,capThe,hashThe,theBai,docLich,dongLich,batLich,laXep}')(Gio);
+test('Xen kẽ ảnh và clip, 2 ảnh 2 clip, cũ nhất trước: đúng thứ tự, bài vừa đăng không lên đầu',()=>{
+ NAY=at('2026-12-20T10:00');const ps=[bai('Da1','2026-12-10T09:00'),bai('Da2','2026-12-11T09:00'),clip('Dc1','2026-12-12T09:00'),bai('Da3','2026-12-13T09:00'),clip('Dc2','2026-12-14T09:00'),clip('Dc3','2026-12-15T09:00')],map=XX.dsDaDang(ps),xep=(k,ids=ps.map(p=>p.draft_id))=>XX.xepLai(XX.lichTrong('7',NAY,{bai:ids,xep:k}),map,NAY).bai;
+ assert.deepEqual(xep('ac'),['Da1','Dc1','Da2','Dc2','Da3','Dc3']);assert.deepEqual(xep('aacc'),['Da1','Da2','Dc1','Dc2','Da3','Dc3']);assert.deepEqual(xep('cu'),['Da1','Da2','Dc1','Da3','Dc2','Dc3']);assert.deepEqual(xep('tay',['Dc3','Da1']),['Dc3','Da1']);
+ assert.deepEqual(xep('ngau:5'),xep('ngau:5'));assert.ok(new Set(Array.from({length:20},(_,i)=>xep('ngau:'+i).join())).size>3);
+ // vừa đăng một clip rồi đưa vào lịch: không đứng đầu, cũng không đứng ngay sau bài đầu tiên của vòng dài
+ const m2=XX.dsDaDang([...ps.filter(p=>!/c/.test(p.draft_id)),bai('Da4','2026-12-14T09:00'),bai('Da5','2026-12-15T09:00'),clip('Dcmoi','2026-12-20T09:55')]);for(const k of ['ac','aacc','cu','ngau:1','ngau:2','ngau:3'])assert.ok(XX.xepLai(XX.lichTrong('7',NAY,{bai:['Dcmoi','Da5','Da4','Da3','Da2','Da1'],xep:k}),m2,NAY).bai.indexOf('Dcmoi')>=2,k);
+ // chỉ có một ảnh vừa đăng và một clip cũ: clip cũ vẫn đi trước
+ const m3=XX.dsDaDang([bai('Da1','2026-12-20T09:55'),clip('Dc1','2026-12-12T09:00')]);for(const k of ['ac','aacc','cu','ngau:1','ngau:2','ngau:3','ngau:4'])assert.deepEqual(XX.xepLai(XX.lichTrong('7',NAY,{bai:['Da1','Dc1'],xep:k}),m3,NAY).bai,['Dc1','Da1'],k);
+});
+test('Mọi cách xoay, dữ liệu bất kỳ: xem trước đúng như lúc đăng, mỗi vòng đủ bài, khoảng cách đều',()=>{
+ let h=7;const r=n=>(h=(h*1103515245+12345)%2147483648)%n;
+ for(let lan=0;lan<60;lan++){
+  const n=2+r(11),k=['ac','aacc','cu','ngau:'+r(999),'tay'][lan%5],ps=Array.from({length:n},(_,i)=>(r(2)?clip:bai)('D'+(100+i),'2026-12-'+String(1+r(18)).padStart(2,'0')+'T0'+r(9)+':0'+r(9),{theme:'light',meta:{nhan:'khong'}}));
+  NAY=at('2026-12-20T10:00');const tt=may(ps),lich={chat,gio:['08:00','13:00','18:00'],keo:'n:20',theme:'',bai:ps.map(p=>p.draft_id),ten:'x',xep:k},v=web(tt,{viec:'xoay-thu',lich}),b=web(tt,{viec:'xoay-luu',lam:'bat',ma:'Xabcdefgh',rev:0,lich,ten:'t'});assert.equal(b.ok,true,b.chu);assert.deepEqual(b.lich[0].bai,v.bai);assert.equal(b.lich[0].xep,k);
+  if(n>4){NAY=at('2026-12-22T11:00')-2*N;} tt.toi('2027-01-10T12:00');const ra=tt.fb.map(f=>f.tu),mong=v.sap.map(s=>s.id).filter(Boolean);assert.deepEqual(ra,mong.slice(0,ra.length),k+' '+n);assert.ok(ra.length>=mong.length-1);
+  const w=k==='cu'||k==='tay'?0:Math.floor(n/(k==='ac'||k==='aacc'?2:3));for(let i=0;i+n<=ra.length;i+=n)assert.equal(new Set(ra.slice(i,i+n)).size,n,'mỗi vòng đủ bài: '+k);
+  const sau={};ra.forEach((id,i)=>{if(id in sau)assert.ok(i-sau[id]>=n-w,`${k} n=${n} ${id} cách ${i-sau[id]}`);sau[id]=i;});
+ }
+});
+test('Đổi cách xoay, thêm bài giữa chừng: bài đã đăng lại về cuối, không lặp, không mất lượt; đổi giờ thì giữ thứ tự',()=>{
+ NAY=at('2026-12-15T10:00');const tt=may([bai('Da1','2026-12-10T09:00'),bai('Da2','2026-12-11T09:00'),bai('Da3','2026-12-12T09:00'),clip('Dc1','2026-12-13T09:00'),clip('Dc2','2026-12-14T09:00')]);tt.sang();const m=tt.lich[0].ma;assert.deepEqual(bai1(tt),['Da1','Dc1','Da2','Dc2','Da3']);let j=tt.bam('bat',m);assert.match(j.chu,/5 bài \(3 ảnh, 2 clip\) · 🔀 Ảnh, clip xen kẽ/);assert.match(j.chu,/• 08:00 16\/12 · clip · nhẫn Dc1/);
+ tt.toi('2026-12-16T08:30');assert.deepEqual(tt.fb.map(f=>f.tu),['Da1','Dc1']);
+ j=tt.bam('x',m);assert.match(j.chu,/CÁCH XOAY/);assert.deepEqual(j.nut,['✅ Ảnh, clip xen kẽ','2 ảnh rồi 2 clip','Cũ nhất trước','Ngẫu nhiên','⬅️ Về lịch']);
+ tt.bam('g:0900-1900',m);assert.equal(tt.lich[0].tiep,'Da2');assert.deepEqual(bai1(tt),['Da1','Dc1','Da2','Dc2','Da3']);
+ tt.dangMoi('Dc9');tt.goiY();assert.ok(j=tt.bam('t:*',m));assert.deepEqual(bai1(tt).slice(0,1),['Da2']);assert.ok(bai1(tt).indexOf('Dc9')>2);assert.match(j.chu,/Đã thêm/);
+ j=tt.bam('x:cu',m);assert.match(j.chu,/🔀 Cũ nhất trước/);assert.deepEqual(bai1(tt),['Da2','Da3','Dc2','Da1','Dc1','Dc9']);assert.equal(JSON.parse(tt.lich[0].de_xuat).xep,'cu');
+ const g=NAY;tt.bam('x:ngau',m);const x1=bai1(tt);assert.match(tt.lich[0].de_xuat,/"ngau:\d+"/);assert.ok(x1.indexOf('Dc9')>=3);NAY=g;
+ // vừa hẹn bài rồi mới đổi cách xoay: bài đã hẹn không bị xếp lên đầu lần nữa
+ tt.bam('x:cu',m);NAY=at('2026-12-16T18:52');tt.xoay();assert.equal(tt.posts.at(-1).status,'scheduled');tt.bam('x:ac',m);assert.notEqual(bai1(tt)[0],'Da2');tt.toi('2026-12-17T10:00');assert.deepEqual(tt.fb.slice(2).map(f=>f.tu),['Da2',bai1(tt)[0]].slice(0,2).map((x,i)=>i?tt.fb[3].tu:x));assert.notEqual(tt.fb[3].tu,'Da2');
+ // web: tự xếp thì theo đúng thứ tự trang gửi, bắt đầu từ bài đầu
+ let v=web(tt,{viec:'xoay'}),l=v.lich[0];const lich={chat,gio:l.gio,keo:l.keo,theme:l.theme,ten:l.ten};v=web(tt,{viec:'xoay-luu',lam:'doi',ma:m,rev:l.rev,lich:{...lich,bai:[...l.bai].reverse(),xep:l.xep}});assert.deepEqual(v.lich[0].bai,l.bai,'bot tự xếp nên không theo thứ tự gửi lên');
+ const tay=['Dc9','Da3','Dc2','Da1','Dc1','Da2'];v=web(tt,{viec:'xoay-luu',lam:'doi',ma:m,rev:v.lich[0].rev,lich:{...lich,bai:tay,xep:'tay'}});assert.deepEqual([v.lich[0].bai,v.lich[0].xep],[tay,'tay']);assert.equal(v.lich[0].sap[0].id,'Dc9');assert.equal(web(tt,{viec:'xoay-thu',ma:m,lich:{...lich,bai:tay,xep:'la'}}).loi,'lenh_la');
+ // trang bản cũ không gửi cách xoay thì giữ cách đang có
+ v=web(tt,{viec:'xoay-luu',lam:'doi',ma:m,rev:v.lich[0].rev,lich:{...lich,bai:tay}});assert.equal(v.lich[0].xep,'tay');
+});
+test('Gõ cách xoay bằng lời',()=>{
+ NAY=at('2026-12-23T18:30');const k=s=>(XX.docXoay(s)?.xep||'').split(':')[0];
+ for(const [s,m] of [['đăng lại ảnh clip xen kẽ ngày 2 lần 8h 18h','ac'],['/xoay 8h 18h ảnh > clip > ảnh > clip','ac'],['/xoay ảnh > ảnh > clip > clip','aacc'],['đăng lại ngày 2 lần 8h 18h, 2 ảnh 2 clip','aacc'],['/xoay 8h 20h cũ nhất trước','cu'],['xoay vòng ngẫu nhiên 8h và 18h','ngau'],['/xoay random','ngau'],['/xoay 8h 18h','']])assert.equal(k(s),m,s);
+ const tt=may([bai('Da1','2026-12-20T09:00'),clip('Dc1','2026-12-21T09:00')]),j=go(tt,'đăng lại ngày 2 lần 8h 18h, bài cũ nhất trước');assert.match(j.chu,/Đã hiểu: mỗi ngày 2 lần, 08:00 và 18:00, cũ nhất trước\./);assert.equal(JSON.parse(tt.lich[0].de_xuat).xep,'cu');
+ for(const s of ['nhẫn đính đá xen kẽ ngọc trai','dây chuyền mix ngẫu nhiên màu 8h','ảnh và clip mẫu nhẫn'])assert.equal(XX.docXoay(s),null,s);
+});
+// ---- Hashtag sự kiện ----
+test('Hashtag sự kiện: đúng một cái, ngay sau #Opalina, đúng năm, gọi lại không đổi; anh đặt "không" thì không gắn',()=>{
+ const C=XX.capThe,b='Lời bài\n\n🛍 Website: https://opalina.vn/#gioi-thieu\n\n';
+ assert.equal(C(b+'#Opalina #NgocTraiBien #QuaTang','Christmas2026'),b+'#Opalina #Christmas2026 #NgocTraiBien #QuaTang');for(const t of ['Christmas2026','12-12-2027','20-10-2027',''])assert.equal(C(C(b+'#Opalina #NhanBac',t),t),C(b+'#Opalina #NhanBac',t));
+ assert.equal(C(b+'#Opalina #Christmas2025 #Tet2026 #NhanBac','Tet2027'),b+'#Opalina #Tet2027 #NhanBac');assert.equal(C(b+'#Opalina #christmas2026','Christmas2026'),b+'#Opalina #Christmas2026');assert.equal(C(b+'#Opalina #Christmas2026',''),b+'#Opalina');assert.equal(C('Chỉ có chữ','NewYear2027'),'Chỉ có chữ\n\n#NewYear2027');assert.equal(C(b+'#Opalina #NhanBac',''),b+'#Opalina #NhanBac');
+ assert.deepEqual(['Christmas2026','2-2-2027','12-12-2027','8-3-2027','','khong','"><b>'].map(XX.hashThe),['#Christmas2026','#Sale2_2_2027','#Sale12_12_2027','#Ngay8_3_2027','','','']);
+ assert.equal(C('#Opalina #ChristmasGift2026x','Christmas2026'),'#Opalina #Christmas2026 #ChristmasGift2026x');
+ // hashtag đã gắn không kéo bài sang dịp khác
+ assert.equal(the(bai('D1','2026-12-28T09:00',{theme:'light',caption:'Nhẫn\n\n#Opalina #Christmas2026'})),'NewYear2027');
+});
+test('Hashtag có ở bản xem trước, trên web, ở bài đăng mới và bài đăng lại; chữ lưu lại đúng chữ đã đăng',()=>{
+ NAY=at('2026-12-23T18:30');const cap='Lời\n\n#Opalina #NhanBac',mong='Lời\n\n#Opalina #Christmas2026 #NhanBac',nhap=bai('D9','2026-12-23T18:00',{status:'review',caption:cap,fb_post_id:''}),W=doc('content-dashboard/workflow.json').nodes.find(n=>n.name==='Dựng kết quả').parameters.jsCode;
+ const xem=r=>chay(W,{'Cổng đọc':[{body:{viec:'bai',id:r.draft_id}}],'Cấu hình':[cfg],'Bài: đọc hết':[r],'Tư liệu: đọc':[]},[])[0].bai;assert.equal(xem(nhap).chu,mong);assert.equal(xem({...nhap,status:'posted'}).chu,cap,'bài đã đăng hiện đúng chữ đang có trên Facebook');assert.equal(xem({...nhap,meta_json:JSON.stringify({...JSON.parse(nhap.meta_json),nhan:'khong'})}).chu,cap);
+ assert.equal(xem(clip('D8','2026-12-23T18:00')).clip,'inbox/D8.mp4');
+ const [t]=goi('Xem trước: chuẩn bị',{'Xem trước: bài':[nhap]},[{}]);assert.ok(t.text.endsWith(mong),t.text);
+ const [d]=goi('Đăng: chọn bài',{'Bài: đọc (đăng)':[nhap],'TG: đọc nút':[{chat_id:chat,act:'p'}]},[nhap]);assert.equal(d.caption,mong);assert.equal(nodes['Đăng: khóa bài'].columns.value.caption,'={{ $json.caption }}');
+ // hẹn từ Giáng sinh sang năm mới, bài không trang trí: hashtag theo ngày lên Page
+ const [h]=(NAY=at('2026-12-28T08:02'),goi('Đăng: chọn bài',{},[{...nhap,theme:'light',status:'scheduled',schedule_ms:at('2026-12-28T08:00')}]));assert.match(h.caption,/#Opalina #NewYear2027 #NhanBac$/);
 });

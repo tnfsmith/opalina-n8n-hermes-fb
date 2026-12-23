@@ -115,13 +115,14 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 - Ngắt mạng giữa lúc tải: bấm lại chỉ tải phần thiếu, chỉ có một bản nháp.
 
 ## Giai đoạn 4: bài website từ web
-Đi chung đường lệnh của giai đoạn 2, không có cổng hay khóa mới. Bốn lệnh thêm trong `data/lenh-web.json`, trùng mã nút của bot: `w` (soạn hoặc soạn lại), `wd` (lưu nháp WordPress), `wp` (đăng), `wx` (bỏ). Cột `bai` ghi lệnh nào đi với loại bài nào; cổng và bot cùng kiểm.
-- **Soạn:** mở bài Facebook có ảnh → mục Bài website. Cổng tự lấy mã gốc của mẫu, nên mỗi mẫu chỉ có một bài web dù đăng Facebook nhiều lần. Thiếu dữ kiện thì bot ghi danh sách vào `meta_json.thieu`, trang hiện ra và mở sẵn ô điền.
+Đi chung đường lệnh của giai đoạn 2, không có cổng hay khóa mới. Các lệnh thêm trong `data/lenh-web.json`, trùng mã nút của bot: `w` (soạn hoặc soạn lại), `wd` (lưu nháp WordPress), `wp` (đăng), `wx` (bỏ), `wm` (chọn ảnh, clip), `wu` (cập nhật ảnh, clip của sản phẩm đã đăng). Cột `bai` ghi lệnh nào đi với loại bài nào; cổng và bot cùng kiểm.
+- **Soạn:** mở bài Facebook có ảnh hoặc clip → mục Bài website. Cổng tự lấy mã gốc của mẫu, nên mỗi mẫu chỉ có một bài web dù đăng Facebook nhiều lần. Thiếu dữ kiện thì bot ghi danh sách vào `meta_json.thieu`, trang hiện ra và mở sẵn ô điền.
 - **Ô điền** đổi thành dòng chữ rồi gửi cho bot như khi gõ trên Telegram (`dongWeb` trong `public/web.js`). Có test cho từng lựa chọn với đúng hàm đọc của bot; thêm loại đá trong `data/web-standard.json` thì ô chọn tự có.
 - **Đăng và lưu nháp** luôn hỏi lại, kèm ảnh, giá, phân loại và trọn bài. Còn điểm chặn thì nút khóa.
 - **Không tạo trùng.** Bot tìm sản phẩm theo SKU và theo số sản phẩm đã lưu lần trước (node `WP: nháp đã có`), nên sửa số li làm SKU đổi vẫn cập nhật đúng bản nháp cũ. Dấu nhận là `_opalina_studio` = mã bài.
 - **Telegram** nhận tin khi sản phẩm đã đăng hoặc đăng lỗi. Soạn, lưu nháp, bỏ bài từ web thì không nhắn.
-- Ảnh đã lên thư viện WordPress mà bước sau hỏng trước khi có sản phẩm thì lần bấm lại tải ảnh lần nữa; ảnh thừa nằm trong thư viện, không gắn với sản phẩm nào.
+- Tệp đã lên thư viện WordPress được nhớ số (`meta_json.wpm`), kể cả khi bước sau hỏng, nên bấm lại chỉ tải phần thiếu.
+- **Ảnh, clip lên website** (`hopTep` trong `public/web.js`): cổng đọc gom mọi tệp dùng được của mẫu bằng cùng hàm với bot (`code/tu-lieu-web.js`, đọc thêm `content_inbox` khi mở một bài website). Kéo thả hoặc ‹ › để xếp, ★ đặt ảnh chính, tệp mới được chọn sẵn và có nhãn Mới. Lệnh `wm` lưu lựa chọn, `wu` lưu rồi đưa lên sản phẩm đang bán; cả hai gửi `chu` = các mã tệp theo thứ tự. Chọn dở chưa lưu thì nút Đăng và Lưu nháp nhắc lưu trước.
 
 ### Thứ tự đẩy (đã bật 23/12/2026; làm lại như vầy khi đổi một trong ba workflow)
 1. `scripts/n8n-push.js` với workflow của bot, so credential rồi Publish. Node mới `WP: nháp đã có` phải có credential WordPress. Thử một nút trên Telegram.
@@ -157,7 +158,7 @@ Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboa
 
 ### Quay lui
 - Tắt cổng quản lý: hai màn ẩn, cài đặt đã lưu vẫn có hiệu lực. Muốn bỏ hẳn cài đặt trên web thì bấm Về mặc định ở từng mục trước khi tắt.
-- Bản đang chạy (21:47 23/12): bot `ad38f472`, cổng đọc `2028cdfd`, cổng ra lệnh `932ea5e8`, cổng soạn `9662811a`, cổng quản lý `qRhQarKbq1RW53Bu` (`efb3b44e`), đồng bộ nguồn `gHZTYEmTLHNa2Vze` (`06deeb88`); bản ngay trước: bot `c9a812d2`, cổng đọc `76fea689`, cổng quản lý `ebe30cb7`, hai cổng kia không đổi lần này.
+- Bản đang chạy (21:48 23/12): bot `35870397`, cổng đọc `e21f2ecb`, cổng ra lệnh `932ea5e8`, cổng soạn `9662811a`, cổng quản lý `qRhQarKbq1RW53Bu` (`86cbaaa5`), đồng bộ nguồn `gHZTYEmTLHNa2Vze` (`06deeb88`); bản ngay trước: bot `ad38f472`, cổng đọc `2028cdfd`, cổng quản lý `efb3b44e`, hai cổng kia không đổi lần này.
 - Bot có gì lạ: Publish lại bản `2a117161`; bản đó không đọc bảng nên về đúng node Cấu hình. Cổng đọc bản trước `10a231a3`. Bảng `content_config` để nguyên.
 
 ### Nghiệm thu giai đoạn 5
@@ -171,6 +172,7 @@ Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboa
 Màn **Đăng lại** (`public/xoay.js`) tạo, sửa, tạm dừng, dừng hẳn lịch xoay vòng bài đã đăng; màn Lịch đăng hiện thêm các lượt dự kiến. `GET /api/xoay` đọc, `POST /api/xoay` với `lam` = `thu` (tính thử, không ghi), `bat`, `nhap` (lưu nháp), `doi`, `dung`, `chay`, `huy`, `them` và `khong` (bài mới của dịp, kèm `bai`), `the` (đổi thẻ sự kiện của một bài). Cổng quản lý tính bằng đúng `xoay.js` của bot; trang không tự tính. Cổng chỉ ghi bảng `content_xoay` và gỡ bài hẹn của lịch vừa dừng, không gọi Facebook.
 - Chống ghi đè: mỗi lịch có `rev` = `updated_ms`, cổng chỉ ghi khi còn khớp; D1 giữ chỗ theo `ma` + `rev`. Bấm hai lần vẫn một lịch.
 - **Gợi ý theo dịp và thẻ sự kiện:** Tổng quan và Đăng lại hiện lịch nháp bot gom, dịp chưa có lịch, bài mới chưa vào lịch. Bài viết và Kho mẫu lọc theo thẻ. Đổi thẻ chỉ ghi `meta_json.nhan` khi `updated_ms` còn khớp, không đổi `updated_ms`. Lần này đổi **ba** workflow: bot, cổng đọc, cổng quản lý; bảng `content_xoay` thêm cột `de_xuat` trước khi đẩy.
+- **Ảnh, clip và lưới gợi ý:** mọi thẻ bài có nhãn Ảnh hoặc Clip (`nhanLoai`, `loaiBai` trong `app.js`). Thẻ clip hiện khung hình đầu, trình duyệt chỉ tải phần đầu tệp khi thẻ sắp hiện ra (`hinhClip`; khóa `clip` do cổng đọc trả). Lịch nháp, dịp chưa có lịch, bài mới và bài trong lịch dùng chung `luoiBai`: lớp `gridp`, chia trang bằng `phanTrang`. Cách xoay gửi trong `lich.xep`; cổng trả `bai` theo thứ tự đã xếp, trang bản cũ không gửi `xep` vẫn dùng được.
 - **Thứ tự bật (cần lời anh Thái):** 1) bot bằng `scripts/n8n-push.js` (tạo bảng `content_xoay` nếu chưa có), Publish; 2) `workflow-quan-ly.json` bằng `scripts/n8n-push-dashboard.js`, Publish; 3) merge PR để Worker triển khai. Trang mới gặp cổng cũ thì tự ẩn màn này. Cổng đọc, ra lệnh, soạn không đổi. Không cần khóa hay quy tắc Cloudflare mới.
 - **Quay lui:** tạm dừng các lịch đang chạy, rồi Publish lại bot `717f20d0` và cổng quản lý `ba74451b`. Bản cũ không đọc bảng `content_xoay` nên không lịch nào chạy nữa; dòng đã xếp sẵn thì hủy ở màn Lịch đăng. Bảng để nguyên.
 - **Nghiệm thu:** tạo lịch một giờ gần nhất với một bài, xem lượt lên Page đúng giờ và tin 🔁 trên Telegram; tạm dừng thì các lượt dự kiến ở màn Lịch đăng biến mất.

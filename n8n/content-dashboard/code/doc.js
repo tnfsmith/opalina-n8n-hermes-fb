@@ -20,7 +20,7 @@ function gonBai(r) {
   const ten = sp?.name || String(r.notes || '').split('\n').find(l => l && !/^https?:/.test(l))?.slice(0, 80) || 'Mẫu chưa đặt tên';
   const nAnh = m.filter(x => x.kind === 'photo').length;
   return { id: r.draft_id, chat: String(r.chat_id), tt: r.status, web: false, ten, theme: dip ? r.theme : '', dip, bia: nAnh ? (isPair(r.image_mode) ? 'Bìa ' + tenBia(r.image_mode) : KIEU[bo] || '') : '', kieu: nAnh ? tenKieu(r.image_mode, r.theme) : '',
-    uuDai: tenUuDai(M.ud, r.theme), gia: giaChu(M.ud), anh: ph.keys[0] || '', nAnh, nClip: m.length - nAnh, hen: r.status === 'scheduled' ? so(r.schedule_ms) : 0, tao: so(r.created_ms), sua: so(r.updated_ms),
+    uuDai: tenUuDai(M.ud, r.theme), gia: giaChu(M.ud), anh: ph.keys[0] || '', clip: m.find(x => x.kind === 'video')?.key || '', nAnh, nClip: m.length - nAnh, hen: r.status === 'scheduled' ? so(r.schedule_ms) : 0, tao: so(r.created_ms), sua: so(r.updated_ms),
     link: /^https:\/\//.test(r.permalink || '') ? r.permalink : '', spLink: sp?.link || '', loi: String(r.error || ''), an: !!M.an, goc: M.goc || r.draft_id, the: theBai(r), trich: String(M.than || '').replace(/\s+/g, ' ').slice(0, 160) };
 }
 // Các thẻ chọn được cho một bài: dịp quanh ngày bài lên và dịp trong 12 tháng tới.
@@ -43,7 +43,7 @@ if (q.viec === 'bai') {
   if (mo && g.nAnh && !ph.logo) nhac.push('Ảnh bìa chưa có logo.'); else if (mo && ph.thieu) nhac.push('Bìa chưa có dòng ưu đãi.');
   if (M.doi) nhac.push((M.ud?.mon ? 'Bài soạn trước khi bot biết đọc combo.' : 'Bài soạn theo cách tính giá cũ.') + ' Chữ bên dưới đã tính lại; bấm Tính lại giá (hoặc mở bài trên bot) để dựng lại bìa.');
   if (ph.dropped) nhac.push('Album quá dài, sẽ bỏ ' + ph.dropped + ' ảnh cuối.');
-  return [{ json: { ok: true, luc, bai: { ...g, media: m, ghiChu, chu: baiHien(M, r, cfg), dang: ph.keys, coBia: ph.added, giong: M.giong || 'auto', nhac,
+  return [{ json: { ok: true, luc, bai: { ...g, media: m, ghiChu, chu: baiCoThe(M, r, cfg), dang: ph.keys, coBia: ph.added, giong: M.giong || 'auto', nhac,
     // Phần cho các nút sửa: thân bài đang có, giá đang ghi, bố cục và các kiểu trang trí chọn được
     than: String(M.than || ''), boCuc: tach(r.image_mode).bo, kieuMa: tach(r.image_mode).ma, kieuChon: g.nAnh ? dsKieu(r.theme || 'light').map(k => ({ ma: k.ma, ten: k.ten })) : [], daiMa: maDai(r.image_mode) || 'auto', daiChon: g.nAnh && M.uk ? [{ ma: 'auto', ten: 'Tự chọn theo dịp' }, ...DAI_GIA.map(d => ({ ma: d.ma, ten: d.ten }))] : [], doi: !!M.doi, gioDang: cfg.postSlots || [],
     ud: M.ud ? { ma: String(M.ud.ma || '').replace(/:.*/, ''), thu: so(M.ud.thu), pct: so(M.ud.pct), den: M.ud.den || '', an: !!M.ud.an, tuWeb: !!M.ud.tuWeb, combo: comboChu(M.ud), mon: monChu(M.ud) } : null,

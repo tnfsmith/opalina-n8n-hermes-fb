@@ -17,7 +17,7 @@ const cho = images.map(x => String(x.id)).filter(id => !phim[id]), oClip = cho.l
 clip.slice(0, oClip.length).forEach((c, i) => { phim[oClip[i]] = { video_type: 'mp4', upload_video_id: String(ids[c.h]), upload_video_url: url[c.h] || '', youtube_url: '', vimeo_url: '', autoplay: '0', video_size: 'contain', video_control: 'theme', hide_gallery_img: '0', hide_information: '0', audio_status: 'unmute' }; });
 if (k.laAnhCu && tay.length) canh.push('Sản phẩm còn ' + tay.length + ' ảnh cũ bot không nhận ra nên giữ nguyên. Thấy trùng thì bỏ bớt trong WordPress.');
 if (clip.length > oClip.length) canh.push((clip.length - oClip.length) + ' clip chưa có chỗ vì mỗi clip cần nằm trên một ảnh. Thêm ảnh rồi cập nhật lại.');
-for (const [vai, ten] of [['trang', 'ảnh trang trí'], ['clip', 'clip']]) { const h = hong.filter(x => x.vai === vai); if (h.length) canh.push(h.length + ' ' + ten + ' chưa lên được (' + h[0].loi + '). Bấm cập nhật lại để thử tiếp.'); }
+for (const [vai, ten] of [['trang', 'ảnh trang trí'], ['clip', 'clip']]) { const h = hong.filter(x => x.vai === vai); if (h.length) canh.push(h.length + ' ' + ten + ' chưa lên được (' + h[0].loi + '). ' + (r._act === 'wd' ? 'Bấm Lưu nháp WP lần nữa để thử tiếp.' : 'Mở 🗂 Ảnh, clip rồi bấm Cập nhật lên opalina.vn để thử tiếp.')); }
 const metaPhim = Object.keys(phim).length ? [{ key: 'woodmart_wc_video_gallery', value: phim }] : Object.keys(cu).length ? [{ key: 'woodmart_wc_video_gallery', value: '' }] : [];
 const xong = { _ok: true, wpm, canh, len: tep.map(m => maTep(m.key)).filter(h => ids[h]), dem: demTep(tep.filter(m => ids[maTep(m.key)])), path: k.own ? '/' + k.own : '' };
 if (vu) return [{ json: { ...xong, body: { images, ...(metaPhim.length ? { meta_data: metaPhim } : {}) } } }];
