@@ -13,7 +13,7 @@ function gonWeb(r) {
   const P = rdJson(r.product_json, {}) || {}, W = rdJson(r.meta_json, {}) || {}, m = media(r), dong = String(r.notes || '').split('\n').find(l => l && !/^https?:/.test(l));
   return { id: r.draft_id, chat: String(r.chat_id), tt: r.status, web: true, ten: P.name || r.caption || (dong || 'Bài web chưa đặt tên').slice(0, 80), gia: P.regular ? tienBai(P.sale || P.regular) + (P.sale ? ' (giá gốc ' + tienBai(P.regular) + ', giảm ' + chuPct(mucGiam(P.regular, P.sale)) + ')' : '') : '',
     sku: P.sku || '', danhMuc: P.danh_muc?.link || '', soLoi: (P.loi || []).length, soNhac: (P.nhac || []).length, anh: m[0]?.key || '', nAnh: m.length, nClip: 0, hen: 0, tao: so(r.created_ms), sua: so(r.updated_ms),
-    link: /^https:\/\//.test(r.permalink || '') ? r.permalink : '', loi: String(r.error || ''), an: false, goc: W.goc || r.draft_id.replace(/W$/i, ''), fb: W.fb || '', trich: '' };
+    link: /^https:\/\//.test(r.permalink || '') ? r.permalink : '', loi: String(r.error || ''), an: false, the: '', goc: W.goc || r.draft_id.replace(/W$/i, ''), fb: W.fb || '', trich: '' };
 }
 function gonBai(r) {
   const M = docMeta(r), m = media(r), sp = rdJson(r.product_json, [])[0], ph = postPhotos(m, r.image_mode, r.theme, cfg.maxPhotos, M.uk), bo = tach(r.image_mode).bo, dip = r.theme && r.theme !== 'light' ? THEME_KIT[r.theme]?.name || r.theme : '';
@@ -21,8 +21,10 @@ function gonBai(r) {
   const nAnh = m.filter(x => x.kind === 'photo').length;
   return { id: r.draft_id, chat: String(r.chat_id), tt: r.status, web: false, ten, theme: dip ? r.theme : '', dip, bia: nAnh ? (isPair(r.image_mode) ? 'Bìa ' + tenBia(r.image_mode) : KIEU[bo] || '') : '', kieu: nAnh ? tenKieu(r.image_mode, r.theme) : '',
     uuDai: tenUuDai(M.ud, r.theme), gia: giaChu(M.ud), anh: ph.keys[0] || '', nAnh, nClip: m.length - nAnh, hen: r.status === 'scheduled' ? so(r.schedule_ms) : 0, tao: so(r.created_ms), sua: so(r.updated_ms),
-    link: /^https:\/\//.test(r.permalink || '') ? r.permalink : '', spLink: sp?.link || '', loi: String(r.error || ''), an: !!M.an, goc: M.goc || r.draft_id, trich: String(M.than || '').replace(/\s+/g, ' ').slice(0, 160) };
+    link: /^https:\/\//.test(r.permalink || '') ? r.permalink : '', spLink: sp?.link || '', loi: String(r.error || ''), an: !!M.an, goc: M.goc || r.draft_id, the: theBai(r), trich: String(M.than || '').replace(/\s+/g, ' ').slice(0, 160) };
 }
+// Các thẻ chọn được cho một bài: dịp quanh ngày bài lên và dịp trong 12 tháng tới.
+const dsThe = (t, nay) => [...new Map(OCC.filter(o => o.kind !== 'manual' && o.ends_ms > Math.min(t, nay) - 60 * NGAY_MS && o.starts_ms < nay + 365 * NGAY_MS).map(o => [theCuaDip(o), { ma: theCuaDip(o), ten: tenThe(theCuaDip(o)) }])).values()];
 const gon = r => laWeb(r) ? gonWeb(r) : gonBai(r), luc = Date.now();
 
 if (q.viec === 'ds') return [{ json: { ok: true, luc, bai: rows.map(gon).sort((a, b) => b.sua - a.sua) } }];
@@ -43,6 +45,7 @@ if (q.viec === 'bai') {
     // Phần cho các nút sửa: thân bài đang có, giá đang ghi, bố cục và các kiểu trang trí chọn được
     than: String(M.than || ''), boCuc: tach(r.image_mode).bo, kieuMa: tach(r.image_mode).ma, kieuChon: g.nAnh ? dsKieu(r.theme || 'light').map(k => ({ ma: k.ma, ten: k.ten })) : [], daiMa: maDai(r.image_mode) || 'auto', daiChon: g.nAnh && M.uk ? [{ ma: 'auto', ten: 'Tự chọn theo dịp' }, ...DAI_GIA.map(d => ({ ma: d.ma, ten: d.ten }))] : [], doi: !!M.doi, gioDang: cfg.postSlots || [],
     ud: M.ud ? { ma: String(M.ud.ma || '').replace(/:.*/, ''), thu: so(M.ud.thu), pct: so(M.ud.pct), den: M.ud.den || '', an: !!M.ud.an, tuWeb: !!M.ud.tuWeb, combo: comboChu(M.ud), mon: monChu(M.ud) } : null,
+    theTay: laThe(M.nhan) || M.nhan === 'khong' ? M.nhan : '', theChon: dsThe(so(r.schedule_ms) || so(r.updated_ms) || luc, luc), // thẻ sự kiện: anh tự đặt hay tự tính, và các thẻ chọn được
     truoc: M.ls.map(x => ({ luc: so(x.t), chu: String(x.than || '') })).reverse() } } }];
 }
 return [{ json: { ok: false, luc, loi: 'viec_la' } }];

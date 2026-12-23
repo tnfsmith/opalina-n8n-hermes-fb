@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (339 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (348 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Nguồn: `n8n/content-studio/workflow.json` (339 node). Tên node là khóa: cod
 | Cài đặt: đọc | dataTable | đọc/xử lý | Cấu hình |
 | Cấu hình | code | đọc/xử lý | Việc gì? |
 | Dash: nhận lệnh | executeWorkflowTrigger | đọc/xử lý | Cài đặt: đọc |
-| Việc gì? | switch | đọc/xử lý | TG: đọc tin (nhánh 0), Nút chọn mẫu? (nhánh 1), Đăng: bài đã lên lịch (nhánh 2), Xoay: lịch đang chạy (nhánh 2), Lịch dịp: hôm nay (nhánh 3), Thử: giả lập tư liệu (nhánh 4), Dọn: đọc bài (nhánh 5) |
+| Việc gì? | switch | đọc/xử lý | TG: đọc tin (nhánh 0), Nút chọn mẫu? (nhánh 1), Đăng: bài đã lên lịch (nhánh 2), Xoay: lịch đang chạy (nhánh 2), Gợi ý: bài vừa đăng (nhánh 2), Lịch dịp: hôm nay (nhánh 3), Gợi ý: đọc lịch (nhánh 3), Thử: giả lập tư liệu (nhánh 4), Dọn: đọc bài (nhánh 5) |
 | TG: đọc tin | code | đọc/xử lý | Tin loại gì? |
 | Tin loại gì? | switch | đọc/xử lý | Tư liệu: tin mới? (nhánh 0), Ghi chú: tin mới? (nhánh 1), Dash? TG: trả lời (nhánh 2), Bỏ tư liệu: lấy tư liệu (nhánh 3), TG: đọc nút (nhánh 4), Dọn: đọc bài (nhánh 5) |
 | Tư liệu: tin mới? | dataTable | ghi | Tư liệu: giữ chỗ |
@@ -312,6 +312,15 @@ Nguồn: `n8n/content-studio/workflow.json` (339 node). Tên node là khóa: cod
 | Xoay: bài lỡ giờ | code | đọc/xử lý | Xoay: gỡ bài lỡ giờ |
 | Xoay: gỡ bài lỡ giờ | dataTable | đọc/xử lý |  |
 | Xoay: tin báo | code | đọc/xử lý | Dash? TG: trả lời |
+| Gợi ý: bài vừa đăng | dataTable | đọc/xử lý | Gợi ý: có bài mới? |
+| Gợi ý: có bài mới? | code | đọc/xử lý | Gợi ý: đọc lịch |
+| Gợi ý: đọc lịch | dataTable | đọc/xử lý | Gợi ý: đọc bài |
+| Gợi ý: đọc bài | dataTable | đọc/xử lý | Gợi ý: tính |
+| Gợi ý: tính | code | đọc/xử lý | Gợi ý: lưu cách nào? |
+| Gợi ý: lưu cách nào? | switch | đọc/xử lý | Gợi ý: thêm lịch nháp (nhánh 0), Gợi ý: lưu lịch (nhánh 1) |
+| Gợi ý: thêm lịch nháp | dataTable | đọc/xử lý | Gợi ý: tin |
+| Gợi ý: lưu lịch | dataTable | đọc/xử lý | Gợi ý: tin |
+| Gợi ý: tin | code | đọc/xử lý | Trả lời: loại nào? |
 | Nhớ: bài đang mở? | code | đọc/xử lý | Nhớ: ghi |
 | Nhớ: ghi | dataTable | đọc/xử lý |  |
 | Dash: kết quả | code | đọc/xử lý | Dash: ghi kết quả |

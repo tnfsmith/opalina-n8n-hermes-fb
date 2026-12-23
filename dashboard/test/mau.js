@@ -35,7 +35,7 @@ export function chayQuanLy(body, tt) {
   const $ = k => ({ isExecuted: k in ra, first: () => ({ json: ra[k][0] }), all: () => ra[k].map(json => ({ json })) }); ra["Cấu hình"] = [new Function("$", codeQL("Cấu hình"))($)[0].json];
   const x = new Function("$", codeQL("Xét"))($)[0].json;
   if (x._xoay) { // như chuỗi node "Xoay: …": thêm mới, hoặc sửa có điều kiện theo mốc, rồi gỡ bài đã hẹn của lịch vừa dừng
-    ra["Xoay: đọc lịch"] = tt.lich.length ? tt.lich : [{}]; ra["Xoay: đọc bài"] = tt.rows.length ? tt.rows : [{}]; const k = new Function("$", codeQL("Xoay: xét"))($)[0].json; if (!k._luu) return k.tra;
+    ra["Xoay: đọc lịch"] = tt.lich.length ? tt.lich : [{}]; ra["Xoay: đọc bài"] = tt.rows.length ? tt.rows : [{}]; const k = new Function("$", codeQL("Xoay: xét"))($)[0].json; if (k._the) { const r = tt.rows.find(r => r.draft_id === k._the.draft_id && r.updated_ms === k._the.rev); if (!r) return { ok: false, luc: Date.now(), loi: "ban_moi" }; r.meta_json = k._the.meta_json; return k.tra; } if (!k._luu) return k.tra;
     const i = tt.lich.findIndex(r => r.ma === k.ghi.ma && (k._moi || r.updated_ms === k.rev)); if (tt.chenXoay) { tt.chenXoay = false; return { ok: false, luc: Date.now(), loi: "lich_moi" }; } if (k._moi && i < 0) tt.lich.push({ ...k.ghi }); else if (i < 0) return { ok: false, luc: Date.now(), loi: "lich_moi" }; else tt.lich[i] = { ...tt.lich[i], ...k.ghi };
     for (const id of k.go) for (const r of tt.rows) if (r.draft_id === id && r.status === "scheduled") r.status = "cancelled"; return k.tra;
   }

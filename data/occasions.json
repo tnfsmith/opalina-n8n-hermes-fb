@@ -1,5 +1,18 @@
 [
  {
+  "key": "double-20261212",
+  "theme": "double",
+  "label": "Siêu sale 12.12",
+  "kind": "double",
+  "icon": "⚡",
+  "date": "20261212",
+  "starts_ms": 1797008400000,
+  "ends_ms": 1797094740000,
+  "title": "SIÊU SALE 12.12",
+  "pitch": "Một ngày duy nhất: giá tốt nhất cho các mẫu được chọn.",
+  "deco": "⚡🛍🔥"
+ },
+ {
   "key": "christmas-20261225",
   "theme": "christmas",
   "label": "Giáng sinh",
