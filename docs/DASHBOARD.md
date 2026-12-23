@@ -157,7 +157,7 @@ Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboa
 
 ### Quay lui
 - Tắt cổng quản lý: hai màn ẩn, cài đặt đã lưu vẫn có hiệu lực. Muốn bỏ hẳn cài đặt trên web thì bấm Về mặc định ở từng mục trước khi tắt.
-- Bản đang chạy (20:42 23/12): bot `c9a812d2`, cổng đọc `76fea689`, cổng ra lệnh `932ea5e8`, cổng soạn `9662811a`, cổng quản lý `qRhQarKbq1RW53Bu` (`ebe30cb7`); bản ngay trước: bot `8aae7bf8`, cổng đọc `6ba7c3f6`, cổng quản lý `eb257787`, hai cổng kia không đổi lần này.
+- Bản đang chạy (21:47 23/12): bot `ad38f472`, cổng đọc `2028cdfd`, cổng ra lệnh `932ea5e8`, cổng soạn `9662811a`, cổng quản lý `qRhQarKbq1RW53Bu` (`efb3b44e`), đồng bộ nguồn `gHZTYEmTLHNa2Vze` (`06deeb88`); bản ngay trước: bot `c9a812d2`, cổng đọc `76fea689`, cổng quản lý `ebe30cb7`, hai cổng kia không đổi lần này.
 - Bot có gì lạ: Publish lại bản `2a117161`; bản đó không đọc bảng nên về đúng node Cấu hình. Cổng đọc bản trước `10a231a3`. Bảng `content_config` để nguyên.
 
 ### Nghiệm thu giai đoạn 5
@@ -175,6 +175,24 @@ Màn **Đăng lại** (`public/xoay.js`) tạo, sửa, tạm dừng, dừng hẳ
 - **Thứ tự bật (cần lời anh Thái):** 1) bot bằng `scripts/n8n-push.js` (tạo bảng `content_xoay` nếu chưa có), Publish; 2) `workflow-quan-ly.json` bằng `scripts/n8n-push-dashboard.js`, Publish; 3) merge PR để Worker triển khai. Trang mới gặp cổng cũ thì tự ẩn màn này. Cổng đọc, ra lệnh, soạn không đổi. Không cần khóa hay quy tắc Cloudflare mới.
 - **Quay lui:** tạm dừng các lịch đang chạy, rồi Publish lại bot `717f20d0` và cổng quản lý `ba74451b`. Bản cũ không đọc bảng `content_xoay` nên không lịch nào chạy nữa; dòng đã xếp sẵn thì hủy ở màn Lịch đăng. Bảng để nguyên.
 - **Nghiệm thu:** tạo lịch một giờ gần nhất với một bài, xem lượt lên Page đúng giờ và tin 🔁 trên Telegram; tạm dừng thì các lượt dự kiến ở màn Lịch đăng biến mất.
+
+## Số cột và đồng bộ nguồn bên ngoài
+**Số cột:** khóa `cotLuoi` = `{mo, dong}` (menu trái mở, đóng), mỗi giá trị 5, 6 hoặc 7, mặc định 5 và 6. `datCot` trong `app.js` đặt biến CSS `--cot`; mọi danh sách dùng lớp `.gridp` tự theo, không chia cột riêng. Thẻ không nhỏ hơn 128px nên khung hẹp tự bớt cột; dưới 700px luôn 2 cột.
+
+**Nguồn bên ngoài** do workflow riêng `workflow-dong-bo.json` ("Opalina: Content Dashboard (đồng bộ nguồn)", đường `opalina-dashboard-dong-bo`) kiểm tra. Mỗi giờ (phút 23) nó chạy các nguồn đã tới hạn theo khóa `dongBo` (số giờ, 0 = chỉ khi bấm); nút Kiểm tra ngay trên web gọi cùng workflow qua `POST /api/dong-bo`.
+
+| Nguồn | Lấy ở đâu | Mặc định | Dùng làm gì |
+|---|---|---|---|
+| `dip` | Lịch lễ Việt Nam công khai của Google | mỗi tuần | So với `data/occasions*.json`, báo dịp lệch ngày, hiện ngày lễ khác ở màn Dịp lễ. **Không tự đổi lịch**; lịch của app vẫn sinh từ telebot-shop (RUNBOOK §E) |
+| `model` | `GET /v1/models` của 9router | mỗi ngày | Danh sách model ở "Người viết bài Facebook" (ô tìm **Thử model khác**; bỏ model ảnh, nhạc, video, giữ tối đa 1.000) |
+| `hermes` | `GET …/p/opalina_cskh/v1/models` | mỗi ngày | Chỉ xem Hermes có trả lời không. Model bên trong Hermes chỉnh trên máy Hermes |
+| `web` | Woo Store API của opalina.vn | mỗi ngày | Chỉ xem website có trả lời không. Bot vẫn đọc thẳng mỗi lần soạn |
+
+- Kết quả là các dòng `sync.<nguồn>` và `thu:<model>` trong `content_config`. Chúng không phải cài đặt, không tính vào `rev`, nên không làm người đang sửa bị báo có bản mới. Nguồn lỗi thì giữ dữ liệu lần tốt gần nhất, một giờ sau thử lại.
+- Model ngoài `MODEL_VIET` phải bấm **Thử model này** và đạt (cùng điều kiện với node `9router trả bài?`) thì mới lưu được. Bot dùng cùng luật, nên bảng bị sửa tay thành model lạ thì bot về model mặc định.
+- Khóa 9router: `scripts/n8n-push-dashboard.js` chép từ node `9router: viết bài` của bot đang chạy. Đổi khóa thì đẩy lại workflow này.
+- **Thứ tự đẩy:** 1) bot, chỉ node `Cấu hình`; 2) cổng đọc, node `Cấu hình`; 3) cổng quản lý, node `Cấu hình` và `Xét`; 4) `workflow-dong-bo.json`; 5) merge. Trang mới gặp cổng cũ thì ẩn hai mục mới.
+- **Quay lui:** tắt workflow đồng bộ là hết tự kiểm tra, phần khác giữ nguyên. Trước khi về bản bot cũ, chọn lại một model trong danh sách "Đã thử với bot".
 
 ## Phân trang
 Bài viết, Kho mẫu, Bài website và Dọn dẹp chia trang như telebot.opalina.vn: ô **Mỗi trang** 10/20/30 ở góc trên (mặc định 20, nhớ theo trình duyệt), dưới danh sách có ‹ Trang trước, ô chọn trang và Trang sau ›. Màn danh sách mới dùng lại `phanTrang(ds, trang, sang, donVi)` hoặc `luoi(…)` trong `public/app.js` và khai `trang: () => true` trong `MAN` để hiện ô Mỗi trang; danh sách giữ trong `loc["<khóa>.t"]` (số trang, từ 0), đổi bộ lọc thì đặt lại 0.
@@ -197,6 +215,7 @@ Bài viết, Kho mẫu, Bài website và Dọn dẹp chia trang như telebot.opa
 | Không kết nối được n8n | Máy n8n tắt, mất mạng |
 | Đang ở chế độ chỉ xem | Chưa Publish cổng ra lệnh |
 | Workflow của bot trên n8n đang tắt | Bot chưa Publish, hoặc bản bot cũ chưa có node `Dash: nhận lệnh` |
+| Workflow … (đồng bộ nguồn) chưa bật | Chưa Publish workflow đồng bộ; các phần khác vẫn chạy |
 | Không thấy mục Cài đặt, Dọn dẹp | Chưa Publish cổng quản lý |
 | Rà kho dừng giữa chừng | Khóa R2 trên n8n sai hoặc bảng bài đọc ra rỗng; bot cố ý không phân loại tiếp |
 | Phần bài website đang tắt trên trang này | Biến `TAT_DANG_WEB` đang là `1` |

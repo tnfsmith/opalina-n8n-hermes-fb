@@ -1,12 +1,12 @@
 // Dashboard content.opalina.vn. Thứ tự cửa: Access (Google) → tên và mật khẩu → dữ liệu.
-// Đường ghi: POST /api/cai-dat (src/quan-ly.js) lưu cài đặt của bot; POST /api/xoay (cùng tệp) lưu lịch đăng lại; POST /api/lenh (src/lenh.js) chuyển lệnh cho cổng trên n8n; POST /api/soan và PUT /api/tep (src/soan.js) nhận bộ ảnh, clip mới. Bot mới là bên soạn, sửa và đăng bài.
+// Đường ghi: POST /api/cai-dat (src/quan-ly.js) lưu cài đặt của bot; POST /api/xoay (cùng tệp) lưu lịch đăng lại; POST /api/dong-bo (cùng tệp) kiểm tra ngay một nguồn bên ngoài; POST /api/lenh (src/lenh.js) chuyển lệnh cho cổng trên n8n; POST /api/soan và PUT /api/tep (src/soan.js) nhận bộ ảnh, clip mới. Bot mới là bên soạn, sửa và đăng bài.
 import { quaAccess } from "./access.js";
 import { aiDo, duongDangNhap } from "./auth.js";
 import { Loi, can, json, than } from "./chung.js";
 import { dip } from "./dip.js";
 import { congMo, raLenh, tinhTrang } from "./lenh.js";
 import { hoi } from "./n8n.js";
-import { luuCai, luuXoay, raKho, xemCai, xemXoay } from "./quan-ly.js";
+import { dongBo, luuCai, luuXoay, raKho, xemCai, xemXoay } from "./quan-ly.js";
 import { tep } from "./r2.js";
 import { coSan, dsBo, nhanTep, soan } from "./soan.js";
 import { trangWeb } from "./trang-web.js";
@@ -28,7 +28,7 @@ async function dinhTuyen(request, env, duong, moi) {
   const ai = await aiDo(request, env, email, { nhung: Boolean(anh || web) });
   if (!ai) throw new Loi(401, "unauthorized");
   let r;
-  const ghi = { "POST /api/lenh": () => raLenh(request, env, ai, email), "POST /api/soan": () => soan(request, env, ai, email), "POST /api/tep": () => coSan(request, env), "POST /api/cai-dat": () => luuCai(request, env, ai, email), "POST /api/xoay": () => luuXoay(request, env, ai, email) }[request.method + " " + duong] || (request.method === "PUT" && duong.startsWith("/api/tep/") ? () => nhanTep(request, env, duong.slice(9)) : null);
+  const ghi = { "POST /api/lenh": () => raLenh(request, env, ai, email), "POST /api/soan": () => soan(request, env, ai, email), "POST /api/tep": () => coSan(request, env), "POST /api/cai-dat": () => luuCai(request, env, ai, email), "POST /api/dong-bo": () => dongBo(request, env, ai, email), "POST /api/xoay": () => luuXoay(request, env, ai, email) }[request.method + " " + duong] || (request.method === "PUT" && duong.startsWith("/api/tep/") ? () => nhanTep(request, env, duong.slice(9)) : null);
   can(ghi || ["GET", "HEAD"].includes(request.method), "method_not_supported", 405);
   if (ghi) r = await ghi();
   else if (duong === "/api/soan") r = await dsBo(env);
