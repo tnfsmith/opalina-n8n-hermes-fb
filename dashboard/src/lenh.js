@@ -6,6 +6,8 @@ import { goi } from "./n8n.js";
 const { _doc, ...LENH } = DS, MA_BAI = /^D[A-Za-z0-9]{2,40}$/, MOI_PHUT = 30;
 // Lý do cổng từ chối → mã HTTP. Câu chữ nằm ở public/app.js (LOI).
 const TU_CHOI = { ban_moi: 409, dang_ban: 409, dang_dang: 409, khong_thay: 404, lenh_la: 400, bot_tat: 502 };
+// Khóa tay phần website: đặt biến TAT_DANG_WEB = 1 trên Cloudflare thì trang ẩn các nút bài website và Worker từ chối lệnh đó, phần Facebook vẫn chạy.
+const tatWeb = env => String(env.TAT_DANG_WEB ?? "") === "1";
 const san = new WeakSet();
 export async function dungBang(env) {
   if (san.has(env.DB)) return;
@@ -16,8 +18,8 @@ const cong = (env, body) => goi(env, String(env.N8N_LENH_URL || String(env.N8N_R
 
 // Cổng chưa bật thì trang ẩn nút và về lại chỉ xem.
 export async function congMo(env) {
-  try { return json({ bat: (await cong(env, { viec: "hoi" })).ok === true }); }
-  catch (e) { if (e instanceof Loi && e.message === "n8n_off") return json({ bat: false }); throw e; }
+  try { const v = await cong(env, { viec: "hoi" }); return json({ bat: v.ok === true, web: v.ok === true && v.web === true && !tatWeb(env) }); }
+  catch (e) { if (e instanceof Loi && e.message === "n8n_off") return json({ bat: false, web: false }); throw e; }
 }
 export async function tinhTrang(env, id) {
   can(MA_BAI.test(id), "khong_thay", 404);
@@ -31,6 +33,7 @@ export async function raLenh(request, env, ai, email) {
   can(L && typeof arg === "string" && typeof chu === "string" && (L.arg ? new RegExp(L.arg).test(arg) : arg === "") && chu.trim().length <= (L.chu || 0), "lenh_la");
   can(typeof b.id === "string" && MA_BAI.test(b.id), "khong_thay", 404);
   can(typeof b.ma === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(b.ma) && Number.isSafeInteger(b.rev) && b.rev > 0, "lenh_la");
+  can(!(L.bai && tatWeb(env)), "web_tat", 409);
   await dungBang(env);
   const q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
   can(await q("SELECT count(*) AS n FROM lenh WHERE ten=? AND luc>unixepoch()-60", ai.ten).first("n") < MOI_PHUT, "qua_nhieu", 429);

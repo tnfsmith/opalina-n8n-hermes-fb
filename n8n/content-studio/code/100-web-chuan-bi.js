@@ -5,6 +5,7 @@ const fb = $('Web: đọc bài FB').first().json || {}, old = $('Web: đọc bà
 const id = fb.draft_id || goc, web_id = goc + 'W', W = rdJson(old.meta_json, {});
 const stop = reply => [{ json: { _route: 'stop', chat_id: b.chat_id, reply } }];
 if (!fb.draft_id || fb.chat_id !== b.chat_id) return stop('Không tìm thấy bản nháp ' + id + '. Gửi ảnh và mô tả để soạn bài trước, rồi bấm 🌐 Soạn bài website.');
+const lech = dashLech(/W$/i.test(b.draft_id) ? old : fb); if (lech) return stop(lech);
 if (old.status === 'web_posted') return stop('Mẫu này đã đăng trên web: ' + old.permalink);
 if (old.status === 'web_posting' && now - old.updated_ms < 15 * 60e3) return stop('Bài web ' + web_id + ' đang được đăng, chờ một chút nhé.');
 let media = []; try { media = JSON.parse(fb.media_json || '[]').filter(m => m.kind === 'photo').map(({ key, kind, mime }) => ({ key, kind, mime })); } catch (e) {}
@@ -21,7 +22,7 @@ if (old.draft_id && old.notes) fbMoi.forEach(day);
 dong(b.brief).forEach(day);
 const f = wFacts(notes, WEB);
 if (f.khong_ho_tro) return stop('🌐 BÀI WEB ' + web_id + '\n' + f.khong_ho_tro);
-const row = { draft_id: web_id, chat_id: b.chat_id, status: 'web_need', theme: '', image_mode: 'web', product_ids: String(old.product_ids || ''), product_json: '', caption: '', media_json: JSON.stringify(media), notes: notes.join('\n'), schedule_ms: 0, fb_post_id: '', permalink: '', error: '', attempts: Number(old.attempts || 0), meta_json: JSON.stringify({ v: 1, goc, fb: id, fbn: String(fb.notes || '') }), created_ms: old.created_ms || now, updated_ms: now, _old: old.draft_id ? { status: old.status, updated_ms: old.updated_ms } : null };
+const row = { draft_id: web_id, chat_id: b.chat_id, status: 'web_need', theme: '', image_mode: 'web', product_ids: String(old.product_ids || ''), product_json: '', caption: '', media_json: JSON.stringify(media), notes: notes.join('\n'), schedule_ms: 0, fb_post_id: '', permalink: '', error: '', attempts: Number(old.attempts || 0), meta_json: JSON.stringify({ v: 1, goc, fb: id, fbn: String(fb.notes || ''), ...(f.thieu.length ? { thieu: f.thieu } : {}) }), created_ms: old.created_ms || now, updated_ms: now, _old: old.draft_id ? { status: old.status, updated_ms: old.updated_ms } : null };
 if (f.thieu.length) return [{ json: { ...row, _route: 'need', reply: '🌐 BÀI WEB ' + web_id + '\nCòn thiếu ' + f.thieu.length + ' thông tin để đăng đúng chuẩn opalina.vn:\n• ' + f.thieu.join('\n• ') + '\n\nGõ thẳng một dòng là được, ví dụ: “thiên nhiên, 7 li, bạc S925 xi bạch kim, giá 1.178.000 sale 25%”. Giá là số khách trả, giá niêm yết tự tính ngược ra cho đúng mức giảm.' } }];
 // Đọc bài thật cùng loại đang có trên web để Hermes theo đúng giọng và để biết khung có đổi không.
 const L = WEB.loai[f.loai], K = f.kieu === null ? null : WEB.kieu[f.kieu], D = WEB.da[f.da];

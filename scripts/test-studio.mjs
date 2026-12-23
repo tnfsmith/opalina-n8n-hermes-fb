@@ -284,12 +284,16 @@ test('Web: chỉ đăng khi chủ shop bấm, đủ điều kiện, đã nối W
  assert.equal(press('wp',wrow({chat_id:'8'}))._route,'stop');
 });
 test('Web: trùng SKU thì dừng, nháp dở của chính bot thì làm tiếp, WordPress từ chối thì báo, dryRun không ghi',()=>{
- const plan=(rows,c={})=>call('Web: kế hoạch đăng',{[pick]:[wrow()],'Cấu hình':[{...cfg,...c}]},rows),mine={id:5,status:'draft',meta_data:[{key:'_opalina_studio',value:'D9W'}]};
+ const plan=(rows,c={},cu=[{}])=>call('Web: kế hoạch đăng',{[pick]:[wrow()],'Cấu hình':[{...cfg,...c}],'WP: tìm SKU':rows},cu),mine={id:5,status:'draft',meta_data:[{key:'_opalina_studio',value:'D9W'}]};
  assert.deepEqual(plan([{}]).map(x=>[x._route,x.key]),[['anh','a.jpg'],['anh','b.jpg']]);
  assert.match(plan([{id:5,name:'khác',meta_data:[]}])[0]._loi,/đã có trên web/);
  assert.deepEqual([plan([{...mine,images:[{id:1},{id:2}]}])[0]].map(x=>[x._route,x.own,x.images]),[['san_pham',5,[1,2]]]);
  assert.equal(plan([{...mine,images:[]}])[0].own,5);assert.equal(plan([{...mine,status:'publish'}])[0]._route,'xong');
  assert.match(plan([{code:'rest_forbidden',message:'Không có quyền',data:{status:401}}])[0]._loi,/WordPress từ chối/);assert.equal(plan([{}],{dryRunPost:true})[0].dry,true);
+ // Đổi số li làm SKU đổi: SKU mới chưa có ai dùng, nhưng bản nháp cũ của chính bài này vẫn được cập nhật, không tạo sản phẩm thứ hai.
+ assert.deepEqual([plan([{}],{},[{...mine,sku:'CU',images:[{id:1},{id:2}]}])[0]].map(x=>[x._route,x.own]),[['san_pham',5]]);
+ assert.match(plan([{id:8,name:'khác',meta_data:[]}],{},[{...mine,images:[]}])[0]._loi,/đã có trên web/,'SKU mới trùng mẫu khác thì vẫn dừng');
+ assert.match(plan([{}],{},[{code:'x',message:'hỏng',data:{status:500}}])[0]._loi,/WordPress từ chối/);
 });
 test('Web: sản phẩm luôn tạo ở nháp, đủ SEO, chữ ảnh; phân loại thiếu thì không công khai; làm tiếp không trùng',()=>{
  const row=wrow(),P=JSON.parse(row.product_json),plan=[{_route:'anh',own:0,key:'a.jpg'},{_route:'anh',own:0,key:'b.jpg'}];
@@ -585,8 +589,8 @@ const LENH=JSON.parse(fs.readFileSync(new URL('../data/lenh-web.json',import.met
 const ra=n=>(w.connections[n]?.main||[]).map(o=>(o||[]).map(c=>c.node)), dashCfg=(act,o={})=>({'Cấu hình':[{...cfg,route:'btn',dash:{ma:'m1',act,id:'D1a',arg:'',chu:'',rev:5,chat:'7',...o}}]});
 test('Web: mỗi lệnh trong danh sách đều có đường chạy trong bot; lệnh lạ dừng ngay',()=>{
  const mach=nodes['Nút gì?'].rules.values.map(r=>r.conditions.conditions[0].leftValue).join('\n');
- for(const [act,L] of Object.entries(LENH)){const arg=act==='s'?'202612252000':act==='r'?'gift':act==='tt'?'maidao':'';const [r]=call(btn,dashCfg(act,{arg,chu:L.chu?'chữ kèm':''}));assert.deepEqual([r.act,r.draft_id,r.arg,r.chat_id,r.user_id],[act,'D1a',arg,'7','web'],act);assert.ok(mach.includes('"'+act+'"'),act+' chưa có trong Nút gì?');}
- for(const [act,o] of [['wp',{}],['w',{}],['c',{}],['x0',{}],['constructor',{}],['p',{arg:'1'}],['x',{chu:'a'}],['tt',{arg:'a|b'}],['s',{}],['x',{id:'../1'}],['x',{chat:''}]])assert.equal(call(btn,dashCfg(act,o)).length,0,act+JSON.stringify(o));
+ for(const [act,L] of Object.entries(LENH)){const arg=act==='s'?'202612252000':act==='r'?'gift':act==='tt'?'maidao':'';const id=L.bai==='web'?'D1aW':'D1a',[r]=call(btn,dashCfg(act,{id,arg,chu:L.chu?'chữ kèm':''}));assert.deepEqual([r.act,r.draft_id,r.arg,r.chat_id,r.user_id],[act,id,arg,'7','web'],act);assert.ok(mach.includes('"'+act+'"'),act+' chưa có trong Nút gì?');}
+ for(const [act,o] of [['wp',{}],['wd',{}],['wx',{}],['p',{id:'D1aW'}],['x',{id:'D1aW'}],['w',{arg:'../x'}],['wp',{id:'D1aW',arg:'D2'}],['c',{}],['x0',{}],['constructor',{}],['p',{arg:'1'}],['x',{chu:'a'}],['tt',{arg:'a|b'}],['s',{}],['x',{id:'../1'}],['x',{chat:''}]])assert.equal(call(btn,dashCfg(act,o)).length,0,act+JSON.stringify(o));
 });
 test('Web: không lệnh nào nhắn Telegram, trừ tin bài đã đăng hay đăng lỗi',()=>{
  const di=new Set(['Nút gì?']),q=['Nút gì?'];while(q.length)for(const k of ra(q.pop()).flat())if(!di.has(k)){di.add(k);q.push(k);}
@@ -611,6 +615,23 @@ test('Web: cổng ra lệnh có khóa, không lưu lượt chạy, đưa lệnh 
  const g=n['Gọi bot'].parameters;assert.equal(g.mode,'each','ở chế độ once, bot chạy mà không nhận được lệnh');assert.equal(g.options.waitForSubWorkflow,false);assert.ok(!Object.keys(g.workflowInputs.value).some(k=>/email|key|khoa/.test(k)));
  assert.ok(c.nodes.filter(x=>x.type.endsWith('dataTable')&&x.parameters.operation!=='get').every(x=>x.parameters.dataTableId.cachedResultName==='content_lenh'),'cổng chỉ ghi bảng content_lenh');
  assert.ok(!c.nodes.some(x=>/telegram|facebook|s3/i.test(x.type)));
+});
+test('Bài website từ web: báo đúng kết quả, đăng thì vẫn nhắn Telegram, lưu nháp thì không',()=>{
+ const web=(act,d,o={})=>call('Dash: kết quả',{...dashCfg(act,{id:'D1aW',...o}),...d},[{}])[0],kq=(status,error='')=>({'Web: kết quả':[{status,error,reply:'BOT'}],'Web: tin báo':[{reply:'BOT\n\n🔗 Bài Facebook D1a đã gắn link'}]});
+ let r=web('wp',kq('web_posted'));assert.equal(r.trang_thai,'xong');assert.match(r.ket_qua,/^Sản phẩm đã lên opalina\.vn\.\n🔗 Bài Facebook D1a/);
+ r=web('wd',kq('web_draft'));assert.equal(r.trang_thai,'xong');assert.match(r.ket_qua,/khách chưa thấy/);
+ r=web('wp',kq('web_failed','SKU OPL-A-B đã có trên web: L'));assert.equal(r.trang_thai,'loi');assert.match(r.ket_qua,/mã SKU mới/);
+ r=web('w',{'Web: chuẩn bị':[{_route:'need',draft_id:'D1aW',meta_json:'{"thieu":["giá bán","loại đá"]}'}]},{id:'D1a'});assert.deepEqual([r.trang_thai,r.bai_moi],['xong','D1aW']);assert.match(r.ket_qua,/thiếu 2 thông tin/);
+ r=web('w',{'Web: chuẩn bị':[{_route:'go',draft_id:'D1aW',meta_json:'{}'}],'Web: kiểm bài':[{product_json:'{"loi":[]}'}]});assert.deepEqual([r.trang_thai,r.bai_moi],['xong','']);
+ const dung=call('Dash: kết quả',{...dashCfg('w',{id:'D1a'}),'Web: chuẩn bị':[{_route:'stop'}]},[{reply:'Mẫu này đã đăng trên web: L'}])[0];assert.equal(dung.trang_thai,'loi');
+ r=web('wx',{'Web: chọn bài đăng':[{_route:'drop',product_ids:'5'}],'Web: bỏ bài':[{draft_id:'D1aW'}]});assert.equal(r.trang_thai,'xong');assert.match(r.ket_qua,/WordPress vẫn còn/);
+ for(const n of ['TG: trả lời + hai nút','TG: bài web còn bước']){assert.deepEqual(ra(n)[0],['Dash: kết quả']);const dk=nodes['Dash? '+n].conditions.conditions[0].leftValue.replace(/^=\{\{|\}\}$/g,''),qua=(act,xong)=>new Function('$','return '+dk)(k=>({isExecuted:k==='Cấu hình'||xong&&k==='Web: kết quả',first:()=>({json:act?{dash:{act}}:{}})}));
+  assert.deepEqual([qua('wp',true),qua('wd',true),qua('x',false),qua('',true)],[false,true,true,false],n+': true là không nhắn Telegram');}
+});
+test('Bài website: đã đổi so với bản đang xem thì dừng; còn thiếu gì thì ghi vào bài để trang hiện',()=>{
+ assert.match(call(pick,{[btn]:[{chat_id,act:'wp',draft_id:'D9W'}],...dashCfg('wp',{id:'D9W',rev:1})},[wrow({updated_ms:2})])[0].reply,/vừa được sửa ở nơi khác/);
+ const fb={draft_id:'D1a',chat_id:'7',status:'review',updated_ms:5,media_json:'[{"key":"a","kind":"photo"}]',notes:'nhẫn garnet đỏ',product_json:'[]',meta_json:'{}'},soan=(rev)=>call('Web: chuẩn bị',{...dashCfg('w',{rev}),[btn]:[{chat_id:'7',act:'w',draft_id:'D1a',brief:''}],'Web: đọc bài FB':[fb],'Web: đọc bài web':[{}],'Web: tìm bài FB':[{goc:'D1a'}],'Web: sản phẩm hiện có':[{id:1,name:'A'}]})[0];
+ assert.match(soan(4).reply,/nơi khác/);const r=soan(5);assert.equal(r._route,'need');assert.ok(JSON.parse(r.meta_json).thieu.includes('giá bán'));
 });
 // ===== Bộ tư liệu tải từ web =====
 const SOAN=JSON.parse(fs.readFileSync(new URL('../data/soan-web.json',import.meta.url))).lenh;

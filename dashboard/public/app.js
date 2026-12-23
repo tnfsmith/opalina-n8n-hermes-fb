@@ -25,7 +25,7 @@ const LOI = { n8n_down: "Không kết nối được n8n. Có thể máy chạy 
   khong_thay: "Không tìm thấy bài này. Có thể bài vừa được dọn.", invalid_login: "Tên đăng nhập hoặc mật khẩu chưa đúng.", too_many_attempts: "Thử sai nhiều lần. Đợi 15 phút rồi thử lại.", invalid_key: "Khóa thiết lập chưa đúng.", weak_password: "Mật khẩu cần từ 10 ký tự.", invalid_username: "Tên gồm 3 đến 32 chữ thường không dấu, số, dấu chấm hoặc gạch.", setup_not_configured: "Chưa đặt SETUP_KEY (từ 32 ký tự) trên Cloudflare.",
   access_denied: "Phiên đăng nhập Google không hợp lệ. Tải lại trang để đăng nhập lại.", het_phien_google: "Phiên đăng nhập Google đã hết hạn. Tải lại trang để đăng nhập lại.", mat_mang: "Mất kết nối mạng.",
   ban_moi: "Bài vừa được sửa ở nơi khác nên lệnh chưa chạy. Trang đã mở bản mới nhất, xem lại rồi bấm lần nữa.", dang_ban: "Bài này đang chạy một lệnh khác. Đợi xong rồi bấm.", dang_dang: "Bài đang được đăng.", lenh_la: "Lệnh chưa đúng dạng. Kiểm tra lại phần vừa nhập.", bot_tat: "Workflow của bot trên n8n đang tắt nên chưa làm gì.", bo_dong: "Bộ này đang được soạn, đã dùng hoặc đã bỏ ở nơi khác. Xem lại danh sách.", thieu_mo_ta: "Ghi thêm tên mẫu và chất liệu hoặc một đặc điểm, để bot không viết nhầm sản phẩm.", chon_cach: "Bộ có cả ảnh và clip. Chọn bài ảnh, bài video hoặc tách hai bài.", nhieu_tep: "Mỗi bộ tối đa 10 ảnh và 1 clip.", tep_la: "Có tệp không đúng loại.", tep_lon: "Tệp này nặng quá mức cho phép.", tep_dut: "Tệp tải lên bị đứt giữa chừng. Bấm lại, phần đã tải xong không phải tải lần nữa.", tep_mat: "Có tệp chưa nằm trên kho ảnh. Bấm lại để tải bổ sung.", chat_la: "Tài khoản Telegram này chưa từng gửi ảnh cho bot.", chua_co_khoa_ghi: "Cloudflare chưa có khóa ghi kho ảnh.", r2_key_ghi: "Kho ảnh từ chối khóa ghi. Kiểm tra R2_GHI_ACCESS_KEY_ID và R2_GHI_SECRET_ACCESS_KEY trên Cloudflare.", r2_key: "Kho ảnh từ chối khóa đọc.", r2_down: "Kho ảnh chưa trả lời. Thử lại sau ít phút.",
-  qua_nhieu: "Bấm quá nhiều lần trong một phút. Đợi một chút rồi thử lại." };
+  web_tat: "Phần bài website đang tắt trên trang này. Dùng bot Telegram.", qua_nhieu: "Bấm quá nhiều lần trong một phút. Đợi một chút rồi thử lại." };
 const loiChu = e => LOI[e.message] || "Có lỗi (" + e.message + "). Thử lại sau ít phút.";
 
 async function api(duong, tt = {}) {
@@ -64,13 +64,13 @@ $("gate-form").addEventListener("submit", async ev => {
 // ===== Dữ liệu =====
 let D = { bai: [], luc: 0, nguoi: {} }, DIP = { lich: [], kieu: [] }, nhip = 0, dangTai = false, daCo = false;
 async function tai(moi) {
-  if (dangTai && moi !== true) return; dangTai = true; $("lam-moi").disabled = true;
+  if (dangTai && moi !== true) return; dangTai = true; $("lam-moi").disabled = true; $("lam-moi").classList.add("quay");
   try { D = await api(moi === true ? "ds?moi=1" : "ds"); daCo = true; $("bao").hidden = true; tinhTrang(true); }
   catch (e) { if ($("app").hidden) return; $("bao").textContent = loiChu(e) + (daCo ? " Đang hiện dữ liệu lúc " + luc(D.luc) + "." : ""); $("bao").hidden = false; tinhTrang(false); }
-  finally { dangTai = false; $("lam-moi").disabled = false; }
+  finally { dangTai = false; $("lam-moi").disabled = false; $("lam-moi").classList.remove("quay"); }
   if (!$("app").hidden && !(daCo && man === "huong-dan")) ve();
 }
-function tinhTrang(ok) { const n = $("tinh-trang"); n.className = "pill" + (ok ? "" : " hong"); n.textContent = ok ? "n8n đang chạy · cập nhật " + gio(D.luc) : "Mất kết nối n8n"; }
+function tinhTrang(ok) { const n = $("tinh-trang"); n.className = "pill" + (ok ? "" : " hong"); n.replaceChildren(el("span", {}, n.title = ok ? "n8n đang chạy · cập nhật " + gio(D.luc) : "Mất kết nối n8n")); }
 const tenNguoi = c => D.nguoi?.[c] || "Tài khoản …" + String(c).slice(-4);
 const cua = () => { const c = $("nguoi").value; return D.bai.filter(b => !c || b.chat === c); };
 const fb = () => cua().filter(b => !b.web), web = () => cua().filter(b => b.web);
@@ -144,7 +144,7 @@ const MAN = {
       const NHOM = [["", "Tất cả", b => b.tt !== "web_cancelled"], ["need", "Thiếu thông tin", b => b.tt === "web_need"], ["cho", "Chờ duyệt", b => b.tt === "web_review"], ["nhap", "Nháp WordPress", b => b.tt === "web_draft"], ["dang", "Đã lên web", b => ["web_posted", "web_posting"].includes(b.tt)], ["loi", "Đăng lỗi", b => b.tt === "web_failed"], ["bo", "Đã bỏ", b => b.tt === "web_cancelled"]];
       const co = web().filter(b => !loc["web.tim"] || khop(b, loc["web.tim"])), on = loc["web.nhom"] || "";
       return [tabs(NHOM.map(([k, t, f]) => [k, t, co.filter(f).length]), on, k => { loc["web.nhom"] = k; ve(); }), el("div", { class: "toolbar" }, oTim("web.tim", "Tìm tên sản phẩm, SKU…")),
-        luoi(co.filter(NHOM.find(n => n[0] === on)[2]), "web", b => dong(b, [b.sku && "SKU " + b.sku, giaGon(b), b.soLoi && b.soLoi + " điểm chặn đăng", thoiDiem(b)].filter(Boolean).join(" · ")), "rows", "Không có bài web nào ở mục này.")];
+        luoi(co.filter(NHOM.find(n => n[0] === on)[2]), "web", b => dong(b, [b.sku && "SKU " + b.sku, giaGon(b), b.soLoi && b.soLoi + " điểm chặn đăng", thoiDiem(b)].filter(Boolean).join(" · ")), "rows", "Không có bài web nào ở mục này."), batWeb && el("p", { class: "note" }, "Thêm bài mới: mở một bài Facebook có ảnh, vào mục Bài website rồi bấm Soạn bài website.")].filter(Boolean);
     } },
   dip: { ten: "Dịp lễ", mo: "Lịch bán hàng và kiểu trang trí của từng dịp", icon: '<path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M2 7h20v5H2zM12 22V7"/><path d="M12 7S9 2 6.500 4 9 7 12 7Zm0 0s3-5 5.500-3S15 7 12 7Z"/>',
     ve() {
@@ -153,8 +153,8 @@ const MAN = {
         el("section", { class: "card" }, el("h2", {}, "Kiểu trang trí"), DIP.kieu.map(k => el("details", { open: loc["dip.mo"] === k.theme, ontoggle: ev => { if (ev.target.open) loc["dip.mo"] = k.theme; else if (loc["dip.mo"] === k.theme) loc["dip.mo"] = ""; } }, el("summary", {}, k.ten + " · " + k.kieu.length + " kiểu"), el("div", { class: "kieu" }, k.kieu.map(t => el("span", {}, t))), k.mua && el("p", { class: "note" }, k.mua), k.tranh && el("p", { class: "note" }, "Tránh: " + k.tranh)))) ];
     } },
   "huong-dan": { ten: "Hướng dẫn", mo: "Trang này làm được gì và xử lý khi gặp lỗi", icon: '<circle cx="12" cy="12" r="10"/><path d="M9.090 9a3 3 0 0 1 5.830 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
-    ve: () => [bat ? el("section", { class: "card" }, el("h2", {}, "Sửa và đăng bài từ trang này"), el("p", {}, "Mở một bài Facebook là thấy các nút. Mỗi nút do chính bot Telegram làm, nên kết quả giống hệt khi bấm trên bot, và hai bên luôn cùng một bài."), el("ul", {}, el("li", {}, "Đăng ngay và hẹn giờ luôn hỏi lại, có bìa và trọn lời bài để xem lần cuối."), el("li", {}, "Bấm hai lần, hay web và Telegram cùng bấm đăng, thì vẫn chỉ có một bài trên Page."), el("li", {}, "Bài vừa được sửa trên bot thì trang mở bản mới nhất trước, không ghi đè."), el("li", {}, "Bot chỉ nhắn Telegram khi bài đã đăng hoặc đăng lỗi. Các lần sửa từ web không nhắn."), SO.mo && el("li", {}, "Soạn bài mới: chọn ảnh, clip, ghi mô tả rồi bấm Soạn bài. Bộ tải ở đây gửi được sang Telegram, và bộ gửi từ Telegram cũng soạn được ở đây."), el("li", {}, SO.mo ? "Bài website vẫn làm trên bot." : "Soạn bài mới từ ảnh, và bài website, vẫn làm trên bot.")))
-      : el("section", { class: "card" }, el("h2", {}, "Đang ở chế độ chỉ xem"), el("p", {}, "Trang này đọc cùng dữ liệu với bot Telegram. Soạn, sửa, đổi giá, hẹn giờ và đăng bài làm trên bot. Sửa trên bot xong, bấm Làm mới là thấy; trang cũng tự cập nhật mỗi phút."), el("p", {}, "Muốn sửa một bài: mở bài, bấm Chép lệnh, dán vào bot Telegram.")),
+    ve: () => [bat ? el("section", { class: "card" }, el("h2", {}, "Sửa và đăng bài từ trang này"), el("p", {}, "Mở một bài Facebook là thấy các nút. Mỗi nút do chính bot Telegram làm, nên kết quả giống hệt khi bấm trên bot, và hai bên luôn cùng một bài."), el("ul", {}, el("li", {}, "Đăng ngay và hẹn giờ luôn hỏi lại, có bìa và trọn lời bài để xem lần cuối."), el("li", {}, "Bấm hai lần, hay web và Telegram cùng bấm đăng, thì vẫn chỉ có một bài trên Page."), el("li", {}, "Bài vừa được sửa trên bot thì trang mở bản mới nhất trước, không ghi đè."), el("li", {}, "Bot chỉ nhắn Telegram khi bài đã đăng hoặc đăng lỗi. Các lần sửa từ web không nhắn."), SO.mo && el("li", {}, "Soạn bài mới: chọn ảnh, clip, ghi mô tả rồi bấm Soạn bài. Bộ tải ở đây gửi được sang Telegram, và bộ gửi từ Telegram cũng soạn được ở đây."), batWeb && el("li", {}, "Bài website: mở bài Facebook, vào mục Bài website để soạn. Đọc trọn bài, xem SEO, rồi lưu nháp WordPress hoặc đăng lên opalina.vn. Bấm lại nhiều lần vẫn chỉ có một sản phẩm."), !(SO.mo && batWeb) && el("li", {}, [!SO.mo && "Soạn bài mới từ ảnh", !batWeb && "Bài website"].filter(Boolean).join(" và ") + " vẫn làm trên bot.")))
+      : el("section", { class: "card" }, el("h2", {}, "Đang ở chế độ chỉ xem"), el("p", {}, "Trang này đọc cùng dữ liệu với bot Telegram. Soạn, sửa, đổi giá, hẹn giờ và đăng bài làm trên bot. Sửa trên bot xong, bấm nút làm mới ở góc trên là thấy; trang cũng tự cập nhật mỗi phút."), el("p", {}, "Muốn sửa một bài: mở bài, bấm Chép lệnh, dán vào bot Telegram.")),
       el("section", { class: "card" }, el("h2", {}, "Khi gặp lỗi"), el("ul", {}, el("li", {}, "“Không kết nối được n8n”: kiểm tra máy chạy n8n và mạng ở shop. Bot Telegram cũng dừng trong lúc này."), el("li", {}, "“Chưa tải được ảnh”: tệp không còn trong kho ảnh, hoặc khóa kho ảnh trên Cloudflare đã hết hạn."), el("li", {}, "“Quá giờ hẹn mà chưa đăng”: n8n dừng đúng lúc tới giờ. Khi n8n chạy lại, bài được đăng ở lượt kế tiếp."), el("li", {}, "“Đăng lỗi”: mở Page kiểm tra bài đã lên chưa trước khi bấm Thử đăng lại."), el("li", {}, "“Không rõ kết quả”: lượt chạy trên n8n bị ngắt giữa chừng. Mở lại bài xem đang ở trạng thái nào rồi mới bấm tiếp.")))] },
 };
 
@@ -180,7 +180,7 @@ function ve() {
   $("loc-nguoi").hidden = chats.length < 2; s.replaceChildren(el("option", { value: "" }, "Tất cả"), ...chats.map(c => el("option", { value: c }, tenNguoi(c)))); s.value = chats.includes(cu) && chats.length > 1 ? cu : "";
   $("nav").replaceChildren(...Object.entries(MAN).filter(([k, x]) => k === man || !x.an?.()).map(([k, x]) => {
     const i = document.createElementNS("http://www.w3.org/2000/svg", "svg"); i.setAttribute("viewBox", "0 0 24 24"); i.setAttribute("class", "i"); i.setAttribute("aria-hidden", "true"); i.innerHTML = x.icon; // icon là hằng trong tệp này, không phải dữ liệu
-    const n = x.so ? x.so() : 0; return el("a", { class: "nav" + (k === man ? " on" : ""), href: "#/" + k, "aria-current": k === man ? "page" : null }, i, el("span", {}, x.ten), n > 0 && el("b", { class: "badge" }, String(n)));
+    const n = x.so ? x.so() : 0; return el("a", { class: "nav" + (k === man ? " on" : ""), href: "#/" + k, title: x.ten, "aria-current": k === man ? "page" : null }, i, el("span", {}, x.ten), n > 0 && el("b", { class: "badge" }, String(n)));
   }));
   const on = $("nav").querySelector(".on"), nav = $("nav"); if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - 24;
   const o = (daCo || ["dip", "huong-dan", "soan"].includes(man) ? m.ve() : [trong(dangTai ? "Đang tải…" : "Chưa có dữ liệu.")]).flat(9).filter(Boolean);
@@ -198,37 +198,37 @@ async function moBai(id, yen = false) {
   const lan = dangMo = id, khung = $("ngan").firstElementChild, tom = D.bai.find(b => b.id === id), dong = el("button", { class: "close", type: "button", onclick: dongNgan }, "Đóng");
   if ($("ngan").hidden) truocDo = document.activeElement;
   if (!yen) { dangSua = null; khung.replaceChildren(dong, el("div", { class: "d-head" }, el("h2", { id: "ngan-ten" }, tom?.ten || id), el("p", { class: "note" }, "Đang tải…"))); $("ngan").hidden = false; khung.focus(); }
-  let b, ls = []; try { [b, ls] = await Promise.all([api("bai/" + encodeURIComponent(id) + (bat ? "?moi=1" : "")).then(v => v.bai), bat && !tom?.web ? api("lenh/" + encodeURIComponent(id)).then(v => v.lenh, () => []) : []]); } catch (e) { if (dangMo === lan && yen) bao(loiChu(e), true); else if (dangMo === lan) khung.lastElementChild.lastElementChild.textContent = loiChu(e); return; }
+  let b, ls = []; try { [b, ls] = await Promise.all([api("bai/" + encodeURIComponent(id) + (bat ? "?moi=1" : "")).then(v => v.bai), bat ? api("lenh/" + encodeURIComponent(id)).then(v => v.lenh, () => []) : []]); } catch (e) { if (dangMo === lan && yen) bao(loiChu(e), true); else if (dangMo === lan) khung.lastElementChild.lastElementChild.textContent = loiChu(e); return; }
   if (dangMo !== lan) return;
-  const lenh = "/xem " + b.id, chep = el("div", { class: "actions" }, el("button", { type: "button", class: "small", onclick: async () => { try { await navigator.clipboard.writeText(lenh); bao("Đã chép. Dán vào bot Telegram để sửa bài."); } catch { bao("Gõ trên bot: " + lenh); } } }, b.web || !bat ? "Chép lệnh sửa trên bot" : "Chép lệnh mở trên bot"), el("code", {}, lenh));
+  const lenh = "/xem " + b.id, chep = el("div", { class: "actions" }, el("button", { type: "button", class: "small", onclick: async () => { try { await navigator.clipboard.writeText(lenh); bao("Đã chép. Dán vào bot Telegram để sửa bài."); } catch { bao("Gõ trên bot: " + lenh); } } }, !(b.web ? batWeb : bat) ? "Chép lệnh sửa trên bot" : "Chép lệnh mở trên bot"), el("code", {}, lenh));
   const dau = el("div", { class: "d-head" }, el("h2", { id: "ngan-ten" }, b.ten), el("div", { class: "actions" }, chip(b), el("span", { class: "muted" }, thoiDiem(b)), b.link && ngoai(b.link, b.web ? "Xem trên opalina.vn" : "Xem trên Facebook")));
-  const cuon = yen ? khung.scrollTop : 0, moSan = yen ? [...khung.querySelectorAll("details[open]>summary")].map(n => n.textContent.split(" · ")[0]) : [];
-  dangSua = null; khung.replaceChildren(dong, dau, ...(b.web ? chiTietWeb(b) : chiTietBai(b, thaoTac(b, ls))).flat(9).filter(Boolean), chep);
+  const T = thaoTac(b, ls), cuon = yen ? khung.scrollTop : 0, moSan = yen ? [...khung.querySelectorAll("details[open]>summary")].map(n => n.textContent.split(" · ")[0]) : [];
+  dangSua = null; khung.replaceChildren(dong, dau, ...(b.web ? chiTietWeb : chiTietBai)(b, T).flat(9).filter(Boolean), chep);
   for (const n of khung.querySelectorAll("details>summary")) if (moSan.includes(n.textContent.split(" · ")[0])) n.parentNode.open = true;
   for (const n of khung.querySelectorAll("details .thao-tac")) if (khoaBai(b, ls)) n.disabled = true;
   khung.scrollTop = cuon;
 }
 const oAnh = (k, nhan) => el("a", { href: anhUrl(k), target: "_blank", rel: "noopener" }, hinh(k), nhan && el("span", { class: "tag" }, nhan));
 const loiHop = b => b.loi && ["failed", "web_failed"].includes(b.tt) && el("section", { class: "box bad" }, el("h3", {}, "Lỗi lần đăng gần nhất"), el("p", {}, b.loi));
-const khoaBai = (b, ls) => b.tt === "posting" || ls.some(l => l.tt === "cho");
+const khoaBai = (b, ls) => b.tt === "posting" || b.tt === "web_posting" && !ket(b) || ls.some(l => l.tt === "cho");
 function chiTietBai(b, T) {
   const clip = b.media.filter(m => m.kind === "video"), w = D.bai.find(x => x.web && x.goc === b.goc && x.chat === b.chat);
   return [loiHop(b), b.nhac.length > 0 && el("section", { class: "box alert" }, el("h3", {}, "Lưu ý"), b.nhac.map(t => el("p", {}, t))), T.dau,
     b.dang.length > 0 && hopTin(b.dang.length + " ảnh, đúng thứ tự đăng", el("div", { class: "strip" }, b.dang.map((k, i) => oAnh(k, i === 0 ? (b.coBia ? "Bìa mới" : "Ảnh đầu") : "")))),
     T.bia, clip.map(m => hopTin("Clip", el("video", { controls: true, preload: "metadata", src: anhUrl(m.key) }))),
-    hopTin("Nội dung bài", el("div", { class: "cap" }, b.chu)), T.loi, T.gia,
+    hopTin("Nội dung bài", el("div", { class: "cap" }, b.chu)), T.loi, T.gia, T.webHop,
     hopTin("Thông tin", bang([["Mã bài", b.id], ["Giá", b.gia], ["Ưu đãi", b.uuDai], ["Dịp", b.dip], ["Bìa", [b.bia, b.kieu].filter(Boolean).join(" · ")], ["Giọng viết", GIONG[b.giong] || b.giong], ["Người dùng", tenNguoi(b.chat)], ["Soạn lúc", luc(b.tao)], ["Ghi chú", b.ghiChu && el("span", { class: "cap" }, b.ghiChu)], ["Sản phẩm", /^https:\/\//.test(b.spLink) && ngoai(b.spLink, "Mở trên opalina.vn")], ["Bài web", w && el("a", { href: "#/web/" + w.id }, TT[w.tt]?.[0] || w.tt)]])),
     b.truoc.length > 0 && el("section", { class: "box" }, el("h3", {}, b.truoc.length + " bản trước"), b.truoc.map(t => el("details", {}, el("summary", {}, luc(t.luc) || "Bản cũ"), el("div", { class: "cap" }, t.chu)))), T.so];
 }
-function chiTietWeb(b) {
-  const P = b.sanPham;
-  return [loiHop(b), P?.loi.length > 0 && el("section", { class: "box bad" }, el("h3", {}, "Chưa đăng được vì"), el("ul", {}, P.loi.map(t => el("li", {}, t)))), P?.nhac.length > 0 && el("section", { class: "box alert" }, el("h3", {}, "Nên xem lại"), el("ul", {}, P.nhac.map(t => el("li", {}, t)))),
-    !P && el("section", { class: "box alert" }, el("h3", {}, "Còn thiếu thông tin"), el("p", {}, "Bài chưa dựng được. Mở bài trên bot để xem còn thiếu gì và gõ bổ sung.")),
+function chiTietWeb(b, T) {
+  const P = b.sanPham, nhap = linkNhap(b);
+  return [loiHop(b), b.tt === "web_need" && b.thieu?.length > 0 && el("section", { class: "box alert" }, el("h3", {}, "Còn thiếu " + b.thieu.length + " thông tin"), el("ul", {}, b.thieu.map(t => el("li", {}, t)))), T.dau, T.nut, T.hop, P?.loi.length > 0 && el("section", { class: "box bad" }, el("h3", {}, "Chưa đăng được vì"), el("ul", {}, P.loi.map(t => el("li", {}, t)))), P?.nhac.length > 0 && el("section", { class: "box alert" }, el("h3", {}, "Nên xem lại"), el("ul", {}, P.nhac.map(t => el("li", {}, t)))),
+    !P && !b.thieu?.length && el("section", { class: "box alert" }, el("h3", {}, "Còn thiếu thông tin"), el("p", {}, T.co ? "Bài chưa dựng được. Điền các mục bên trên rồi soạn, bot sẽ báo nếu còn thiếu." : "Bài chưa dựng được. Mở bài trên bot để xem còn thiếu gì và gõ bổ sung.")),
     b.media.length > 0 && hopTin(b.media.length + " ảnh gốc", el("div", { class: "strip" }, b.media.map(m => oAnh(m.key)))),
-    hopTin("Thông tin", bang([["Mã bài", b.id], ["SKU", b.sku], ["Giá", b.gia], ["Danh mục", b.danhMuc], ["Tồn kho", P && P.tonKho !== null && String(P.tonKho)], ["Người dùng", tenNguoi(b.chat)], ["Ghi chú", b.ghiChu && el("span", { class: "cap" }, b.ghiChu)], ["Bài Facebook", b.fb && el("a", { href: "#/bai-viet/" + b.fb }, b.fb)]])),
+    hopTin("Thông tin", bang([["Mã bài", b.id], ["SKU", b.sku], ["Giá", b.gia], ["Danh mục", b.danhMuc], ["Tồn kho", P && P.tonKho !== null && String(P.tonKho)], ["Người dùng", tenNguoi(b.chat)], ["Ghi chú", b.ghiChu && el("span", { class: "cap" }, b.ghiChu)], ["Bài Facebook", b.fb && el("a", { href: "#/bai-viet/" + b.fb }, b.fb)], ["WordPress", nhap && b.tt !== "web_posted" && ngoai(nhap, "Mở bản nháp trong WordPress")]])),
     P && hopTin("SEO", bang([["Tiêu đề", (P.seo.title || "") + " (" + (P.seo.title || "").length + "/60)"], ["Mô tả", (P.seo.desc || "") + " (" + (P.seo.desc || "").length + "/160)"], ["Từ khóa", P.seo.keyword], ["Đường dẫn", "/san-pham/" + P.slug + "/"]])),
     P?.phanLoai.length > 0 && hopTin(P.phanLoai.length + " phân loại", el("table", {}, el("thead", {}, el("tr", {}, ["Tên", "SKU", "Giá bán", "Giá gốc"].map(t => el("th", {}, t)))), el("tbody", {}, P.phanLoai.map(v => el("tr", {}, [v.ten, v.sku, v.gia, v.giaGoc].map(t => el("td", {}, t))))))),
-    P && hopTin("Trọn bài như khách sẽ đọc", el("iframe", { src: "/api/bai/" + b.id + "/web", title: "Bài sản phẩm " + b.ten, loading: "lazy" }))];
+    P && hopTin("Trọn bài như khách sẽ đọc", el("iframe", { src: "/api/bai/" + b.id + "/web", title: "Bài sản phẩm " + b.ten, loading: "lazy" })), T.so];
 }
 async function dongNgan() { if (dangSua?.() && !await hoiLai("Bỏ phần lời đang sửa?", "Bỏ sửa", el("p", {}, "Lời bài đang gõ chưa được lưu."), { xau: true })) return; dangSua = null; location.hash = "#/" + man; }
 
@@ -246,7 +246,7 @@ function theoDuong() {
   if (/^D[A-Za-z0-9]{2,40}$/.test(id)) moBai(id); else if (!$("ngan").hidden) { dangMo = ""; dangSua = null; $("ngan").hidden = true; $("ngan").firstElementChild.replaceChildren(); truocDo?.isConnected && truocDo.focus(); }
 }
 async function vao() {
-  $("splash").hidden = true; $("gate").hidden = true; $("app").hidden = false; $("toi").textContent = "Tài khoản: " + toi.ten;
+  $("splash").hidden = true; $("gate").hidden = true; $("app").hidden = false; $("toi").querySelector("span").textContent = "Tài khoản: " + toi.ten; $("toi").title = "Tài khoản: " + toi.ten;
   api("dip").then(v => { DIP = v; ve(); }).catch(() => {});
   clearInterval(nhip); nhip = setInterval(() => { if (!document.hidden) { tai(); hoiCong(); hoiSoan(); } }, PHUT);
   const t = tai(); hoiCong(); hoiSoan(); theoDuong(); await t;
@@ -258,6 +258,26 @@ $("ngan").addEventListener("click", ev => { if (ev.target === $("ngan")) dongNga
 addEventListener("beforeunload", ev => { if (dangGui || TEP.length) ev.preventDefault(); });
 $("nguoi").addEventListener("change", ev => { giu.ghi("nguoi", ev.target.value); ve(); });
 $("lam-moi").addEventListener("click", () => { tai(true); hoiCong(); hoiSoan(); }); $("toi").addEventListener("click", hopToi);
+
+// ===== Độ rộng menu trái: kéo mép để đổi, bấm nút để thu gọn; nhớ riêng trên từng máy =====
+const MENU = { nho: 190, chuan: 232, lon: 380, gon: 64 };
+let menuRong = Math.min(MENU.lon, Math.max(MENU.nho, Number(giu.doc("menu-rong", MENU.chuan)) || MENU.chuan)), menuGon = giu.doc("menu-gon", "") === "1";
+function datMenu(rong = menuRong, gon = menuGon) {
+  menuRong = Math.round(Math.min(MENU.lon, Math.max(MENU.nho, rong))); menuGon = gon; const n = $("thu-menu"), k = $("keo-menu"), t = gon ? "Mở rộng menu" : "Thu gọn menu";
+  $("app").style.setProperty("--menu", (gon ? MENU.gon : menuRong) + "px"); $("app").classList.toggle("gon", gon);
+  n.title = t; n.setAttribute("aria-label", t); n.setAttribute("aria-expanded", String(!gon)); k.setAttribute("aria-valuenow", String(gon ? MENU.gon : menuRong));
+  giu.ghi("menu-rong", menuRong); giu.ghi("menu-gon", gon ? "1" : "");
+}
+datMenu();
+$("thu-menu").addEventListener("click", () => datMenu(menuRong, !menuGon));
+$("keo-menu").addEventListener("pointerdown", ev => {
+  if (ev.button) return; ev.preventDefault(); const k = ev.currentTarget; k.setPointerCapture(ev.pointerId); $("app").classList.add("dang-keo");
+  const keo = e => { const x = e.clientX - $("app").getBoundingClientRect().left; datMenu(x < MENU.nho - 50 ? menuRong : x, x < MENU.nho - 50); }; // kéo hẳn về mép trái là thu gọn
+  const thoi = () => { k.removeEventListener("pointermove", keo); $("app").classList.remove("dang-keo"); };
+  k.addEventListener("pointermove", keo); k.addEventListener("lostpointercapture", thoi, { once: true });
+});
+$("keo-menu").addEventListener("dblclick", () => datMenu(MENU.chuan, false));
+$("keo-menu").addEventListener("keydown", ev => { const b = { ArrowLeft: -16, ArrowRight: 16 }[ev.key]; if (b) datMenu(menuGon ? MENU.nho : menuRong + b, menuGon ? b < 0 : menuRong === MENU.nho && b < 0); else if (ev.key === "Home") datMenu(MENU.nho, false); else if (ev.key === "End") datMenu(MENU.lon, false); else if (ev.key === "Enter") datMenu(menuRong, !menuGon); else return; ev.preventDefault(); });
 const nen = t => { if (t) document.documentElement.dataset.theme = t; }; nen(giu.doc("nen", ""));
 $("sang-toi").addEventListener("click", () => { const r = document.documentElement, toiNay = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches, t = toiNay ? "light" : "dark"; nen(t); giu.ghi("nen", t); });
 (async () => { try { toi = await api("phien"); await vao(); } catch (e) { moCua(e.data || {}); if (e.message !== "unauthorized") $("gate-err").textContent = loiChu(e); } })();

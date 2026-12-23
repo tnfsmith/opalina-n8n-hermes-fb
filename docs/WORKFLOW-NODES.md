@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (270 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (271 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -155,7 +155,7 @@ Nguồn: `n8n/content-studio/workflow.json` (270 node). Tên node là khóa: cod
 | Kho: lưu được? | if | đọc/xử lý | Kho: ghi (nhánh 0), Kho: tin báo (nhánh 1) |
 | Kho: ghi | dataTable | đọc/xử lý | Kho: tin báo |
 | Kho: tin báo | code | đọc/xử lý | Dash? TG: trả lời + hai nút |
-| TG: trả lời + hai nút | telegram | ghi |  |
+| TG: trả lời + hai nút | telegram | ghi | Dash: kết quả |
 | Web: đọc bài web | dataTable | đọc/xử lý | Web: tìm bài FB |
 | Web: tìm bài FB | code | đọc/xử lý | Web: đọc bài FB |
 | Web: đọc bài FB | dataTable | đọc/xử lý | Web: sản phẩm hiện có |
@@ -184,7 +184,8 @@ Nguồn: `n8n/content-studio/workflow.json` (270 node). Tên node là khóa: cod
 | Web: bỏ bài | dataTable | đọc/xử lý | Web: báo đã bỏ |
 | Web: báo đã bỏ | code | đọc/xử lý | Dash? TG: trả lời |
 | Web: khóa bài | dataTable | đọc/xử lý | WP: tìm SKU |
-| WP: tìm SKU | httpRequest | đọc/xử lý | Web: kế hoạch đăng |
+| WP: tìm SKU | httpRequest | đọc/xử lý | WP: nháp đã có |
+| WP: nháp đã có | httpRequest | đọc/xử lý | Web: kế hoạch đăng |
 | Web: kế hoạch đăng | code | đọc/xử lý | Web: bước nào? |
 | Web: bước nào? | switch | đọc/xử lý | R2: ảnh lên web (nhánh 0), Web: dựng sản phẩm (nhánh 1), Web: kết quả (nhánh 2), Web: kết quả (nhánh 3) |
 | R2: ảnh lên web | s3 | đọc/xử lý | WP: tải ảnh |
@@ -208,7 +209,7 @@ Nguồn: `n8n/content-studio/workflow.json` (270 node). Tên node là khóa: cod
 | Bài: gắn link sản phẩm | dataTable | ghi | Web: tin báo |
 | Web: tin báo | code | đọc/xử lý | Web: xong hẳn?, Nhớ: bài đang mở? |
 | Web: xong hẳn? | if | đọc/xử lý | Dash? TG: trả lời + hai nút (nhánh 0), Dash? TG: bài web còn bước (nhánh 1) |
-| TG: bài web còn bước | telegram | đọc/xử lý |  |
+| TG: bài web còn bước | telegram | đọc/xử lý | Dash: kết quả |
 | Bài: đọc (lịch/hủy) | dataTable | đọc/xử lý | Bài: đặt lịch / hủy |
 | Bài: đặt lịch / hủy | code | ghi | Đổi được? |
 | Đổi được? | if | đọc/xử lý | Bài: ghi lịch / hủy (nhánh 0), Lịch: chọn giờ? (nhánh 1) |

@@ -11,7 +11,7 @@ import { coSan, dsBo, nhanTep, soan } from "./soan.js";
 import { trangWeb } from "./trang-web.js";
 
 const TRANG = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob:; media-src 'self' blob:; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
-const TINH = ["/app.js", "/nut.js", "/soan.js", "/md5.js", "/style.css", "/logo.jpg", "/wordmark.png"];
+const TINH = ["/app.js", "/nut.js", "/soan.js", "/web.js", "/md5.js", "/style.css", "/logo.jpg", "/wordmark.png"];
 const MA = /^D[A-Za-z0-9]{2,40}$/;
 
 async function dinhTuyen(request, env, duong, moi) {
