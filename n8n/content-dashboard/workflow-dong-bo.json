@@ -1,0 +1,767 @@
+{
+ "name": "Opalina: Content Dashboard (đồng bộ nguồn)",
+ "nodes": [
+  {
+   "id": "1167fd73-7315-6975-6e99-20c1dc0f9bfa",
+   "name": "Cổng đồng bộ",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2.1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "opalina-dashboard-dong-bo",
+    "authentication": "headerAuth",
+    "responseMode": "lastNode",
+    "responseData": "firstEntryJson",
+    "options": {}
+   },
+   "webhookId": "434bb774-a493-486f-1959-78937bc40dc4"
+  },
+  {
+   "id": "291d0441-9173-ab0d-7b64-4c3988dcff64",
+   "name": "Lịch: mỗi giờ",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    200
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "cronExpression",
+       "expression": "0 23 * * * *"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "ff623139-749c-ff78-667b-296eecab37df",
+   "name": "Cài đặt: đọc",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    480,
+    0
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "__BANG_CONTENT_CONFIG__",
+     "cachedResultName": "content_config"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": []
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "executeOnce": true
+  },
+  {
+   "id": "3d2157f5-3829-f5f9-7095-af7c9fa7ab81",
+   "name": "Cần làm gì?",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    720,
+    0
+   ],
+   "parameters": {
+    "jsCode": "// ==== cai-dat.js: phần cấu hình chỉnh được trên content.opalina.vn (bảng content_config), dùng chung cho bot, cổng đọc và cổng quản lý ====\n// Mỗi khóa một dòng, gia_tri là JSON. Dòng thiếu, trống hoặc sai luật thì dùng giá trị trong node Cấu hình, nên bảng hỏng cũng không làm bot dừng.\n// Đã lưu trên web thì web thắng node Cấu hình. Bấm \"Về mặc định\" (gia_tri rỗng) là node Cấu hình có hiệu lực lại.\nconst MODEL_VIET = [\n  ['cx/gpt-6.3-astra', 'GPT 6.3 Astra', 'Tự nhiên nhất, câu mở có hoàn cảnh, ấm, không bịa. Đang khuyên dùng.'],\n  ['cc/claude-opus-5-5', 'Claude Opus 5.5', 'Giọng giàu nhất, thỉnh thoảng thêm chi tiết tự nghĩ. Đọc kỹ trước khi đăng.'],\n  ['cx/gpt-6.2-sol', 'GPT 6.2 Sol', 'Rõ ràng, cụ thể, hơi hiền.'], ['cx/gpt-6.1-sol', 'GPT 6.1 Sol', 'Đúng ý nhưng khô.'], ['cx/gpt-6.1-terra', 'GPT 6.1 Terra', 'Đúng ý nhưng khô.'],\n  ['cx/gpt-5.6-terra', 'GPT 5.6 Terra', 'Bản trước đây: đủ ý, phẳng, hay dùng câu mẫu.'], ['', 'Hermes', 'Không gọi 9router, Hermes viết trực tiếp.'],\n];\n// Mục chỉ trang web dùng, không có trong node Cấu hình. cotLuoi: số bài mỗi hàng khi menu trái mở và đóng. dongBo: bao nhiêu giờ kiểm tra từng nguồn bên ngoài một lần, 0 = chỉ khi bấm.\nconst NGUON_NGOAI = ['dip', 'model', 'hermes', 'web'], CHU_KY = [0, 6, 12, 24, 168, 720], MAC_DINH_WEB = { cotLuoi: { mo: 5, dong: 6 }, dongBo: { dip: 168, model: 24, hermes: 24, web: 24 } };\n// Bảng còn hai loại dòng do workflow \"đồng bộ nguồn\" ghi, không phải cài đặt: 'sync.<nguồn>' = kết quả kiểm tra gần nhất, 'thu:<model>' = kết quả thử một model của 9router.\n// Model ngoài MODEL_VIET chỉ dùng được khi đã có lần thử đạt (dat = true); lần thử sau lỗi không xóa dấu này, vì model lỗi lúc soạn thì Hermes viết thay.\nconst docJson = s => { try { const v = JSON.parse(s); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } };\nconst docDongBo = rows => Object.fromEntries(NGUON_NGOAI.map(k => [k, docJson((rows || []).find(r => r?.khoa === 'sync.' + k)?.gia_tri) || { luc: 0, thuLuc: 0, loi: '', du: null }]));\nconst docThu = rows => Object.fromEntries((rows || []).filter(r => /^thu:./.test(r?.khoa || '')).map(r => [r.khoa.slice(4), docJson(r.gia_tri)]).filter(x => x[1]));\nconst du = (v, khoa) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).sort().join() === [...khoa].sort().join();\nconst nguyen = (v, tu, den) => Number.isSafeInteger(v) && v >= tu && v <= den, motDong = v => !/[\\u0000-\\u001f\\u2028\\u2029]/.test(v);\n// Mỗi luật nhận giá trị đã đọc từ JSON, trả '' nếu dùng được, hoặc câu nói rõ sai ở đâu.\nconst LUAT_CAI_DAT = {\n  kenh: v => {\n    if (!Array.isArray(v) || !v.length || v.length > 8) return 'Cần từ 1 đến 8 kênh mua hàng.';\n    const co = new Set();\n    for (const [i, k] of v.entries()) {\n      const ten = 'Kênh thứ ' + (i + 1); if (!k || typeof k !== 'object') return ten + ' chưa đúng dạng.';\n      if (!/^[a-z0-9]{1,12}$/.test(k.ma || '') || co.has(k.ma)) return ten + ' bị trùng mã.'; co.add(k.ma);\n      if (typeof k.bat !== 'boolean' || typeof k.icon !== 'string' || k.icon.length > 8 || !motDong(k.icon)) return ten + ' chưa đúng dạng.';\n      if (typeof k.chu !== 'string' || !k.chu.trim() || k.chu.length > 80 || !motDong(k.chu)) return ten + ': ghi chữ hiện trong bài, từ 1 đến 80 ký tự, một dòng.';\n      if (typeof k.link !== 'string' || k.link.length > 300 || !/^https:\\/\\/[a-z0-9-]+(\\.[a-z0-9-]+)+([/?#][^\\s<>\"]*)?$/i.test(k.link)) return ten + ': link phải bắt đầu bằng https:// và không có khoảng trắng.';\n    }\n    return v.some(k => k.bat) ? '' : 'Cần bật ít nhất một kênh, để cuối bài có chỗ mua hàng.';\n  },\n  linkTrongBai: v => typeof v === 'boolean' ? '' : 'Chọn có hoặc không in link.',\n  postSlots: v => !Array.isArray(v) || v.length < 2 || v.length > 6 ? 'Cần từ 2 đến 6 giờ đăng.' : !v.every(s => typeof s === 'string' && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(s)) ? 'Có giờ đăng chưa đúng dạng, ví dụ 20:00.' : new Set(v).size < v.length ? 'Có hai giờ đăng trùng nhau.' : '',\n  nguongGhiTien: v => nguyen(v, 5e4, 1e8) ? '' : 'Mức tiền từ 50.000đ đến 100.000.000đ.',\n  modelViet: (v, rows) => MODEL_VIET.some(m => m[0] === v) || typeof v === 'string' && Object.hasOwn(docThu(rows), v) && docThu(rows)[v].dat === true ? '' : 'Model này chưa được thử với bot.',\n  occasionLeadDays: v => nguyen(v, 0, 60) ? '' : 'Số ngày từ 0 đến 60.',\n  cotLuoi: v => du(v, ['mo', 'dong']) && nguyen(v.mo, 5, 7) && nguyen(v.dong, 5, 7) ? '' : 'Mỗi hàng 5, 6 hoặc 7 bài.',\n  dongBo: v => du(v, NGUON_NGOAI) && NGUON_NGOAI.every(k => CHU_KY.includes(v[k])) ? '' : 'Chọn bao lâu kiểm tra một lần cho từng nguồn.',\n};\n// Dòng dùng được của từng khóa. Lỡ có hai dòng cùng khóa thì lấy dòng mới hơn.\nfunction docCaiDat(rows) {\n  const o = {};\n  for (const r of rows || []) {\n    if (!r || !Object.hasOwn(LUAT_CAI_DAT, r.khoa || '') || o[r.khoa]?.luc > Number(r.updated_ms)) continue;\n    let v; try { v = JSON.parse(r.gia_tri); } catch (e) {}\n    o[r.khoa] = { luc: Number(r.updated_ms) || 0, ten: String(r.ten || ''), ...(v !== undefined && !LUAT_CAI_DAT[r.khoa](v, rows) ? { v } : r.gia_tri ? { hong: true } : {}) };\n  }\n  return o;\n}\nconst gopCaiDat = (cfg, rows) => ({ ...cfg, ...Object.fromEntries(Object.entries(docCaiDat(rows)).filter(([, x]) => 'v' in x).map(([k, x]) => [k, x.v])) });\n// ==== hết cai-dat.js ====\n// ==== hết phần build.mjs chèn ====\n// Workflow đồng bộ nguồn: việc nào cần làm lượt này. cai-dat.js do build.mjs chèn.\n// Vào từ web: { viec: 'nguon', nguon } = kiểm tra ngay một nguồn; { viec: 'thu', model } = gọi thử một model của 9router. Vào từ lịch mỗi giờ: các nguồn đã tới hạn theo mục Đồng bộ trong Cài đặt.\nconst rows = $('Cài đặt: đọc').all().map(i => i.json).filter(r => r.khoa), nay = Date.now(), ds = docDongBo(rows), viec = v => [{ json: v }];\nif ($('Cổng đồng bộ').isExecuted) {\n  const b = $('Cổng đồng bộ').first().json.body || {};\n  if (b.viec === 'nguon' && NGUON_NGOAI.includes(b.nguon)) return viec({ nguon: b.nguon });\n  if (b.viec === 'thu' && typeof b.model === 'string' && ds.model.du?.ds?.includes(b.model)) return viec({ nguon: 'thu', model: b.model });\n  return viec({ nguon: 'sai' });\n}\nconst ky = docCaiDat(rows).dongBo?.v || MAC_DINH_WEB.dongBo, GIO = 3600e3;\n// Lỗi thì lượt sau (một giờ) thử lại, không đợi hết chu kỳ. Bớt 10 phút để lịch chạy lệch vài phút không bị dời sang giờ sau.\nreturn NGUON_NGOAI.filter(k => ky[k] && nay >= (ds[k].thuLuc || 0) + (ds[k].loi ? 1 : ky[k]) * GIO - 6e5).map(nguon => ({ json: { nguon } }));\n"
+   }
+  },
+  {
+   "id": "9471b69a-3d1c-6109-cd5c-af1ae55b6894",
+   "name": "Nguồn nào?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    960,
+    0
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "outputKey": "dip",
+       "renameOutput": true,
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "combinator": "and",
+        "conditions": [
+         {
+          "id": "62fdd23b-4408-1628-f4d7-94f13d05755c",
+          "leftValue": "={{ $json.nguon }}",
+          "rightValue": "dip",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "outputKey": "model",
+       "renameOutput": true,
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "combinator": "and",
+        "conditions": [
+         {
+          "id": "40249aa6-fa48-2b42-a61b-693a1bb7e4a4",
+          "leftValue": "={{ $json.nguon }}",
+          "rightValue": "model",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "outputKey": "hermes",
+       "renameOutput": true,
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "combinator": "and",
+        "conditions": [
+         {
+          "id": "bf1d368c-a5d4-d077-2778-c3438e081101",
+          "leftValue": "={{ $json.nguon }}",
+          "rightValue": "hermes",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "outputKey": "web",
+       "renameOutput": true,
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "combinator": "and",
+        "conditions": [
+         {
+          "id": "edc84b55-646e-e45b-3ba4-e3c87afb3f2c",
+          "leftValue": "={{ $json.nguon }}",
+          "rightValue": "web",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "outputKey": "thu",
+       "renameOutput": true,
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "combinator": "and",
+        "conditions": [
+         {
+          "id": "00bc9abb-ee70-3e1a-9e5f-24c25d0f84e5",
+          "leftValue": "={{ $json.nguon }}",
+          "rightValue": "thu",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "options": {
+     "fallbackOutput": "extra"
+    }
+   }
+  },
+  {
+   "id": "9a18bb3a-8f01-e5ea-793d-517e474edfa6",
+   "name": "Google: lịch lễ Việt Nam",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1200,
+    -320
+   ],
+   "parameters": {
+    "url": "https://calendar.google.com/calendar/ical/vi.vietnamese%23holiday%40group.v.calendar.google.com/public/basic.ics",
+    "options": {
+     "timeout": 30000,
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "d78d1dc0-9c4c-9245-94da-a0f17c310302",
+   "name": "9router: danh sách model",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1200,
+    -160
+   ],
+   "parameters": {
+    "url": "http://192.168.1.201:20128/v1/models",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "__COPY_9ROUTER_AUTH__"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 30000,
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "654b2fc8-278b-52d5-3bf9-bdafdac76d9e",
+   "name": "Hermes: có trả lời không",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1200,
+    0
+   ],
+   "parameters": {
+    "url": "http://192.168.1.7:8642/p/opalina_cskh/v1/models",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 30000,
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true,
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "tuJpNj3yx6R2ApM3",
+     "name": "Hermes Opalina CSKH (profile opalina_cskh)"
+    }
+   }
+  },
+  {
+   "id": "bb04dfb5-ab41-a1c5-3207-b5f11f5127b5",
+   "name": "opalina.vn: sản phẩm",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1200,
+    160
+   ],
+   "parameters": {
+    "url": "https://opalina.vn/wp-json/wc/store/v1/products?per_page=1",
+    "options": {
+     "timeout": 30000,
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "43ec0710-cd77-9f75-b2fe-9073fc4f6147",
+   "name": "9router: gọi thử model",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1200,
+    320
+   ],
+   "parameters": {
+    "url": "http://192.168.1.201:20128/v1/chat/completions",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "__COPY_9ROUTER_AUTH__"
+      }
+     ]
+    },
+    "method": "POST",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ model: $json.model, messages: [{ role: 'user', content: 'Viết một câu tiếng Việt giới thiệu nhẫn bạc đính ngọc trai. Chỉ trả về JSON đúng dạng {\"caption\":\"...\"}.' }], max_tokens: 8000, stream: false }) }}",
+    "options": {
+     "timeout": 80000,
+     "response": {
+      "response": {
+       "fullResponse": true,
+       "neverError": true,
+       "responseFormat": "text",
+       "outputPropertyName": "data"
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "108f909f-419b-c0da-cd20-af2fa8fd5977",
+   "name": "Lịch lễ: xét",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1440,
+    -320
+   ],
+   "parameters": {
+    "jsCode": "// ==== cai-dat.js: phần cấu hình chỉnh được trên content.opalina.vn (bảng content_config), dùng chung cho bot, cổng đọc và cổng quản lý ====\n// Mỗi khóa một dòng, gia_tri là JSON. Dòng thiếu, trống hoặc sai luật thì dùng giá trị trong node Cấu hình, nên bảng hỏng cũng không làm bot dừng.\n// Đã lưu trên web thì web thắng node Cấu hình. Bấm \"Về mặc định\" (gia_tri rỗng) là node Cấu hình có hiệu lực lại.\nconst MODEL_VIET = [\n  ['cx/gpt-6.3-astra', 'GPT 6.3 Astra', 'Tự nhiên nhất, câu mở có hoàn cảnh, ấm, không bịa. Đang khuyên dùng.'],\n  ['cc/claude-opus-5-5', 'Claude Opus 5.5', 'Giọng giàu nhất, thỉnh thoảng thêm chi tiết tự nghĩ. Đọc kỹ trước khi đăng.'],\n  ['cx/gpt-6.2-sol', 'GPT 6.2 Sol', 'Rõ ràng, cụ thể, hơi hiền.'], ['cx/gpt-6.1-sol', 'GPT 6.1 Sol', 'Đúng ý nhưng khô.'], ['cx/gpt-6.1-terra', 'GPT 6.1 Terra', 'Đúng ý nhưng khô.'],\n  ['cx/gpt-5.6-terra', 'GPT 5.6 Terra', 'Bản trước đây: đủ ý, phẳng, hay dùng câu mẫu.'], ['', 'Hermes', 'Không gọi 9router, Hermes viết trực tiếp.'],\n];\n// Mục chỉ trang web dùng, không có trong node Cấu hình. cotLuoi: số bài mỗi hàng khi menu trái mở và đóng. dongBo: bao nhiêu giờ kiểm tra từng nguồn bên ngoài một lần, 0 = chỉ khi bấm.\nconst NGUON_NGOAI = ['dip', 'model', 'hermes', 'web'], CHU_KY = [0, 6, 12, 24, 168, 720], MAC_DINH_WEB = { cotLuoi: { mo: 5, dong: 6 }, dongBo: { dip: 168, model: 24, hermes: 24, web: 24 } };\n// Bảng còn hai loại dòng do workflow \"đồng bộ nguồn\" ghi, không phải cài đặt: 'sync.<nguồn>' = kết quả kiểm tra gần nhất, 'thu:<model>' = kết quả thử một model của 9router.\n// Model ngoài MODEL_VIET chỉ dùng được khi đã có lần thử đạt (dat = true); lần thử sau lỗi không xóa dấu này, vì model lỗi lúc soạn thì Hermes viết thay.\nconst docJson = s => { try { const v = JSON.parse(s); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } };\nconst docDongBo = rows => Object.fromEntries(NGUON_NGOAI.map(k => [k, docJson((rows || []).find(r => r?.khoa === 'sync.' + k)?.gia_tri) || { luc: 0, thuLuc: 0, loi: '', du: null }]));\nconst docThu = rows => Object.fromEntries((rows || []).filter(r => /^thu:./.test(r?.khoa || '')).map(r => [r.khoa.slice(4), docJson(r.gia_tri)]).filter(x => x[1]));\nconst du = (v, khoa) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).sort().join() === [...khoa].sort().join();\nconst nguyen = (v, tu, den) => Number.isSafeInteger(v) && v >= tu && v <= den, motDong = v => !/[\\u0000-\\u001f\\u2028\\u2029]/.test(v);\n// Mỗi luật nhận giá trị đã đọc từ JSON, trả '' nếu dùng được, hoặc câu nói rõ sai ở đâu.\nconst LUAT_CAI_DAT = {\n  kenh: v => {\n    if (!Array.isArray(v) || !v.length || v.length > 8) return 'Cần từ 1 đến 8 kênh mua hàng.';\n    const co = new Set();\n    for (const [i, k] of v.entries()) {\n      const ten = 'Kênh thứ ' + (i + 1); if (!k || typeof k !== 'object') return ten + ' chưa đúng dạng.';\n      if (!/^[a-z0-9]{1,12}$/.test(k.ma || '') || co.has(k.ma)) return ten + ' bị trùng mã.'; co.add(k.ma);\n      if (typeof k.bat !== 'boolean' || typeof k.icon !== 'string' || k.icon.length > 8 || !motDong(k.icon)) return ten + ' chưa đúng dạng.';\n      if (typeof k.chu !== 'string' || !k.chu.trim() || k.chu.length > 80 || !motDong(k.chu)) return ten + ': ghi chữ hiện trong bài, từ 1 đến 80 ký tự, một dòng.';\n      if (typeof k.link !== 'string' || k.link.length > 300 || !/^https:\\/\\/[a-z0-9-]+(\\.[a-z0-9-]+)+([/?#][^\\s<>\"]*)?$/i.test(k.link)) return ten + ': link phải bắt đầu bằng https:// và không có khoảng trắng.';\n    }\n    return v.some(k => k.bat) ? '' : 'Cần bật ít nhất một kênh, để cuối bài có chỗ mua hàng.';\n  },\n  linkTrongBai: v => typeof v === 'boolean' ? '' : 'Chọn có hoặc không in link.',\n  postSlots: v => !Array.isArray(v) || v.length < 2 || v.length > 6 ? 'Cần từ 2 đến 6 giờ đăng.' : !v.every(s => typeof s === 'string' && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(s)) ? 'Có giờ đăng chưa đúng dạng, ví dụ 20:00.' : new Set(v).size < v.length ? 'Có hai giờ đăng trùng nhau.' : '',\n  nguongGhiTien: v => nguyen(v, 5e4, 1e8) ? '' : 'Mức tiền từ 50.000đ đến 100.000.000đ.',\n  modelViet: (v, rows) => MODEL_VIET.some(m => m[0] === v) || typeof v === 'string' && Object.hasOwn(docThu(rows), v) && docThu(rows)[v].dat === true ? '' : 'Model này chưa được thử với bot.',\n  occasionLeadDays: v => nguyen(v, 0, 60) ? '' : 'Số ngày từ 0 đến 60.',\n  cotLuoi: v => du(v, ['mo', 'dong']) && nguyen(v.mo, 5, 7) && nguyen(v.dong, 5, 7) ? '' : 'Mỗi hàng 5, 6 hoặc 7 bài.',\n  dongBo: v => du(v, NGUON_NGOAI) && NGUON_NGOAI.every(k => CHU_KY.includes(v[k])) ? '' : 'Chọn bao lâu kiểm tra một lần cho từng nguồn.',\n};\n// Dòng dùng được của từng khóa. Lỡ có hai dòng cùng khóa thì lấy dòng mới hơn.\nfunction docCaiDat(rows) {\n  const o = {};\n  for (const r of rows || []) {\n    if (!r || !Object.hasOwn(LUAT_CAI_DAT, r.khoa || '') || o[r.khoa]?.luc > Number(r.updated_ms)) continue;\n    let v; try { v = JSON.parse(r.gia_tri); } catch (e) {}\n    o[r.khoa] = { luc: Number(r.updated_ms) || 0, ten: String(r.ten || ''), ...(v !== undefined && !LUAT_CAI_DAT[r.khoa](v, rows) ? { v } : r.gia_tri ? { hong: true } : {}) };\n  }\n  return o;\n}\nconst gopCaiDat = (cfg, rows) => ({ ...cfg, ...Object.fromEntries(Object.entries(docCaiDat(rows)).filter(([, x]) => 'v' in x).map(([k, x]) => [k, x.v])) });\n// ==== hết cai-dat.js ====\nconst NGUON = 'dip';\nconst LICH = [{\"key\":\"christmas-20261225\",\"theme\":\"christmas\",\"label\":\"Giáng sinh\",\"date\":\"20261225\"},{\"key\":\"newyear-20270101\",\"theme\":\"newyear\",\"label\":\"Năm mới 2027\",\"date\":\"20270101\"},{\"key\":\"tet-20270206\",\"theme\":\"tet\",\"label\":\"Tết Nguyên Đán 2027\",\"date\":\"20270206\"},{\"key\":\"valentine-20270214\",\"theme\":\"valentine\",\"label\":\"Valentine 14/2\",\"date\":\"20270214\"},{\"key\":\"women83-20270308\",\"theme\":\"women83\",\"label\":\"Quốc tế Phụ nữ 8/3\",\"date\":\"20270308\"},{\"key\":\"reunify-20270430\",\"theme\":\"reunify\",\"label\":\"Lễ 30/4 – 1/5\",\"date\":\"20270430\"},{\"key\":\"mother-20270509\",\"theme\":\"mother\",\"label\":\"Ngày của Mẹ\",\"date\":\"20270509\"},{\"key\":\"national-20270902\",\"theme\":\"national\",\"label\":\"Quốc khánh 2/9\",\"date\":\"20270902\"},{\"key\":\"midautumn-20270915\",\"theme\":\"midautumn\",\"label\":\"Tết Trung thu\",\"date\":\"20270915\"},{\"key\":\"women2010-20271020\",\"theme\":\"women2010\",\"label\":\"Phụ nữ Việt Nam 20/10\",\"date\":\"20271020\"},{\"key\":\"teacher-20271120\",\"theme\":\"teacher\",\"label\":\"Nhà giáo Việt Nam 20/11\",\"date\":\"20271120\"},{\"key\":\"culture-20271124\",\"theme\":\"culture\",\"label\":\"Ngày Văn hóa Việt Nam 24/11\",\"date\":\"20271124\"},{\"key\":\"blackfriday-20271126\",\"theme\":\"blackfriday\",\"label\":\"Black Friday\",\"date\":\"20271126\"},{\"key\":\"christmas-20271225\",\"theme\":\"christmas\",\"label\":\"Giáng sinh\",\"date\":\"20271225\"},{\"key\":\"newyear-20280101\",\"theme\":\"newyear\",\"label\":\"Năm mới 2028\",\"date\":\"20280101\"},{\"key\":\"tet-20280126\",\"theme\":\"tet\",\"label\":\"Tết Nguyên Đán 2028\",\"date\":\"20280126\"},{\"key\":\"valentine-20280214\",\"theme\":\"valentine\",\"label\":\"Valentine 14/2\",\"date\":\"20280214\"},{\"key\":\"women83-20280308\",\"theme\":\"women83\",\"label\":\"Quốc tế Phụ nữ 8/3\",\"date\":\"20280308\"},{\"key\":\"reunify-20280430\",\"theme\":\"reunify\",\"label\":\"Lễ 30/4 – 1/5\",\"date\":\"20280430\"},{\"key\":\"mother-20280514\",\"theme\":\"mother\",\"label\":\"Ngày của Mẹ\",\"date\":\"20280514\"},{\"key\":\"national-20280902\",\"theme\":\"national\",\"label\":\"Quốc khánh 2/9\",\"date\":\"20280902\"},{\"key\":\"midautumn-20281003\",\"theme\":\"midautumn\",\"label\":\"Tết Trung thu\",\"date\":\"20281003\"},{\"key\":\"women2010-20281020\",\"theme\":\"women2010\",\"label\":\"Phụ nữ Việt Nam 20/10\",\"date\":\"20281020\"},{\"key\":\"teacher-20281120\",\"theme\":\"teacher\",\"label\":\"Nhà giáo Việt Nam 20/11\",\"date\":\"20281120\"},{\"key\":\"blackfriday-20281124\",\"theme\":\"blackfriday\",\"label\":\"Black Friday\",\"date\":\"20281124\"},{\"key\":\"culture-20281124\",\"theme\":\"culture\",\"label\":\"Ngày Văn hóa Việt Nam 24/11\",\"date\":\"20281124\"},{\"key\":\"christmas-20281225\",\"theme\":\"christmas\",\"label\":\"Giáng sinh\",\"date\":\"20281225\"},{\"key\":\"newyear-20290101\",\"theme\":\"newyear\",\"label\":\"Năm mới 2029\",\"date\":\"20290101\"},{\"key\":\"tet-20290213\",\"theme\":\"tet\",\"label\":\"Tết Nguyên Đán 2029\",\"date\":\"20290213\"},{\"key\":\"valentine-20290214\",\"theme\":\"valentine\",\"label\":\"Valentine 14/2\",\"date\":\"20290214\"},{\"key\":\"women83-20290308\",\"theme\":\"women83\",\"label\":\"Quốc tế Phụ nữ 8/3\",\"date\":\"20290308\"},{\"key\":\"reunify-20290430\",\"theme\":\"reunify\",\"label\":\"Lễ 30/4 – 1/5\",\"date\":\"20290430\"},{\"key\":\"mother-20290513\",\"theme\":\"mother\",\"label\":\"Ngày của Mẹ\",\"date\":\"20290513\"},{\"key\":\"national-20290902\",\"theme\":\"national\",\"label\":\"Quốc khánh 2/9\",\"date\":\"20290902\"},{\"key\":\"midautumn-20290922\",\"theme\":\"midautumn\",\"label\":\"Tết Trung thu\",\"date\":\"20290922\"},{\"key\":\"women2010-20291020\",\"theme\":\"women2010\",\"label\":\"Phụ nữ Việt Nam 20/10\",\"date\":\"20291020\"},{\"key\":\"teacher-20291120\",\"theme\":\"teacher\",\"label\":\"Nhà giáo Việt Nam 20/11\",\"date\":\"20291120\"},{\"key\":\"blackfriday-20291123\",\"theme\":\"blackfriday\",\"label\":\"Black Friday\",\"date\":\"20291123\"},{\"key\":\"culture-20291124\",\"theme\":\"culture\",\"label\":\"Ngày Văn hóa Việt Nam 24/11\",\"date\":\"20291124\"},{\"key\":\"christmas-20291225\",\"theme\":\"christmas\",\"label\":\"Giáng sinh\",\"date\":\"20291225\"},{\"key\":\"newyear-20300101\",\"theme\":\"newyear\",\"label\":\"Năm mới 2030\",\"date\":\"20300101\"},{\"key\":\"tet-20300202\",\"theme\":\"tet\",\"label\":\"Tết Nguyên Đán 2030\",\"date\":\"20300202\"},{\"key\":\"valentine-20300214\",\"theme\":\"valentine\",\"label\":\"Valentine 14/2\",\"date\":\"20300214\"},{\"key\":\"women83-20300308\",\"theme\":\"women83\",\"label\":\"Quốc tế Phụ nữ 8/3\",\"date\":\"20300308\"},{\"key\":\"reunify-20300430\",\"theme\":\"reunify\",\"label\":\"Lễ 30/4 – 1/5\",\"date\":\"20300430\"},{\"key\":\"mother-20300512\",\"theme\":\"mother\",\"label\":\"Ngày của Mẹ\",\"date\":\"20300512\"},{\"key\":\"national-20300902\",\"theme\":\"national\",\"label\":\"Quốc khánh 2/9\",\"date\":\"20300902\"},{\"key\":\"midautumn-20300912\",\"theme\":\"midautumn\",\"label\":\"Tết Trung thu\",\"date\":\"20300912\"},{\"key\":\"women2010-20301020\",\"theme\":\"women2010\",\"label\":\"Phụ nữ Việt Nam 20/10\",\"date\":\"20301020\"},{\"key\":\"teacher-20301120\",\"theme\":\"teacher\",\"label\":\"Nhà giáo Việt Nam 20/11\",\"date\":\"20301120\"},{\"key\":\"culture-20301124\",\"theme\":\"culture\",\"label\":\"Ngày Văn hóa Việt Nam 24/11\",\"date\":\"20301124\"},{\"key\":\"blackfriday-20301129\",\"theme\":\"blackfriday\",\"label\":\"Black Friday\",\"date\":\"20301129\"},{\"key\":\"christmas-20301225\",\"theme\":\"christmas\",\"label\":\"Giáng sinh\",\"date\":\"20301225\"},{\"key\":\"thantai-20270215\",\"theme\":\"thantai\",\"label\":\"Vía Thần Tài (mùng 10 tháng Giêng)\",\"date\":\"20270215\"},{\"key\":\"thattich-20270808\",\"theme\":\"thattich\",\"label\":\"Thất Tịch (mùng 7 tháng 7 âm)\",\"date\":\"20270808\"},{\"key\":\"vulan-20270816\",\"theme\":\"vulan\",\"label\":\"Vu Lan báo hiếu (rằm tháng 7 âm)\",\"date\":\"20270816\"},{\"key\":\"thantai-20280204\",\"theme\":\"thantai\",\"label\":\"Vía Thần Tài (mùng 10 tháng Giêng)\",\"date\":\"20280204\"},{\"key\":\"thattich-20280826\",\"theme\":\"thattich\",\"label\":\"Thất Tịch (mùng 7 tháng 7 âm)\",\"date\":\"20280826\"},{\"key\":\"vulan-20280903\",\"theme\":\"vulan\",\"label\":\"Vu Lan báo hiếu (rằm tháng 7 âm)\",\"date\":\"20280903\"},{\"key\":\"thantai-20290222\",\"theme\":\"thantai\",\"label\":\"Vía Thần Tài (mùng 10 tháng Giêng)\",\"date\":\"20290222\"},{\"key\":\"thattich-20290816\",\"theme\":\"thattich\",\"label\":\"Thất Tịch (mùng 7 tháng 7 âm)\",\"date\":\"20290816\"},{\"key\":\"vulan-20290824\",\"theme\":\"vulan\",\"label\":\"Vu Lan báo hiếu (rằm tháng 7 âm)\",\"date\":\"20290824\"},{\"key\":\"thantai-20300211\",\"theme\":\"thantai\",\"label\":\"Vía Thần Tài (mùng 10 tháng Giêng)\",\"date\":\"20300211\"},{\"key\":\"thattich-20300805\",\"theme\":\"thattich\",\"label\":\"Thất Tịch (mùng 7 tháng 7 âm)\",\"date\":\"20300805\"},{\"key\":\"vulan-20300813\",\"theme\":\"vulan\",\"label\":\"Vu Lan báo hiếu (rằm tháng 7 âm)\",\"date\":\"20300813\"}];\n// ==== hết phần build.mjs chèn ====\n// Đọc câu trả lời của một nguồn và dựng dòng ghi vào content_config. NGUON do build.mjs đặt ở đầu node; lịch dịp (LICH) chỉ chèn cho nguồn 'dip'.\n// Nguồn lỗi thì giữ dữ liệu của lần tốt gần nhất, chỉ ghi thêm lý do. Không nguồn nào tự đổi ngày dịp lễ, model đang dùng hay sản phẩm.\nconst rows = $('Cài đặt: đọc').all().map(i => i.json).filter(r => r.khoa), nay = Date.now(), r = $input.first().json, cu = docDongBo(rows)[NGUON], ma = Number(r.statusCode) || 0;\nconst than = (() => { const b = r.body ?? r.data; if (typeof b !== 'string') return b; try { return JSON.parse(b); } catch (e) { return b; } })();\nconst loiMang = () => r.error ? (/timeout|ETIMEDOUT|ESOCKETTIMEDOUT|aborted/i.test(JSON.stringify(r.error)) ? 'Không trả lời kịp' : 'Không kết nối được') : ma === 401 || ma === 403 ? 'Từ chối khóa truy cập' : ma >= 400 ? 'Báo lỗi ' + ma : '';\nconst khongDau = s => String(s).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();\nconst ngayVN = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');\nconst mocNgay = s => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)), CACH = 86400e3;\n\n// Lịch lễ Việt Nam công khai của Google, dạng iCalendar. Google ghi dấu tiếng Việt tách rời nên phải gộp lại (NFC) trước khi so chữ.\nfunction docLich(chu) {\n  if (typeof chu !== 'string' || !/BEGIN:VCALENDAR/.test(chu)) return null;\n  const goc = s => s.normalize('NFC').replace(/\\\\n/gi, ' ').replace(/\\\\([,;\\\\])/g, '$1').trim();\n  return chu.replace(/\\r?\\n[ \\t]/g, '').split('BEGIN:VEVENT').slice(1).map(v => ({ ngay: /^DTSTART[^:\\r\\n]*:(\\d{8})/m.exec(v)?.[1], ten: goc(/^SUMMARY[^:\\r\\n]*:(.*)$/m.exec(v)?.[1] || '') })).filter(e => e.ngay && e.ten);\n}\nconst DIP_GOOGLE = { tet: t => /\\btet\\b|\\bgiao thua\\b/.test(t) && !/trung thu|duong lich|doan ngo|thieu nhi|han thuc/.test(t), newyear: t => /tet duong lich|nam moi duong lich|new year/.test(t), midautumn: t => /trung thu/.test(t), women83: t => /quoc te phu nu/.test(t), women2010: t => /phu nu viet nam/.test(t), reunify: t => /giai phong|thong nhat/.test(t),\n  national: t => /quoc khanh/.test(t), christmas: t => /giang sinh|noel/.test(t), valentine: t => /valentine|tinh nhan/.test(t), mother: t => /ngay cua me/.test(t), teacher: t => /nha giao/.test(t), culture: t => /van hoa viet nam/.test(t), vulan: t => /vu lan/.test(t) };\n// Vài tên Google để tiếng Anh, viết sai hoặc không viết hoa.\nconst tenDep = s => { const t = /war invalids/i.test(s) ? 'Ngày Thương binh Liệt sĩ' : s.replace(/^chủa nhật/i, 'Chủ nhật').replace(/^ngày nghỉ /i, 'Nghỉ bù '); return (t[0].toUpperCase() + t.slice(1)).slice(0, 80); };\n// So từng dịp trong 13 tháng tới. Một dịp lệch khi Google có đúng dịp đó trong vòng 20 ngày mà không rơi vào ngày của app.\nfunction soLich(ds) {\n  const tu = ngayVN(nay), den = ngayVN(nay + 400 * CACH), sk = ds.filter(e => e.ngay >= tu && e.ngay < den).map(e => ({ ...e, t: khongDau(e.ten) })), khop = [], lech = [], dung = new Set();\n  for (const o of LICH.filter(o => o.date >= tu && o.date < den && DIP_GOOGLE[o.theme])) {\n    const gan = sk.filter(e => DIP_GOOGLE[o.theme](e.t) && Math.abs(mocNgay(e.ngay) - mocNgay(o.date)) <= 20 * CACH); if (!gan.length) continue; for (const e of gan) dung.add(e);\n    if (gan.some(e => e.ngay === o.date)) khop.push(o.key); else lech.push({ key: o.key, ten: o.label, app: o.date, google: gan.map(e => e.ngay).sort()[0] });\n  }\n  const them = []; for (const e of sk.sort((a, b) => a.ngay.localeCompare(b.ngay))) if (!dung.has(e) && !Object.values(DIP_GOOGLE).some(f => f(e.t)) && !them.some(x => x.ten === tenDep(e.ten))) them.push({ ten: tenDep(e.ten), ngay: e.ngay });\n  return { so: sk.length, khop, lech, them: them.slice(0, 20) };\n}\n\nlet loi = loiMang(), moi = null;\nif (NGUON === 'thu') { // cùng điều kiện nhận bài với node \"9router trả bài?\" của bot\n  const model = $('Cần làm gì?').first().json.model, truoc = docThu(rows)[model], tl = than?.choices?.[0], dat = !loi && tl?.finish_reason !== 'length' && /\"caption\"/.test(String(tl?.message?.content || ''));\n  if (!dat && !loi) loi = than?.error ? 'Báo lỗi: ' + String(than.error.message || than.error).slice(0, 160) : 'Trả lời không đúng dạng bot cần';\n  return [{ json: { khoa: 'thu:' + model, gia_tri: JSON.stringify({ dat: dat || truoc?.dat === true, lucDat: dat ? nay : truoc?.lucDat || 0, thuLuc: nay, loi: dat ? '' : loi }), ten: '', updated_ms: nay, ok: dat, loi } }];\n}\nif (!loi) {\n  if (NGUON === 'dip') { const ds = docLich(than); if (ds?.length >= 5) moi = soLich(ds); }\n  if (NGUON === 'model') { const ds = Array.isArray(than?.data) ? [...new Set(than.data.map(m => String(m?.id || '')))].filter(id => /^[\\w][\\w.:/-]{1,79}$/.test(id) && !/image|embed|tts|whisper|audio|speech|rerank|moderation|video|transcri|lyria|genie|robotics|banana|imagen|\\bveo|deep-research|antigravity|:batch$/i.test(id)) : []; if (ds.length) moi = { ds: ds.sort().slice(0, 1000) }; }\n  if (NGUON === 'hermes') { if (Array.isArray(than?.data)) moi = { ds: than.data.map(m => String(m?.id || '').slice(0, 80)).filter(Boolean).slice(0, 10) }; }\n  if (NGUON === 'web') { if (Array.isArray(than)) moi = { so: Number(r.headers?.['x-wp-total']) || than.length }; }\n  if (!moi) loi = 'Trả về dữ liệu không đọc được';\n}\nreturn [{ json: { khoa: 'sync.' + NGUON, gia_tri: JSON.stringify({ luc: moi ? nay : cu.luc, thuLuc: nay, loi, du: moi || cu.du }), ten: '', updated_ms: nay, ok: !loi, loi } }];\n"
+   }
+  },
+  {
+   "id": "1d0fe7e3-8517-0577-90e9-751855704773",
+   "name": "Model: xét",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1440,
+    -160
+   ],
+   "parameters": {
+    "jsCode": "// ==== cai-dat.js: phần cấu hình chỉnh được trên content.opalina.vn (bảng content_config), dùng chung cho bot, cổng đọc và cổng quản lý ====\n// Mỗi khóa một dòng, gia_tri là JSON. Dòng thiếu, trống hoặc sai luật thì dùng giá trị trong node Cấu hình, nên bảng hỏng cũng không làm bot dừng.\n// Đã lưu trên web thì web thắng node Cấu hình. Bấm \"Về mặc định\" (gia_tri rỗng) là node Cấu hình có hiệu lực lại.\nconst MODEL_VIET = [\n  ['cx/gpt-6.3-astra', 'GPT 6.3 Astra', 'Tự nhiên nhất, câu mở có hoàn cảnh, ấm, không bịa. Đang khuyên dùng.'],\n  ['cc/claude-opus-5-5', 'Claude Opus 5.5', 'Giọng giàu nhất, thỉnh thoảng thêm chi tiết tự nghĩ. Đọc kỹ trước khi đăng.'],\n  ['cx/gpt-6.2-sol', 'GPT 6.2 Sol', 'Rõ ràng, cụ thể, hơi hiền.'], ['cx/gpt-6.1-sol', 'GPT 6.1 Sol', 'Đúng ý nhưng khô.'], ['cx/gpt-6.1-terra', 'GPT 6.1 Terra', 'Đúng ý nhưng khô.'],\n  ['cx/gpt-5.6-terra', 'GPT 5.6 Terra', 'Bản trước đây: đủ ý, phẳng, hay dùng câu mẫu.'], ['', 'Hermes', 'Không gọi 9router, Hermes viết trực tiếp.'],\n];\n// Mục chỉ trang web dùng, không có trong node Cấu hình. cotLuoi: số bài mỗi hàng khi menu trái mở và đóng. dongBo: bao nhiêu giờ kiểm tra từng nguồn bên ngoài một lần, 0 = chỉ khi bấm.\nconst NGUON_NGOAI = ['dip', 'model', 'hermes', 'web'], CHU_KY = [0, 6, 12, 24, 168, 720], MAC_DINH_WEB = { cotLuoi: { mo: 5, dong: 6 }, dongBo: { dip: 168, model: 24, hermes: 24, web: 24 } };\n// Bảng còn hai loại dòng do workflow \"đồng bộ nguồn\" ghi, không phải cài đặt: 'sync.<nguồn>' = kết quả kiểm tra gần nhất, 'thu:<model>' = kết quả thử một model của 9router.\n// Model ngoài MODEL_VIET chỉ dùng được khi đã có lần thử đạt (dat = true); lần thử sau lỗi không xóa dấu này, vì model lỗi lúc soạn thì Hermes viết thay.\nconst docJson = s => { try { const v = JSON.parse(s); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } };\nconst docDongBo = rows => Object.fromEntries(NGUON_NGOAI.map(k => [k, docJson((rows || []).find(r => r?.khoa === 'sync.' + k)?.gia_tri) || { luc: 0, thuLuc: 0, loi: '', du: null }]));\nconst docThu = rows => Object.fromEntries((rows || []).filter(r => /^thu:./.test(r?.khoa || '')).map(r => [r.khoa.slice(4), docJson(r.gia_tri)]).filter(x => x[1]));\nconst du = (v, khoa) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).sort().join() === [...khoa].sort().join();\nconst nguyen = (v, tu, den) => Number.isSafeInteger(v) && v >= tu && v <= den, motDong = v => !/[\\u0000-\\u001f\\u2028\\u2029]/.test(v);\n// Mỗi luật nhận giá trị đã đọc từ JSON, trả '' nếu dùng được, hoặc câu nói rõ sai ở đâu.\nconst LUAT_CAI_DAT = {\n  kenh: v => {\n    if (!Array.isArray(v) || !v.length || v.length > 8) return 'Cần từ 1 đến 8 kênh mua hàng.';\n    const co = new Set();\n    for (const [i, k] of v.entries()) {\n      const ten = 'Kênh thứ ' + (i + 1); if (!k || typeof k !== 'object') return ten + ' chưa đúng dạng.';\n      if (!/^[a-z0-9]{1,12}$/.test(k.ma || '') || co.has(k.ma)) return ten + ' bị trùng mã.'; co.add(k.ma);\n      if (typeof k.bat !== 'boolean' || typeof k.icon !== 'string' || k.icon.length > 8 || !motDong(k.icon)) return ten + ' chưa đúng dạng.';\n      if (typeof k.chu !== 'string' || !k.chu.trim() || k.chu.length > 80 || !motDong(k.chu)) return ten + ': ghi chữ hiện trong bài, từ 1 đến 80 ký tự, một dòng.';\n      if (typeof k.link !== 'string' || k.link.length > 300 || !/^https:\\/\\/[a-z0-9-]+(\\.[a-z0-9-]+)+([/?#][^\\s<>\"]*)?$/i.test(k.link)) return ten + ': link phải bắt đầu bằng https:// và không có khoảng trắng.';\n    }\n    return v.some(k => k.bat) ? '' : 'Cần bật ít nhất một kênh, để cuối bài có chỗ mua hàng.';\n  },\n  linkTrongBai: v => typeof v === 'boolean' ? '' : 'Chọn có hoặc không in link.',\n  postSlots: v => !Array.isArray(v) || v.length < 2 || v.length > 6 ? 'Cần từ 2 đến 6 giờ đăng.' : !v.every(s => typeof s === 'string' && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(s)) ? 'Có giờ đăng chưa đúng dạng, ví dụ 20:00.' : new Set(v).size < v.length ? 'Có hai giờ đăng trùng nhau.' : '',\n  nguongGhiTien: v => nguyen(v, 5e4, 1e8) ? '' : 'Mức tiền từ 50.000đ đến 100.000.000đ.',\n  modelViet: (v, rows) => MODEL_VIET.some(m => m[0] === v) || typeof v === 'string' && Object.hasOwn(docThu(rows), v) && docThu(rows)[v].dat === true ? '' : 'Model này chưa được thử với bot.',\n  occasionLeadDays: v => nguyen(v, 0, 60) ? '' : 'Số ngày từ 0 đến 60.',\n  cotLuoi: v => du(v, ['mo', 'dong']) && nguyen(v.mo, 5, 7) && nguyen(v.dong, 5, 7) ? '' : 'Mỗi hàng 5, 6 hoặc 7 bài.',\n  dongBo: v => du(v, NGUON_NGOAI) && NGUON_NGOAI.every(k => CHU_KY.includes(v[k])) ? '' : 'Chọn bao lâu kiểm tra một lần cho từng nguồn.',\n};\n// Dòng dùng được của từng khóa. Lỡ có hai dòng cùng khóa thì lấy dòng mới hơn.\nfunction docCaiDat(rows) {\n  const o = {};\n  for (const r of rows || []) {\n    if (!r || !Object.hasOwn(LUAT_CAI_DAT, r.khoa || '') || o[r.khoa]?.luc > Number(r.updated_ms)) continue;\n    let v; try { v = JSON.parse(r.gia_tri); } catch (e) {}\n    o[r.khoa] = { luc: Number(r.updated_ms) || 0, ten: String(r.ten || ''), ...(v !== undefined && !LUAT_CAI_DAT[r.khoa](v, rows) ? { v } : r.gia_tri ? { hong: true } : {}) };\n  }\n  return o;\n}\nconst gopCaiDat = (cfg, rows) => ({ ...cfg, ...Object.fromEntries(Object.entries(docCaiDat(rows)).filter(([, x]) => 'v' in x).map(([k, x]) => [k, x.v])) });\n// ==== hết cai-dat.js ====\nconst NGUON = 'model';\nconst LICH = [];\n// ==== hết phần build.mjs chèn ====\n// Đọc câu trả lời của một nguồn và dựng dòng ghi vào content_config. NGUON do build.mjs đặt ở đầu node; lịch dịp (LICH) chỉ chèn cho nguồn 'dip'.\n// Nguồn lỗi thì giữ dữ liệu của lần tốt gần nhất, chỉ ghi thêm lý do. Không nguồn nào tự đổi ngày dịp lễ, model đang dùng hay sản phẩm.\nconst rows = $('Cài đặt: đọc').all().map(i => i.json).filter(r => r.khoa), nay = Date.now(), r = $input.first().json, cu = docDongBo(rows)[NGUON], ma = Number(r.statusCode) || 0;\nconst than = (() => { const b = r.body ?? r.data; if (typeof b !== 'string') return b; try { return JSON.parse(b); } catch (e) { return b; } })();\nconst loiMang = () => r.error ? (/timeout|ETIMEDOUT|ESOCKETTIMEDOUT|aborted/i.test(JSON.stringify(r.error)) ? 'Không trả lời kịp' : 'Không kết nối được') : ma === 401 || ma === 403 ? 'Từ chối khóa truy cập' : ma >= 400 ? 'Báo lỗi ' + ma : '';\nconst khongDau = s => String(s).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();\nconst ngayVN = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');\nconst mocNgay = s => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)), CACH = 86400e3;\n\n// Lịch lễ Việt Nam công khai của Google, dạng iCalendar. Google ghi dấu tiếng Việt tách rời nên phải gộp lại (NFC) trước khi so chữ.\nfunction docLich(chu) {\n  if (typeof chu !== 'string' || !/BEGIN:VCALENDAR/.test(chu)) return null;\n  const goc = s => s.normalize('NFC').replace(/\\\\n/gi, ' ').replace(/\\\\([,;\\\\])/g, '$1').trim();\n  return chu.replace(/\\r?\\n[ \\t]/g, '').split('BEGIN:VEVENT').slice(1).map(v => ({ ngay: /^DTSTART[^:\\r\\n]*:(\\d{8})/m.exec(v)?.[1], ten: goc(/^SUMMARY[^:\\r\\n]*:(.*)$/m.exec(v)?.[1] || '') })).filter(e => e.ngay && e.ten);\n}\nconst DIP_GOOGLE = { tet: t => /\\btet\\b|\\bgiao thua\\b/.test(t) && !/trung thu|duong lich|doan ngo|thieu nhi|han thuc/.test(t), newyear: t => /tet duong lich|nam moi duong lich|new year/.test(t), midautumn: t => /trung thu/.test(t), women83: t => /quoc te phu nu/.test(t), women2010: t => /phu nu viet nam/.test(t), reunify: t => /giai phong|thong nhat/.test(t),\n  national: t => /quoc khanh/.test(t), christmas: t => /giang sinh|noel/.test(t), valentine: t => /valentine|tinh nhan/.test(t), mother: t => /ngay cua me/.test(t), teacher: t => /nha giao/.test(t), culture: t => /van hoa viet nam/.test(t), vulan: t => /vu lan/.test(t) };\n// Vài tên Google để tiếng Anh, viết sai hoặc không viết hoa.\nconst tenDep = s => { const t = /war invalids/i.test(s) ? 'Ngày Thương binh Liệt sĩ' : s.replace(/^chủa nhật/i, 'Chủ nhật').replace(/^ngày nghỉ /i, 'Nghỉ bù '); return (t[0].toUpperCase() + t.slice(1)).slice(0, 80); };\n// So từng dịp trong 13 tháng tới. Một dịp lệch khi Google có đúng dịp đó trong vòng 20 ngày mà không rơi vào ngày của app.\nfunction soLich(ds) {\n  const tu = ngayVN(nay), den = ngayVN(nay + 400 * CACH), sk = ds.filter(e => e.ngay >= tu && e.ngay < den).map(e => ({ ...e, t: khongDau(e.ten) })), khop = [], lech = [], dung = new Set();\n  for (const o of LICH.filter(o => o.date >= tu && o.date < den && DIP_GOOGLE[o.theme])) {\n    const gan = sk.filter(e => DIP_GOOGLE[o.theme](e.t) && Math.abs(mocNgay(e.ngay) - mocNgay(o.date)) <= 20 * CACH); if (!gan.length) continue; for (const e of gan) dung.add(e);\n    if (gan.some(e => e.ngay === o.date)) khop.push(o.key); else lech.push({ key: o.key, ten: o.label, app: o.date, google: gan.map(e => e.ngay).sort()[0] });\n  }\n  const them = []; for (const e of sk.sort((a, b) => a.ngay.localeCompare(b.ngay))) if (!dung.has(e) && !Object.values(DIP_GOOGLE).some(f => f(e.t)) && !them.some(x => x.ten === tenDep(e.ten))) them.push({ ten: tenDep(e.ten), ngay: e.ngay });\n  return { so: sk.length, khop, lech, them: them.slice(0, 20) };\n}\n\nlet loi = loiMang(), moi = null;\nif (NGUON === 'thu') { // cùng điều kiện nhận bài với node \"9router trả bài?\" của bot\n  const model = $('Cần làm gì?').first().json.model, truoc = docThu(rows)[model], tl = than?.choices?.[0], dat = !loi && tl?.finish_reason !== 'length' && /\"caption\"/.test(String(tl?.message?.content || ''));\n  if (!dat && !loi) loi = than?.error ? 'Báo lỗi: ' + String(than.error.message || than.error).slice(0, 160) : 'Trả lời không đúng dạng bot cần';\n  return [{ json: { khoa: 'thu:' + model, gia_tri: JSON.stringify({ dat: dat || truoc?.dat === true, lucDat: dat ? nay : truoc?.lucDat || 0, thuLuc: nay, loi: dat ? '' : loi }), ten: '', updated_ms: nay, ok: dat, loi } }];\n}\nif (!loi) {\n  if (NGUON === 'dip') { const ds = docLich(than); if (ds?.length >= 5) moi = soLich(ds); }\n  if (NGUON === 'model') { const ds = Array.isArray(than?.data) ? [...new Set(than.data.map(m => String(m?.id || '')))].filter(id => /^[\\w][\\w.:/-]{1,79}$/.test(id) && !/image|embed|tts|whisper|audio|speech|rerank|moderation|video|transcri|lyria|genie|robotics|banana|imagen|\\bveo|deep-research|antigravity|:batch$/i.test(id)) : []; if (ds.length) moi = { ds: ds.sort().slice(0, 1000) }; }\n  if (NGUON === 'hermes') { if (Array.isArray(than?.data)) moi = { ds: than.data.map(m => String(m?.id || '').slice(0, 80)).filter(Boolean).slice(0, 10) }; }\n  if (NGUON === 'web') { if (Array.isArray(than)) moi = { so: Number(r.headers?.['x-wp-total']) || than.length }; }\n  if (!moi) loi = 'Trả về dữ liệu không đọc được';\n}\nreturn [{ json: { khoa: 'sync.' + NGUON, gia_tri: JSON.stringify({ luc: moi ? nay : cu.luc, thuLuc: nay, loi, du: moi || cu.du }), ten: '', updated_ms: nay, ok: !loi, loi } }];\n"
+   }
+  },
+  {
+   "id": "1859dbcd-6c33-9cd6-72f7-2313a1fdff44",
+   "name": "Hermes: xét",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1440,
+    0
+   ],
+   "parameters": {
+    "jsCode": "// ==== cai-dat.js: phần cấu hình chỉnh được trên content.opalina.vn (bảng content_config), dùng chung cho bot, cổng đọc và cổng quản lý ====\n// Mỗi khóa một dòng, gia_tri là JSON. Dòng thiếu, trống hoặc sai luật thì dùng giá trị trong node Cấu hình, nên bảng hỏng cũng không làm bot dừng.\n// Đã lưu trên web thì web thắng node Cấu hình. Bấm \"Về mặc định\" (gia_tri rỗng) là node Cấu hình có hiệu lực lại.\nconst MODEL_VIET = [\n  ['cx/gpt-6.3-astra', 'GPT 6.3 Astra', 'Tự nhiên nhất, câu mở có hoàn cảnh, ấm, không bịa. Đang khuyên dùng.'],\n  ['cc/claude-opus-5-5', 'Claude Opus 5.5', 'Giọng giàu nhất, thỉnh thoảng thêm chi tiết tự nghĩ. Đọc kỹ trước khi đăng.'],\n  ['cx/gpt-6.2-sol', 'GPT 6.2 Sol', 'Rõ ràng, cụ thể, hơi hiền.'], ['cx/gpt-6.1-sol', 'GPT 6.1 Sol', 'Đúng ý nhưng khô.'], ['cx/gpt-6.1-terra', 'GPT 6.1 Terra', 'Đúng ý nhưng khô.'],\n  ['cx/gpt-5.6-terra', 'GPT 5.6 Terra', 'Bản trước đây: đủ ý, phẳng, hay dùng câu mẫu.'], ['', 'Hermes', 'Không gọi 9router, Hermes viết trực tiếp.'],\n];\n// Mục chỉ trang web dùng, không có trong node Cấu hình. cotLuoi: số bài mỗi hàng khi menu trái mở và đóng. dongBo: bao nhiêu giờ kiểm tra từng nguồn bên ngoài một lần, 0 = chỉ khi bấm.\nconst NGUON_NGOAI = ['dip', 'model', 'hermes', 'web'], CHU_KY = [0, 6, 12, 24, 168, 720], MAC_DINH_WEB = { cotLuoi: { mo: 5, dong: 6 }, dongBo: { dip: 168, model: 24, hermes: 24, web: 24 } };\n// Bảng còn hai loại dòng do workflow \"đồng bộ nguồn\" ghi, không phải cài đặt: 'sync.<nguồn>' = kết quả kiểm tra gần nhất, 'thu:<model>' = kết quả thử một model của 9router.\n// Model ngoài MODEL_VIET chỉ dùng được khi đã có lần thử đạt (dat = true); lần thử sau lỗi không xóa dấu này, vì model lỗi lúc soạn thì Hermes viết thay.\nconst docJson = s => { try { const v = JSON.parse(s); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } };\nconst docDongBo = rows => Object.fromEntries(NGUON_NGOAI.map(k => [k, docJson((rows || []).find(r => r?.khoa === 'sync.' + k)?.gia_tri) || { luc: 0, thuLuc: 0, loi: '', du: null }]));\nconst docThu = rows => Object.fromEntries((rows || []).filter(r => /^thu:./.test(r?.khoa || '')).map(r => [r.khoa.slice(4), docJson(r.gia_tri)]).filter(x => x[1]));\nconst du = (v, khoa) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).sort().join() === [...khoa].sort().join();\nconst nguyen = (v, tu, den) => Number.isSafeInteger(v) && v >= tu && v <= den, motDong = v => !/[\\u0000-\\u001f\\u2028\\u2029]/.test(v);\n// Mỗi luật nhận giá trị đã đọc từ JSON, trả '' nếu dùng được, hoặc câu nói rõ sai ở đâu.\nconst LUAT_CAI_DAT = {\n  kenh: v => {\n    if (!Array.isArray(v) || !v.length || v.length > 8) return 'Cần từ 1 đến 8 kênh mua hàng.';\n    const co = new Set();\n    for (const [i, k] of v.entries()) {\n      const ten = 'Kênh thứ ' + (i + 1); if (!k || typeof k !== 'object') return ten + ' chưa đúng dạng.';\n      if (!/^[a-z0-9]{1,12}$/.test(k.ma || '') || co.has(k.ma)) return ten + ' bị trùng mã.'; co.add(k.ma);\n      if (typeof k.bat !== 'boolean' || typeof k.icon !== 'string' || k.icon.length > 8 || !motDong(k.icon)) return ten + ' chưa đúng dạng.';\n      if (typeof k.chu !== 'string' || !k.chu.trim() || k.chu.length > 80 || !motDong(k.chu)) return ten + ': ghi chữ hiện trong bài, từ 1 đến 80 ký tự, một dòng.';\n      if (typeof k.link !== 'string' || k.link.length > 300 || !/^https:\\/\\/[a-z0-9-]+(\\.[a-z0-9-]+)+([/?#][^\\s<>\"]*)?$/i.test(k.link)) return ten + ': link phải bắt đầu bằng https:// và không có khoảng trắng.';\n    }\n    return v.some(k => k.bat) ? '' : 'Cần bật ít nhất một kênh, để cuối bài có chỗ mua hàng.';\n  },\n  linkTrongBai: v => typeof v === 'boolean' ? '' : 'Chọn có hoặc không in link.',\n  postSlots: v => !Array.isArray(v) || v.length < 2 || v.length > 6 ? 'Cần từ 2 đến 6 giờ đăng.' : !v.every(s => typeof s === 'string' && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(s)) ? 'Có giờ đăng chưa đúng dạng, ví dụ 20:00.' : new Set(v).size < v.length ? 'Có hai giờ đăng trùng nhau.' : '',\n  nguongGhiTien: v => nguyen(v, 5e4, 1e8) ? '' : 'Mức tiền từ 50.000đ đến 100.000.000đ.',\n  modelViet: (v, rows) => MODEL_VIET.some(m => m[0] === v) || typeof v === 'string' && Object.hasOwn(docThu(rows), v) && docThu(rows)[v].dat === true ? '' : 'Model này chưa được thử với bot.',\n  occasionLeadDays: v => nguyen(v, 0, 60) ? '' : 'Số ngày từ 0 đến 60.',\n  cotLuoi: v => du(v, ['mo', 'dong']) && nguyen(v.mo, 5, 7) && nguyen(v.dong, 5, 7) ? '' : 'Mỗi hàng 5, 6 hoặc 7 bài.',\n  dongBo: v => du(v, NGUON_NGOAI) && NGUON_NGOAI.every(k => CHU_KY.includes(v[k])) ? '' : 'Chọn bao lâu kiểm tra một lần cho từng nguồn.',\n};\n// Dòng dùng được của từng khóa. Lỡ có hai dòng cùng khóa thì lấy dòng mới hơn.\nfunction docCaiDat(rows) {\n  const o = {};\n  for (const r of rows || []) {\n    if (!r || !Object.hasOwn(LUAT_CAI_DAT, r.khoa || '') || o[r.khoa]?.luc > Number(r.updated_ms)) continue;\n    let v; try { v = JSON.parse(r.gia_tri); } catch (e) {}\n    o[r.khoa] = { luc: Number(r.updated_ms) || 0, ten: String(r.ten || ''), ...(v !== undefined && !LUAT_CAI_DAT[r.khoa](v, rows) ? { v } : r.gia_tri ? { hong: true } : {}) };\n  }\n  return o;\n}\nconst gopCaiDat = (cfg, rows) => ({ ...cfg, ...Object.fromEntries(Object.entries(docCaiDat(rows)).filter(([, x]) => 'v' in x).map(([k, x]) => [k, x.v])) });\n// ==== hết cai-dat.js ====\nconst NGUON = 'hermes';\nconst LICH = [];\n// ==== hết phần build.mjs chèn ====\n// Đọc câu trả lời của một nguồn và dựng dòng ghi vào content_config. NGUON do build.mjs đặt ở đầu node; lịch dịp (LICH) chỉ chèn cho nguồn 'dip'.\n// Nguồn lỗi thì giữ dữ liệu của lần tốt gần nhất, chỉ ghi thêm lý do. Không nguồn nào tự đổi ngày dịp lễ, model đang dùng hay sản phẩm.\nconst rows = $('Cài đặt: đọc').all().map(i => i.json).filter(r => r.khoa), nay = Date.now(), r = $input.first().json, cu = docDongBo(rows)[NGUON], ma = Number(r.statusCode) || 0;\nconst than = (() => { const b = r.body ?? r.data; if (typeof b !== 'string') return b; try { return JSON.parse(b); } catch (e) { return b; } })();\nconst loiMang = () => r.error ? (/timeout|ETIMEDOUT|ESOCKETTIMEDOUT|aborted/i.test(JSON.stringify(r.error)) ? 'Không trả lời kịp' : 'Không kết nối được') : ma === 401 || ma === 403 ? 'Từ chối khóa truy cập' : ma >= 400 ? 'Báo lỗi ' + ma : '';\nconst khongDau = s => String(s).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();\nconst ngayVN = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');\nconst mocNgay = s => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)), CACH = 86400e3;\n\n// Lịch lễ Việt Nam công khai của Google, dạng iCalendar. Google ghi dấu tiếng Việt tách rời nên phải gộp lại (NFC) trước khi so chữ.\nfunction docLich(chu) {\n  if (typeof chu !== 'string' || !/BEGIN:VCALENDAR/.test(chu)) return null;\n  const goc = s => s.normalize('NFC').replace(/\\\\n/gi, ' ').replace(/\\\\([,;\\\\])/g, '$1').trim();\n  return chu.replace(/\\r?\\n[ \\t]/g, '').split('BEGIN:VEVENT').slice(1).map(v => ({ ngay: /^DTSTART[^:\\r\\n]*:(\\d{8})/m.exec(v)?.[1], ten: goc(/^SUMMARY[^:\\r\\n]*:(.*)$/m.exec(v)?.[1] || '') })).filter(e => e.ngay && e.ten);\n}\nconst DIP_GOOGLE = { tet: t => /\\btet\\b|\\bgiao thua\\b/.test(t) && !/trung thu|duong lich|doan ngo|thieu nhi|han thuc/.test(t), newyear: t => /tet duong lich|nam moi duong lich|new year/.test(t), midautumn: t => /trung thu/.test(t), women83: t => /quoc te phu nu/.test(t), women2010: t => /phu nu viet nam/.test(t), reunify: t => /giai phong|thong nhat/.test(t),\n  national: t => /quoc khanh/.test(t), christmas: t => /giang sinh|noel/.test(t), valentine: t => /valentine|tinh nhan/.test(t), mother: t => /ngay cua me/.test(t), teacher: t => /nha giao/.test(t), culture: t => /van hoa viet nam/.test(t), vulan: t => /vu lan/.test(t) };\n// Vài tên Google để tiếng Anh, viết sai hoặc không viết hoa.\nconst tenDep = s => { const t = /war invalids/i.test(s) ? 'Ngày Thương binh Liệt sĩ' : s.replace(/^chủa nhật/i, 'Chủ nhật').replace(/^ngày nghỉ /i, 'Nghỉ bù '); return (t[0].toUpperCase() + t.slice(1)).slice(0, 80); };\n// So từng dịp trong 13 tháng tới. Một dịp lệch khi Google có đúng dịp đó trong vòng 20 ngày mà không rơi vào ngày của app.\nfunction soLich(ds) {\n  const tu = ngayVN(nay), den = ngayVN(nay + 400 * CACH), sk = ds.filter(e => e.ngay >= tu && e.ngay < den).map(e => ({ ...e, t: khongDau(e.ten) })), khop = [], lech = [], dung = new Set();\n  for (const o of LICH.filter(o => o.date >= tu && o.date < den && DIP_GOOGLE[o.theme])) {\n    const gan = sk.filter(e => DIP_GOOGLE[o.theme](e.t) && Math.abs(mocNgay(e.ngay) - mocNgay(o.date)) <= 20 * CACH); if (!gan.length) continue; for (const e of gan) dung.add(e);\n    if (gan.some(e => e.ngay === o.date)) khop.push(o.key); else lech.push({ key: o.key, ten: o.label, app: o.date, google: gan.map(e => e.ngay).sort()[0] });\n  }\n  const them = []; for (const e of sk.sort((a, b) => a.ngay.localeCompare(b.ngay))) if (!dung.has(e) && !Object.values(DIP_GOOGLE).some(f => f(e.t)) && !them.some(x => x.ten === tenDep(e.ten))) them.push({ ten: tenDep(e.ten), ngay: e.ngay });\n  return { so: sk.length, khop, lech, them: them.slice(0, 20) };\n}\n\nlet loi = loiMang(), moi = null;\nif (NGUON === 'thu') { // cùng điều kiện nhận bài với node \"9router trả bài?\" của bot\n  const model = $('Cần làm gì?').first().json.model, truoc = docThu(rows)[model], tl = than?.choices?.[0], dat = !loi && tl?.finish_reason !== 'length' && /\"caption\"/.test(String(tl?.message?.content || ''));\n  if (!dat && !loi) loi = than?.error ? 'Báo lỗi: ' + String(than.error.message || than.error).slice(0, 160) : 'Trả lời không đúng dạng bot cần';\n  return [{ json: { khoa: 'thu:' + model, gia_tri: JSON.stringify({ dat: dat || truoc?.dat === true, lucDat: dat ? nay : truoc?.lucDat || 0, thuLuc: nay, loi: dat ? '' : loi }), ten: '', updated_ms: nay, ok: dat, loi } }];\n}\nif (!loi) {\n  if (NGUON === 'dip') { const ds = docLich(than); if (ds?.length >= 5) moi = soLich(ds); }\n  if (NGUON === 'model') { const ds = Array.isArray(than?.data) ? [...new Set(than.data.map(m => String(m?.id || '')))].filter(id => /^[\\w][\\w.:/-]{1,79}$/.test(id) && !/image|embed|tts|whisper|audio|speech|rerank|moderation|video|transcri|lyria|genie|robotics|banana|imagen|\\bveo|deep-research|antigravity|:batch$/i.test(id)) : []; if (ds.length) moi = { ds: ds.sort().slice(0, 1000) }; }\n  if (NGUON === 'hermes') { if (Array.isArray(than?.data)) moi = { ds: than.data.map(m => String(m?.id || '').slice(0, 80)).filter(Boolean).slice(0, 10) }; }\n  if (NGUON === 'web') { if (Array.isArray(than)) moi = { so: Number(r.headers?.['x-wp-total']) || than.length }; }\n  if (!moi) loi = 'Trả về dữ liệu không đọc được';\n}\nreturn [{ json: { khoa: 'sync.' + NGUON, gia_tri: JSON.stringify({ luc: moi ? nay : cu.luc, thuLuc: nay, loi, du: moi || cu.du }), ten: '', updated_ms: nay, ok: !loi, loi } }];\n"
+   }
+  },
+  {
+   "id": "671cb08d-e5da-6aae-abb0-3d896ab98c32",
+   "name": "Sản phẩm: xét",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1440,
+    160
+   ],
+   "parameters": {
+    "jsCode": "// ==== cai-dat.js: phần cấu hình chỉnh được trên content.opalina.vn (bảng content_config), dùng chung cho bot, cổng đọc và cổng quản lý ====\n// Mỗi khóa một dòng, gia_tri là JSON. Dòng thiếu, trống hoặc sai luật thì dùng giá trị trong node Cấu hình, nên bảng hỏng cũng không làm bot dừng.\n// Đã lưu trên web thì web thắng node Cấu hình. Bấm \"Về mặc định\" (gia_tri rỗng) là node Cấu hình có hiệu lực lại.\nconst MODEL_VIET = [\n  ['cx/gpt-6.3-astra', 'GPT 6.3 Astra', 'Tự nhiên nhất, câu mở có hoàn cảnh, ấm, không bịa. Đang khuyên dùng.'],\n  ['cc/claude-opus-5-5', 'Claude Opus 5.5', 'Giọng giàu nhất, thỉnh thoảng thêm chi tiết tự nghĩ. Đọc kỹ trước khi đăng.'],\n  ['cx/gpt-6.2-sol', 'GPT 6.2 Sol', 'Rõ ràng, cụ thể, hơi hiền.'], ['cx/gpt-6.1-sol', 'GPT 6.1 Sol', 'Đúng ý nhưng khô.'], ['cx/gpt-6.1-terra', 'GPT 6.1 Terra', 'Đúng ý nhưng khô.'],\n  ['cx/gpt-5.6-terra', 'GPT 5.6 Terra', 'Bản trước đây: đủ ý, phẳng, hay dùng câu mẫu.'], ['', 'Hermes', 'Không gọi 9router, Hermes viết trực tiếp.'],\n];\n// Mục chỉ trang web dùng, không có trong node Cấu hình. cotLuoi: số bài mỗi hàng khi menu trái mở và đóng. dongBo: bao nhiêu giờ kiểm tra từng nguồn bên ngoài một lần, 0 = chỉ khi bấm.\nconst NGUON_NGOAI = ['dip', 'model', 'hermes', 'web'], CHU_KY = [0, 6, 12, 24, 168, 720], MAC_DINH_WEB = { cotLuoi: { mo: 5, dong: 6 }, dongBo: { dip: 168, model: 24, hermes: 24, web: 24 } };\n// Bảng còn hai loại dòng do workflow \"đồng bộ nguồn\" ghi, không phải cài đặt: 'sync.<nguồn>' = kết quả kiểm tra gần nhất, 'thu:<model>' = kết quả thử một model của 9router.\n// Model ngoài MODEL_VIET chỉ dùng được khi đã có lần thử đạt (dat = true); lần thử sau lỗi không xóa dấu này, vì model lỗi lúc soạn thì Hermes viết thay.\nconst docJson = s => { try { const v = JSON.parse(s); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } };\nconst docDongBo = rows => Object.fromEntries(NGUON_NGOAI.map(k => [k, docJson((rows || []).find(r => r?.khoa === 'sync.' + k)?.gia_tri) || { luc: 0, thuLuc: 0, loi: '', du: null }]));\nconst docThu = rows => Object.fromEntries((rows || []).filter(r => /^thu:./.test(r?.khoa || '')).map(r => [r.khoa.slice(4), docJson(r.gia_tri)]).filter(x => x[1]));\nconst du = (v, khoa) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).sort().join() === [...khoa].sort().join();\nconst nguyen = (v, tu, den) => Number.isSafeInteger(v) && v >= tu && v <= den, motDong = v => !/[\\u0000-\\u001f\\u2028\\u2029]/.test(v);\n// Mỗi luật nhận giá trị đã đọc từ JSON, trả '' nếu dùng được, hoặc câu nói rõ sai ở đâu.\nconst LUAT_CAI_DAT = {\n  kenh: v => {\n    if (!Array.isArray(v) || !v.length || v.length > 8) return 'Cần từ 1 đến 8 kênh mua hàng.';\n    const co = new Set();\n    for (const [i, k] of v.entries()) {\n      const ten = 'Kênh thứ ' + (i + 1); if (!k || typeof k !== 'object') return ten + ' chưa đúng dạng.';\n      if (!/^[a-z0-9]{1,12}$/.test(k.ma || '') || co.has(k.ma)) return ten + ' bị trùng mã.'; co.add(k.ma);\n      if (typeof k.bat !== 'boolean' || typeof k.icon !== 'string' || k.icon.length > 8 || !motDong(k.icon)) return ten + ' chưa đúng dạng.';\n      if (typeof k.chu !== 'string' || !k.chu.trim() || k.chu.length > 80 || !motDong(k.chu)) return ten + ': ghi chữ hiện trong bài, từ 1 đến 80 ký tự, một dòng.';\n      if (typeof k.link !== 'string' || k.link.length > 300 || !/^https:\\/\\/[a-z0-9-]+(\\.[a-z0-9-]+)+([/?#][^\\s<>\"]*)?$/i.test(k.link)) return ten + ': link phải bắt đầu bằng https:// và không có khoảng trắng.';\n    }\n    return v.some(k => k.bat) ? '' : 'Cần bật ít nhất một kênh, để cuối bài có chỗ mua hàng.';\n  },\n  linkTrongBai: v => typeof v === 'boolean' ? '' : 'Chọn có hoặc không in link.',\n  postSlots: v => !Array.isArray(v) || v.length < 2 || v.length > 6 ? 'Cần từ 2 đến 6 giờ đăng.' : !v.every(s => typeof s === 'string' && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(s)) ? 'Có giờ đăng chưa đúng dạng, ví dụ 20:00.' : new Set(v).size < v.length ? 'Có hai giờ đăng trùng nhau.' : '',\n  nguongGhiTien: v => nguyen(v, 5e4, 1e8) ? '' : 'Mức tiền từ 50.000đ đến 100.000.000đ.',\n  modelViet: (v, rows) => MODEL_VIET.some(m => m[0] === v) || typeof v === 'string' && Object.hasOwn(docThu(rows), v) && docThu(rows)[v].dat === true ? '' : 'Model này chưa được thử với bot.',\n  occasionLeadDays: v => nguyen(v, 0, 60) ? '' : 'Số ngày từ 0 đến 60.',\n  cotLuoi: v => du(v, ['mo', 'dong']) && nguyen(v.mo, 5, 7) && nguyen(v.dong, 5, 7) ? '' : 'Mỗi hàng 5, 6 hoặc 7 bài.',\n  dongBo: v => du(v, NGUON_NGOAI) && NGUON_NGOAI.every(k => CHU_KY.includes(v[k])) ? '' : 'Chọn bao lâu kiểm tra một lần cho từng nguồn.',\n};\n// Dòng dùng được của từng khóa. Lỡ có hai dòng cùng khóa thì lấy dòng mới hơn.\nfunction docCaiDat(rows) {\n  const o = {};\n  for (const r of rows || []) {\n    if (!r || !Object.hasOwn(LUAT_CAI_DAT, r.khoa || '') || o[r.khoa]?.luc > Number(r.updated_ms)) continue;\n    let v; try { v = JSON.parse(r.gia_tri); } catch (e) {}\n    o[r.khoa] = { luc: Number(r.updated_ms) || 0, ten: String(r.ten || ''), ...(v !== undefined && !LUAT_CAI_DAT[r.khoa](v, rows) ? { v } : r.gia_tri ? { hong: true } : {}) };\n  }\n  return o;\n}\nconst gopCaiDat = (cfg, rows) => ({ ...cfg, ...Object.fromEntries(Object.entries(docCaiDat(rows)).filter(([, x]) => 'v' in x).map(([k, x]) => [k, x.v])) });\n// ==== hết cai-dat.js ====\nconst NGUON = 'web';\nconst LICH = [];\n// ==== hết phần build.mjs chèn ====\n// Đọc câu trả lời của một nguồn và dựng dòng ghi vào content_config. NGUON do build.mjs đặt ở đầu node; lịch dịp (LICH) chỉ chèn cho nguồn 'dip'.\n// Nguồn lỗi thì giữ dữ liệu của lần tốt gần nhất, chỉ ghi thêm lý do. Không nguồn nào tự đổi ngày dịp lễ, model đang dùng hay sản phẩm.\nconst rows = $('Cài đặt: đọc').all().map(i => i.json).filter(r => r.khoa), nay = Date.now(), r = $input.first().json, cu = docDongBo(rows)[NGUON], ma = Number(r.statusCode) || 0;\nconst than = (() => { const b = r.body ?? r.data; if (typeof b !== 'string') return b; try { return JSON.parse(b); } catch (e) { return b; } })();\nconst loiMang = () => r.error ? (/timeout|ETIMEDOUT|ESOCKETTIMEDOUT|aborted/i.test(JSON.stringify(r.error)) ? 'Không trả lời kịp' : 'Không kết nối được') : ma === 401 || ma === 403 ? 'Từ chối khóa truy cập' : ma >= 400 ? 'Báo lỗi ' + ma : '';\nconst khongDau = s => String(s).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();\nconst ngayVN = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');\nconst mocNgay = s => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)), CACH = 86400e3;\n\n// Lịch lễ Việt Nam công khai của Google, dạng iCalendar. Google ghi dấu tiếng Việt tách rời nên phải gộp lại (NFC) trước khi so chữ.\nfunction docLich(chu) {\n  if (typeof chu !== 'string' || !/BEGIN:VCALENDAR/.test(chu)) return null;\n  const goc = s => s.normalize('NFC').replace(/\\\\n/gi, ' ').replace(/\\\\([,;\\\\])/g, '$1').trim();\n  return chu.replace(/\\r?\\n[ \\t]/g, '').split('BEGIN:VEVENT').slice(1).map(v => ({ ngay: /^DTSTART[^:\\r\\n]*:(\\d{8})/m.exec(v)?.[1], ten: goc(/^SUMMARY[^:\\r\\n]*:(.*)$/m.exec(v)?.[1] || '') })).filter(e => e.ngay && e.ten);\n}\nconst DIP_GOOGLE = { tet: t => /\\btet\\b|\\bgiao thua\\b/.test(t) && !/trung thu|duong lich|doan ngo|thieu nhi|han thuc/.test(t), newyear: t => /tet duong lich|nam moi duong lich|new year/.test(t), midautumn: t => /trung thu/.test(t), women83: t => /quoc te phu nu/.test(t), women2010: t => /phu nu viet nam/.test(t), reunify: t => /giai phong|thong nhat/.test(t),\n  national: t => /quoc khanh/.test(t), christmas: t => /giang sinh|noel/.test(t), valentine: t => /valentine|tinh nhan/.test(t), mother: t => /ngay cua me/.test(t), teacher: t => /nha giao/.test(t), culture: t => /van hoa viet nam/.test(t), vulan: t => /vu lan/.test(t) };\n// Vài tên Google để tiếng Anh, viết sai hoặc không viết hoa.\nconst tenDep = s => { const t = /war invalids/i.test(s) ? 'Ngày Thương binh Liệt sĩ' : s.replace(/^chủa nhật/i, 'Chủ nhật').replace(/^ngày nghỉ /i, 'Nghỉ bù '); return (t[0].toUpperCase() + t.slice(1)).slice(0, 80); };\n// So từng dịp trong 13 tháng tới. Một dịp lệch khi Google có đúng dịp đó trong vòng 20 ngày mà không rơi vào ngày của app.\nfunction soLich(ds) {\n  const tu = ngayVN(nay), den = ngayVN(nay + 400 * CACH), sk = ds.filter(e => e.ngay >= tu && e.ngay < den).map(e => ({ ...e, t: khongDau(e.ten) })), khop = [], lech = [], dung = new Set();\n  for (const o of LICH.filter(o => o.date >= tu && o.date < den && DIP_GOOGLE[o.theme])) {\n    const gan = sk.filter(e => DIP_GOOGLE[o.theme](e.t) && Math.abs(mocNgay(e.ngay) - mocNgay(o.date)) <= 20 * CACH); if (!gan.length) continue; for (const e of gan) dung.add(e);\n    if (gan.some(e => e.ngay === o.date)) khop.push(o.key); else lech.push({ key: o.key, ten: o.label, app: o.date, google: gan.map(e => e.ngay).sort()[0] });\n  }\n  const them = []; for (const e of sk.sort((a, b) => a.ngay.localeCompare(b.ngay))) if (!dung.has(e) && !Object.values(DIP_GOOGLE).some(f => f(e.t)) && !them.some(x => x.ten === tenDep(e.ten))) them.push({ ten: tenDep(e.ten), ngay: e.ngay });\n  return { so: sk.length, khop, lech, them: them.slice(0, 20) };\n}\n\nlet loi = loiMang(), moi = null;\nif (NGUON === 'thu') { // cùng điều kiện nhận bài với node \"9router trả bài?\" của bot\n  const model = $('Cần làm gì?').first().json.model, truoc = docThu(rows)[model], tl = than?.choices?.[0], dat = !loi && tl?.finish_reason !== 'length' && /\"caption\"/.test(String(tl?.message?.content || ''));\n  if (!dat && !loi) loi = than?.error ? 'Báo lỗi: ' + String(than.error.message || than.error).slice(0, 160) : 'Trả lời không đúng dạng bot cần';\n  return [{ json: { khoa: 'thu:' + model, gia_tri: JSON.stringify({ dat: dat || truoc?.dat === true, lucDat: dat ? nay : truoc?.lucDat || 0, thuLuc: nay, loi: dat ? '' : loi }), ten: '', updated_ms: nay, ok: dat, loi } }];\n}\nif (!loi) {\n  if (NGUON === 'dip') { const ds = docLich(than); if (ds?.length >= 5) moi = soLich(ds); }\n  if (NGUON === 'model') { const ds = Array.isArray(than?.data) ? [...new Set(than.data.map(m => String(m?.id || '')))].filter(id => /^[\\w][\\w.:/-]{1,79}$/.test(id) && !/image|embed|tts|whisper|audio|speech|rerank|moderation|video|transcri|lyria|genie|robotics|banana|imagen|\\bveo|deep-research|antigravity|:batch$/i.test(id)) : []; if (ds.length) moi = { ds: ds.sort().slice(0, 1000) }; }\n  if (NGUON === 'hermes') { if (Array.isArray(than?.data)) moi = { ds: than.data.map(m => String(m?.id || '').slice(0, 80)).filter(Boolean).slice(0, 10) }; }\n  if (NGUON === 'web') { if (Array.isArray(than)) moi = { so: Number(r.headers?.['x-wp-total']) || than.length }; }\n  if (!moi) loi = 'Trả về dữ liệu không đọc được';\n}\nreturn [{ json: { khoa: 'sync.' + NGUON, gia_tri: JSON.stringify({ luc: moi ? nay : cu.luc, thuLuc: nay, loi, du: moi || cu.du }), ten: '', updated_ms: nay, ok: !loi, loi } }];\n"
+   }
+  },
+  {
+   "id": "2f3e9b39-705b-9dc5-bbd4-d056a926a9b7",
+   "name": "Thử model: xét",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1440,
+    320
+   ],
+   "parameters": {
+    "jsCode": "// ==== cai-dat.js: phần cấu hình chỉnh được trên content.opalina.vn (bảng content_config), dùng chung cho bot, cổng đọc và cổng quản lý ====\n// Mỗi khóa một dòng, gia_tri là JSON. Dòng thiếu, trống hoặc sai luật thì dùng giá trị trong node Cấu hình, nên bảng hỏng cũng không làm bot dừng.\n// Đã lưu trên web thì web thắng node Cấu hình. Bấm \"Về mặc định\" (gia_tri rỗng) là node Cấu hình có hiệu lực lại.\nconst MODEL_VIET = [\n  ['cx/gpt-6.3-astra', 'GPT 6.3 Astra', 'Tự nhiên nhất, câu mở có hoàn cảnh, ấm, không bịa. Đang khuyên dùng.'],\n  ['cc/claude-opus-5-5', 'Claude Opus 5.5', 'Giọng giàu nhất, thỉnh thoảng thêm chi tiết tự nghĩ. Đọc kỹ trước khi đăng.'],\n  ['cx/gpt-6.2-sol', 'GPT 6.2 Sol', 'Rõ ràng, cụ thể, hơi hiền.'], ['cx/gpt-6.1-sol', 'GPT 6.1 Sol', 'Đúng ý nhưng khô.'], ['cx/gpt-6.1-terra', 'GPT 6.1 Terra', 'Đúng ý nhưng khô.'],\n  ['cx/gpt-5.6-terra', 'GPT 5.6 Terra', 'Bản trước đây: đủ ý, phẳng, hay dùng câu mẫu.'], ['', 'Hermes', 'Không gọi 9router, Hermes viết trực tiếp.'],\n];\n// Mục chỉ trang web dùng, không có trong node Cấu hình. cotLuoi: số bài mỗi hàng khi menu trái mở và đóng. dongBo: bao nhiêu giờ kiểm tra từng nguồn bên ngoài một lần, 0 = chỉ khi bấm.\nconst NGUON_NGOAI = ['dip', 'model', 'hermes', 'web'], CHU_KY = [0, 6, 12, 24, 168, 720], MAC_DINH_WEB = { cotLuoi: { mo: 5, dong: 6 }, dongBo: { dip: 168, model: 24, hermes: 24, web: 24 } };\n// Bảng còn hai loại dòng do workflow \"đồng bộ nguồn\" ghi, không phải cài đặt: 'sync.<nguồn>' = kết quả kiểm tra gần nhất, 'thu:<model>' = kết quả thử một model của 9router.\n// Model ngoài MODEL_VIET chỉ dùng được khi đã có lần thử đạt (dat = true); lần thử sau lỗi không xóa dấu này, vì model lỗi lúc soạn thì Hermes viết thay.\nconst docJson = s => { try { const v = JSON.parse(s); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } };\nconst docDongBo = rows => Object.fromEntries(NGUON_NGOAI.map(k => [k, docJson((rows || []).find(r => r?.khoa === 'sync.' + k)?.gia_tri) || { luc: 0, thuLuc: 0, loi: '', du: null }]));\nconst docThu = rows => Object.fromEntries((rows || []).filter(r => /^thu:./.test(r?.khoa || '')).map(r => [r.khoa.slice(4), docJson(r.gia_tri)]).filter(x => x[1]));\nconst du = (v, khoa) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).sort().join() === [...khoa].sort().join();\nconst nguyen = (v, tu, den) => Number.isSafeInteger(v) && v >= tu && v <= den, motDong = v => !/[\\u0000-\\u001f\\u2028\\u2029]/.test(v);\n// Mỗi luật nhận giá trị đã đọc từ JSON, trả '' nếu dùng được, hoặc câu nói rõ sai ở đâu.\nconst LUAT_CAI_DAT = {\n  kenh: v => {\n    if (!Array.isArray(v) || !v.length || v.length > 8) return 'Cần từ 1 đến 8 kênh mua hàng.';\n    const co = new Set();\n    for (const [i, k] of v.entries()) {\n      const ten = 'Kênh thứ ' + (i + 1); if (!k || typeof k !== 'object') return ten + ' chưa đúng dạng.';\n      if (!/^[a-z0-9]{1,12}$/.test(k.ma || '') || co.has(k.ma)) return ten + ' bị trùng mã.'; co.add(k.ma);\n      if (typeof k.bat !== 'boolean' || typeof k.icon !== 'string' || k.icon.length > 8 || !motDong(k.icon)) return ten + ' chưa đúng dạng.';\n      if (typeof k.chu !== 'string' || !k.chu.trim() || k.chu.length > 80 || !motDong(k.chu)) return ten + ': ghi chữ hiện trong bài, từ 1 đến 80 ký tự, một dòng.';\n      if (typeof k.link !== 'string' || k.link.length > 300 || !/^https:\\/\\/[a-z0-9-]+(\\.[a-z0-9-]+)+([/?#][^\\s<>\"]*)?$/i.test(k.link)) return ten + ': link phải bắt đầu bằng https:// và không có khoảng trắng.';\n    }\n    return v.some(k => k.bat) ? '' : 'Cần bật ít nhất một kênh, để cuối bài có chỗ mua hàng.';\n  },\n  linkTrongBai: v => typeof v === 'boolean' ? '' : 'Chọn có hoặc không in link.',\n  postSlots: v => !Array.isArray(v) || v.length < 2 || v.length > 6 ? 'Cần từ 2 đến 6 giờ đăng.' : !v.every(s => typeof s === 'string' && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(s)) ? 'Có giờ đăng chưa đúng dạng, ví dụ 20:00.' : new Set(v).size < v.length ? 'Có hai giờ đăng trùng nhau.' : '',\n  nguongGhiTien: v => nguyen(v, 5e4, 1e8) ? '' : 'Mức tiền từ 50.000đ đến 100.000.000đ.',\n  modelViet: (v, rows) => MODEL_VIET.some(m => m[0] === v) || typeof v === 'string' && Object.hasOwn(docThu(rows), v) && docThu(rows)[v].dat === true ? '' : 'Model này chưa được thử với bot.',\n  occasionLeadDays: v => nguyen(v, 0, 60) ? '' : 'Số ngày từ 0 đến 60.',\n  cotLuoi: v => du(v, ['mo', 'dong']) && nguyen(v.mo, 5, 7) && nguyen(v.dong, 5, 7) ? '' : 'Mỗi hàng 5, 6 hoặc 7 bài.',\n  dongBo: v => du(v, NGUON_NGOAI) && NGUON_NGOAI.every(k => CHU_KY.includes(v[k])) ? '' : 'Chọn bao lâu kiểm tra một lần cho từng nguồn.',\n};\n// Dòng dùng được của từng khóa. Lỡ có hai dòng cùng khóa thì lấy dòng mới hơn.\nfunction docCaiDat(rows) {\n  const o = {};\n  for (const r of rows || []) {\n    if (!r || !Object.hasOwn(LUAT_CAI_DAT, r.khoa || '') || o[r.khoa]?.luc > Number(r.updated_ms)) continue;\n    let v; try { v = JSON.parse(r.gia_tri); } catch (e) {}\n    o[r.khoa] = { luc: Number(r.updated_ms) || 0, ten: String(r.ten || ''), ...(v !== undefined && !LUAT_CAI_DAT[r.khoa](v, rows) ? { v } : r.gia_tri ? { hong: true } : {}) };\n  }\n  return o;\n}\nconst gopCaiDat = (cfg, rows) => ({ ...cfg, ...Object.fromEntries(Object.entries(docCaiDat(rows)).filter(([, x]) => 'v' in x).map(([k, x]) => [k, x.v])) });\n// ==== hết cai-dat.js ====\nconst NGUON = 'thu';\nconst LICH = [];\n// ==== hết phần build.mjs chèn ====\n// Đọc câu trả lời của một nguồn và dựng dòng ghi vào content_config. NGUON do build.mjs đặt ở đầu node; lịch dịp (LICH) chỉ chèn cho nguồn 'dip'.\n// Nguồn lỗi thì giữ dữ liệu của lần tốt gần nhất, chỉ ghi thêm lý do. Không nguồn nào tự đổi ngày dịp lễ, model đang dùng hay sản phẩm.\nconst rows = $('Cài đặt: đọc').all().map(i => i.json).filter(r => r.khoa), nay = Date.now(), r = $input.first().json, cu = docDongBo(rows)[NGUON], ma = Number(r.statusCode) || 0;\nconst than = (() => { const b = r.body ?? r.data; if (typeof b !== 'string') return b; try { return JSON.parse(b); } catch (e) { return b; } })();\nconst loiMang = () => r.error ? (/timeout|ETIMEDOUT|ESOCKETTIMEDOUT|aborted/i.test(JSON.stringify(r.error)) ? 'Không trả lời kịp' : 'Không kết nối được') : ma === 401 || ma === 403 ? 'Từ chối khóa truy cập' : ma >= 400 ? 'Báo lỗi ' + ma : '';\nconst khongDau = s => String(s).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();\nconst ngayVN = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');\nconst mocNgay = s => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)), CACH = 86400e3;\n\n// Lịch lễ Việt Nam công khai của Google, dạng iCalendar. Google ghi dấu tiếng Việt tách rời nên phải gộp lại (NFC) trước khi so chữ.\nfunction docLich(chu) {\n  if (typeof chu !== 'string' || !/BEGIN:VCALENDAR/.test(chu)) return null;\n  const goc = s => s.normalize('NFC').replace(/\\\\n/gi, ' ').replace(/\\\\([,;\\\\])/g, '$1').trim();\n  return chu.replace(/\\r?\\n[ \\t]/g, '').split('BEGIN:VEVENT').slice(1).map(v => ({ ngay: /^DTSTART[^:\\r\\n]*:(\\d{8})/m.exec(v)?.[1], ten: goc(/^SUMMARY[^:\\r\\n]*:(.*)$/m.exec(v)?.[1] || '') })).filter(e => e.ngay && e.ten);\n}\nconst DIP_GOOGLE = { tet: t => /\\btet\\b|\\bgiao thua\\b/.test(t) && !/trung thu|duong lich|doan ngo|thieu nhi|han thuc/.test(t), newyear: t => /tet duong lich|nam moi duong lich|new year/.test(t), midautumn: t => /trung thu/.test(t), women83: t => /quoc te phu nu/.test(t), women2010: t => /phu nu viet nam/.test(t), reunify: t => /giai phong|thong nhat/.test(t),\n  national: t => /quoc khanh/.test(t), christmas: t => /giang sinh|noel/.test(t), valentine: t => /valentine|tinh nhan/.test(t), mother: t => /ngay cua me/.test(t), teacher: t => /nha giao/.test(t), culture: t => /van hoa viet nam/.test(t), vulan: t => /vu lan/.test(t) };\n// Vài tên Google để tiếng Anh, viết sai hoặc không viết hoa.\nconst tenDep = s => { const t = /war invalids/i.test(s) ? 'Ngày Thương binh Liệt sĩ' : s.replace(/^chủa nhật/i, 'Chủ nhật').replace(/^ngày nghỉ /i, 'Nghỉ bù '); return (t[0].toUpperCase() + t.slice(1)).slice(0, 80); };\n// So từng dịp trong 13 tháng tới. Một dịp lệch khi Google có đúng dịp đó trong vòng 20 ngày mà không rơi vào ngày của app.\nfunction soLich(ds) {\n  const tu = ngayVN(nay), den = ngayVN(nay + 400 * CACH), sk = ds.filter(e => e.ngay >= tu && e.ngay < den).map(e => ({ ...e, t: khongDau(e.ten) })), khop = [], lech = [], dung = new Set();\n  for (const o of LICH.filter(o => o.date >= tu && o.date < den && DIP_GOOGLE[o.theme])) {\n    const gan = sk.filter(e => DIP_GOOGLE[o.theme](e.t) && Math.abs(mocNgay(e.ngay) - mocNgay(o.date)) <= 20 * CACH); if (!gan.length) continue; for (const e of gan) dung.add(e);\n    if (gan.some(e => e.ngay === o.date)) khop.push(o.key); else lech.push({ key: o.key, ten: o.label, app: o.date, google: gan.map(e => e.ngay).sort()[0] });\n  }\n  const them = []; for (const e of sk.sort((a, b) => a.ngay.localeCompare(b.ngay))) if (!dung.has(e) && !Object.values(DIP_GOOGLE).some(f => f(e.t)) && !them.some(x => x.ten === tenDep(e.ten))) them.push({ ten: tenDep(e.ten), ngay: e.ngay });\n  return { so: sk.length, khop, lech, them: them.slice(0, 20) };\n}\n\nlet loi = loiMang(), moi = null;\nif (NGUON === 'thu') { // cùng điều kiện nhận bài với node \"9router trả bài?\" của bot\n  const model = $('Cần làm gì?').first().json.model, truoc = docThu(rows)[model], tl = than?.choices?.[0], dat = !loi && tl?.finish_reason !== 'length' && /\"caption\"/.test(String(tl?.message?.content || ''));\n  if (!dat && !loi) loi = than?.error ? 'Báo lỗi: ' + String(than.error.message || than.error).slice(0, 160) : 'Trả lời không đúng dạng bot cần';\n  return [{ json: { khoa: 'thu:' + model, gia_tri: JSON.stringify({ dat: dat || truoc?.dat === true, lucDat: dat ? nay : truoc?.lucDat || 0, thuLuc: nay, loi: dat ? '' : loi }), ten: '', updated_ms: nay, ok: dat, loi } }];\n}\nif (!loi) {\n  if (NGUON === 'dip') { const ds = docLich(than); if (ds?.length >= 5) moi = soLich(ds); }\n  if (NGUON === 'model') { const ds = Array.isArray(than?.data) ? [...new Set(than.data.map(m => String(m?.id || '')))].filter(id => /^[\\w][\\w.:/-]{1,79}$/.test(id) && !/image|embed|tts|whisper|audio|speech|rerank|moderation|video|transcri|lyria|genie|robotics|banana|imagen|\\bveo|deep-research|antigravity|:batch$/i.test(id)) : []; if (ds.length) moi = { ds: ds.sort().slice(0, 1000) }; }\n  if (NGUON === 'hermes') { if (Array.isArray(than?.data)) moi = { ds: than.data.map(m => String(m?.id || '').slice(0, 80)).filter(Boolean).slice(0, 10) }; }\n  if (NGUON === 'web') { if (Array.isArray(than)) moi = { so: Number(r.headers?.['x-wp-total']) || than.length }; }\n  if (!moi) loi = 'Trả về dữ liệu không đọc được';\n}\nreturn [{ json: { khoa: 'sync.' + NGUON, gia_tri: JSON.stringify({ luc: moi ? nay : cu.luc, thuLuc: nay, loi, du: moi || cu.du }), ten: '', updated_ms: nay, ok: !loi, loi } }];\n"
+   }
+  },
+  {
+   "id": "b2b81716-3daa-f5d2-632a-080783760bc9",
+   "name": "Đồng bộ: lưu",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    1680,
+    0
+   ],
+   "parameters": {
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "__BANG_CONTENT_CONFIG__",
+     "cachedResultName": "content_config"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "khoa",
+       "condition": "eq",
+       "keyValue": "={{ $json.khoa }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "khoa": "={{ $json.khoa }}",
+      "gia_tri": "={{ $json.gia_tri }}",
+      "ten": "={{ $json.ten }}",
+      "updated_ms": "={{ $json.updated_ms }}"
+     },
+     "matchingColumns": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "schema": [
+      {
+       "id": "khoa",
+       "displayName": "khoa",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "gia_tri",
+       "displayName": "gia_tri",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "ten",
+       "displayName": "ten",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "updated_ms",
+       "displayName": "updated_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "d039bc80-2012-2b45-e2ee-2b9a3f0de1d2",
+   "name": "Trả lời",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1920,
+    0
+   ],
+   "parameters": {
+    "jsCode": "const x = $input.first().json, v = x.gia_tri ? JSON.parse(x.gia_tri) : null;\nreturn [{ json: v ? { ok: true, luc: Date.now(), khoa: x.khoa, loi: v.loi } : { ok: false, luc: Date.now(), loi: 'lenh_la' } }];"
+   }
+  }
+ ],
+ "connections": {
+  "Cổng đồng bộ": {
+   "main": [
+    [
+     {
+      "node": "Cài đặt: đọc",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cài đặt: đọc": {
+   "main": [
+    [
+     {
+      "node": "Cần làm gì?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cần làm gì?": {
+   "main": [
+    [
+     {
+      "node": "Nguồn nào?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lịch: mỗi giờ": {
+   "main": [
+    [
+     {
+      "node": "Cài đặt: đọc",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đồng bộ: lưu": {
+   "main": [
+    [
+     {
+      "node": "Trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Nguồn nào?": {
+   "main": [
+    [
+     {
+      "node": "Google: lịch lễ Việt Nam",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "9router: danh sách model",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Hermes: có trả lời không",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "opalina.vn: sản phẩm",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "9router: gọi thử model",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Trả lời",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Google: lịch lễ Việt Nam": {
+   "main": [
+    [
+     {
+      "node": "Lịch lễ: xét",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lịch lễ: xét": {
+   "main": [
+    [
+     {
+      "node": "Đồng bộ: lưu",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "9router: danh sách model": {
+   "main": [
+    [
+     {
+      "node": "Model: xét",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Model: xét": {
+   "main": [
+    [
+     {
+      "node": "Đồng bộ: lưu",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Hermes: có trả lời không": {
+   "main": [
+    [
+     {
+      "node": "Hermes: xét",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Hermes: xét": {
+   "main": [
+    [
+     {
+      "node": "Đồng bộ: lưu",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "opalina.vn: sản phẩm": {
+   "main": [
+    [
+     {
+      "node": "Sản phẩm: xét",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Sản phẩm: xét": {
+   "main": [
+    [
+     {
+      "node": "Đồng bộ: lưu",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "9router: gọi thử model": {
+   "main": [
+    [
+     {
+      "node": "Thử model: xét",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Thử model: xét": {
+   "main": [
+    [
+     {
+      "node": "Đồng bộ: lưu",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "none",
+  "saveManualExecutions": false,
+  "saveExecutionProgress": false,
+  "callerPolicy": "workflowsFromSameOwner"
+ },
+ "pinData": {}
+}
