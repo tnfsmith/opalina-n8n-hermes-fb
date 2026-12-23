@@ -28,7 +28,7 @@ export async function mo({ rows = rowsMau, bindings = {}, anh } = {}) {
         if (u.pathname.endsWith("/lenh")) return tt.cong === "chay" ? Response.json(chayLenh(body, tt)) : new Response("x", { status: tt.cong });
         if (u.pathname.endsWith("/soan")) return tt.congSoan === "chay" ? Response.json(chaySoan(body, tt)) : new Response("x", { status: tt.congSoan });
         if (u.pathname.endsWith("/quan-ly")) { if (tt.chamQL) await new Promise(r => setTimeout(r, tt.chamQL)); return tt.congQL === "chay" ? Response.json(chayQuanLy(body, tt)) : new Response("x", { status: tt.congQL }); }
-        return Response.json(chayDoc(body, tt.rows));
+        return Response.json(chayDoc(body, tt.rows, undefined, tt.tuLieu));
       }
       if (u.hostname.endsWith("r2.cloudflarestorage.com")) {
         tt.goiR2.push({ method: req.method, path: u.pathname, auth: req.headers.get("authorization") || "", range: req.headers.get("range") });

@@ -5,9 +5,9 @@ const code = t => wf.nodes.find(n => n.name === t).parameters.jsCode;
 export const cfg = new Function(code("Cấu hình của bot"))()[0].json;
 // Node "Cấu hình" gộp bảng content_config lên cấu hình chép từ bot.
 export const gopCfg = rows => new Function("$", code("Cấu hình"))(k => ({ first: () => ({ json: cfg }), all: () => (k === "Cài đặt: đọc" ? rows : []).map(json => ({ json })) }))[0].json;
-export function chayDoc(body, rows, cauHinh = cfg) {
-  const ctx = { "Cổng đọc": { body }, "Cấu hình": cauHinh }, $ = k => ({ first: () => ({ json: ctx[k] }), isExecuted: k in ctx });
-  return new Function("$", "$input", code("Dựng kết quả"))($, { all: () => (rows.length ? rows : [{}]).map(json => ({ json })) })[0].json;
+export function chayDoc(body, rows, cauHinh = cfg, tuLieu = []) {
+  const ctx = { "Cổng đọc": [{ body }], "Cấu hình": [cauHinh], "Bài: đọc hết": rows.length ? rows : [{}], "Tư liệu: đọc": tuLieu.length ? tuLieu : [{}] }, lay = ds => ({ first: () => ({ json: ds[0] }), all: () => ds.map(json => ({ json })) }), $ = k => ({ ...lay(ctx[k] || []), isExecuted: k in ctx });
+  return new Function("$", "$input", code("Dựng kết quả"))($, lay(ctx["Tư liệu: đọc"]))[0].json;
 }
 // Cổng lệnh: chạy đúng mã của hai node Đọc yêu cầu và Xét lệnh, bảng content_lenh giả trong tt.soLenh, lệnh tới bot nằm ở tt.botNhan.
 const wfLenh = JSON.parse(fs.readFileSync(new URL("../../n8n/content-dashboard/workflow-lenh.json", import.meta.url))), codeLenh = t => wfLenh.nodes.find(n => n.name === t).parameters.jsCode;

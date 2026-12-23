@@ -7,8 +7,10 @@ const kqWeb = lay('Web: kết quả'), soanWeb = lay('Web: chuẩn bị'), chonW
 if (kqWeb) {
   // Phần báo thêm sau câu kết quả (đã gắn link vào bài Facebook nào, giá nào cần xem lại) lấy nguyên từ tin báo của bot.
   const them = String(lay('Web: tin báo')?.reply || '').slice(String(kqWeb.reply || '').length).trim(), loi = String(kqWeb.error || '');
-  ok = ['web_posted', 'web_draft'].includes(kqWeb.status);
-  chu = [kqWeb.status === 'web_posted' ? 'Sản phẩm đã lên opalina.vn.' : kqWeb.status === 'web_draft' ? 'Đã lưu nháp trong WordPress, khách chưa thấy.' : loi, ok ? '' : /^SKU .* đã có trên web/.test(loi) ? 'Nếu là mẫu khác, ghi mã SKU mới ở mục Bổ sung thông tin. Nếu đúng mẫu đó thì bỏ bài này.' : /^WordPress từ chối/.test(loi) ? 'Kiểm tra credential WordPress trong n8n (mật khẩu ứng dụng còn hạn, tài khoản có quyền quản lý cửa hàng), rồi bấm lại.' : 'Bấm lại để làm tiếp, bot không tạo sản phẩm trùng.', them].filter(Boolean).join('\n');
+  ok = kqWeb.loi === undefined ? ['web_posted', 'web_draft'].includes(kqWeb.status) : !kqWeb.loi;
+  chu = kqWeb.loi !== undefined ? [kqWeb.loi || 'Đã cập nhật trên opalina.vn: ' + (kqWeb.dem || 'ảnh, clip') + '.', kqWeb.loi ? 'Sản phẩm trên web vẫn đang bán bình thường.' : '', ...(kqWeb.canh || []).map(x => '⚠️ ' + x)].filter(Boolean).join('\n') : [kqWeb.status === 'web_posted' ? 'Sản phẩm đã lên opalina.vn.' : kqWeb.status === 'web_draft' ? 'Đã lưu nháp trong WordPress, khách chưa thấy.' : loi, ok ? '' : /^SKU .* đã có trên web/.test(loi) ? 'Nếu là mẫu khác, ghi mã SKU mới ở mục Bổ sung thông tin. Nếu đúng mẫu đó thì bỏ bài này.' : /^WordPress từ chối/.test(loi) ? 'Kiểm tra credential WordPress trong n8n (mật khẩu ứng dụng còn hạn, tài khoản có quyền quản lý cửa hàng), rồi bấm lại.' : 'Bấm lại để làm tiếp, bot không tạo sản phẩm trùng.', ...(ok ? kqWeb.canh || [] : []).map(x => '⚠️ ' + x), them].filter(Boolean).join('\n');
+} else if (['wm', 'wu'].includes(w.act) && lay('Tệp: kết quả')?.di === 'chu') { // chọn ảnh, clip; hoặc chưa cập nhật được vì bài vừa đổi
+  const t = lay('Tệp: kết quả'); ok = !t.loi; chu = t.loi || t.reply;
 } else if (soanWeb && soanWeb._route !== 'stop') {
   ok = true; bai = soanWeb.draft_id; let P = {}, W = {}; try { P = JSON.parse(lay('Web: kiểm bài')?.product_json || '{}'); W = JSON.parse(soanWeb.meta_json); } catch (e) {}
   chu = W.thieu ? 'Còn thiếu ' + W.thieu.length + ' thông tin để dựng bài website.' : P.loi?.length ? 'Đã soạn, còn ' + P.loi.length + ' điểm chặn đăng.' : 'Đã soạn xong bài website, đọc lại rồi đăng.';
