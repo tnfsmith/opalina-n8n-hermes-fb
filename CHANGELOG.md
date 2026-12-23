@@ -308,3 +308,12 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 16:55.
 - Lỗi gặp khi thử và đã sửa: mẫu giờ bấm bằng nút không ăn; tạm dừng rồi chạy tiếp ngay trước giờ thì bài bị nhảy thứ tự và đếm thừa một lượt.
 - Kiểm: 108 bài test bot, 13 bài test tư liệu, 11 bài test lịch đăng lại, 52 bài test dashboard; bấm thử màn mới trên Chromium ở máy tính và điện thoại; chạy cả luồng trên n8n 2.50.18 trong máy với Telegram, R2, Facebook, opalina.vn giả: gõ câu, mọi nút, bật, hết hàng thì bỏ qua, tạm dừng và chạy tiếp từ web ngay trước giờ, bấm bật hai lần cùng lúc, tới giờ đăng đúng một bài.
 - Đổi bot (336 node) và cổng quản lý (27 node). Cổng đọc, ra lệnh, soạn giữ nguyên. Chưa chạy trên n8n thật.
+
+## 23/12/2026 17:40 VN — Claude · bật lịch đăng lại
+Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 17:33.
+- Tạo bảng `content_xoay` (`2zarM8uUrO86yYMU`, 17 cột, trống). Publish bot `5a8acce8` (336 node), rồi cổng quản lý `eb257787` (27 node); merge PR #21. Cổng đọc, ra lệnh, soạn không đổi.
+- Vá thẳng lên bản live: bot 9 node đổi, 31 node mới; cổng 1 node đổi, 11 node mới. Đọc lại sau khi đẩy: mã từng node, node mới và toàn bộ đường nối khớp mã băm với repo, các node khác giữ nguyên từng chữ. Credential và Cấu hình giữ nguyên.
+- Lượt 5 phút đầu tiên của bản mới (exec 952948) chạy xong, không lỗi, không có lịch nào nên không làm gì.
+- Cho mã mới đọc bài thật (không ghi, không gửi tin): 2 bài Giáng sinh đăng lại được; 2 bài khác anh đã bỏ khỏi kho nên không tính. Tính thử 8h và 18h đến hết dịp ra 5 lượt, từ 18h 23/12 tới 18h 25/12.
+- Chưa tạo lịch thật, chưa đăng lại bài nào lên Facebook.
+- Quay lại: tạm dừng các lịch, Publish bot `717f20d0`, cổng quản lý `ba74451b`.
