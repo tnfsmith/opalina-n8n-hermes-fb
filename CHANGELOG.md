@@ -233,3 +233,10 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 14:01.
 - Bản live lúc 14:10 do anh Thái Publish từ trình soạn: n8n tự lược các tham số trùng mặc định ở 45 node. Đã chạy thử với đúng kiểu lược đó, kết quả như cũ.
 - Bài test "Chọn bộ rồi gõ tiếp" hỏng khi máy chạy chậm quá 5 giây do mốc giờ trong bài test, đã sửa mốc.
 - Đổi bot, cổng đọc, cổng quản lý; cổng soạn và cổng ra lệnh giữ nguyên. Chưa chạy trên n8n thật.
+
+## 23/12/2026 15:34 VN — Claude · bật bản sửa các cách gõ combo
+Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 15:32.
+- Publish cổng đọc `ea1d6b14`, cổng quản lý `8a57865c`, bot `41c6f898` (290 node); merge PR #17. Cổng soạn và cổng ra lệnh không đổi.
+- Vá thẳng lên bản live `e2e653d5`: 25 node đổi mã, mã băm từng node khớp repo, đọc lại sau khi đẩy khớp hết; vị trí node anh Thái đã xếp, đường nối, credential và Cấu hình giữ nguyên.
+- Cho mã đang chạy đọc các nháp thật (không ghi, không gửi tin): nháp combo ra 2.150.000đ, nháp một món giữ nguyên số.
+- Quay lại: Publish bot `e2e653d5`, cổng đọc `55c5ef26`, cổng quản lý `3f3e09c4`.
