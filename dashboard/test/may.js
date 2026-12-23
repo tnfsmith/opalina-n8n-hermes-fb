@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import crypto from "node:crypto";
 import { Miniflare, Response, convertV4MiniflareOptions } from "miniflare";
-import { chayDoc, chayLenh, rowsMau } from "./mau.js";
+import { chayDoc, chayLenh, chaySoan, rowsMau } from "./mau.js";
 export const DOI = "https://doi-thu.cloudflareaccess.com", AUD = "a".repeat(64), KHOA = "khoa-thiet-lap-chi-dung-de-thu-0123456789", N8N_KEY = "khoa-n8n-chi-dung-de-thu-0123456789abcd", EMAIL = "chu@example.com";
 const b64 = v => Buffer.from(typeof v === "string" ? v : JSON.stringify(v)).toString("base64url");
 export const cap = () => crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -13,7 +13,7 @@ export function the(doi = {}, { khoa = chinh.privateKey, kid = "k1", alg = "RS25
   return s + "." + crypto.sign("RSA-SHA256", Buffer.from(s), khoa).toString("base64url");
 }
 export async function mo({ rows = rowsMau, bindings = {}, anh } = {}) {
-  const tt = { rows, n8n: "chay", cong: "chay", soLenh: [], botNhan: [], goiN8n: [], goiR2: [], certs: 0 };
+  const tt = { rows, n8n: "chay", cong: "chay", soLenh: [], botNhan: [], tuLieu: [], kho: new Map(), congSoan: "chay", goiN8n: [], goiR2: [], certs: 0 };
   const mf = new Miniflare(convertV4MiniflareOptions({
     modules: [{ type: "ESModule", path: "index.js", contents: fs.readFileSync(new URL("../.build/index.js", import.meta.url), "utf8") }], modulesRoot: "/", compatibilityDate: "2026-11-01", d1Databases: ["DB"], port: 0,
     assets: { directory: new URL("../public", import.meta.url).pathname, binding: "ASSETS", routerConfig: { invoke_user_worker_ahead_of_assets: true, has_user_worker: true } },
@@ -26,17 +26,25 @@ export async function mo({ rows = rowsMau, bindings = {}, anh } = {}) {
         if (req.headers.get("x-opalina-key") !== N8N_KEY) return new Response("no", { status: 403 });
         if (tt.n8n !== "chay") return new Response("x", { status: tt.n8n });
         if (u.pathname.endsWith("/lenh")) return tt.cong === "chay" ? Response.json(chayLenh(body, tt)) : new Response("x", { status: tt.cong });
+        if (u.pathname.endsWith("/soan")) return tt.congSoan === "chay" ? Response.json(chaySoan(body, tt)) : new Response("x", { status: tt.congSoan });
         return Response.json(chayDoc(body, tt.rows));
       }
       if (u.hostname.endsWith("r2.cloudflarestorage.com")) {
         tt.goiR2.push({ method: req.method, path: u.pathname, auth: req.headers.get("authorization") || "", range: req.headers.get("range") });
+        const co = tt.kho.get(u.pathname);
+        if (req.method === "PUT") { // như R2: đòi độ dài, so MD5, sai thì không lưu
+          const b = Buffer.from(await req.arrayBuffer()), m = crypto.createHash("md5").update(b); tt.goiR2.at(-1).dai = req.headers.get("content-length"); if (tt.khoLoi) return new Response("", { status: tt.khoLoi });
+          if (!req.headers.get("content-length")) return new Response("", { status: 411 }); if (m.copy().digest("base64") !== req.headers.get("content-md5")) return new Response("BadDigest", { status: 400 });
+          tt.kho.set(u.pathname, { b, etag: '"' + m.digest("hex") + '"', loai: req.headers.get("content-type") }); return new Response("", { headers: { etag: '"x"' } });
+        }
+        if (req.method === "HEAD") return co ? new Response(null, { headers: { etag: co.etag, "content-length": String(co.b.length) } }) : new Response(null, { status: 404 });
         const d = anh?.(u.pathname); if (d) return new Response(d, { headers: { "content-type": "text/html", etag: '"1"' } });
         return u.pathname.includes("mat") ? new Response("", { status: 404 }) : new Response("ANH", { status: req.headers.get("range") ? 206 : 200, headers: { "content-type": "text/html", etag: '"1"' } });
       }
       return new Response("ngoai", { status: 599 });
     },
   }));
-  const goi = (duong, { jwt = the(), cookie, method = "GET", body, headers = {}, dau = true } = {}) => mf.dispatchFetch("https://content.opalina.vn" + duong, { method, redirect: "manual", body: body && JSON.stringify(body), headers: { ...(jwt ? { "cf-access-jwt-assertion": jwt } : {}), ...(cookie ? { cookie } : {}), ...(dau ? { "x-opalina-content": "1" } : {}), ...headers } });
+  const goi = (duong, { jwt = the(), cookie, method = "GET", body, headers = {}, dau = true } = {}) => mf.dispatchFetch("https://content.opalina.vn" + duong, { method, redirect: "manual", body: body && (Buffer.isBuffer(body) ? body : JSON.stringify(body)), headers: { ...(jwt ? { "cf-access-jwt-assertion": jwt } : {}), ...(cookie ? { cookie } : {}), ...(dau ? { "x-opalina-content": "1" } : {}), ...headers } });
   const ck = r => (r.headers.get("set-cookie") || "").split(";")[0];
   const vao = async (ten = "thai", matKhau = "mat-khau-du-dai") => ck(await goi("/api/tao", { method: "POST", body: { khoa: KHOA, ten, matKhau } }));
   return { mf, tt, goi, ck, vao };

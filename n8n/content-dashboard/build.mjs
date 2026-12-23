@@ -1,6 +1,7 @@
-// Dựng hai workflow n8n cho content.opalina.vn:
+// Dựng ba workflow n8n cho content.opalina.vn:
 //   workflow.json      "Opalina: Content Dashboard (đọc)": chỉ có thao tác đọc bảng content_posts.
 //   workflow-lenh.json "Opalina: Content Dashboard (ra lệnh)": kiểm lệnh, ghi sổ content_lenh, gọi workflow của bot. Tắt workflow này là web trở lại chỉ xem.
+//   workflow-soan.json "Opalina: Content Dashboard (soạn bài)": bộ ảnh, clip tải từ web và các bộ đang chờ; ghi content_inbox, sổ content_lenh rồi gọi bot. Tắt workflow này là ẩn màn Soạn bài mới, phần khác vẫn chạy.
 //   node n8n/content-dashboard/build.mjs
 // Dùng lại code của bot (../content-studio/code) để giá, chữ, bìa trên web luôn khớp bot. Đổi các tệp đó thì build lại cả hai workflow.
 import fs from 'node:fs';
@@ -33,12 +34,16 @@ console.log('OK', nodes.length, 'node → n8n/content-dashboard/workflow.json');
 // ===== Cổng lệnh =====
 const LENH = JSON.parse(fs.readFileSync(path.join(root, 'data/lenh-web.json'), 'utf8')); delete LENH._doc;
 const BOT = 'DCM19IahKqTTl0sT', maLenh = f => 'const LENH = ' + JSON.stringify(LENH) + ';\n// ==== hết phần build.mjs chèn (data/lenh-web.json) ====\n' + fs.readFileSync(path.join(here, 'code', f), 'utf8');
-const bang = (id, ten) => ({ __rl: true, mode: 'id', value: id, cachedResultName: ten }), COT = ['ma_lenh:string', 'draft_id:string', 'act:string', 'arg:string', 'ten:string', 'email:string', 'trang_thai:string', 'ket_qua:string', 'bai_moi:string', 'created_ms:number', 'updated_ms:number'];
+const bang = (id, ten) => ({ __rl: true, mode: 'id', value: id, cachedResultName: ten }), COT_LENH = ['ma_lenh:string', 'draft_id:string', 'act:string', 'arg:string', 'ten:string', 'email:string', 'trang_thai:string', 'ket_qua:string', 'bai_moi:string', 'created_ms:number', 'updated_ms:number'];
 const docTheoBai = (name, x, id, ten) => N(name, 'dataTable', 1, x, { operation: 'get', dataTableId: bang(id, ten), matchType: 'allConditions', filters: { conditions: [{ keyName: 'draft_id', keyValue: "={{ $('Đọc yêu cầu').first().json.id }}" }] }, returnAll: true }, { alwaysOutputData: true, executeOnce: true });
-const ghi = (name, x, operation, dk, cot) => N(name, 'dataTable', 1, x, { operation, dataTableId: bang('__BANG_CONTENT_LENH__', 'content_lenh'), matchType: 'allConditions', filters: { conditions: dk }, columns: { mappingMode: 'defineBelow', value: cot, matchingColumns: [], attemptToConvertTypes: false, convertFieldsToString: false,
+const ghi = (name, x, operation, dk, cot, COT = COT_LENH, B = ['__BANG_CONTENT_LENH__', 'content_lenh']) => N(name, 'dataTable', 1, x, { operation, dataTableId: bang(...B), matchType: 'allConditions', filters: { conditions: dk }, columns: { mappingMode: 'defineBelow', value: cot, matchingColumns: [], attemptToConvertTypes: false, convertFieldsToString: false,
   schema: COT.map(s => { const [id, type] = s.split(':'); return { id, displayName: id, required: false, defaultMatch: false, display: true, type, readOnly: false, removed: !(id in cot) }; }) }, options: {} });
+const chep = cot => Object.fromEntries(cot.map(s => s.split(':')[0]).map(c => [c, `={{ $json.${c} }}`]));
 const neu = (name, x, dk) => N(name, 'if', 2.2, x, { conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: uid(name + 'c'), leftValue: dk, rightValue: true, operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, options: {} });
 const GOI = [['ma', 'string'], ['act', 'string'], ['id', 'string'], ['arg', 'string'], ['chu', 'string'], ['rev', 'number'], ['chat', 'string']]; // đúng những gì bot cần, không kèm khóa hay email
+const goiBot = x => N('Gọi bot', 'executeWorkflow', 1.3, x, { source: 'database', workflowId: { __rl: true, mode: 'id', value: BOT }, workflowInputs: { mappingMode: 'defineBelow', value: Object.fromEntries(GOI.map(([k]) => [k, `={{ $json.${k} }}`])), matchingColumns: [], attemptToConvertTypes: false, convertFieldsToString: false,
+    schema: GOI.map(([id, type]) => ({ id, displayName: id, required: false, defaultMatch: false, display: true, canBeUsedToMatch: true, type, removed: false })) }, mode: 'each', options: { waitForSubWorkflow: false } }, { onError: 'continueErrorOutput' });
+const khongGoi = (x, tu) => ghi('Lệnh: ghi không gọi được', x, 'update', [{ keyName: 'ma_lenh', condition: 'eq', keyValue: `={{ $('${tu}').first().json.ma_lenh }}` }], { trang_thai: 'loi', ket_qua: 'Không gọi được workflow của bot nên chưa làm gì. Kiểm tra workflow Content Studio có đang bật không.', updated_ms: '={{ Date.now() }}' });
 const cong = [
   N('Cổng lệnh', 'webhook', 2.1, 0, { httpMethod: 'POST', path: 'opalina-dashboard-lenh', authentication: 'headerAuth', responseMode: 'lastNode', responseData: 'firstEntryJson', options: {} }, { webhookId: uid('webhook-lenh') }),
   N('Đọc yêu cầu', 'code', 2, 1, { jsCode: maLenh('lenh-doc.js') }),
@@ -46,17 +51,44 @@ const cong = [
   docTheoBai('Bài: đọc', 3, 'QM4qP8onotrKcV9j', 'content_posts'),
   N('Xét lệnh', 'code', 2, 4, { jsCode: maLenh('lenh.js') }),
   neu('Cho chạy?', 5, '={{ $json._chay }}'),
-  ghi('Lệnh: ghi sổ', 6, 'insert', [], Object.fromEntries(COT.map(s => s.split(':')[0]).map(c => [c, `={{ $json.${c} }}`]))),
+  ghi('Lệnh: ghi sổ', 6, 'insert', [], chep(COT_LENH)),
   N('Lệnh: gói cho bot', 'code', 2, 7, { jsCode: "return [{ json: $('Xét lệnh').first().json.lenh }];" }),
   // Không chờ: viết lại hay vẽ bìa mất vài phút. Kết quả do bot tự ghi vào content_lenh.
   // Phải là 'each': ở 'once', nhánh lỗi của n8n làm rỗng chính mảng vừa đưa cho bot nên bot chạy mà không có lệnh nào.
-  N('Gọi bot', 'executeWorkflow', 1.3, 8, { source: 'database', workflowId: { __rl: true, mode: 'id', value: BOT }, workflowInputs: { mappingMode: 'defineBelow', value: Object.fromEntries(GOI.map(([k]) => [k, `={{ $json.${k} }}`])), matchingColumns: [], attemptToConvertTypes: false, convertFieldsToString: false,
-    schema: GOI.map(([id, type]) => ({ id, displayName: id, required: false, defaultMatch: false, display: true, canBeUsedToMatch: true, type, removed: false })) }, mode: 'each', options: { waitForSubWorkflow: false } }, { onError: 'continueErrorOutput' }),
-  ghi('Lệnh: ghi không gọi được', 9, 'update', [{ keyName: 'ma_lenh', condition: 'eq', keyValue: "={{ $('Xét lệnh').first().json.ma_lenh }}" }], { trang_thai: 'loi', ket_qua: 'Không gọi được workflow của bot nên chưa làm gì. Kiểm tra workflow Content Studio có đang bật không.', updated_ms: '={{ Date.now() }}' }),
+  goiBot(8),
+  khongGoi(9, 'Xét lệnh'),
   N('Trả lời', 'code', 2, 10, { jsCode: "const x = $('Xét lệnh').first().json;\nreturn [{ json: !x._chay ? x.tra : $('Lệnh: ghi không gọi được').isExecuted ? { ok: false, luc: Date.now(), loi: 'bot_tat' } : { ok: true, luc: Date.now(), ma: x.ma_lenh } }];" }),
 ];
-const noi = {}, day = (tu, den, ra = 0) => { const m = (noi[tu] ??= { main: [] }).main; while (m.length <= ra) m.push([]); m[ra].push({ node: den, type: 'main', index: 0 }); };
-['Cổng lệnh', 'Đọc yêu cầu', 'Lệnh: đọc', 'Bài: đọc', 'Xét lệnh', 'Cho chạy?', 'Lệnh: ghi sổ', 'Lệnh: gói cho bot', 'Gọi bot', 'Trả lời'].reduce((a, b) => (day(a, b), b));
-day('Cho chạy?', 'Trả lời', 1); day('Gọi bot', 'Lệnh: ghi không gọi được', 1); day('Lệnh: ghi không gọi được', 'Trả lời');
+const day = (noi, tu, den, ra = 0) => { const m = (noi[tu] ??= { main: [] }).main; while (m.length <= ra) m.push([]); m[ra].push({ node: den, type: 'main', index: 0 }); }, chuoi = (noi, ds) => ds.reduce((a, b) => (day(noi, a, b), b)), noi = {};
+chuoi(noi, ['Cổng lệnh', 'Đọc yêu cầu', 'Lệnh: đọc', 'Bài: đọc', 'Xét lệnh', 'Cho chạy?', 'Lệnh: ghi sổ', 'Lệnh: gói cho bot', 'Gọi bot', 'Trả lời']);
+const nhanhLoi = noi => { day(noi, 'Cho chạy?', 'Trả lời', 1); day(noi, 'Gọi bot', 'Lệnh: ghi không gọi được', 1); day(noi, 'Lệnh: ghi không gọi được', 'Trả lời'); };
+nhanhLoi(noi);
 fs.writeFileSync(path.join(here, 'workflow-lenh.json'), JSON.stringify({ name: 'Opalina: Content Dashboard (ra lệnh)', nodes: cong, connections: noi, settings, pinData: {} }, null, 1) + '\n');
 console.log('OK', cong.length, 'node → n8n/content-dashboard/workflow-lenh.json');
+
+// ===== Cổng soạn bài =====
+const SOAN = JSON.parse(fs.readFileSync(path.join(root, 'data/soan-web.json'), 'utf8')); delete SOAN._doc;
+const INBOX = ['3aln5lmWCPnI10E3', 'content_inbox'], COT_INBOX = ['chat_id:string', 'msg_id:string', 'kind:string', 'r2_key:string', 'mime:string', 'bytes:number', 'text:string', 'media_group:string', 'used_by:string', 'created_ms:number', 'ma_file:string'];
+const maSoan = (f, them = '') => 'const SOAN = ' + JSON.stringify(SOAN) + ';\nconst DIP = ' + JSON.stringify(['light', 'auto', ...Object.keys(KIT).filter(k => k !== 'light')]) + ';\n' + them + '// ==== hết phần build.mjs chèn (data/soan-web.json, data/theme-kit.json) ====\n' + fs.readFileSync(path.join(here, 'code', f), 'utf8');
+const docBang = (name, x, B, dk) => N(name, 'dataTable', 1, x, { operation: 'get', dataTableId: bang(...B), matchType: 'allConditions', filters: { conditions: dk }, returnAll: true }, { alwaysOutputData: true, executeOnce: true });
+const soan = [
+  N('Cổng soạn', 'webhook', 2.1, 0, { httpMethod: 'POST', path: 'opalina-dashboard-soan', authentication: 'headerAuth', responseMode: 'lastNode', responseData: 'firstEntryJson', options: {} }, { webhookId: uid('webhook-soan') }),
+  N('Đọc yêu cầu', 'code', 2, 1, { jsCode: maSoan('soan-doc.js') }),
+  docBang('Tư liệu: đọc', 2, INBOX, []),
+  docBang('Lệnh: đọc', 3, ['__BANG_CONTENT_LENH__', 'content_lenh'], [{ keyName: 'created_ms', condition: 'gt', keyValue: '={{ Date.now() - 2 * 86400e3 }}' }]),
+  N('Xét', 'code', 2, 4, { jsCode: maSoan('soan.js', studio('inbox')) }), // cách gom bộ và luật "đủ mô tả" lấy đúng từ bot
+  neu('Cho chạy?', 5, '={{ $json._chay }}'),
+  neu('Có dòng mới?', 6, '={{ $json._dong.length > 0 }}'),
+  N('Dòng: tách', 'code', 2, 7, { jsCode: 'return $input.first().json._dong.map(json => ({ json }));' }),
+  ghi('Tư liệu: thêm', 8, 'insert', [], chep(COT_INBOX), COT_INBOX, INBOX),
+  N('Lệnh: dựng', 'code', 2, 9, { jsCode: fs.readFileSync(path.join(here, 'code/soan-lenh.js'), 'utf8') }),
+  ghi('Lệnh: ghi sổ', 10, 'insert', [], chep(COT_LENH)),
+  N('Lệnh: gói cho bot', 'code', 2, 11, { jsCode: "return [{ json: $('Lệnh: dựng').first().json.lenh }];" }),
+  goiBot(12),
+  khongGoi(13, 'Lệnh: dựng'),
+  N('Trả lời', 'code', 2, 14, { jsCode: "const x = $('Xét').first().json;\nreturn [{ json: !x._chay ? x.tra : $('Lệnh: ghi không gọi được').isExecuted ? { ok: false, luc: Date.now(), loi: 'bot_tat' } : { ok: true, luc: Date.now(), ma: $('Lệnh: dựng').first().json.ma_lenh, bo: $('Lệnh: dựng').first().json.lenh.id } }];" }),
+];
+const noiSoan = {}; chuoi(noiSoan, ['Cổng soạn', 'Đọc yêu cầu', 'Tư liệu: đọc', 'Lệnh: đọc', 'Xét', 'Cho chạy?', 'Có dòng mới?', 'Dòng: tách', 'Tư liệu: thêm', 'Lệnh: dựng', 'Lệnh: ghi sổ', 'Lệnh: gói cho bot', 'Gọi bot', 'Trả lời']);
+nhanhLoi(noiSoan); day(noiSoan, 'Có dòng mới?', 'Lệnh: dựng', 1);
+fs.writeFileSync(path.join(here, 'workflow-soan.json'), JSON.stringify({ name: 'Opalina: Content Dashboard (soạn bài)', nodes: soan, connections: noiSoan, settings, pinData: {} }, null, 1) + '\n');
+console.log('OK', soan.length, 'node → n8n/content-dashboard/workflow-soan.json');

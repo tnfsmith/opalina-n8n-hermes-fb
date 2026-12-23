@@ -181,7 +181,7 @@ test('Mô tả trước, ghi chú trong lúc tải, điều hướng và cache t
  const row={...draft,theme:'christmas',image_mode:'pair'};
  assert.equal(call('Ảnh: chuẩn bị',{},[row])[0]._cacheKey,'v3_pair_christmas');
  assert.equal(call('Ảnh: chuẩn bị',{},[{...row,theme:'valentine'}])[0]._cacheKey,'v3_pair_valentine');
- assert.equal(w.connections['Thiếu mô tả?'].main[0][0].node,'TG: xin mô tả');
+ assert.equal(w.connections['Thiếu mô tả?'].main[0][0].node,'Dash? TG: xin mô tả');
  assert.equal(w.connections['Viết lại: bước nào?'].main[0][0].node,'Dash? TG: chọn giọng');
  assert.equal(nodes['Bài: cập nhật nếu chưa đăng'].columns.value.notes,'={{ $json.notes }}');
 });
@@ -611,4 +611,47 @@ test('Web: cổng ra lệnh có khóa, không lưu lượt chạy, đưa lệnh 
  const g=n['Gọi bot'].parameters;assert.equal(g.mode,'each','ở chế độ once, bot chạy mà không nhận được lệnh');assert.equal(g.options.waitForSubWorkflow,false);assert.ok(!Object.keys(g.workflowInputs.value).some(k=>/email|key|khoa/.test(k)));
  assert.ok(c.nodes.filter(x=>x.type.endsWith('dataTable')&&x.parameters.operation!=='get').every(x=>x.parameters.dataTableId.cachedResultName==='content_lenh'),'cổng chỉ ghi bảng content_lenh');
  assert.ok(!c.nodes.some(x=>/telegram|facebook|s3/i.test(x.type)));
+});
+// ===== Bộ tư liệu tải từ web =====
+const SOAN=JSON.parse(fs.readFileSync(new URL('../data/soan-web.json',import.meta.url))).lenh;
+const boWeb=(o={},neo='')=>[['photo','a1'],['photo','a2'],['text','','nhẫn garnet đỏ 7 li, bạc S925'],['text','','sale 30% 3000k'],['theme','','tet']].map(([kind,k,text=''],i)=>({id:50+i,chat_id:'7',msg_id:'7:'+(177000000000000+i),kind,r2_key:k,mime:k?'image/jpeg':'',text,media_group:'web:u1',used_by:i?'':neo,created_ms:Date.now()-60e3,...o}));
+const boTg=[{id:20,chat_id:'7',msg_id:'7:300',kind:'photo',r2_key:'t1',mime:'image/jpeg',text:'lắc tay ngọc trai',media_group:'g9',used_by:'menu',created_ms:Date.now()-120e3}];
+const soanTu=(rows,id,arg='',cau=cfg)=>call(prep,{'Cấu hình':[cau],[btn]:[{chat_id:'7',act:'c',draft_id:String(id),arg,brief:''}],'Soạn: tư liệu của chat':[...rows].reverse(),'Catalog: sản phẩm opalina.vn':catalog})[0];
+test('Bộ từ web: lệnh chỉ nhận số bộ và người được dùng bot, có đường chạy trong bot',()=>{
+ const mach=nodes['Nút gì?'].rules.values.map(r=>r.conditions.conditions[0].leftValue).join('\n');
+ for(const act of Object.keys(SOAN)){const [r]=call(btn,dashCfg(act,{id:'50'}));assert.deepEqual([r.act,r.draft_id,r.chat_id],[act,'50','7']);assert.ok(mach.includes('"'+act+'"'),act);assert.equal(call(btn,dashCfg(act,{id:'50',chat:'9'})).length,0,'chat ngoài danh sách');assert.equal(call(btn,dashCfg(act,{id:'D1a'})).length,0);}
+ assert.equal(call(btn,dashCfg('c',{id:'50',arg:'x'})).length,0);
+});
+test('Bộ từ web soạn ra đúng như bộ gửi qua Telegram: thứ tự ảnh, giá, dịp',()=>{
+ const a=soanTu(boWeb(),50),tg=boWeb({media_group:'99'}).map((r,i)=>({...r,msg_id:'7:'+(400+i),...(i<2?{}:{media_group:'brief:50'})})),b=soanTu(tg,50);
+ assert.equal(a.empty,false);assert.deepEqual(a.media.map(m=>m.key),['a1','a2']);assert.equal(a.theme,'tet');assert.equal(a.notes,'nhẫn garnet đỏ 7 li, bạc S925\nsale 30% 3000k');
+ for(const k of ['notes','theme','media','image_mode'])assert.deepEqual(a[k],b[k],k);assert.equal(a.used_keys.length,5);
+});
+test('Bộ web và bộ Telegram cùng chờ: không lẫn chữ, dịp, ảnh của nhau',()=>{
+ const le={id:19,chat_id:'7',msg_id:'7:299',kind:'theme',r2_key:'',text:'christmas',media_group:'',used_by:'',created_ms:Date.now()-125e3},ca=[...boWeb(),...boTg,le];
+ const w=soanTu(ca,50);assert.equal(w.theme,'tet');assert.equal(w.media.length,2);assert.ok(!w.used_keys.includes('7:299'),'/dip gõ trên Telegram không bị bộ web lấy mất');
+ // bộ web tới trước nhưng chưa gửi sang Telegram: /dip và ảnh trên Telegram vẫn đi với nhau
+ const som=boWeb().map(r=>({...r,id:r.id-45})),t=soanTu([...som,...boTg,le],20);assert.equal(t.theme,'christmas');assert.deepEqual(t.media.map(m=>m.key),['t1']);
+});
+test('Chữ gõ trên Telegram không lọt vào bộ web chưa gửi sang chat; gửi rồi thì ghép như thường và dòng sau thắng',()=>{
+ const go=(text,inbox,posts=[])=>call('Ghi chú: ghép đúng bộ',{'TG: đọc tin':[{chat_id:'7',msg_id:'7:350',user_id:'7',kind:'text',act:'note',text,media_group:'',anchor:'',reply:'Đã ghi.'}],'Ghi chú: đọc bộ':inbox},posts)[0];
+ assert.equal(go('nhẫn ruby đỏ 7 li bạc S925',boWeb()).media_group,'');assert.equal(go('lắc tay ngọc biển 8 li',[...boWeb(),...boTg]).media_group,'brief:20');
+ const k=go('giá 2tr5',boWeb({},'menu'));assert.equal(k.media_group,'brief:50');assert.match(k.reply,/Đã bổ sung cho bộ #50/);
+ const d=soanTu([...boWeb({},'menu'),{id:60,chat_id:'7',msg_id:'7:350',kind:'text',r2_key:'',text:'2500k',media_group:'brief:50',used_by:'',created_ms:Date.now()}],50);assert.match(d.notes,/3000k\n2500k$/);
+ const cho=boWeb({created_ms:Date.now()}),mo={id:9,chat_id:'7',msg_id:'7:focus',kind:'focus',text:'D1a',media_group:'xem',used_by:'focus',created_ms:Date.now()-5e3};
+ assert.equal(go('3tr 30%',[...cho,mo],[{...draft,draft_id:'D1a',chat_id:'7',status:'review',fb_post_id:'',updated_ms:1}]).draft_id,'D1a','bộ đang tải trên web không cướp bài đang mở trên Telegram');
+});
+test('/bo không bỏ bộ web chưa gửi sang Telegram; nút Bỏ của bộ web bỏ cả chữ của bộ',()=>{
+ const bo=(b,all)=>call('Bỏ tư liệu: đánh dấu',b,all).map(r=>r.msg_id);
+ assert.deepEqual(bo({'TG: đọc tin':[{chat_id:'7'}]},[...boWeb(),...boTg]),['7:300']);assert.equal(bo({'TG: đọc tin':[{chat_id:'7'}]},[...boWeb({},'menu'),...boTg]).length,6);
+ assert.equal(bo({[btn]:[{chat_id:'7',act:'x0',draft_id:'50'}]},[...boWeb(),...boTg]).length,5);
+});
+test('Gửi bộ web sang Telegram: đúng menu của bot, và báo về web đúng kết quả',()=>{
+ const menu=(rows,id='50')=>call('Bộ: dựng menu',{[btn]:[{chat_id:'7',act:'mb',draft_id:id}]},rows)[0];
+ const a=menu(boWeb());assert.equal(a.anchor,50);assert.equal(a.state,'');assert.equal(a.needsBrief,false);assert.match(a.reply,/Đã nhận 2 ảnh.*Bộ #50.*Bấm Soạn bài[^]*nhẫn garnet/);assert.equal(menu(boWeb().slice(0,2)).needsBrief,true);
+ assert.equal(menu(boTg,'20').dong,true);assert.equal(menu(boWeb({used_by:'D1a'})).dong,true);
+ const ket=(d,vao={})=>call('Dash: kết quả',{...dashCfg('mb',{id:'50'}),...d},[vao])[0];
+ assert.deepEqual([ket({'Bộ: khóa menu':[{id:50}],'Bộ: nội dung menu':[a]}).trang_thai,ket({'Bộ: khóa menu':[{id:50}],'Bộ: nội dung menu':[a]},{error:'x'}).trang_thai,ket({'Bộ: khóa menu':[{}]}).trang_thai],['xong','loi','loi']);
+ assert.equal(ket({'Bỏ tư liệu: trả lời':[{reply:'Đã bỏ 5 tư liệu.'}],'Bỏ tư liệu: xác nhận':[{msg_id:'7:1'}]},{reply:'Đã bỏ 5 tư liệu.'}).trang_thai,'xong');
+ for(const n of ['TG: xin mô tả','TG: chọn cách tách','TG: trả lời + nút Soạn bài'])assert.deepEqual(ra(n)[0],['Dash: kết quả'],n);
 });

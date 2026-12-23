@@ -10,6 +10,8 @@ function hasBrief(value) {
   return /(?:\d+(?:[.,]\d+)?\s*(?:li|ly|mm|cm|ct)\b|(?<!\d)(?:9|10|14|18|24)\s*k\b|mạ |xi |đính |mắt xích|đá |hạt |bạch kim|vàng tây|mặt cỏ|cỏ bốn lá|cỏ 4 lá|pearl|bracelet|earring|necklace|pendant|ring\b)/iu.test(left);
 }
 const isFile = r => ['photo','video'].includes(r.kind);
+// Chữ bổ sung cho một bộ đứng sau ảnh, xếp theo lúc ghi: số tin của web và của Telegram không so với nhau được, mà dòng ghi sau phải thắng dòng trước.
+const sauBo = r => /^brief:/.test(r.media_group || '') || /^web:/.test(r.media_group || '') && !isFile(r) ? 1 : 0;
 const free = r => !r.used_by || r.used_by==='menu';
 function briefQuestion(id) {
   return `Bộ #${id} · Anh gửi thêm 1–2 dòng: tên mẫu, chất liệu hoặc điểm nổi bật. Có thể thêm người nhận, dịp và giọng bài.\nVí dụ: Lắc tay bạc S925, xà cừ đen và ngọc biển 8 li. Quà Noel cho nàng thích sơ mi trắng.\nGửi ngay trong chat hoặc trả lời tin này. Không cần gửi lại ảnh.`;
@@ -21,9 +23,18 @@ function menuFor(rows,anchor) {
   const count=[p && p+' ảnh',v && v+' video'].filter(Boolean).join(' và ');
   return {anchor,needsBrief,mixed,reply:'Đã nhận '+count+'. '+(needsBrief?briefQuestion(anchor):`Bộ #${anchor} · `+(mixed?'Chọn định dạng. Nếu tách, anh duyệt từng bài riêng.':'Bấm Soạn bài để xem bản nháp.'))};
 }
+// Bộ tải từ content.opalina.vn mang media_group "web:…": ảnh, clip, mô tả, dịp nằm chung một nhóm. Khi chưa bấm "Gửi sang Telegram" thì chưa có menu ở chat,
+// nên chữ gõ trên Telegram, /bo và /dip không được đụng tới bộ đó.
+const laWeb = r => /^web:/.test(r.media_group || '');
+function anTrenTele(all) {
+  const web = all.filter(laWeb), hien = new Set(web.filter(r => r.used_by === 'menu').map(r => r.media_group)), an = web.filter(r => !hien.has(r.media_group)), chu = new Set(an.map(r => 'brief:' + r.id));
+  return r => laWeb(r) ? !hien.has(r.media_group) : chu.has(r.media_group);
+}
 // id = dòng neo mà menu Telegram đã hiển thị; không lấy nhầm album khác cùng chat.
 function selectInbox(all, chat, anchor) {
-  const rows = all.filter(r => r.chat_id === chat && r.msg_id);
+  const cua = all.filter(r => r.chat_id === chat && r.msg_id), neo = cua.find(r => String(r.id) === anchor), an = anTrenTele(cua);
+  // Bộ từ web chỉ đi với chữ của chính nó. Bộ Telegram không thấy bộ web chưa gửi sang chat.
+  const rows = neo && laWeb(neo) ? cua.filter(r => r.media_group === neo.media_group || /^brief:/.test(r.media_group || '')) : cua.filter(r => !an(r));
   const media = isFile;
   const key = rows.find(r => String(r.id) === anchor);
   if (anchor && (!key || !free(key))) return [];
@@ -39,5 +50,5 @@ function selectInbox(all, chat, anchor) {
     own.includes(first) && r.id < first.id && first.created_ms-(r.created_ms || 0) < 30*60e3;
   return rows.filter(r => free(r) && (media(r) ? own.includes(r) :
     r.media_group?.startsWith('brief:') ? anchors.has(r.media_group) : !r.media_group || !first ? prior(r) : r.media_group===group))
-    .sort((a,b) => Number(a.msg_id.split(':').pop()) - Number(b.msg_id.split(':').pop()) || a.id-b.id);
+    .sort((a,b) => sauBo(a)-sauBo(b) || (sauBo(a) ? a.id-b.id : Number(a.msg_id.split(':').pop()) - Number(b.msg_id.split(':').pop()) || a.id-b.id));
 }

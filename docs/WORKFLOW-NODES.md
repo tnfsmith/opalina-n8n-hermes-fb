@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (262 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (270 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -46,11 +46,11 @@ Nguồn: `n8n/content-studio/workflow.json` (262 node). Tên node là khóa: cod
 | Ghi chú: trả lời | code | đọc/xử lý | Ghi chú: chỉ báo? |
 | Ghi chú: chỉ báo? | if | đọc/xử lý | Dash? TG: trả lời (nhánh 0), Tư liệu hỗn hợp? (nhánh 1) |
 | TG: trả lời | telegram | ghi |  |
-| TG: trả lời + nút Soạn bài | telegram | ghi |  |
-| TG: chọn cách tách | telegram | đọc/xử lý |  |
-| Tư liệu hỗn hợp? | if | đọc/xử lý | Dash? TG: chọn cách tách (nhánh 0), TG: trả lời + nút Soạn bài (nhánh 1) |
-| Thiếu mô tả? | if | đọc/xử lý | TG: xin mô tả (nhánh 0), Tư liệu hỗn hợp? (nhánh 1) |
-| TG: xin mô tả | telegram | đọc/xử lý |  |
+| TG: trả lời + nút Soạn bài | telegram | ghi | Dash: kết quả |
+| TG: chọn cách tách | telegram | đọc/xử lý | Dash: kết quả |
+| Tư liệu hỗn hợp? | if | đọc/xử lý | Dash? TG: chọn cách tách (nhánh 0), Dash? TG: trả lời + nút Soạn bài (nhánh 1) |
+| Thiếu mô tả? | if | đọc/xử lý | Dash? TG: xin mô tả (nhánh 0), Tư liệu hỗn hợp? (nhánh 1) |
+| TG: xin mô tả | telegram | đọc/xử lý | Dash: kết quả |
 | Bỏ tư liệu: lấy tư liệu | dataTable | đọc/xử lý | Bỏ tư liệu: đánh dấu |
 | Bỏ tư liệu: đánh dấu | code | đọc/xử lý | Có dòng để bỏ? |
 | Có dòng để bỏ? | if | đọc/xử lý | Bỏ tư liệu: xác nhận (nhánh 0), Bỏ tư liệu: trả lời (nhánh 1) |
@@ -62,7 +62,13 @@ Nguồn: `n8n/content-studio/workflow.json` (262 node). Tên node là khóa: cod
 | TG: đọc nút | code | đọc/xử lý | Cần đáp nút?, Nhớ: bài đang mở? |
 | TG: đáp nút | telegram | ghi | Nút gì? |
 | Cần đáp nút? | if | đọc/xử lý | TG: đáp nút (nhánh 0), Nút gì? (nhánh 1) |
-| Nút gì? | switch | đọc/xử lý | Soạn: tư liệu của chat (nhánh 0), Bài: đọc (viết lại) (nhánh 1), Bài: đọc (đổi ảnh) (nhánh 2), Bài: đọc (đăng) (nhánh 3), Bài: đọc (lịch/hủy) (nhánh 4), Bỏ tư liệu: lấy tư liệu (nhánh 5), Web: đọc bài web (nhánh 6), Web: đọc bài (đăng) (nhánh 7), Sửa: đọc bài (nhánh 8), Kho: đọc bài (nhánh 9), Kho: đọc bản cần lưu (nhánh 10), Web: đọc để xem (nhánh 11) |
+| Nút gì? | switch | đọc/xử lý | Soạn: tư liệu của chat (nhánh 0), Bài: đọc (viết lại) (nhánh 1), Bài: đọc (đổi ảnh) (nhánh 2), Bài: đọc (đăng) (nhánh 3), Bài: đọc (lịch/hủy) (nhánh 4), Bỏ tư liệu: lấy tư liệu (nhánh 5), Web: đọc bài web (nhánh 6), Web: đọc bài (đăng) (nhánh 7), Sửa: đọc bài (nhánh 8), Kho: đọc bài (nhánh 9), Kho: đọc bản cần lưu (nhánh 10), Web: đọc để xem (nhánh 11), Bộ: đọc tư liệu (nhánh 12) |
+| Bộ: đọc tư liệu | dataTable | đọc/xử lý | Bộ: dựng menu |
+| Bộ: dựng menu | code | đọc/xử lý | Bộ: gửi được? |
+| Bộ: gửi được? | if | đọc/xử lý | Bộ: khóa menu (nhánh 0), Dash? TG: trả lời (nhánh 1) |
+| Bộ: khóa menu | dataTable | đọc/xử lý | Bộ: giành được? |
+| Bộ: giành được? | if | đọc/xử lý | Bộ: nội dung menu (nhánh 0), Dash: kết quả (nhánh 1) |
+| Bộ: nội dung menu | code | đọc/xử lý | Thiếu mô tả? |
 | Soạn: tư liệu của chat | dataTable | đọc/xử lý | Thư viện: bài Opalina |
 | Bài: đọc (viết lại) | dataTable | đọc/xử lý | Viết lại: chọn giọng |
 | Catalog: sản phẩm opalina.vn | httpRequest | đọc/xử lý | Soạn: chuẩn bị |
@@ -245,7 +251,9 @@ Nguồn: `n8n/content-studio/workflow.json` (262 node). Tên node là khóa: cod
 | Dash: kết quả | code | đọc/xử lý | Dash: ghi kết quả |
 | Dash: ghi kết quả | dataTable | đọc/xử lý |  |
 | Dash? TG: trả lời | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: trả lời (nhánh 1) |
+| Dash? TG: trả lời + nút Soạn bài | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: trả lời + nút Soạn bài (nhánh 1) |
 | Dash? TG: chọn cách tách | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: chọn cách tách (nhánh 1) |
+| Dash? TG: xin mô tả | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: xin mô tả (nhánh 1) |
 | Dash? TG: chọn giọng | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: chọn giọng (nhánh 1) |
 | Dash? TG: chọn dịp | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: chọn dịp (nhánh 1) |
 | Dash? TG: menu trang trí | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: menu trang trí (nhánh 1) |

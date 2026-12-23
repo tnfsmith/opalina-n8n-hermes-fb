@@ -1,6 +1,6 @@
 # Dashboard content.opalina.vn
 
-Giai đoạn 1 (xem) live từ 22/12/2026, theo phương án thêm mật khẩu riêng sau Google. Giai đoạn 2 (sửa, hẹn giờ, đăng bài Facebook từ web) live từ 22:30 cùng ngày: xem mục Giai đoạn 2. Plan đủ năm giai đoạn: https://claude.ai/artifact/8DppwqaMfTnt6cssHFG18G
+Giai đoạn 1 (xem) live từ 22/12/2026, theo phương án thêm mật khẩu riêng sau Google. Giai đoạn 2 (sửa, hẹn giờ, đăng bài Facebook từ web) live từ 22:30 cùng ngày: xem mục Giai đoạn 2. Giai đoạn 3 (soạn bài mới từ web) đã dựng và chạy thử ngày 23/12/2026, **chưa bật**: xem mục Giai đoạn 3. Plan đủ năm giai đoạn: https://claude.ai/artifact/8DppwqaMfTnt6cssHFG18G
 
 ## Chạy thế nào
 ```
@@ -24,7 +24,7 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 2. Worker kiểm lại chữ ký Access (`iss`, `aud`, `exp`, `nbf`, RS256) ở mọi yêu cầu, kể cả tệp giao diện. Thiếu cấu hình hay Access bị gỡ thì trang đóng.
 3. Tên và mật khẩu riêng (PBKDF2, khóa 15 phút khi sai 5 lần). Phiên gắn với đúng email Google đã mở nó.
 4. `workers_dev` và `preview_urls` tắt, không có địa chỉ vòng.
-5. Đường ghi duy nhất là `POST /api/lenh`: cần cả Google, mật khẩu, header riêng và `sec-fetch-site: same-origin`; chỉ nhận lệnh có trong `data/lenh-web.json`; tối đa 30 lệnh mỗi phút một tài khoản. Worker không ghi vào R2. Token Facebook, WordPress, Telegram, 9router không lên Worker.
+5. Đường ghi (`POST /api/lenh`, từ giai đoạn 3 thêm `POST /api/soan`, `POST`/`PUT /api/tep`) cần cả Google, mật khẩu, header riêng và `sec-fetch-site: same-origin`; chỉ nhận lệnh có trong `data/lenh-web.json`; tối đa 30 lệnh mỗi phút một tài khoản. Worker chỉ thêm tệp mới vào R2 bằng khóa ghi riêng `R2_GHI_*`, không có mã xóa hay liệt kê. Token Facebook, WordPress, Telegram, 9router không lên Worker.
 6. Hai workflow của dashboard không lưu lượt chạy, vì dữ liệu vào của webhook có header chứa khóa.
 
 ## Cài đặt lần đầu
@@ -32,7 +32,7 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 
 1. **n8n, khóa nối:** Credentials → Header Auth, tên đúng là `Opalina Dashboard (đọc)`, Name `x-opalina-key`, Value là chuỗi ngẫu nhiên từ 32 ký tự (`openssl rand -hex 32`).
 2. **n8n, workflow:** mở n8n đang đăng nhập, dán `scripts/n8n-push-dashboard.js` vào Console, chọn `n8n/content-dashboard/workflow.json`, chạy `await cdPush()`. Xem lại rồi Publish (cần lời anh Thái).
-3. **R2, tài khoản giữ bucket `opalina-media`:** tạo API token loại **Object Read only**, giới hạn đúng bucket này. Giai đoạn 3 (tải ảnh lên) mới cần quyền ghi.
+3. **R2, tài khoản giữ bucket `opalina-media`:** tạo API token loại **Object Read only**, giới hạn đúng bucket này. Tải ảnh lên dùng một khóa khác, xem Giai đoạn 3.
 4. **Cloudflare, tài khoản giữ opalina.vn:** Workers & Pages → tạo Worker từ repo này, tên `opalina-content`, Root directory `dashboard`, Deploy command `npx wrangler deploy`. D1 tự tạo ở lần triển khai đầu. Lúc này Worker chưa có địa chỉ nào.
 5. **Access:** Zero Trust → Access → Applications → Self-hosted, tên miền `content.opalina.vn`, để trống đường dẫn (phủ cả trang), chỉ Google, phiên 24 giờ, policy cho phép đúng các email được chọn. Chép **Application Audience (AUD) tag**.
 6. **Biến của Worker** (Settings → Variables and Secrets):
@@ -65,7 +65,7 @@ Web hỏi GET /api/lenh/<mã bài> vài giây một lần tới khi có kết qu
 - **Không ghi đè, không đăng trùng.** Lệnh mang `rev` = `updated_ms` của bản đang xem; bài đã đổi thì dừng. Mỗi lần bấm có một mã, D1 chỉ cho đi một lần. Một bài chỉ chạy một lệnh từ web một lúc. Bước giành bài trước khi đăng của bot giữ nguyên. Lỗi mạng sau khi Facebook đã nhận bài thì vẫn phải mở Page xem trước khi thử lại, nên nút Thử đăng lại bắt tích xác nhận.
 - **Telegram** chỉ nhận tin bài đã đăng hoặc đăng lỗi. Lệnh từ web không đổi "bài đang mở" của bot.
 - **Sổ lệnh:** D1 `lenh` (tên, email, lệnh, bài, giờ, cổng có nhận không) và `content_lenh` (kết quả từng lệnh). Chưa có việc tự xóa sổ.
-- Bài website, soạn bài mới từ ảnh: vẫn làm trên bot (giai đoạn 3, 4).
+- Bài website: vẫn làm trên bot (giai đoạn 4).
 
 ### Bật (đã làm 22/12/2026; đẩy bản mới sau này cũng theo thứ tự này, cần lời anh Thái)
 Không cần khóa hay biến mới trên Cloudflare. Đúng thứ tự:
@@ -83,6 +83,36 @@ Không cần khóa hay biến mới trên Cloudflare. Đúng thứ tự:
 - Bấm đăng hai lần, hoặc web và Telegram cùng bấm: chỉ một bài trên Page.
 - Sửa bài trên Telegram rồi bấm ở trang web chưa tải lại: web báo có bản mới, không ghi đè.
 
+## Giai đoạn 3: soạn bài mới từ web
+```
+Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /api/tep: tệp nào kho đã có?
+   → PUT /api/tep/<md5>.<đuôi>: Worker chuyển thẳng lên R2, kho tự so MD5
+   → POST /api/soan (Worker nhìn lại từng tệp trên kho) → "Opalina: Content Dashboard (soạn bài)"
+   → ghi cả bộ vào content_inbox một lượt → sổ content_lenh → bot soạn bằng đúng nhánh nút Soạn bài của Telegram
+```
+- **Một đường soạn bài.** Web gửi mã nút `c` (soạn, kèm `photo`/`video`/`split`), `x0` (bỏ bộ) và `mb` (gửi menu của bộ sang Telegram, chỉ có trên web) cùng số bộ. Danh sách lệnh, loại tệp, giới hạn nằm một chỗ: `data/soan-web.json`.
+- **Tệp:** JPG, PNG, WebP tới 10 MB; MP4, MOV tới 99 MB (Cloudflare chặn yêu cầu quá 100 MB). HEIC được đổi sang JPG ngay trên máy nếu trình duyệt đọc được. Bộ tối đa 10 ảnh và 1 clip.
+- **Không trùng tệp.** Tên tệp mới là `inbox/YYYY/MM/w<md5>.<đuôi>`, tải lại ra đúng tên cũ. Tệp bot đã có (`ma_file`) thì dùng lại, và ngược lại. Tệp chỉ vào bảng khi cả bộ đã nằm trên kho, nên không có bộ thiếu ảnh. Bỏ dở giữa chừng thì tệp thành "không bài nào nhắc tới", `/don` tự thấy.
+- **Không chạy hai lần.** Mỗi lần bấm có một mã. Rớt mạng rồi bấm lại thì mã giữ nguyên: D1 và cổng nhận ra bộ đã ghi và chạy tiếp.
+- **Không lẫn với Telegram.** Bộ từ web mang `media_group` = `web:<mã>`. Chưa bấm Gửi sang Telegram thì chữ gõ ở chat, `/dip`, `/bo` không đụng tới bộ đó. Bài thuộc tài khoản Telegram chọn trên màn (chỉ hiện khi có hơn một người, máy nhớ lựa chọn); chỉ người đã dùng bot mới chọn được.
+- Thiếu khóa ghi thì không tải lên được, vẫn soạn được bộ gửi từ Telegram.
+
+### Bật (cần lời anh Thái, đúng thứ tự)
+1. **Khóa ghi kho ảnh, anh Thái tạo:** tài khoản Cloudflare giữ bucket → R2 → API Tokens, Manage → Create Account API token → Object Read & Write, chỉ bucket `opalina-media`. Ở tài khoản giữ opalina.vn, Worker `opalina-content` → Settings → Variables and Secrets, thêm hai **Secret**: `R2_GHI_ACCESS_KEY_ID`, `R2_GHI_SECRET_ACCESS_KEY`. Khóa đọc cũ giữ nguyên.
+2. `scripts/n8n-push.js` với workflow của bot, Publish. Thử một nút trên Telegram.
+3. Merge PR: Worker tự triển khai. Màn mới chưa hiện vì cổng còn tắt.
+4. `scripts/n8n-push-dashboard.js` với `n8n/content-dashboard/workflow-soan.json`, Publish. Hai workflow còn lại của dashboard không đổi.
+
+### Quay lui
+- Tắt workflow "Opalina: Content Dashboard (soạn bài)": màn Soạn bài mới ẩn đi, sửa và đăng bài vẫn chạy.
+- Chỉ chặn tải tệp: xóa hai Secret `R2_GHI_*`.
+- Bot có gì lạ: tắt cổng trên rồi Publish lại bản `f89b7f8b`. Bộ web còn đang chờ thì soạn hoặc bỏ trước, vì bản cũ chưa biết tách bộ web khỏi chat.
+
+### Nghiệm thu giai đoạn 3
+- Bộ tải từ web soạn được trên Telegram và ngược lại; cùng ảnh, mô tả, giá, dịp thì ra cùng bài.
+- Gửi lại ảnh cũ từ web hay Telegram: kho không thêm tệp.
+- Ngắt mạng giữa lúc tải: bấm lại chỉ tải phần thiếu, chỉ có một bản nháp.
+
 ## Sửa và triển khai
 - `cd dashboard && npm ci && npm test`. Test chạy Worker thật trong máy với Access, n8n, R2 giả; không gọi ra Internet.
 - Đổi `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js`, `theme-kit.json` thì build lại **cả hai** workflow (`node n8n/content-dashboard/build.mjs`) và đẩy lại cả hai, nếu không giá trên web lệch với bot.
@@ -99,4 +129,5 @@ Không cần khóa hay biến mới trên Cloudflare. Đúng thứ tự:
 | Đang ở chế độ chỉ xem | Chưa Publish cổng ra lệnh |
 | Workflow của bot trên n8n đang tắt | Bot chưa Publish, hoặc bản bot cũ chưa có node `Dash: nhận lệnh` |
 | Không rõ kết quả | Lượt chạy bị ngắt giữa chừng (n8n khởi động lại). Mở lại bài xem trạng thái rồi mới bấm tiếp |
+| Kho ảnh từ chối khóa ghi | `R2_GHI_*` sai, hết hạn hoặc không có quyền trên bucket |
 | Chưa tải được ảnh | Tệp không còn trong R2, hoặc khóa R2 sai hay hết hạn |

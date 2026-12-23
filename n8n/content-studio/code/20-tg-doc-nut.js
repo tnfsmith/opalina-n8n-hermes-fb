@@ -1,9 +1,10 @@
 // Đọc nút bấm. callback_data: "<act>|<draft_id>|<arg>" (≤ 64 byte).
 const cfg = $('Cấu hình').first().json;
 if (cfg.dash) {
-  // Lệnh từ dashboard: người bấm đã qua Google, mật khẩu và khóa riêng; chat_id lấy từ chính dòng bài. Chỉ nhận lệnh có trong data/lenh-web.json.
-  const w=cfg.dash, L=Object.hasOwn(LENH,w.act) ? LENH[w.act] : null, arg=String(w.arg||''), chu=String(w.chu||'').trim();
-  if (!L || !/^D[A-Za-z0-9]{2,40}$/.test(w.id) || !w.chat || !(L.arg ? new RegExp(L.arg).test(arg) : arg==='') || chu.length>(L.chu||0)) return [];
+  // Lệnh từ dashboard: người bấm đã qua Google, mật khẩu và khóa riêng; chat_id lấy từ chính dòng bài. Chỉ nhận lệnh có trong data/lenh-web.json (đi với mã bài)
+  // hoặc data/soan-web.json (đi với số bộ tư liệu, chat phải là người được dùng bot).
+  const w=cfg.dash, bo=Object.hasOwn(LENH_BO,w.act), L=bo ? LENH_BO[w.act] : Object.hasOwn(LENH,w.act) ? LENH[w.act] : null, arg=String(w.arg||''), chu=String(w.chu||'').trim();
+  if (!L || !(bo ? /^\d{1,15}$/ : /^D[A-Za-z0-9]{2,40}$/).test(w.id) || !w.chat || bo && !cfg.allowedUserIds.map(String).includes(String(w.chat)) || !(L.arg ? new RegExp(L.arg).test(arg) : arg==='') || chu.length>(L.chu||0)) return [];
   return [{json:{act:w.act,draft_id:w.id,arg,brief:chu,chat_id:String(w.chat),user_id:'web',query_id:'',answer:''}}];
 }
 if (cfg.route==='msg') {

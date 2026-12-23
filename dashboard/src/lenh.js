@@ -7,7 +7,7 @@ const { _doc, ...LENH } = DS, MA_BAI = /^D[A-Za-z0-9]{2,40}$/, MOI_PHUT = 30;
 // Lý do cổng từ chối → mã HTTP. Câu chữ nằm ở public/app.js (LOI).
 const TU_CHOI = { ban_moi: 409, dang_ban: 409, dang_dang: 409, khong_thay: 404, lenh_la: 400, bot_tat: 502 };
 const san = new WeakSet();
-async function dungBang(env) {
+export async function dungBang(env) {
   if (san.has(env.DB)) return;
   await env.DB.batch(["CREATE TABLE IF NOT EXISTS lenh (ma TEXT PRIMARY KEY, ten TEXT NOT NULL, email TEXT NOT NULL, act TEXT NOT NULL, arg TEXT NOT NULL, bai TEXT NOT NULL, luc INTEGER NOT NULL DEFAULT (unixepoch()), ket TEXT NOT NULL DEFAULT '')", "CREATE INDEX IF NOT EXISTS lenh_ten ON lenh(ten, luc)"].map(s => env.DB.prepare(s)));
   san.add(env.DB);
