@@ -362,3 +362,11 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 20:38.
 - Cho mã mới đọc bài thật (không ghi, không gửi tin): ra một lịch nháp Christmas2026 gồm 3 bài (hai bài ảnh, một bài clip), 8h và 18h đến hết dịp là 4 lượt.
 - Chưa bật lịch nào, chưa đăng lại bài nào lên Facebook.
 - Quay lại: Publish bot `8aae7bf8`, cổng đọc `6ba7c3f6`, cổng quản lý `eb257787`, revert PR #25.
+
+## 23/12/2026 21:50 VN — Claude · đăng lại xen kẽ ảnh và clip, lưới gợi ý, hashtag sự kiện
+**Vì sao:** anh Thái nhờ lúc 21:25: phân biệt ảnh với clip; lịch đăng lại luân phiên theo nhiều cách, bài cũ nhất đăng lại trước, bài vừa đăng không lên đầu; gợi ý hiện dạng lưới có hình; bài Christmas2026 còn thiếu hashtag sự kiện.
+- Cách xoay (`xepVong` trong `xoay.js`): ảnh clip xen kẽ (mặc định), 2 ảnh rồi 2 clip, cũ nhất trước, ngẫu nhiên, tự xếp trên web. Mỗi vòng mỗi bài đúng một lần. Hết vòng bot xếp lại theo lần lên Page gần nhất. Lưu trong `de_xuat.xep`, không đổi cột bảng.
+- Hashtag sự kiện (`capThe`): gắn lúc xem trước và lúc đăng, cả bài mới lẫn bài đăng lại, thay hashtag dịp cũ hoặc năm cũ. `Đăng: khóa bài` ghi lại đúng chữ đã gửi lên Facebook. Thay cho quyết định trước đây "thẻ không in lên Facebook".
+- Web: nhãn Ảnh, Clip trên mọi thẻ bài, khung hình đầu của clip; lịch gợi ý, bài mới và bài trong lịch là lưới có số thứ tự, chia trang 10/20/30. Telegram: ghi "ảnh", "clip" ở mọi danh sách và nút, thêm nút 🔀 Cách xoay.
+- Kiểm: 60 lịch ngẫu nhiên, phần xem trước trùng từng lượt với lúc đăng; chạy trên n8n thử với Telegram và Facebook giả; bấm thử trên Chromium máy tính, điện thoại, nền tối.
+- Không sửa bài đã lên Facebook, không bật lịch nào.

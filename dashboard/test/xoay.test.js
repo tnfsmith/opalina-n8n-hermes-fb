@@ -53,3 +53,10 @@ test("Đổi thẻ sự kiện: chỉ đổi thẻ, giữ nguyên giờ đăng v
   assert.equal((await gui({ the: "khong" })).status, 200); assert.equal((await xem()).the, ""); assert.equal((await gui({ the: "" })).status, 200); assert.equal(r.meta_json, truoc.meta_json);
   assert.deepEqual(await ma(await gui({ rev: 5 })), [409, "ban_moi"]); assert.deepEqual(await ma(await gui({ id: "D99" })), [404, "khong_thay"]); for (const o of [{ the: "<img>" }, { the: 5 }, { id: "../x" }, { the: "A".repeat(30) }]) assert.deepEqual(await ma(await gui(o)), [400, "lenh_la"]); assert.equal((await gui({}, { headers: { "sec-fetch-site": "cross-site" } })).status, 403);
 });
+test("Cách xoay: lưu, tính thử và mở lại đều giữ; thứ tự do bot xếp; cách lạ bị từ chối; trang bản cũ vẫn dùng được", async () => {
+  const clip = (id, n) => dang(id, { updated_ms: Date.now() - n * N, media_json: JSON.stringify([{ key: "inbox/" + id + ".mp4", kind: "video" }]) }), anh = (id, n) => dang(id, { updated_ms: Date.now() - n * N, media_json: JSON.stringify([{ key: "inbox/" + id + ".jpg", kind: "photo" }]) });
+  m.tt.rows = [anh("D11", 9), anh("D12", 8), clip("D13", 7), clip("D14", 6)]; const l = lich({ bai: ["D14", "D13", "D12", "D11"], xep: "ac" }), thu = async o => (await luu({ lam: "thu", ma: "", lich: { ...l, ...o } })).json();
+  let v = await thu({}); assert.deepEqual(v.bai, ["D11", "D13", "D12", "D14"]); assert.deepEqual(v.sap.slice(0, 5).map(s => s.id), ["D11", "D13", "D12", "D14", "D11"]); assert.deepEqual((await thu({ xep: "aacc" })).bai, ["D11", "D12", "D13", "D14"]); assert.deepEqual((await thu({ xep: "tay" })).bai, l.bai); assert.deepEqual((await thu({ xep: undefined })).bai, l.bai);
+  assert.deepEqual((await thu({ xep: "ngau:7" })).sap, (await thu({ xep: "ngau:7" })).sap); for (const xep of ["la", "ngau:x", 5, null]) assert.deepEqual(await ma(await luu({ lam: "thu", ma: "", lich: { ...l, xep } })), [400, "lenh_la"]);
+  assert.equal((await luu({ ...bat, lich: l })).status, 200); v = await doc(); assert.deepEqual([v.lich[0].xep, v.lich[0].bai], ["ac", ["D11", "D13", "D12", "D14"]]); assert.deepEqual(v.nguon[0].bai.map(b => b.loai), ["clip", "clip", "ảnh", "ảnh"]);
+});

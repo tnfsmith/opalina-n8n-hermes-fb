@@ -8,11 +8,12 @@ const rows = $('Xoay: đọc lịch').all().map(i => i.json).filter(r => r.ma &&
 const gonSap = sap => ({ sap: sap.slice(0, 120).map(s => ({ t: s.t, id: s.id })), tongLuot: sap.filter(s => s.id).length });
 function gon(x) {
   const { posts, map } = cua(x.chat), r = x.tt === 'chay' ? { x, sap: duKien(x, map, now) } : ['nhap', 'dung'].includes(x.tt) ? chayTiep(x, map, now) : { sap: [] }, sap = r.sap || [];
-  return { ma: x.ma, chat: x.chat, ten: x.ten, tt: x.tt, gio: x.gio, theme: x.theme, keo: x.keo, keoChu: x.hong ? '' : chuKeo(x), the: x.hong ? '' : theLich(x), cho: ['chay', 'dung'].includes(x.tt) && !x.hong && conLuot(r.x || x, now) ? baiCho(x, map, now) : [], bai: x.bai, tu: x.tu, den: x.den, nguoi: x.nguoi, rev: x.rev, hong: x.hong, loi: r.loi || '', ...gonSap(sap), nhac: nhacLich(r.x || x, map, sap),
+  return { ma: x.ma, chat: x.chat, ten: x.ten, tt: x.tt, gio: x.gio, theme: x.theme, keo: x.keo, keoChu: x.hong ? '' : chuKeo(x), the: x.hong ? '' : theLich(x), cho: ['chay', 'dung'].includes(x.tt) && !x.hong && conLuot(r.x || x, now) ? baiCho(x, map, now) : [], xep: x.xep, bai: vongToi(x), tu: x.tu, den: x.den, nguoi: x.nguoi, rev: x.rev, hong: x.hong, loi: r.loi || '', ...gonSap(sap), nhac: nhacLich(r.x || x, map, sap),
     log: x.log.slice(-20).reverse().map(l => { const p = l.id && posts.find(p => p.draft_id === l.id); return { t: l.t, id: l.b || '', dong: p ? l.id : '', tt: l.k === 'lo' ? 'lo' : l.k === 'bo' ? 'bo' : p?.status || 'mat', link: /^https:\/\//.test(p?.permalink || '') ? p.permalink : '', ly: (l.bo || []).slice(0, 3).map(b => ({ id: b.id, ly: b.ly })) }; }) };
 }
+const vongDau = (bai, map) => xepLai(lichTrong('', now, { bai }), map, now).bai; // thứ tự của cách xoay mặc định, để lịch mới hiện đúng ngay
 const xem = ds => { const chats = [...new Set(posts.map(r => String(r.chat_id)))]; return { ok: true, lich: ds.filter(x => x.tt === 'nhap' ? nhapHien(x, ds, now) : !daBoNhap(x)).sort((a, c) => c.rev - a.rev).slice(0, 40).map(gon), gioDang: $('Cấu hình').first().json.postSlots || [],
-  nguon: chats.map(chat => { const { map } = cua(chat), dip = dipDangCo(map, now); return { chat, dip: dip.map(d => ({ ...d, co: ds.some(x => x.chat === chat && !nhapThua(x, ds) && theLich(x) === d.the), bai: baiMacDinh(map, d.theme, now) })), thuong: baiMacDinh(map, '', now), bai: [...map.values()].filter(p => !p.an).sort((a, c) => c.dang - a.dang).map(p => ({ id: p.id, ten: p.ten, dip: p.dip, the: p.the, dang: p.dang, cuoi: p.cuoi, lan: p.lan, clip: p.clip, ly: xetBai(p, now) })) }; }).filter(n => n.bai.length) }; };
+  nguon: chats.map(chat => { const { map } = cua(chat), dip = dipDangCo(map, now); return { chat, dip: dip.map(d => ({ ...d, co: ds.some(x => x.chat === chat && !nhapThua(x, ds) && theLich(x) === d.the), bai: vongDau(baiMacDinh(map, d.theme, now), map) })), thuong: vongDau(baiMacDinh(map, '', now), map), bai: [...map.values()].filter(p => !p.an).sort((a, c) => c.dang - a.dang).map(p => ({ id: p.id, ten: p.ten, dip: p.dip, the: p.the, dang: p.dang, cuoi: p.cuoi, lan: p.lan, clip: p.clip, loai: p.loai, ly: xetBai(p, now) })) }; }).filter(n => n.bai.length) }; };
 if (b.viec === 'xoay') return tra(xem(rows));
 
 if (b.viec === 'xoay-the') {
@@ -22,17 +23,18 @@ if (b.viec === 'xoay-the') {
 }
 const L = b.lich && typeof b.lich === 'object' && !Array.isArray(b.lich) ? b.lich : null, cu = rows.find(x => x.ma === b.ma), sai = (loi, chu = '') => tra({ ok: false, loi, chu });
 if (!['xoay-thu', 'xoay-luu'].includes(b.viec)) return sai('viec_la');
+// Trang bản cũ không gửi cách xoay: giữ cách đang có, lịch mới thì đúng thứ tự trang gửi.
 // Các ô của lịch do trang gửi lên: chỉ nhận đúng dạng, dịp phải có trong lịch dịp, bài phải là bài đã đăng của đúng tài khoản đó.
 function docO() {
   if (!L || !Array.isArray(L.gio) || !Array.isArray(L.bai) || L.gio.some(g => typeof g !== 'string') || L.bai.some(i => typeof i !== 'string')) return { loi: 'lenh_la' };
-  const theme = String(L.theme || ''), o = { gio: xepGio(L.gio), bai: L.bai, keo: String(L.keo || ''), theme }, chat = String(cu?.chat || L.chat || ''), { map } = cua(chat); if (L.gio.length !== o.gio.length) return { loi: 'lich_sai', chu: 'Có hai giờ đăng trùng nhau.' };
-  if (theme && !laDip(theme) || !map.size) return { loi: 'lenh_la' }; const chu = kiemLich(o); if (chu) return { loi: 'lich_sai', chu };
+  const theme = String(L.theme || ''), o = { gio: xepGio(L.gio), bai: L.bai, keo: String(L.keo || ''), theme, xep: L.xep === undefined ? cu?.xep || 'tay' : L.xep }, chat = String(cu?.chat || L.chat || ''), { map } = cua(chat); if (L.gio.length !== o.gio.length) return { loi: 'lich_sai', chu: 'Có hai giờ đăng trùng nhau.' };
+  if (theme && !laDip(theme) || !map.size || !laXep(o.xep)) return { loi: 'lenh_la' }; const chu = kiemLich(o); if (chu) return { loi: 'lich_sai', chu };
   if (o.bai.some(i => !map.has(i))) return { loi: 'lich_sai', chu: 'Có bài không còn trong danh sách đã đăng. Tải lại trang rồi chọn lại.' };
   return { o: { ...o, ten: String(L.ten || '').replace(/\s+/g, ' ').trim().slice(0, 40) || tenLich(theme) }, chat, map };
 }
 const ai = String(b.ten || '').slice(0, 40), boRa = (x, d) => ({ ...x, dx: { ...x.dx, bo: [...new Set([...x.dx.bo, ...(Array.isArray(L.bo) ? L.bo.map(String).filter(i => d.map.has(i)) : [])])].filter(i => !x.bai.includes(i)) } }); // bài của dịp mà người soạn thấy nhưng không chọn: không gợi ý lại
 const moiTu = (d, ma) => boRa({ ma, chat: d.chat, tt: 'nhap', tiep: '', tu: 0, den: 0, luot: 0, log: [], nguoi: ai, cho: 0, tao: now, rev: 0, dx: docDx(), hong: false, ...d.o }, d);
-if (b.viec === 'xoay-thu') { const d = docO(); if (d.loi) return sai(d.loi, d.chu); const r = cu?.tt === 'chay' ? doiLich(cu, d.o, d.map, now) : batLich(moiTu(d, 'X0'), d.map, now); return r.loi ? sai('lich_sai', r.loi) : tra({ ok: true, den: r.x.den, ...gonSap(r.sap), nhac: nhacLich(r.x, d.map, r.sap) }); }
+if (b.viec === 'xoay-thu') { const d = docO(); if (d.loi) return sai(d.loi, d.chu); const r = cu?.tt === 'chay' ? doiLich(cu, d.o, d.map, now) : batLich(moiTu(d, 'X0'), d.map, now); return r.loi ? sai('lich_sai', r.loi) : tra({ ok: true, den: r.x.den, xep: r.x.xep, bai: vongToi(r.x), ...gonSap(r.sap), nhac: nhacLich(r.x, d.map, r.sap) }); }
 
 const luu = (x, moi = false) => { const y = moi ? x : traLuot(x, cua(x.chat).posts, now); return tra(xem([...rows.filter(x => x.ma !== y.ma), { ...y, rev: dongLich(y, now).updated_ms }]), { _moi: moi, ghi: dongLich(y, now), rev: y.rev, go: moi ? [] : baiCanGo(y, cua(y.chat).posts) }); };
 if (!/^X[a-z0-9]{6,12}$/.test(String(b.ma || ''))) return sai('lenh_la');

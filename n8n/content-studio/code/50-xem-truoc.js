@@ -4,7 +4,7 @@ const web = $input.first()?.json || {}, cfg = $('Cấu hình').first().json;
 const nguon = $('Ảnh: ghi vào bài').isExecuted ? $('Ảnh: ghi vào bài').all().map(i => i.json) : $('Bài: sửa nhanh').isExecuted ? $('Bài: sửa nhanh').all().map(i => i.json) : [];
 return $('Xem trước: bài').all().map(({json:j})=>{
 if (j._mat) return { json: { kb: 'bao', chat_id: j.chat_id, reply: 'Bản nháp vừa được sửa hoặc đăng ở lượt khác nên lượt này không ghi đè. ' + (j.draft_id ? 'Gửi /xem ' + j.draft_id + ' để mở bản mới nhất.' : 'Gửi /kho để mở lại.') } };
-const meta = nguon.find(i=>i.draft_id===j.draft_id) || {}, M = docMeta(j), chuBai = baiHien(M, j, cfg);
+const meta = nguon.find(i=>i.draft_id===j.draft_id) || {}, M = docMeta(j), chuBai = baiCoThe(M, j, cfg);
 let media = []; try { media = JSON.parse(j.media_json || '[]'); } catch (e) {}
 const cover = media.find(m => m.kind === 'photo');
 const plan = postPhotos(media, j.image_mode, j.theme, cfg.maxPhotos, M.uk);
