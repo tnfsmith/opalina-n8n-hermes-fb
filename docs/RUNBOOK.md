@@ -50,6 +50,10 @@
 | `combo mặt dây + dây bạc 2tr150 30%`, `set nhẫn và bông tai 1tr8` | một giá cho cả bộ |
 | `mặt dây + dây bạc 2tr150 30%` (một giá, không có chữ combo) | bot nói đang hiểu là giá sợi dây và chỉ cách gõ `combo 2tr150 30%` |
 | Đang mở bài combo: `dây 600`, `mặt dây 1tr7 20%`, `dây 40%`, `trọn bộ 2tr`, `bỏ dây` | đổi đúng món đó, đổi giá cả bộ, hoặc chỉ còn bán mặt dây |
+| Đang mở bài combo: `dây 600, trọn bộ 2tr`, `trọn bộ 2tr (dây 600)`, `mặt 1tr7, combo 2tr` | sửa giá món đó rồi đặt giá cả bộ, giữ đủ các món và mức giảm: 2.000.000đ, giá gốc cộng từ từng món |
+| Đang mở bài combo có giảm giá: `mặt dây 1tr7 + dây 600` | đổi giá hai món, giữ mức giảm đang có, bot nói rõ. Muốn hết giảm: `bỏ sale`, hoặc ghi `nguyên giá` sau món đó |
+| Gõ lại cả câu mô tả của bài đang mở kèm giá | sửa giá bài đó. Có một chữ tả món chưa có trong bài thì là mẫu khác |
+| `dây 600, trọn bộ 2tr` khi bài chưa có giá mặt dây | in giá trọn bộ 2.000.000đ, bot nói còn thiếu giá món nào |
 | `… + dây 550k 30%, combo 2tr` | combo có giá chốt riêng: trọn bộ 2.000.000đ, từng món ghi "mua lẻ" |
 | `combo nhẫn và bông tai 1tr8 30%` | combo một giá, không in giá từng món |
 | Bài đang là combo: `40%` · `dây 600k` · `combo 2tr` · `bán lẻ` | mọi món giảm 40% · chỉ đổi giá dây · đổi giá trọn bộ · chỉ bán món chính |
