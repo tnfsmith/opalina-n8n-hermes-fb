@@ -8,7 +8,7 @@ Cập nhật: 22/12/2026 22:40 (giờ VN), Claude.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`f89b7f8b`** (262 node, `webReady: true`, `dryRunPost: false`), Publish 22:28 22/12 theo lời anh Thái. Bản trước: `14c9794b` | Anh dùng thử trên Telegram | Anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`2d5a96f3`** (270 node, `webReady: true`, `dryRunPost: false`), Publish 08:31 23/12 theo lời anh Thái. Bản trước: `f89b7f8b` | Anh dùng thử trên Telegram | Anh Thái |
 | Bot Telegram Content | Credential giữ nguyên, gắn đủ 26 node trên bản mới | | |
 | `allowedUserIds`, `notifyChatIds` | Đã có người dùng, chưa bật nhắc dịp; không đổi | Tùy nhu cầu | Anh Thái |
 | R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được. Không đặt lifecycle theo tuổi file (docs/DON-KHO.md) | | |
@@ -23,7 +23,7 @@ Cập nhật: 22/12/2026 22:40 (giờ VN), Claude.
 | Đăng Facebook | Đã thử hai đường chọn file tới tải R2 ở bản QA cách ly, không gọi Graph | Kiểm tra thật sau khi chủ shop duyệt | Anh Thái |
 | Dashboard content.opalina.vn, giai đoạn 1 (chỉ xem) | ✅ Live từ 22/12/2026: Worker `opalina-content` tự triển khai từ `main`, workflow đọc `AZl29nIQmdXptwSB` (Publish `0ceda843`, bản trước `25ae5d52`) | | |
 | Dashboard giai đoạn 2 (sửa, hẹn giờ, đăng Facebook từ web) | ✅ Live 22:30 22/12: cổng ra lệnh `3kNg0DVbPRs2RBSh` (Publish `2622aa71`). Đã thử trên một bản nháp ở trang thật. Chưa hẹn giờ hay đăng bài thật từ web | Bài đầu tiên đăng từ web: mở Page xem lại | Anh Thái |
-| Dashboard giai đoạn 3 (soạn bài mới từ web) | 🟡 Đã dựng, chạy thử trên n8n riêng 23/12/2026, chưa đẩy lên n8n thật. Cách bật: docs/DASHBOARD.md | Tạo khóa ghi R2, duyệt bật | Anh Thái |
+| Dashboard giai đoạn 3 (soạn bài mới từ web) | ✅ Live 08:33 23/12/2026: cổng `FhAdHHM8xEd4qTYg` (`72983cee`), PR #9, khóa ghi R2 đã dán. Đã thử trên trang thật bằng một bản nháp | Thử Gửi sang Telegram và ảnh chụp từ iPhone | Anh Thái |
 | Lịch dịp | 109 dịp từ telebot (12/2026 → 12/2030) + 12 dịp âm lịch tự thêm (`data/occasions-them.json`), workflow nhúng 2 năm | Chạy lại `gen-occasions` đầu 2028 | |
 
 ## Việc còn lại (ưu tiên)
