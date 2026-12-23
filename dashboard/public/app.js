@@ -177,7 +177,7 @@ const MAN = {
       const NHOM = [["", "Tất cả", b => b.tt !== "web_cancelled"], ["need", "Thiếu thông tin", b => b.tt === "web_need"], ["cho", "Chờ duyệt", b => b.tt === "web_review"], ["nhap", "Nháp WordPress", b => b.tt === "web_draft"], ["dang", "Đã lên web", b => ["web_posted", "web_posting"].includes(b.tt)], ["loi", "Đăng lỗi", b => b.tt === "web_failed"], ["bo", "Đã bỏ", b => b.tt === "web_cancelled"]];
       const co = web().filter(b => !loc["web.tim"] || khop(b, loc["web.tim"])), on = loc["web.nhom"] || "";
       return [tabs(NHOM.map(([k, t, f]) => [k, t, co.filter(f).length]), on, k => { loc["web.nhom"] = k; loc["web.t"] = 0; ve(); }), el("div", { class: "toolbar" }, oTim("web.tim", "Tìm tên sản phẩm, SKU…")),
-        luoi(co.filter(NHOM.find(n => n[0] === on)[2]), "web", b => dong(b, [b.sku && "SKU " + b.sku, giaGon(b), b.soLoi && b.soLoi + " điểm chặn đăng", thoiDiem(b)].filter(Boolean).join(" · ")), "rows", "Không có bài web nào ở mục này."), batWeb && el("p", { class: "note" }, "Thêm bài mới: mở một bài Facebook có ảnh, vào mục Bài website rồi bấm Soạn bài website.")].filter(Boolean);
+        luoi(co.filter(NHOM.find(n => n[0] === on)[2]), "web", b => dong(b, [b.sku && "SKU " + b.sku, giaGon(b), b.tep, b.chuaLen && "ảnh, clip chưa lên web", b.soLoi && b.soLoi + " điểm chặn đăng", thoiDiem(b)].filter(Boolean).join(" · ")), "rows", "Không có bài web nào ở mục này."), batWeb && el("p", { class: "note" }, "Thêm bài mới: mở một bài Facebook có ảnh hoặc clip, vào mục Bài website rồi bấm Soạn bài website.")].filter(Boolean);
     } },
   dip: { ten: "Dịp lễ", mo: "Lịch bán hàng và kiểu trang trí của từng dịp", icon: '<path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M2 7h20v5H2zM12 22V7"/><path d="M12 7S9 2 6.500 4 9 7 12 7Zm0 0s3-5 5.500-3S15 7 12 7Z"/>',
     ve() {
@@ -267,13 +267,13 @@ function chiTietWeb(b, T) {
   const P = b.sanPham, nhap = linkNhap(b);
   return [loiHop(b), b.tt === "web_need" && b.thieu?.length > 0 && el("section", { class: "box alert" }, el("h3", {}, "Còn thiếu " + b.thieu.length + " thông tin"), el("ul", {}, b.thieu.map(t => el("li", {}, t)))), T.dau, T.nut, T.hop, P?.loi.length > 0 && el("section", { class: "box bad" }, el("h3", {}, "Chưa đăng được vì"), el("ul", {}, P.loi.map(t => el("li", {}, t)))), P?.nhac.length > 0 && el("section", { class: "box alert" }, el("h3", {}, "Nên xem lại"), el("ul", {}, P.nhac.map(t => el("li", {}, t)))),
     !P && !b.thieu?.length && el("section", { class: "box alert" }, el("h3", {}, "Còn thiếu thông tin"), el("p", {}, T.co ? "Bài chưa dựng được. Điền các mục bên trên rồi soạn, bot sẽ báo nếu còn thiếu." : "Bài chưa dựng được. Mở bài trên bot để xem còn thiếu gì và gõ bổ sung.")),
-    b.media.length > 0 && hopTin(b.media.length + " ảnh gốc", el("div", { class: "strip" }, b.media.map(m => oAnh(m.key)))),
-    hopTin("Thông tin", bang([["Mã bài", b.id], ["SKU", b.sku], ["Giá", b.gia], ["Danh mục", b.danhMuc], ["Tồn kho", P && P.tonKho !== null && String(P.tonKho)], ["Người dùng", tenNguoi(b.chat)], ["Ghi chú", b.ghiChu && el("span", { class: "cap" }, b.ghiChu)], ["Bài Facebook", b.fb && el("a", { href: "#/bai-viet/" + b.fb }, b.fb)], ["WordPress", nhap && b.tt !== "web_posted" && ngoai(nhap, "Mở bản nháp trong WordPress")]])),
+    hopTep(b, T.khoa),
+    hopTin("Thông tin", bang([["Mã bài", b.id], ["SKU", b.sku], ["Giá", b.gia], ["Danh mục", b.danhMuc], ["Tồn kho", P && P.tonKho + (P.tonMacDinh ? " (mặc định)" : "")], ["Người dùng", tenNguoi(b.chat)], ["Ghi chú", b.ghiChu && el("span", { class: "cap" }, b.ghiChu)], ["Bài Facebook", b.fb && el("a", { href: "#/bai-viet/" + b.fb }, b.fb)], ["WordPress", nhap && b.tt !== "web_posted" && ngoai(nhap, "Mở bản nháp trong WordPress")]])),
     P && hopTin("SEO", bang([["Tiêu đề", (P.seo.title || "") + " (" + (P.seo.title || "").length + "/60)"], ["Mô tả", (P.seo.desc || "") + " (" + (P.seo.desc || "").length + "/160)"], ["Từ khóa", P.seo.keyword], ["Đường dẫn", "/san-pham/" + P.slug + "/"]])),
     P?.phanLoai.length > 0 && hopTin(P.phanLoai.length + " phân loại", el("table", {}, el("thead", {}, el("tr", {}, ["Tên", "SKU", "Giá bán", "Giá gốc"].map(t => el("th", {}, t)))), el("tbody", {}, P.phanLoai.map(v => el("tr", {}, [v.ten, v.sku, v.gia, v.giaGoc].map(t => el("td", {}, t))))))),
     P && hopTin("Trọn bài như khách sẽ đọc", el("iframe", { src: "/api/bai/" + b.id + "/web", title: "Bài sản phẩm " + b.ten, loading: "lazy" })), T.so];
 }
-async function dongNgan() { if (dangSua?.() && !await hoiLai("Bỏ phần lời đang sửa?", "Bỏ sửa", el("p", {}, "Lời bài đang gõ chưa được lưu."), { xau: true })) return; dangSua = null; location.hash = "#/" + man; }
+async function dongNgan() { const s = dangSua?.(); if (s && !await hoiLai(typeof s === "string" ? "Bỏ phần ảnh, clip vừa chọn?" : "Bỏ phần lời đang sửa?", "Bỏ sửa", el("p", {}, typeof s === "string" ? "Ảnh, clip vừa chọn chưa được lưu." : "Lời bài đang gõ chưa được lưu."), { xau: true })) return; dangSua = null; location.hash = "#/" + man; }
 
 // ===== Tài khoản =====
 function hopToi() {

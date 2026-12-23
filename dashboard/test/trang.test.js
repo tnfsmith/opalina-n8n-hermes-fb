@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import vm from "node:vm";
 import { mo } from "./may.js";
 const app = fs.readFileSync(new URL("../public/app.js", import.meta.url), "utf8"), html = fs.readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
 const doan = app.slice(app.indexOf("const CO_TRANG"), app.indexOf("const lenDau"));
@@ -30,4 +31,8 @@ test("Ảnh gốc giữ một ngày trong trình duyệt, bìa vẽ lại giữ 
   const m = await mo(), cookie = await m.vao();
   for (const [k, s] of [["inbox/2026/12/7-10.jpg", 86400], ["edited/2026/12/bia.jpg", 300]]) assert.equal((await m.goi("/api/anh/" + k, { cookie })).headers.get("cache-control"), "private, max-age=" + s);
   await m.mf.dispose();
+});
+test("Các tệp script của trang nạp chung một trang, không trùng tên biến hay hàm", () => {
+  const ten = [...html.matchAll(/<script[^>]*src="\/?([^"]+)"/g)].map(m => m[1]); assert.ok(ten.length >= 5);
+  assert.doesNotThrow(() => new vm.Script(ten.map(t => fs.readFileSync(new URL("../public/" + t, import.meta.url), "utf8")).join("\n;\n")));
 });

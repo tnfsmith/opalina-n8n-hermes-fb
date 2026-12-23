@@ -275,7 +275,7 @@ test('Web: nhẫn có size, mặt dây có mặt/dây/combo với giá cộng đ
  const v=make('mặt dây chuyền hoa hồng moissanite trắng 6,5 li bạc S925 giá gốc 1250k giá bán 990k').P.variations;
  assert.deepEqual(v.map(x=>Number(x.sale_price)),[990000,266000,1256000,1256000]);assert.deepEqual(v.map(x=>Number(x.regular_price)),[1250000,295000,1545000,1545000]);
 });
-const pick='Web: chọn bài đăng',wrow=(o={},p={})=>{const P=make('mặt dây chuyền hoa hồng moissanite trắng 6,5 li bạc S925 giá gốc 1250k giá bán 990k').P;return {draft_id:'D9W',chat_id,status:'web_review',updated_ms:1,media_json:JSON.stringify([{key:'a.jpg'},{key:'b.jpg'}]),product_json:JSON.stringify({...P,loi:[],nhac:[],...p}),...o};};
+const pick='Web: chọn bài đăng',wrow=(o={},p={})=>{const P=make('mặt dây chuyền hoa hồng moissanite trắng 6,5 li bạc S925 giá gốc 1250k giá bán 990k').P;return {draft_id:'D9W',chat_id,status:'web_review',updated_ms:1,media_json:JSON.stringify([{key:'a.jpg',kind:'photo'},{key:'b.jpg',kind:'photo'}]),product_json:JSON.stringify({...P,loi:[],nhac:[],...p}),...o};};
 const press=(act,r,c={})=>call(pick,{...button('',act),'Cấu hình':[{...cfg,webReady:true,...c}]},[r])[0];
 test('Web: chỉ đăng khi chủ shop bấm, đủ điều kiện, đã nối WordPress; bấm hai lần không đăng hai lần',()=>{
  assert.equal(press('wp',wrow())._route,'post');assert.equal(press('wx',wrow())._route,'drop');
@@ -594,8 +594,8 @@ test('Web: mỗi lệnh trong danh sách đều có đường chạy trong bot; 
 });
 test('Web: không lệnh nào nhắn Telegram, trừ tin bài đã đăng hay đăng lỗi',()=>{
  const di=new Set(['Nút gì?']),q=['Nút gì?'];while(q.length)for(const k of ra(q.pop()).flat())if(!di.has(k)){di.add(k);q.push(k);}
- const gui=w.nodes.filter(n=>di.has(n.name)&&/\.telegram$/.test(n.type)&&n.name!=='TG: đáp nút'&&!/^TG: (chọn mẫu|sửa menu) /.test(n.name)).map(n=>n.name).concat('Chọn mẫu: mấy nút?','Xoay: mấy nút?');assert.ok(gui.length>8);
- for(const [ten,cua] of [['TG: chọn mẫu ','Chọn mẫu: mấy nút?'],['TG: sửa menu ','Xoay: mấy nút?']])for(const n of w.nodes.filter(n=>n.name.startsWith(ten)))assert.deepEqual(Object.keys(w.connections).filter(k=>ra(k).flat().includes(n.name)),[cua],n.name);
+ const gui=w.nodes.filter(n=>di.has(n.name)&&/\.telegram$/.test(n.type)&&n.name!=='TG: đáp nút'&&!/^TG: (chọn mẫu|sửa menu|bảng tệp|sửa bảng tệp) /.test(n.name)).map(n=>n.name).concat('Chọn mẫu: mấy nút?','Xoay: mấy nút?','Tệp: mấy hàng?');assert.ok(gui.length>8);
+ for(const [ten,cua] of [['TG: chọn mẫu ','Chọn mẫu: mấy nút?'],['TG: sửa menu ','Xoay: mấy nút?'],['TG: bảng tệp ','Tệp: mấy hàng?'],['TG: sửa bảng tệp ','Tệp: mấy hàng?']])for(const n of w.nodes.filter(n=>n.name.startsWith(ten)))assert.deepEqual(Object.keys(w.connections).filter(k=>ra(k).flat().includes(n.name)),[cua],n.name);
  for(const g of gui){const cha=Object.keys(w.connections).filter(k=>ra(k).flat().includes(g));assert.deepEqual(cha.filter(c=>di.has(c)&&!c.startsWith('Dash? ')&&!gui.includes(c)),[],g+' chưa có cửa Dash?');for(const c of cha.filter(c=>c.startsWith('Dash? '))){assert.deepEqual(ra(c)[1],[g],c);assert.ok(ra(c)[0].length&&ra(c)[0].every(k=>k==='Dash: kết quả'||!gui.includes(k)),c);}}
  for(const n of w.nodes.filter(n=>n.name.startsWith('Dash? ')))assert.match(JSON.stringify(n.parameters),/Đăng: kết quả/,n.name);
 });

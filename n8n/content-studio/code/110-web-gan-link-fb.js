@@ -4,7 +4,7 @@ const cfg = $('Cấu hình').first().json, k = $('Web: kết quả').first().jso
 const mat = P.variations.find(v => v.ten === 'Mặt dây'), ds = mat ? [mat] : P.variations, cost = v => Number(v.sale_price || v.regular_price);
 const gia = Math.min(...(ds.length ? ds.map(cost) : [P.sale || P.regular])), range = ds.some(v => cost(v) !== gia);
 const nen = { ...k, _fb: false, ve: rdJson(r.meta_json, {}).fb || goc };
-if (k.status !== 'web_posted' || /^DRYRUN/.test(k.permalink)) return [{ json: nen }];
+if (r._act === 'wu' || k.status !== 'web_posted' || /^DRYRUN/.test(k.permalink)) return [{ json: nen }];
 const sp = [{ id: Number(k.product_ids), name: P.name, price: gia, regular: !range && P.sale ? P.regular : 0, range, ...(mat ? { ghi: 'mặt dây' } : {}), link: k.permalink }], ra = [];
 for (const fb of $input.all().map(i => i.json)) {
   if (!fb.draft_id || fb.chat_id !== r.chat_id || fb.status !== 'review' || fb.fb_post_id || fb.product_ids) continue;

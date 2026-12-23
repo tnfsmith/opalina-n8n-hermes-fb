@@ -115,13 +115,14 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 - Ngắt mạng giữa lúc tải: bấm lại chỉ tải phần thiếu, chỉ có một bản nháp.
 
 ## Giai đoạn 4: bài website từ web
-Đi chung đường lệnh của giai đoạn 2, không có cổng hay khóa mới. Bốn lệnh thêm trong `data/lenh-web.json`, trùng mã nút của bot: `w` (soạn hoặc soạn lại), `wd` (lưu nháp WordPress), `wp` (đăng), `wx` (bỏ). Cột `bai` ghi lệnh nào đi với loại bài nào; cổng và bot cùng kiểm.
-- **Soạn:** mở bài Facebook có ảnh → mục Bài website. Cổng tự lấy mã gốc của mẫu, nên mỗi mẫu chỉ có một bài web dù đăng Facebook nhiều lần. Thiếu dữ kiện thì bot ghi danh sách vào `meta_json.thieu`, trang hiện ra và mở sẵn ô điền.
+Đi chung đường lệnh của giai đoạn 2, không có cổng hay khóa mới. Các lệnh thêm trong `data/lenh-web.json`, trùng mã nút của bot: `w` (soạn hoặc soạn lại), `wd` (lưu nháp WordPress), `wp` (đăng), `wx` (bỏ), `wm` (chọn ảnh, clip), `wu` (cập nhật ảnh, clip của sản phẩm đã đăng). Cột `bai` ghi lệnh nào đi với loại bài nào; cổng và bot cùng kiểm.
+- **Soạn:** mở bài Facebook có ảnh hoặc clip → mục Bài website. Cổng tự lấy mã gốc của mẫu, nên mỗi mẫu chỉ có một bài web dù đăng Facebook nhiều lần. Thiếu dữ kiện thì bot ghi danh sách vào `meta_json.thieu`, trang hiện ra và mở sẵn ô điền.
 - **Ô điền** đổi thành dòng chữ rồi gửi cho bot như khi gõ trên Telegram (`dongWeb` trong `public/web.js`). Có test cho từng lựa chọn với đúng hàm đọc của bot; thêm loại đá trong `data/web-standard.json` thì ô chọn tự có.
 - **Đăng và lưu nháp** luôn hỏi lại, kèm ảnh, giá, phân loại và trọn bài. Còn điểm chặn thì nút khóa.
 - **Không tạo trùng.** Bot tìm sản phẩm theo SKU và theo số sản phẩm đã lưu lần trước (node `WP: nháp đã có`), nên sửa số li làm SKU đổi vẫn cập nhật đúng bản nháp cũ. Dấu nhận là `_opalina_studio` = mã bài.
 - **Telegram** nhận tin khi sản phẩm đã đăng hoặc đăng lỗi. Soạn, lưu nháp, bỏ bài từ web thì không nhắn.
-- Ảnh đã lên thư viện WordPress mà bước sau hỏng trước khi có sản phẩm thì lần bấm lại tải ảnh lần nữa; ảnh thừa nằm trong thư viện, không gắn với sản phẩm nào.
+- Tệp đã lên thư viện WordPress được nhớ số (`meta_json.wpm`), kể cả khi bước sau hỏng, nên bấm lại chỉ tải phần thiếu.
+- **Ảnh, clip lên website** (`hopTep` trong `public/web.js`): cổng đọc gom mọi tệp dùng được của mẫu bằng cùng hàm với bot (`code/tu-lieu-web.js`, đọc thêm `content_inbox` khi mở một bài website). Kéo thả hoặc ‹ › để xếp, ★ đặt ảnh chính, tệp mới được chọn sẵn và có nhãn Mới. Lệnh `wm` lưu lựa chọn, `wu` lưu rồi đưa lên sản phẩm đang bán; cả hai gửi `chu` = các mã tệp theo thứ tự. Chọn dở chưa lưu thì nút Đăng và Lưu nháp nhắc lưu trước.
 
 ### Thứ tự đẩy (đã bật 23/12/2026; làm lại như vầy khi đổi một trong ba workflow)
 1. `scripts/n8n-push.js` với workflow của bot, so credential rồi Publish. Node mới `WP: nháp đã có` phải có credential WordPress. Thử một nút trên Telegram.
@@ -157,7 +158,7 @@ Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboa
 
 ### Quay lui
 - Tắt cổng quản lý: hai màn ẩn, cài đặt đã lưu vẫn có hiệu lực. Muốn bỏ hẳn cài đặt trên web thì bấm Về mặc định ở từng mục trước khi tắt.
-- Bản đang chạy (21:48 23/12): bot `35870397`, cổng đọc `e21f2ecb`, cổng ra lệnh `932ea5e8`, cổng soạn `9662811a`, cổng quản lý `qRhQarKbq1RW53Bu` (`86cbaaa5`), đồng bộ nguồn `gHZTYEmTLHNa2Vze` (`06deeb88`); bản ngay trước: bot `ad38f472`, cổng đọc `2028cdfd`, cổng quản lý `efb3b44e`, hai cổng kia không đổi lần này.
+- Bản đang chạy (22:08 23/12): bot `5913b501`, cổng đọc `08569b43`, cổng ra lệnh `45b354f0`, cổng soạn `9662811a`, cổng quản lý `qRhQarKbq1RW53Bu` (`86cbaaa5`), đồng bộ nguồn `gHZTYEmTLHNa2Vze` (`06deeb88`); bản ngay trước: bot `35870397`, cổng đọc `e21f2ecb`, cổng ra lệnh `932ea5e8`, các cổng kia không đổi lần này.
 - Bot có gì lạ: Publish lại bản `2a117161`; bản đó không đọc bảng nên về đúng node Cấu hình. Cổng đọc bản trước `10a231a3`. Bảng `content_config` để nguyên.
 
 ### Nghiệm thu giai đoạn 5

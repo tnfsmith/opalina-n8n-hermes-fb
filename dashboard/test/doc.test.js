@@ -6,10 +6,10 @@ import { SP, bai, cfg, chayDoc, rowsMau, ud } from "./mau.js";
 const doc = f => JSON.parse(fs.readFileSync(new URL("../../n8n/" + f, import.meta.url)));
 const ds = (rows = rowsMau) => chayDoc({ viec: "ds" }, rows).bai, mot = (id, rows = rowsMau) => chayDoc({ viec: "bai", id }, rows);
 
-test("Workflow chỉ đọc: một cổng có khóa, chỉ đọc bảng bài và bảng cài đặt, không lưu lượt chạy", () => {
+test("Workflow chỉ đọc: một cổng có khóa, chỉ đọc bảng bài, tư liệu và cài đặt, không lưu lượt chạy", () => {
   const w = doc("content-dashboard/workflow.json"), loai = w.nodes.map(n => n.type.split(".")[1]);
-  assert.deepEqual(loai, ["webhook", "code", "dataTable", "code", "dataTable", "code"]);
-  assert.equal(w.nodes[0].parameters.authentication, "headerAuth"); assert.deepEqual(w.nodes.filter(n => n.type.endsWith("dataTable")).map(n => [n.parameters.operation, n.parameters.dataTableId.cachedResultName]), [["get", "content_config"], ["get", "content_posts"]]);
+  assert.deepEqual(loai, ["webhook", "code", "dataTable", "code", "dataTable", "dataTable", "code"]);
+  assert.equal(w.nodes[0].parameters.authentication, "headerAuth"); assert.deepEqual(w.nodes.filter(n => n.type.endsWith("dataTable")).map(n => [n.parameters.operation, n.parameters.dataTableId.cachedResultName]), [["get", "content_config"], ["get", "content_posts"], ["get", "content_inbox"]]);
   assert.equal(w.settings.saveDataSuccessExecution, "none"); assert.equal(w.settings.saveDataErrorExecution, "none");
   assert.doesNotMatch(JSON.stringify(w), /access_token|Bearer |allowedUserIds/);
 });

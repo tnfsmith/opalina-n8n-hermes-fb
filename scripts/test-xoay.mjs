@@ -264,7 +264,7 @@ test('Hashtag sự kiện: đúng một cái, ngay sau #Opalina, đúng năm, g�
 });
 test('Hashtag có ở bản xem trước, trên web, ở bài đăng mới và bài đăng lại; chữ lưu lại đúng chữ đã đăng',()=>{
  NAY=at('2026-12-23T18:30');const cap='Lời\n\n#Opalina #NhanBac',mong='Lời\n\n#Opalina #Christmas2026 #NhanBac',nhap=bai('D9','2026-12-23T18:00',{status:'review',caption:cap,fb_post_id:''}),W=doc('content-dashboard/workflow.json').nodes.find(n=>n.name==='Dựng kết quả').parameters.jsCode;
- const xem=r=>chay(W,{'Cổng đọc':[{body:{viec:'bai',id:r.draft_id}}],'Cấu hình':[cfg]},[r])[0].bai;assert.equal(xem(nhap).chu,mong);assert.equal(xem({...nhap,status:'posted'}).chu,cap,'bài đã đăng hiện đúng chữ đang có trên Facebook');assert.equal(xem({...nhap,meta_json:JSON.stringify({...JSON.parse(nhap.meta_json),nhan:'khong'})}).chu,cap);
+ const xem=r=>chay(W,{'Cổng đọc':[{body:{viec:'bai',id:r.draft_id}}],'Cấu hình':[cfg],'Bài: đọc hết':[r],'Tư liệu: đọc':[]},[])[0].bai;assert.equal(xem(nhap).chu,mong);assert.equal(xem({...nhap,status:'posted'}).chu,cap,'bài đã đăng hiện đúng chữ đang có trên Facebook');assert.equal(xem({...nhap,meta_json:JSON.stringify({...JSON.parse(nhap.meta_json),nhan:'khong'})}).chu,cap);
  assert.equal(xem(clip('D8','2026-12-23T18:00')).clip,'inbox/D8.mp4');
  const [t]=goi('Xem trước: chuẩn bị',{'Xem trước: bài':[nhap]},[{}]);assert.ok(t.text.endsWith(mong),t.text);
  const [d]=goi('Đăng: chọn bài',{'Bài: đọc (đăng)':[nhap],'TG: đọc nút':[{chat_id:chat,act:'p'}]},[nhap]);assert.equal(d.caption,mong);assert.equal(nodes['Đăng: khóa bài'].columns.value.caption,'={{ $json.caption }}');

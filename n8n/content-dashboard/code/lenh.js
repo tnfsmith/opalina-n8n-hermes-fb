@@ -11,8 +11,8 @@ const cu = l => {
   let tt = l.trang_thai, chu = String(l.ket_qua || ''), xong = so(l.updated_ms);
   // Hai người cùng bấm đăng: lượt sau bị khóa ở bước giành bài nên không có kết quả riêng. Bài đã đăng hay lỗi thì lệnh đăng cũng đã xong.
   if (tt === 'cho' && ['p', 'f'].includes(l.act) && bai && ['posted', 'failed'].includes(bai.status) && so(bai.updated_ms) > so(l.created_ms) && luc - so(l.created_ms) > 20e3) { tt = bai.status === 'posted' ? 'xong' : 'loi'; chu = bai.status === 'posted' ? 'Bài đã lên Page.' : String(bai.error || ''); xong = so(bai.updated_ms); }
-  const xongWeb = { wp: ['web_posted'], wd: ['web_draft', 'web_posted'], wx: ['web_cancelled'] }[l.act];
-  if (tt === 'cho' && xongWeb && bai && [...xongWeb, 'web_failed'].includes(bai.status) && so(bai.updated_ms) > so(l.created_ms) && luc - so(l.created_ms) > 20e3) { tt = xongWeb.includes(bai.status) ? 'xong' : 'loi'; chu = String(tt === 'loi' && bai.error || ''); xong = so(bai.updated_ms); }
+  const xongWeb = { wp: ['web_posted'], wd: ['web_draft', 'web_posted'], wx: ['web_cancelled'], wu: ['web_posted'] }[l.act];
+  if (tt === 'cho' && xongWeb && bai && [...xongWeb, 'web_failed'].includes(bai.status) && so(bai.updated_ms) > so(l.created_ms) && luc - so(l.created_ms) > 20e3) { tt = xongWeb.includes(bai.status) && !(l.act === 'wu' && bai.error) ? 'xong' : 'loi'; chu = String(tt === 'loi' && bai.error || ''); xong = so(bai.updated_ms); }
   if (tt === 'cho' && luc - so(l.created_ms) > HAN(l)) { tt = 'mat'; chu = 'Quá lâu chưa có kết quả, lượt chạy có thể đã hỏng. Xem lại bài trước khi bấm lại.'; }
   return { ma: l.ma_lenh, act: l.act, viec: LENH[l.act]?.ten || l.act, ten: l.ten || '', tt, chu, bai: l.bai_moi || '', luc: so(l.created_ms), xong };
 };
