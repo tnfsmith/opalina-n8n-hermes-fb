@@ -59,15 +59,22 @@ if (dong === null) return bao('Lựa chọn không còn dùng được. Gửi /x
 if (dong === '') return bao('👌 Đã nhớ giảm ' + b.arg.slice(1) + '% cho BẢN NHÁP ' + row.draft_id + '.\nGiờ chỉ cần gõ giá thu về, ví dụ: 3tr');
 return out({ ...dung({ ...row, ...cung }, thayUuDai(row.notes, dong), { ...M, ls: themBan(M, row) }, hieuCombo(dong)), ...sua });
 
-// Bài combo mà chỉ gõ một số tiền: nói rõ bot đã hiểu là giá cả combo hay giá món chính, kèm cách gõ cho ý còn lại.
+// Nói rõ bot đã hiểu dòng giá thế nào khi có hơn một cách hiểu, kèm cách gõ cho ý còn lại.
 function hieuCombo(dong) {
-  const nay = hienCo(), g = b.brief && nay?.mon ? docDongGia(b.brief) : null; if (!g?.thu || g.mon || g.loai || g.combo || g.caBo || g.le) return [];
-  const chinh = nay.mon[0].ten.toLowerCase(), so = tien(g.thu); return [ganTong(nay.mon, g.thu) ? 'Hiểu ' + so + ' là giá trọn bộ combo. Nếu là giá riêng ' + chinh + ' thì gõ lại cả hai món, ví dụ: ' + so + ' + ' + nay.mon[1].ten.toLowerCase() + ' ' + tien(nay.mon[1].thu) : 'Hiểu ' + so + ' là giá riêng ' + chinh + '. Nếu là giá trọn bộ thì gõ: combo ' + so];
+  const nay = hienCo(), g = b.brief ? docDongGia(b.brief) : null; if (!g) return [];
+  const { u } = docGop(nay, b.brief, sp[0] || null, row.notes), thieu = u.nhac.filter(x => /^(?:Mới có giá|Ghi chú có nhiều giá)/.test(x)), ten = m => m.ten.toLowerCase(), cung = (x, y) => x.loai && x.loai === y.loai || ten(x) === ten(y);
+  if (!nay?.mon) return u.mon && g.kem && nay?.thu && !nay.tuWeb && !g.thu ? ['Hiểu ' + tien(nay.thu) + ' là giá ' + ten(u.mon[0]) + ', cộng thêm ' + ten(u.mon[1]) + ' ' + tien(u.mon[1].thu) + '. Nếu ' + tien(nay.thu) + ' đã là giá trọn bộ thì gõ: dây ' + tien(g.kem.thu) + ', trọn bộ ' + tien(nay.thu)] : (nay?.combo || nay?.bo) && nay.thu && u.thu && !u.combo && !u.bo && !g.le && g.loai ? ['Giờ bài chỉ in giá ' + (g.ten || 'món này').toLowerCase() + ' ' + tien(u.thu) + ', không còn giá trọn bộ ' + tien(nay.thu) + '. Nếu vẫn bán cả bộ thì gõ đủ các món, ví dụ: mặt dây 1tr6 + dây 600k, trọn bộ ' + tien(nay.thu)] : thieu;
+  if (g.mon && u.mon) {
+    const roi = nay.mon.filter(x => !u.mon.some(y => cung(x, y))), giu = !g.huy && !g.nguyen && ![...g.mon, g.tong || {}].some(x => x.pct || x.bot || x.goc) && u.tiet_kiem > 0 && !g.tong;
+    return [...(roi.length ? ['Combo giờ còn ' + u.mon.length + ' món, không có ' + roi.map(ten).join(', ') + '. Muốn giữ thì gõ lại đủ các món.'] : []), ...(giu ? ['Giữ mức giảm đang có vì dòng vừa gõ không nhắc tới. Muốn bán nguyên giá thì gõ: bỏ sale'] : [])];
+  }
+  if (!g.thu || g.mot || g.loai || g.combo || g.caBo || g.le) return thieu;
+  const chinh = ten(nay.mon[0]), so = tien(g.thu); return [ganTong(nay.mon, g.thu) ? 'Hiểu ' + so + ' là giá trọn bộ combo. Nếu là giá riêng ' + chinh + ' thì gõ lại cả hai món, ví dụ: ' + so + ' + ' + ten(nay.mon[1]) + ' ' + tien(nay.mon[1].thu) : 'Hiểu ' + so + ' là giá riêng ' + chinh + '. Nếu là giá trọn bộ thì gõ: combo ' + so];
 }
 function hienCo() { return M.ud || docUuDai(row.notes, sp[0] || null); }
 // Dòng ưu đãi mới sau khi ghép chữ vừa gõ hoặc nút vừa bấm với giá đang có. '' = mới có mức giảm, chưa có giá; null = nút lạ.
 function dongMoi() {
-  const nay = hienCo(), tho = String(b.brief || '').trim(); if (tho) return gopUuDai(nay, tho, sp[0] || null);
+  const nay = hienCo(), tho = String(b.brief || '').trim(); if (tho) return gopUuDai(nay, tho, sp[0] || null, row.notes);
   const giu = nay?.thu && !nay.tuWeb ? nay : null, k = b.arg, nhan = chuNhan(k);
   if (nay?.mon && (k === 'tat' || /^p\d/.test(k))) return gopUuDai(nay, k === 'tat' ? 'bỏ sale' : (nay.ma === 'hot' ? 'sale ' : 'giảm ') + k.slice(1) + '%', sp[0] || null);
   if (/^p\d{1,2}$/.test(k)) return !nay?.thu ? '' : [chuNhan(nay.ma && nay.ma !== 'hot' ? nay.ma : 'sale'), k.slice(1) + '%', giu ? tien(giu.thu) : '', nay.den ? 'đến ' + nay.den : ''].filter(Boolean).join(' ');

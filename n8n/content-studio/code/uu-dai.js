@@ -29,19 +29,24 @@ const BAN_LE = /(?<![\p{L}])(?<!(?:có|nhận|vẫn) )(?:(?:bán|giá|mua|tính|
 const BO_DAY = /(?<![\p{L}])(?:bỏ|(?:không|ko) (?:(?:bán|kèm|lấy)\s+)+)\s*(?:sợi )?dây(?![\p{L}])/u; // "bỏ dây", "không bán kèm dây": còn lại món chính, không phải sợi dây
 // Các chữ khác cũng nghĩa là "cả bộ": chỉ tính là combo khi câu nêu từ hai món.
 const CA_BO = /(?<![\p{L}])(?:combo|com bo|set|trọn bộ|nguyên bộ|cả bộ|bộ (?:đôi|trang sức|2|3|hai|ba))(?![\p{L}])/u;
+const GIA_BO = /(?<![\p{L}])(?:trọn bộ|nguyên bộ|cả bộ|tổng(?: cộng)?)\s*(?:(?:giá|còn|chỉ|là|bán|sale|giảm)\s*)*:?\s*$/u; // "dây như cũ, trọn bộ 2tr"
 const TUOI_BAC = new Set([375, 416, 585, 610, 750, 925, 950, 990, 999]);
 // Đưa các cách gõ tắt về một kiểu trước khi đọc: "1.600k", "1t6", "550 nghìn", "2tr3 → 1tr6", và số trần đứng cạnh món khác ("mặt dây 1tr6 30% + dây 550 30%").
-const CHI_MON_SO = new RegExp('^(\\s*(?:(?:giá|đổi|sửa)\\s+)*' + MON_RE + '(?:\\s+bạc)?\\s*:?\\s+(?:(?:còn|lên|xuống|thành|là|giá)\\s+)*)([1-9]\\d{2,3})\\s*$', 'u');
+const CHI_MON_SO = new RegExp('^(\\s*(?:(?:giá|đổi|sửa)\\s+)*' + MON_RE + '(?:\\s+bạc)?\\s*:?\\s+(?:(?:còn|lên|xuống|thành|là|giá)\\s+)*)([1-9]\\d{2,3})(\\s+(?:nguyên giá|(?:(?:thôi|nhé|nha|ạ|đi|em)\\s*)+|(?:đến|tới|hết)\\s[^]*\\d))?\\s*$', 'u');
+// Câu có giá cả bộ thì số trần đứng sát tên món là giá món đó, dù ngăn bằng dấu gì: "dây 600 trọn bộ 2tr", "dây 600 / combo 2tr", "trọn bộ 2tr (dây 600)".
+const CHU_BO = 'combo|com bo|trọn bộ|nguyên bộ|cả bộ|bộ(?! sưu)|set|tổng|tất cả|mua chung|cả (?:2|3|4|hai|ba|bốn)|(?:2|3|hai|ba) món', CO_BO = new RegExp('(?<![\\p{L}])(?:' + CHU_BO + ')(?![\\p{L}])|=', 'u');
+const MON_SO_TRAN = new RegExp('((?<![\\p{L}])' + MON_RE + '(?:\\s+bạc)?(?:\\s*:\\s*|\\s+)(?:(?:còn|lên|xuống|thành|là|giá)\\s+)*)([1-9]\\d{1,2}0)(?=\\s*(?:$|[;·|()“”"`\'\\n=–]|[-,./](?!\\d)|(?:thì|mà|hoặc)(?![\\p{L}])|(?:' + CHU_BO + ')(?![\\p{L}])))', 'gu');
 function chuanGia(raw) {
   let t = String(raw || '').toLowerCase().normalize('NFC')
     .replace(/(?<![\p{L}\d.,/#-])(\d{1,3})t(\d{1,3})(?![\p{L}\d])/gu, '$1tr$2').replace(/(\d\s*(?:triệu|trieu|tr|củ)\s*\d{1,3})\s*(?:nghìn|ngàn|nghin|ngan)(?![\p{L}\d])/gu, '$1').replace(/(\d)\s*(?:nghìn|ngàn|nghin|ngan)(?![\p{L}])/gu, '$1k').replace(/(?<![\d.,])(\d{1,2})[.,](\d{3})\s*k(?![\p{L}\d])/gu, '$1$2k');
   if (/->|→|➡|–>|=>/.test(t)) { // mũi tên chỉ xuống giá thấp hơn là giá bán, chỉ lên giá cao hơn là giá cả bộ
     const cac = wMoney(t); for (let i = cac.length - 1; i > 0; i--) { const a = cac[i - 1], b = cac[i], giua = t.slice(a.den, b.tu), m = /(?:->|→|➡\ufe0f?|–>|=>)\s*$/u.exec(giua); if (m) t = t.slice(0, a.den + m.index) + (b.v < a.v ? ' còn ' : ' = ') + t.slice(b.tu); }
   }
-  const gon = t.match(CHI_MON_SO); if (gon && !TUOI_BAC.has(+gon[2]) && !(+gon[2] % 10)) return gon[1] + gon[2] + 'k'; // "dây 600", "mặt 1500"
+  if (CO_BO.test(t) && wMoney(t).length) t = t.replace(MON_SO_TRAN, (ca, dau, so) => TUOI_BAC.has(+so) ? ca : dau + so + 'k');
+  const gon = t.match(CHI_MON_SO); if (gon && !TUOI_BAC.has(+gon[2]) && !(+gon[2] % 10)) return gon[1] + gon[2] + 'k' + (gon[3] || ''); // "dây 600", "mặt 1500"
   const doan = t.split(/([+&;\n]|,(?!\d)|(?<![\p{L}])(?:và|kèm|cộng|với)(?![\p{L}]))/u); if (!CO_MON.test(t)) return t;
   const coTien = doan.some((d, i) => !(i % 2) && wMoney(d).length);
-  return doan.map((d, i) => i % 2 || wMoney(d).length ? d : d.replace(/(?<![\p{L}\d.,#/-])([1-9]\d{2,3})(?=\s*[-–(x]*\s*(?:(?:đang\s+)?(?:giảm|sale|off)\s*)?\d{1,2}(?:[.,]\d)?\s*%|\s*[.)]*\s*$)/u, (so, n, vt) => {
+  return doan.map((d, i) => i % 2 || wMoney(d).length ? d : d.replace(/(?<![\p{L}\d.,#/-])([1-9]\d{2,3})(?=\s*[-–(x]*\s*(?:(?:đang\s+)?(?:giảm|sale|off)\s*)?\d{1,2}(?:[.,]\d)?\s*%|\s*(?:nguyên giá|(?:(?:thôi|nhé|nha|ạ|đi|em)\s*)+)?[.)]*\s*$|\s+(?:đến|tới|hết)\s+(?:hết\s+)?(?:ngày\s+)?\d)/u, (so, n, vt) => {
     const cuoi = !/%/.test(d.slice(vt)); return TUOI_BAC.has(+n) || +n % 5 || /(?:mã|mẫu|số|size|sz|dài|cỡ|đơn|từ)\s*$/u.test(d.slice(0, vt)) || cuoi && (!coTien || +n % 10 || !CO_MON.test(d)) ? so : so + 'k'; })).join('');
 }
 function wMoney(text) {
@@ -127,7 +132,7 @@ function docMotMon(raw, trongCombo = false) {
   const den = t.match(/(?:đến|tới|hết|den|het)\s*(?:hết\s*)?(?:ngày\s*)?(\d{1,2})\s*[./-]\s*(\d{1,2})(?![\d%])/);
   if (den && +den[1] >= 1 && +den[1] <= 31 && +den[2] >= 1 && +den[2] <= 12) o.den = String(+den[1]).padStart(2, '0') + '/' + String(+den[2]).padStart(2, '0');
   if ((o.goc || o.bot) && !o.ma && !o.huy) { o.ma = 'sale'; o.yeu = true; }
-  o.loai = loaiMon(t); o.ten = o.loai && cac[0] ? tenMon(t.slice(0, cac[0].tu)) : ''; o.caBo = CA_BO.test(t); o.boDay = BO_DAY.test(t); o.le = BAN_LE.test(t) && !COMBO.test(t.replace(new RegExp(BAN_LE.source, 'gu'), ' '));
+  o.nguyen = !o.pct && !o.bot && !o.goc && /nguyên giá/.test(t); o.loai = loaiMon(t); o.ten = o.loai && cac[0] ? tenMon(t.slice(0, cac[0].tu)) : ''; o.caBo = CA_BO.test(t); o.giaBo = giaBan.length === 1 && GIA_BO.test(t.slice(0, giaBan[0].tu)); o.boDay = BO_DAY.test(t); o.le = BAN_LE.test(t) && !COMBO.test(t.replace(new RegExp(BAN_LE.source, 'gu'), ' '));
   // Một giá cho cả bộ: "combo nhẫn và bông tai 1tr8 30%", "nhẫn + bông tai 1tr8".
   const dau = cac[0] ? t.slice(0, cac[0].tu) : t, so = +(t.match(/combo\s*(\d)\s*món/)?.[1] || 0) || demMon(dau);
   if (!trongCombo && !o.le && (COMBO.test(t) || (dau.includes('+') || CA_BO.test(t)) && so > 1 && o.thu)) { o.combo = true; o.soMon = so > 1 ? so : 0; }
@@ -150,10 +155,12 @@ const gocMon = m => m.goc > m.thu ? m.goc : m.pct ? giaNiemYet(m.thu, m.pct) : m
 function tachCombo(goc) {
   let t = goc, tong = null; const dem = x => x.nhan !== 'bo' && x.nhan !== 'bot';
   // Giá chốt cho cả combo ghi kèm giá từng món: "mặt 1tr6, dây 550k, combo 2tr", "… = 2tr150".
-  let cac = wMoney(t).filter(dem); const TONG = /(?:=|(?<![\p{L}])(?:combo|trọn bộ|nguyên bộ|cả bộ|cả (?:2|3|4|hai|ba|bốn)(?: món)?|tổng(?: cộng)?|mua chung))[^\d+]{0,30}$/u;
+  let cac = wMoney(t).filter(dem); const TONG = /(?:=|(?<![\p{L}])(?:combo|trọn bộ|nguyên bộ|cả bộ|cả (?:2|3|4|hai|ba|bốn)(?: món)?|tổng(?: cộng)?|mua chung))[^\d+]{0,30}$|(?<![\p{L}])(?:set|bộ|tất cả|(?:2|3|hai|ba) món)\s*(?:(?:giá|còn|chỉ|là)\s*)*:?\s*$/u;
   for (let i = cac.length - 1; i >= 0 && cac.length > 1; i--) {
     const x = cac[i], truoc = t.slice(i ? cac[i - 1].den : 0, x.tu), m = TONG.exec(truoc) || (i > 1 && i === cac.length - 1 && x.v > cac[i - 1].v && cac[i - 1].nhan !== 'goc' ? /(?<![\p{L}])(?:chỉ\s+)?(?:còn|chỉ|lấy|tính)\s*$/u.exec(truoc) : null), sau = t.slice(x.den), p = sau.match(PCT_SAU), con = p ? sau.slice(p[0].length) : sau; if (!m) continue;
-    if (/^\s*[+&]/.test(con) || !i && (!/^\s*[(:,;]/.test(con) || cac.length < 3)) continue; // "combo 1tr6 30% + dây 550k": 1tr6 là giá món đầu
+    // Giá cả bộ đứng đầu câu: "trọn bộ 2tr, dây 600", "combo 2tr, dây 600k". Có dấu + ("combo 1tr6 30% + dây 550k") hoặc "combo" kèm mức giảm thì 1tr6 là giá món đầu.
+    const boTruoc = !i && cac.length === 2 && /^["“”`')\s]*(?:[(,;./·|\n–-]|mà|trong đó|riêng)/u.test(con) && !CO_MON.test(truoc) && (!/com ?bo/u.test(m[0]) || !/%|phần trăm|phan tram/.test(t));
+    if (/^\s*[+&]/.test(con) || !i && !boTruoc && (!/^\s*[(:,;]/.test(con) || cac.length < 3)) continue;
     if (x.nhan === 'goc' && !cac[i + 1]) continue;
     const con2 = x.nhan === 'goc' && cac[i + 1]; // "trọn bộ giá gốc 3tr còn 2tr"
     tong = con2 ? { thu: con2.v, goc: x.v, pct: 0, bot: 0 } : { thu: x.v, pct: p ? Number(p[1].replace(',', '.')) : 0, goc: 0, bot: 0 };
@@ -169,13 +176,14 @@ function tachCombo(goc) {
   if (cat.length < 2 && !tong) return null;
   const doan = cat.map((a, i) => t.slice(a, cat[i + 1] ?? t.length)), mon = doan.map(d => { const o = docMotMon(d.replace(/^[^\p{L}\d]+/u, ''), true) || {}, dau = wMoney(d).find(dem); return { ten: tenMon(d.slice(0, dau ? dau.tu : d.length).replace(/^[^\p{L}]+/u, '')), loai: loaiMon(d), thu: o.thu || 0, pct: o.goc ? 0 : o.pct || 0, bot: o.goc ? 0 : o.bot || 0, goc: o.goc || 0, nguyen: /nguyên giá|giá gốc\s*$/.test(d.trim()), roi: !!o.roi }; }).filter(x => x.thu);
   if (!mon.length || mon.length < 2 && !tong) return null;
+  if (mon.length === 1) { const d = t.slice(0, wMoney(t).find(dem).tu).split(/[+&;\n]|,(?!\d)|(?<![\p{L}])(?:và|kèm|với|cùng)(?![\p{L}])/u).filter(x => CO_MON.test(x)).pop(); if (d) Object.assign(mon[0], { ten: tenMon(d.replace(/^[^\p{L}]+/u, '')), loai: loaiMon(d) }); } // "mặt dây vỏ ốc + dây bạc 600k, trọn bộ 2tr": 600k là giá dây
   if (mon.some(x => x.loai === 'mat') && !mon.some(x => x.loai === 'day')) for (const x of mon) if (x.loai === 'co') { x.loai = 'day'; break; } // "mặt dây 1tr6 + dây chuyền bạc 550k": đây là sợi dây của mặt
   const co = k => mon.some(x => x.loai === k), haiMon = co('day') && mon.length === 2 && (co('mat') || mon.some(x => !x.loai)); // mặt dây và sợi dây luôn bán thành bộ
   if (mon.some(x => x.roi) || !chac && !haiMon) return { le: true };
   // Cả dòng chỉ có một mức giảm, ghi ở đầu câu, ở cuối câu hoặc nói rõ cho cả bộ: mọi món cùng giảm. "mặt 1tr6 30% + dây 550k" thì chỉ mặt giảm.
   const giam = mon.filter(x => x.pct || x.bot || x.goc), p = giam.length === 1 && giam[0].pct, viTri = p ? t.search(/\d\s*(?:%|phần trăm|phan tram)/) : -1, monDau = CO_MON.exec(t);
   if (p && (giam[0] === mon[mon.length - 1] || viTri < cac[0].tu && (!monDau || viTri < monDau.index) || /mỗi món|(?<![\p{L}])đều|cả (?:hai|2|3|ba|combo|bộ)|toàn bộ|tất cả/u.test(t))) for (const x of mon) if (!x.nguyen) x.pct = p;
-  return { mon: [...mon.filter(x => x.loai !== 'day'), ...mon.filter(x => x.loai === 'day')].map(({ nguyen, roi, ...x }) => x), tong };
+  return { mon: [...mon.filter(x => x.loai !== 'day'), ...mon.filter(x => x.loai === 'day')].map(({ nguyen, roi, ...x }) => x), tong, nguyen: mon.some(x => x.nguyen) };
 }
 // Đọc một dòng ghi chú. Trả null nếu dòng không nói gì về giá hay ưu đãi. mon = các món của combo, thu khi đó là tổng.
 function docDongGia(tho) {
@@ -183,9 +191,11 @@ function docDongGia(tho) {
   const o = docMotMon(raw); if (!o || o.an) return o;
   const c = tachCombo(raw); if (!c) return o;
   if (c.le || o.le) return { ...o, roi: true, nhieuMon: true, kem: null, thu: 0, goc: 0, pct: 0, bot: 0 };
-  if (o.huy) for (const x of c.mon) x.pct = x.bot = x.goc = 0;
+  if (o.huy) for (const x of [...c.mon, c.tong || {}]) x.pct = x.bot = x.goc = 0;
   if (!o.huy && !o.ma && [...c.mon, c.tong || {}].some(x => x.pct || x.bot || x.goc)) { o.ma = 'sale'; o.yeu = true; }
-  return { ...o, roi: false, kem: null, goc: 0, pct: 0, bot: 0, go: 0, chiGoc: false, combo: true, mon: c.mon, tong: c.tong, them: /(?:giảm|bớt|trừ)\s+(?:thêm|tiếp)/.test(raw), thu: c.mon.reduce((s, x) => s + x.thu, 0) };
+  // "dây 600, trọn bộ 2tr": mới nêu giá MỘT món và giá cả bộ. Đây là câu sửa vào combo đang có (mot = món được sửa), không phải một combo chỉ còn một món.
+  if (c.mon.length < 2) return { ...o, roi: false, kem: null, go: 0, chiGoc: false, combo: true, mon: null, mot: { ...c.mon[0], nguyen: c.nguyen }, loai: '', ten: '', ...c.tong };
+  return { ...o, roi: false, kem: null, goc: 0, pct: 0, bot: 0, go: 0, chiGoc: false, combo: true, mon: c.mon, tong: c.tong, nguyen: c.nguyen, them: /(?:giảm|bớt|trừ)\s+(?:thêm|tiếp)/.test(raw), thu: c.mon.reduce((s, x) => s + x.thu, 0) };
 }
 // Ghi chú → từng dòng. Dòng bắt đầu bằng dấu +, và các dòng nằm dưới chữ "combo" thuộc cùng một combo nên được nối lại.
 // Tên món một dòng, giá xuống dòng dưới, từ hai món trở lên: kéo giá lên cùng dòng với tên món.
@@ -208,11 +218,16 @@ function dongGhiChu(notes) {
 const ganTong = (mon, v) => { const s = mon.reduce((a, x) => a + x.thu, 0); return Math.abs(v - s) < Math.abs(v - mon[0].thu); };
 function suaCombo(goc, sau) {
   const mon = goc.mon.map(x => ({ ...x })); let tong = goc.tong ? { ...goc.tong } : null;
-  const dat = (m, x) => { m.thu = x.thu || m.thu; if (x.goc || x.pct || x.bot) Object.assign(m, { goc: x.goc || 0, pct: x.pct || 0, bot: x.bot || 0 }); };
+  const dat = (m, x) => { if (x.thu) { m.thu = x.thu; delete m.web; } if (x.goc || x.pct || x.bot || x.nguyen) Object.assign(m, { goc: x.goc || 0, pct: x.pct || 0, bot: x.bot || 0 }); };
   for (const x of sau) {
     if (x.huy) { for (const m of mon) m.goc = m.pct = m.bot = 0; if (tong) tong.goc = tong.pct = tong.bot = 0; }
-    if (x.kem) { const m = mon.find(y => y.loai === 'day'); if (m) { dat(m, x.kem); tong = null; } else { mon.push({ ...x.kem, ten: hoa(x.kem.ten), loai: 'day', bot: 0, goc: x.kem.goc || 0 }); tong = null; } }
-    const k = x.loai && !x.combo && (mon.find(m => m.loai === x.loai) || x.loai === 'co' && mon.find(m => m.loai === 'day'));
+    if (x.mot) { // sửa món được nêu tên rồi đặt giá cả bộ; món chưa có trong combo thì thêm vào
+      const { mot } = x, m = mot.loai ? mon.find(y => y.loai === mot.loai) || mot.loai === 'co' && mon.find(y => y.loai === 'day') || mon.find(y => !y.loai && mot.loai !== 'day') : mon[0];
+      if (m) dat(m, mot); else if (mot.loai === 'day') mon.push({ ...mot }); else mon.splice(mon.length - (mon[mon.length - 1].loai === 'day'), 0, { ...mot });
+      tong = { thu: x.thu, goc: x.goc, pct: x.pct, bot: x.bot }; continue;
+    }
+    if (x.kem) { const m = mon.find(y => y.loai === 'day'); if (m) { dat(m, { ...x.kem, nguyen: x.nguyen }); tong = null; } else { mon.push({ ...x.kem, ten: hoa(x.kem.ten), loai: 'day', bot: 0, goc: x.kem.goc || 0 }); tong = null; } }
+    const k = x.loai && !x.combo && !x.giaBo && (mon.find(m => m.loai === x.loai) || x.loai === 'co' && mon.find(m => m.loai === 'day'));
     if (x.chiGoc) { const s = tong?.thu || mon.reduce((a, m) => a + m.thu, 0); if (k && x.thu > k.thu) Object.assign(k, { goc: x.thu, pct: 0, bot: 0 }); else if (x.thu > s) tong = { thu: s, goc: x.thu, pct: 0, bot: 0 }; }
     else if (x.thu) { if (k) { dat(k, x); tong = null; } else if (x.combo || x.caBo || ganTong(mon, x.thu)) tong = { thu: x.thu, goc: x.goc || 0, pct: x.pct || 0, bot: x.bot || 0 }; else { dat(mon[0], x); tong = null; } }
     else if (x.pct) { if (k) dat(k, x); else for (const m of mon) dat(m, x); if (tong) Object.assign(tong, { goc: 0, bot: 0, pct: k ? 0 : x.pct }); }
@@ -233,10 +248,27 @@ function congCombo(r, mon, tong, ghiChu) {
 // Đọc mọi ghi chú, dòng sau thắng dòng trước. sp = sản phẩm khớp trên web {price, regular} (có thể thiếu).
 // Trả { ma, ten, icon, dip, thu, goc, giam, tiet_kiem, to, den, pct, bot, tuWeb, nhac[] }; giam = 0 nghĩa là không in phần trăm, to = con số in to (tien | pct).
 function docUuDai(notes, sp = null) {
-  const ghiChu = dongGhiChu(notes), nhac = []; let lines = ghiChu.map(docDongGia).filter(Boolean).reverse(), laLe = false;
+  const ghiChu = dongGhiChu(notes), nhac = []; let lines = ghiChu.map((d, i) => { const x = docDongGia(d); return x && { ...x, i }; }).filter(Boolean).reverse(), laLe = false;
+  const truoc = x => docUuDai(ghiChu.slice(0, x.i), sp), giaCua = m => ({ ten: m.ten || '', loai: m.loai || '', thu: m.thu, goc: m.pct ? 0 : m.goc || 0, pct: m.pct || 0, bot: 0, ...(m.web || m.tuWeb ? { web: true } : {}) });
+  const thieuMon = (m, bo) => nhac.push('Mới có giá ' + (m.ten || 'một món').toLowerCase() + ' ' + tien(m.thu) + ' và giá trọn bộ ' + tien(bo) + ' nên bài chỉ in giá trọn bộ. Muốn in giá từng món thì gõ đủ các món, ví dụ: mặt dây 1tr6 + dây 600k, trọn bộ 2tr');
+  const iLe = lines.findIndex(x => x.le), iBo = lines.findIndex(x => x.mon || x.thu && !x.kem && !x.le && (x.mot || x.combo || x.caBo));
+  // Giá cả bộ gõ khi đã biết giá từng món ("dây 600" rồi "trọn bộ 2tr", hoặc cả hai trên một dòng): ghép lại cho đủ món, không để rơi món nào.
+  if (iBo >= 0 && !lines[iBo].mon && !(iLe >= 0 && iLe < iBo)) {
+    const bo = lines[iBo], u0 = truoc(bo), { mot } = bo; let mon = u0.an ? null : u0.mon?.map(giaCua);
+    if (!mon && mot && !u0.an && !u0.combo && !u0.tu) { // mới biết giá một món khác: "1tr6 30%" rồi "dây 600, trọn bộ 2tr"
+      const cu = lines.slice(iBo + 1), kem = cu.find(x => x.kem)?.kem, gia = cu.find(x => x.thu);
+      if (mot.loai === 'day') { if (u0.thu && !(kem && u0.thu === kem.thu)) mon = [giaCua({ ...u0, ten: gia?.ten, loai: gia?.loai })]; }
+      else if (kem && (!u0.thu || u0.thu === kem.thu)) mon = [{ ...giaCua(kem), ten: hoa(kem.ten), loai: 'day' }];
+      else if (u0.thu && mot.loai && gia?.loai && gia.loai !== mot.loai) mon = [giaCua({ ...u0, ten: gia.ten, loai: gia.loai })];
+    }
+    if (mon) lines[iBo] = { ...bo, ...suaCombo({ mon, tong: null }, [bo]), mot: null, combo: true };
+    else if (mot) thieuMon(mot, bo.thu);
+  }
   // "bán lẻ", "bỏ combo": từ combo quay về một món (món được nêu tên, không thì món chính).
-  const iLe = lines.findIndex(x => x.le), iMon = lines.findIndex(x => x.mon);
-  if (iLe >= 0 && !(iMon >= 0 && iMon < iLe)) { laLe = true; lines = lines.map((x, i) => { if (i < iLe || !(x.mon || x.kem || x.combo)) return x; const m = x.mon && (!lines[iLe].boDay && x.mon.find(y => y.loai && y.loai === lines[iLe].loai) || x.mon[0]); return m ? { ...x, mon: null, tong: null, combo: false, thu: m.thu, goc: m.goc, pct: m.pct, bot: m.bot } : { ...x, kem: null, combo: false }; }); }
+  const iMon = lines.findIndex(x => x.mon);
+  if (iLe >= 0 && !(iMon >= 0 && iMon < iLe)) { laLe = true;
+    const { mon } = truoc(lines[iLe]), m = mon && (!lines[iLe].boDay && mon.find(y => y.loai && y.loai === lines[iLe].loai) || mon[0]), trong = { mon: null, mot: null, tong: null, kem: null, combo: false, caBo: false, roi: false, an: false, chiGoc: false, thu: 0, goc: 0, pct: 0, bot: 0 };
+    lines = m ? [...lines.slice(0, iLe + 1), { ma: '', den: '', loai: '', ten: '', ...trong, ...giaCua(m), loai: '', web: false }, ...lines.slice(iLe + 1).map(x => ({ ...x, ...trong }))] : lines = lines.map((x, i) => { if (i < iLe || !(x.mon || x.kem || x.combo)) return x; const m = x.mon && (!lines[iLe].boDay && x.mon.find(y => y.loai && y.loai === lines[iLe].loai) || x.mon[0]); return m ? { ...x, mon: null, tong: null, combo: false, thu: m.thu, goc: m.goc, pct: m.pct, bot: m.bot } : { ...x, kem: null, combo: false }; }); }
   const cut = lines.findIndex(x => x.huy), live = cut < 0 ? lines : lines.slice(0, cut); // "bỏ sale" xóa mọi ưu đãi gõ trước đó, giá vẫn giữ
   // Dòng chỉ có giá gốc đi với giá bán đang có thì thành giá gốc của giá đó ("giá gốc 4tr2" sau "3tr 30%").
   for (const x of lines) if (x.chiGoc) { const g = lines.find(y => y !== x && y.thu && !y.chiGoc); if (g && g.thu < x.thu) { x.goc = x.thu; x.thu = 0; x.pct = x.bot = 0; if (!x.ma) { x.ma = 'sale'; x.yeu = true; } } }
@@ -244,7 +276,8 @@ function docUuDai(notes, sp = null) {
   const r = { ma: '', ten: '', icon: '', dip: '', thu: 0, goc: 0, giam: 0, tiet_kiem: 0, den: '', pct: 0, bot: 0, tuWeb: false, tu: false, an: false, to: '', luat: LUAT_GIA, nhac };
   if (nhan) { ganNhan(r, nhan); r.den = live.find(x => x.den)?.den || ''; }
   if (laLe) r.le = true;
-  const cMon = laLe ? -1 : lines.findIndex(x => x.mon), iKem = lines.findIndex(x => x.kem), coKem = price?.combo && !price.kem && lines.indexOf(price) < iKem ? null : lines[iKem]?.kem; // đã gõ giá cả combo sau đó thì giá sợi dây cũ không cộng thêm nữa
+  const cMon = laLe ? -1 : lines.findIndex(x => x.mon), iKem = lines.findIndex(x => x.kem), giaBo = (price?.combo || price?.caBo) && !price.kem && (lines.indexOf(price) < iKem || !price.loai || price.soMon > 1), coKem = giaBo ? null : lines[iKem]?.kem; // số kia đã là giá cả bộ thì không cộng thêm giá sợi dây vào nữa
+  if (giaBo && iKem >= 0 && cMon < 0 && !laLe) { r.combo = true; thieuMon(lines[iKem].kem, price.thu); }
   if (price?.an) { r.an = true; return r; }
   const haiMau = cMon < 0 && price?.thu && price.loai && price.loai !== 'day' && !price.combo && lines.slice(lines.indexOf(price) + 1).some(x => x.thu && !x.combo && x.loai && x.loai !== price.loai && !(x.loai === 'day' || x.loai === 'mat' && price.loai === 'co')); // hai dòng, hai loại trang sức, hai giá
   if (price?.nhieuMon || haiMau) { nhac.push('Ghi chú có nhiều giá của nhiều món nên chưa in giá. Bán theo combo thì nối bằng dấu +, ví dụ: nhẫn 1tr 30% + bông tai 800k 30%. Bán lẻ thì gõ giá của một mẫu, ví dụ: 1tr 30%'); return r; }
@@ -255,7 +288,11 @@ function docUuDai(notes, sp = null) {
     const chinh = r.mon[0]; if (!chinh.web && sp?.price && Number(sp.price) !== chinh.thu) nhac.push('Web đang bán mẫu này ' + tien(sp.price) + ', bài ghi ' + tien(chinh.thu) + ' cho ' + chinh.ten.toLowerCase() + '. Sửa giá trên web cho khớp vì khách sẽ bấm vào link.');
     return r;
   };
-  if (cMon >= 0) { const { mon, tong } = suaCombo(lines[cMon], lines.slice(0, cMon).reverse()); congCombo(r, mon, tong, ghiChu);
+  if (cMon >= 0) {
+    const L = lines[cMon]; if (L.i && !L.huy && !L.nguyen && L.mon.length > 1 && ![...L.mon, L.tong || {}].some(x => x.pct || x.bot || x.goc)) { // gõ lại giá mà không nhắc mức giảm thì giữ mức giảm đang có, như bài một món
+      const cu = truoc(L).mon || []; for (const x of L.mon) { const c = x.loai && cu.find(y => y.loai === x.loai); if (c?.pct) x.pct = c.pct; else if (c?.goc > x.thu) x.goc = c.goc; if (c && (x.pct || x.goc) && !r.ma) { const n = lines.slice(cMon).find(y => y.ma); if (n) ganNhan(r, n); } }
+    }
+    const { mon, tong } = suaCombo(lines[cMon], lines.slice(0, cMon).reverse()); congCombo(r, mon, tong, ghiChu);
     if (lines[cMon].them && !tong) nhac.push('Chưa tính phần giảm thêm khi mua cả bộ. Gõ giá trọn bộ là xong, ví dụ: combo ' + tien(Math.round(r.thu * .95 / 1e4) * 1e4));
     return chot(); }
   r.thu = price?.thu || 0; let banDay = false;
@@ -285,6 +322,7 @@ function docUuDai(notes, sp = null) {
     congCombo(r, [{ ten: chinh?.ten || '', loai: chinh?.loai || '', thu: r.thu, goc: r.goc, pct: r.pct, bot: r.bot, ...(r.tuWeb ? { web: true } : {}) }, { ten: kem.ten, loai: 'day', thu: kem.thu, goc: kem.pct ? 0 : kem.goc, pct: kem.pct, bot: 0 }], null, ghiChu); r.tiet_kiem = r.giam = 0; return chot();
   }
   const laCombo = !laLe && price?.thu && (price.combo ? price : !price.loai && lines.slice(lines.indexOf(price) + 1).find(x => x.combo)); if (laCombo) { r.combo = true; r.soMon = laCombo.soMon || lines.find(x => x.combo && x.soMon)?.soMon || 0; } // một giá cho cả combo; gõ lại "2tr" thì vẫn là combo
+  if (!r.combo && !laLe && !r.tuWeb && price?.thu && (price.caBo || !price.loai && lines.slice(lines.indexOf(price) + 1).some(x => x.caBo && x.thu))) r.bo = true; // "trọn bộ 2tr": nhớ đây là giá cả bộ để giá sợi dây gõ sau không cộng thêm vào
   if (!r.tuWeb && sp?.price && r.thu && Number(sp.price) !== r.thu) nhac.push('Web đang bán mẫu này ' + tien(sp.price) + ', bài ghi ' + tien(r.thu) + '. Sửa giá trên web cho khớp vì khách sẽ bấm vào link.');
   return r;
 }
@@ -301,14 +339,22 @@ function dongUuDai(u) {
   if (!u || u.tuWeb && !u.ma && !u.kem) return ''; if (u.an) return [chuNhan(u.ma), 'ẩn giá', u.den ? 'đến ' + u.den : ''].filter(Boolean).join(' ');
   const nhan = chuNhan(u.ma), giaMon = m => m.pct ? tien(m.thu) + ' giảm ' + chuPct(m.pct) : m.goc > m.thu ? 'giá gốc ' + tien(m.goc) + ' còn ' + tien(m.thu) : m.bot ? tien(m.thu) + ' giảm ' + tien(m.bot) : '';
   if (u.mon && !u.mon[0].web) return [nhan, 'combo', u.mon.map(m => m.ten.toLowerCase() + ' ' + (giaMon(m) || tien(m.thu) + ' nguyên giá')).join(' + ') + (u.tong ? ', trọn bộ ' + (giaMon(u.tong) || tien(u.tong.thu)) : ''), u.den ? 'đến ' + u.den : ''].filter(Boolean).join(' ');
-  if (u.mon) { const [m, k] = u.mon; return [nhan, m.pct ? 'giảm ' + chuPct(m.pct) : '', '+ ' + k.ten.toLowerCase() + ' ' + (giaMon(k) || tien(k.thu)), u.den ? 'đến ' + u.den : ''].filter(Boolean).join(' '); }
-  const dau = u.le ? 'bán lẻ' : u.combo ? 'combo' + (u.soMon ? ' ' + u.soMon + ' món' : '') : '';
+  if (u.mon) { const [m, ...con] = u.mon; return [nhan, m.pct ? 'giảm ' + chuPct(m.pct) : '', con.map(k => '+ ' + k.ten.toLowerCase() + ' ' + (giaMon(k) || tien(k.thu))).join(' ') + (u.tong ? ', trọn bộ ' + (giaMon(u.tong) || tien(u.tong.thu)) : ''), u.den ? 'đến ' + u.den : ''].filter(Boolean).join(' '); }
+  const dau = u.le ? 'bán lẻ' : u.combo ? 'combo' + (u.soMon ? ' ' + u.soMon + ' món' : '') : u.bo ? 'trọn bộ' : '';
   const gia = u.tuWeb || !u.thu ? (u.pct ? 'giảm ' + chuPct(u.pct) : u.bot ? 'giảm ' + tien(u.bot) : '') : u.pct ? tien(u.thu) + ' giảm ' + chuPct(u.pct) : u.goc ? 'giá gốc ' + tien(u.goc) + ' còn ' + tien(u.thu) + (u.lech ? ' giảm ' + chuPct(u.lech) : '') : 'giá ' + tien(u.thu);
   return [nhan, dau, gia, u.kem ? '+ ' + u.kem.ten.toLowerCase() + ' ' + tien(u.kem.thu) + (u.kem.pct ? ' ' + chuPct(u.kem.pct) : '') : '', u.den ? 'đến ' + u.den : ''].filter(Boolean).join(' ');
 }
 // Ghép dòng vừa gõ vào ưu đãi đang có: chỉ gõ "3tr" thì giữ phần trăm cũ, chỉ gõ "40%" thì giữ giá cũ, chỉ gõ "flash sale" thì giữ cả hai.
-function gopUuDai(cu, dong, sp = null) {
-  const moi = String(dong || '').split('\n').map(s => s.trim()).filter(Boolean), u = docUuDai([dongUuDai(cu), ...moi].filter(Boolean), sp), ra = dongUuDai(u) || moi.join(' ');
+// moTa: ghi chú của bài. Dòng tả món (không có giá) cho biết bài bán món gì, để "dây 600" trong bài mặt dây không thành giá của mặt dây.
+function docGop(cu, dong, sp = null, moTa = '') {
+  const moi = String(dong || '').split('\n').map(s => s.trim()).filter(Boolean), ta = String(moTa || '').split('\n').map(s => s.trim()).filter(l => l && !docDongGia(l) && CO_MON.test(l.toLowerCase().normalize('NFC')));
+  // Giá đang có là của món nào thì ghi kèm tên món đó, để "bông tai 800k" không đè lên giá chiếc nhẫn.
+  const co = String(moTa || '').split('\n').map(l => l.toLowerCase().normalize('NFC')).find(l => CO_MON.test(l) && !BAN_LE.test(l)), ten = cu?.thu && !cu.mon && !cu.kem && !cu.combo && !cu.bo && !cu.tuWeb && !cu.an && co ? tenMon(co).toLowerCase() : '';
+  const bo = l => { const x = docDongGia(l); return x?.thu && x.caBo && !x.mon && !x.mot && !x.kem && !x.loai ? 1 : 0; }; // "trọn bộ 2tr" xuống dòng "dây 600" trong cùng một tin: giá cả bộ xét sau cùng
+  return { moi, u: docUuDai([...ta, [ten, dongUuDai(cu)].filter(Boolean).join(' '), ...[...moi].sort((a, b) => bo(a) - bo(b))].filter(Boolean), sp) };
+}
+function gopUuDai(cu, dong, sp = null, moTa = '') {
+  const { moi, u } = docGop(cu, dong, sp, moTa), ra = dongUuDai(u) || moi.join(' ');
   return moi.some(l => docDongGia(l)?.huy) && !u.ma ? 'bỏ sale' + (ra && ra !== moi.join(' ') ? ', ' + ra : '') : ra; // giữ chữ "bỏ sale" để xóa cả ưu đãi nằm trong dòng mô tả cũ
 }
 // Ưu đãi lưu theo luật cũ (bản nháp trước 22/12/2026 15:00) được tính lại khi mở ra.
@@ -324,14 +370,21 @@ function capNhatUd(u, notes = '') {
 // boMon: bài đang mở rồi thì "mặt dây 1tr7 20%", "dây 40%" cũng chỉ là đổi giá, không phải mô tả mới.
 function chiUuDai(text, boMon = false) {
   let t = chuanGia(text); const d = docDongGia(t); if (!d) return false;
-  for (const m of [...(d.mon || []), ...(d.kem && d.thu ? [d.kem] : [])]) t = t.replace(m.ten.toLowerCase(), ' '); // "1tr6 30% + dây bạc xi bạch kim 550k": vẫn là dòng giá
+  for (const m of [...(d.mon || []), ...(d.mot ? [d.mot] : []), ...(d.kem && d.thu ? [d.kem] : [])]) t = t.replace(m.ten.toLowerCase(), ' '); // "1tr6 30% + dây bạc xi bạch kim 550k": vẫn là dòng giá
   if (boMon) t = t.replace(new RegExp('(?<![\\p{L}])' + MON_RE + '(?:\\s+bạc(?!\\p{L}))?', 'gu'), ' ');
-  if (d.combo || d.le || d.mon || boMon || CA_BO.test(t)) t = t.replace(/(?<![\p{L}])(?:combo|com bo|trọn bộ|cả bộ|nguyên bộ|bộ|\d?\s*món|nguyên|lẻ|tổng|cộng|cả hai|mỗi|đều|chỉ bán|sợi|dây|mặt)(?![\p{L}])|=/gu, ' ');
+  if (d.combo || d.le || boMon || CA_BO.test(t)) t = t.replace(/(?<![\p{L}])(?:combo|com bo|trọn bộ|cả bộ|nguyên bộ|bộ|\d?\s*món|nguyên|lẻ|tổng|cộng|cả hai|tất cả|trong đó|riêng|như cũ|giữ|set|mỗi|đều|chỉ bán|sợi|dây|mặt)(?![\p{L}])|=/gu, ' ');
   const left = NHAN_UU_DAI.reduce((s, x) => s.replace(new RegExp(x[2].source, x[2].flags.replace('g', '') + 'g'), ' '), t.replace(/nhãn\s*[:“"][^\n,.;]*/u, ' ').replace(/\d{1,2}(?:[.,]\d)?\s*(?:%|phần trăm|phan tram)/g, ' '))
-    .replace(/(\d+(?:[.,]\d{1,2})?)\s*(?:triệu|trieu|tr|củ)\s*(?:rưỡi|\d{1,3})?|\d{1,3}(?:[., ]\d{3})+\s*(?:đ|₫|vnđ|vnd|đồng)?|\d+\s*(?:k|%|phần trăm|phan tram|đ|đồng)?|(?<![\p{L}])(?:giá|gia|gốc|niêm yết|bán|còn|chỉ|thu về|thu|về|giảm|sales?|tới|đến|hết|ngày|từ|bớt|trừ|khuyến mãi|ưu đãi|tiết kiệm|được|cho|mẫu|này|bài|là|lên|thành|đổi|sửa|bỏ|không|ẩn|đừng|ghi|in|có|theo|tháng|hôm nay|nhé|nha|mã|sốc|sâu|đang|và|kèm|với|khách|hàng|đi|em|cái|ngay|trả|phần|dịp|lễ|noel|giáng sinh|tết|opalina|shop|mức|muốn|lấy|tiền|tính|xuống|thêm|ghi|anh|mình|ạ|ok|á|thôi|nữa|vậy|giúp)(?![\p{L}])|[-–.,;:/%!+“”"()]/gu, ' ');
+    .replace(/(\d+(?:[.,]\d{1,2})?)\s*(?:triệu|trieu|tr|củ)\s*(?:rưỡi|\d{1,3})?|\d{1,3}(?:[., ]\d{3})+\s*(?:đ|₫|vnđ|vnd|đồng)?|\d+\s*(?:k|%|phần trăm|phan tram|đ|đồng)?|(?<![\p{L}])(?:giá|gia|gốc|niêm yết|bán|còn|chỉ|thu về|thu|về|giảm|sales?|tới|đến|hết|ngày|từ|bớt|trừ|khuyến mãi|ưu đãi|tiết kiệm|được|cho|mẫu|này|bài|là|lên|thành|đổi|sửa|bỏ|không|ẩn|đừng|ghi|in|có|theo|tháng|hôm nay|nhé|nha|mã|sốc|sâu|đang|và|kèm|với|khách|hàng|đi|em|cái|ngay|trả|phần|dịp|lễ|noel|giáng sinh|tết|opalina|shop|mức|muốn|lấy|tiền|tính|xuống|thêm|ghi|anh|mình|ạ|ok|á|thôi|nữa|vậy|giúp)(?![\p{L}])|[-–.,;:/%!+“”"()`'·|]/gu, ' ');
   return left.replace(/\s+/g, '').length <= 3;
 }
 // Câu gõ có nêu đúng loại trang sức của bài đang mở không ("mặt dây 1tr7" với bài mặt dây): khác loại thì là mẫu mới, không đổi giá bài đang mở.
 const cungMon = (notes, text) => { const k = s => s === 'co' ? 'day' : s, x = k(loaiMon(String(text || '').toLowerCase().normalize('NFC'))); return !x || [...String(notes || '').toLowerCase().normalize('NFC').matchAll(new RegExp('(?<![\\p{L}])' + MON_RE, 'gu'))].some(m => k(loaiMon(m[0])) === x); };
+// Gõ lại cả câu mô tả kèm giá mới ("Mặt dây hình vỏ ốc … 1tr6 30% + dây … 550k 30%"): mọi chữ tả món đều có sẵn trong ghi chú của bài thì vẫn là bài đó, chỉ đổi giá. Thêm một chữ lạ ("hình bướm") là mẫu khác.
+const CHU_CHUNG = new Set('mặt dây sợi nhẫn bông tai hoa khuyên lắc tay chân vòng cổ chuỗi kiềng charm bạc vàng xi bạch kim s925 925 ngọc trai đá nữ nam'.split(' ')), CHU_GIA = new Set('và với kèm cùng cộng combo set bộ trọn nguyên cả đôi món giá gốc còn chỉ bán lẻ sale off giảm hot flash ưu đãi khuyến mãi km deal đến hết ngày cho mỗi đều đ k tr là có the em anh nhé nha ạ'.split(' '));
+function cungMau(notes, text) {
+  let t = chuanGia(text); for (const x of wMoney(t).reverse()) t = t.slice(0, x.tu) + ' ' + t.slice(x.den);
+  const chu = s => s.toLowerCase().normalize('NFC').match(/[\p{L}\d]+/gu) || [], co = new Set(chu(String(notes || ''))), tu = chu(t.replace(/\d{1,2}(?:[.,]\d)?\s*(?:%|phần trăm)|\d{1,2}\s*[./-]\s*\d{1,2}/g, ' ')).filter(x => !CHU_GIA.has(x));
+  return tu.some(x => !CHU_CHUNG.has(x)) && tu.every(x => co.has(x));
+}
 // Thay ưu đãi trong ghi chú: bỏ các dòng chỉ nói về giá/ưu đãi cũ rồi thêm dòng mới ở cuối (dòng cuối luôn thắng).
 const thayUuDai = (notes, line) => [...String(notes || '').split('\n').map(s => s.trim()).filter(l => l && !chiUuDai(l)), ...String(line || '').split('\n').map(s => s.trim())].filter(Boolean).join('\n');
