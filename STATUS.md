@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 23/12/2026 17:50 (giờ VN), Claude.
+Cập nhật: 23/12/2026 19:55 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -8,8 +8,8 @@ Cập nhật: 23/12/2026 17:50 (giờ VN), Claude.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`5a8acce8`** (336 node, `webReady: true`, `dryRunPost: false`), Publish 17:40 23/12 theo lời anh Thái. Bản trước: `717f20d0` | Anh dùng thử trên Telegram | Anh Thái |
-| Bài viết bằng lời người tặng: người yêu, mẹ, đồng nghiệp; bước soát giọng | 🟡 Đã viết và kiểm offline 18:30 23/12/2026, chưa bật | Thử với model thật, Publish cổng ra lệnh và bot, rồi merge | Claude, anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`8aae7bf8`** (339 node, `webReady: true`, `dryRunPost: false`), Publish 19:55 23/12 theo lời anh Thái. Bản trước: `5a8acce8` | Anh dùng thử trên Telegram | Anh Thái |
+| Bài viết bằng lời người tặng: người yêu, mẹ, đồng nghiệp; bước soát giọng | ✅ Live 19:55 23/12/2026, PR #22: bot `8aae7bf8`, cổng ra lệnh `932ea5e8` | Bấm ♻️ Viết lại trên một bản nháp thật, chọn người nhận | Anh Thái |
 | Lịch đăng lại, xoay vòng bài đã đăng: `/xoay` và màn Đăng lại trên web | ✅ Live 17:40 23/12/2026, PR #21: bot `5a8acce8`, cổng quản lý `eb257787`, bảng `content_xoay` (`2zarM8uUrO86yYMU`). Chưa có lịch nào, chưa bài nào tự đăng lại | Anh tạo lịch đầu tiên bằng `/xoay` hoặc màn Đăng lại rồi bấm bật; xem lượt đầu lên Page đúng giờ | Anh Thái |
 | Bot hiểu số bộ, menu mẫu đang chờ | ✅ Live 13:25 23/12/2026, PR #15, cùng ba cổng dashboard đọc, soạn, quản lý. Bộ lỗi #37 từ 22/12 còn trong danh sách chờ | Gõ `/cho`, bấm bộ #37 để dùng phần đã nhận hoặc bỏ | Anh Thái |
 | Ảnh và clip gửi chung: lưu riêng từng phần, nhắc phần còn lại, `/tulieu` | ✅ Live 17:00 23/12/2026, PR #20, cùng hai cổng dashboard soạn, quản lý | Gõ `/tulieu 49` để đăng clip bộ #49 | Anh Thái |
@@ -30,7 +30,7 @@ Cập nhật: 23/12/2026 17:50 (giờ VN), Claude.
 | Đăng sản phẩm lên opalina.vn | ✅ Live, credential "WordPress opalina.vn" đã gắn. Đã lưu thử một nháp thật (số 3180), chưa đăng công khai sản phẩm nào | Xem nháp 3180 rồi quyết định đăng. Lắc tay ngọc trai vào danh mục Ngọc Trai; lắc tay không ngọc trai chưa đăng được vì web chưa có danh mục Lắc Tay | Anh Thái |
 | Đăng Facebook | Đã thử hai đường chọn file tới tải R2 ở bản QA cách ly, không gọi Graph | Kiểm tra thật sau khi chủ shop duyệt | Anh Thái |
 | Dashboard content.opalina.vn, giai đoạn 1 (chỉ xem) | ✅ Live từ 22/12/2026: Worker `opalina-content` tự triển khai từ `main`, workflow đọc `AZl29nIQmdXptwSB` (Publish `6ba7c3f6`, bản trước `4236a82b`) | | |
-| Dashboard giai đoạn 2 (sửa, hẹn giờ, đăng Facebook từ web) | ✅ Live 22:30 22/12: cổng ra lệnh `3kNg0DVbPRs2RBSh` (Publish `4aa1c686`, bản trước `1f36ecc3`). Đã thử trên một bản nháp ở trang thật. Chưa hẹn giờ hay đăng bài thật từ web | Bài đầu tiên đăng từ web: mở Page xem lại | Anh Thái |
+| Dashboard giai đoạn 2 (sửa, hẹn giờ, đăng Facebook từ web) | ✅ Live 22:30 22/12: cổng ra lệnh `3kNg0DVbPRs2RBSh` (Publish `932ea5e8`, bản trước `4aa1c686`). Đã thử trên một bản nháp ở trang thật. Chưa hẹn giờ hay đăng bài thật từ web | Bài đầu tiên đăng từ web: mở Page xem lại | Anh Thái |
 | Dashboard giai đoạn 3 (soạn bài mới từ web) | ✅ Live 08:33 23/12/2026: cổng `FhAdHHM8xEd4qTYg` (`9662811a`, bản trước `c394ab56`), PR #9, khóa ghi R2 đã dán. Đã thử trên trang thật bằng một bản nháp | Thử Gửi sang Telegram và ảnh chụp từ iPhone | Anh Thái |
 | Dashboard giai đoạn 4 (bài website từ web), menu trái đổi độ rộng, nút làm mới dạng icon | ✅ Live 10:08 23/12/2026, PR #11. Đã lưu một nháp WordPress thật từ web (số 3180), bấm lại không trùng | Xem nháp, bấm Đăng nếu ưng; thử một mẫu nhẫn nhiều size | Anh Thái |
 | Dashboard giai đoạn 5 (Cài đặt, Dọn dẹp chỉ báo cáo) | ✅ Live 10:40 23/12/2026, PR #13: cổng `qRhQarKbq1RW53Bu` (nay `eb257787`, bản trước `ba74451b`), bảng `content_config`. Đã lưu thử một mục trên trang thật, bot nhận đúng, rồi trả về mặc định. Chưa xóa gì | Xem danh sách ở màn Dọn dẹp; đúng rồi mới quyết định làm nút xóa | Anh Thái |

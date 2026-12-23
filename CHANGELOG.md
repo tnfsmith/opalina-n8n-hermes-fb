@@ -326,3 +326,13 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 17:33.
 - Bot 339 node (thêm `Soát giọng`, `Cần sửa giọng?`, `9router: sửa giọng`), cổng ra lệnh, dashboard. Skill `opalina-fb-content` 3.2.0, thêm `references/nguoi-nhan.md`.
 - Kiểm: bài test mới `scripts/test-nguoi-nhan.mjs` cùng toàn bộ bài test bot và dashboard. **Chưa thử với model viết thật và n8n thật.**
 - Thứ tự bật: Publish cổng ra lệnh, bot, rồi mới merge (dashboard tự triển khai từ `main`). Quay lại: bot `5a8acce8`, cổng ra lệnh `4aa1c686`.
+
+## 23/12/2026 19:55 VN — Claude · bật giọng người nhận
+Theo lựa chọn "Thử rồi bật và gộp luôn" của anh Thái lúc 19:42.
+- Cho model thật (`cx/gpt-6.3-astra`) viết 17 bài và một lượt sửa, đọc từng bài: người yêu, vợ, chồng, mẹ, mẹ chồng, đồng nghiệp, sếp, ảnh và video, có và không có dịp, một bài giọng Bán hàng để đối chứng. Lời đúng vai, không câu sáo.
+- Sửa sau khi đọc: phần cuối và câu ưu đãi phải là lời Opalina (trước đó có “size nhẫn của em”), nay có thêm chỗ soát; bớt lặp chuyện áo sơ mi trắng; ngoặc « » đổi thành “ ”.
+- Publish cổng ra lệnh `932ea5e8`, bot `8aae7bf8` (339 node); merge PR #22. Cổng đọc, soạn, quản lý không đổi.
+- Vá thẳng lên bản live: bot 7 node đổi, 3 node mới; cổng 2 node đổi. Mã băm từng node khớp repo, đọc lại sau khi lưu thì các node khác giữ nguyên. Credential và Cấu hình giữ nguyên.
+- Chạy thử bằng tay trên n8n thật (exec 953969): không node đỏ, ra bản nháp `D2612231950i56` (chat `test`) đúng giọng Tặng người yêu vì ghi chú thử có “cho bạn gái”. Chưa đăng bài nào lên Facebook. Workflow tạm để thử model đã xóa.
+- Chưa thử: bấm nút thật trên Telegram và chọn giọng mới trên content.opalina.vn.
+- Quay lại: Publish bot `5a8acce8`, cổng ra lệnh `4aa1c686`.
