@@ -135,7 +135,9 @@ function wBuild(f, ai, S, catalog = [], warn = []) {
   const q = k => S.faq[k] && [wFill(S.faq[k][0], val), wFill(S.faq[k][1], val)];
   const faq = [q('bac'), none || f.da === 'XCU' ? null : q(msn ? 'nguon_moissanite' : pearl ? 'nguon_ngoctrai' : lab ? 'nguon_lab' : 'nguon_tunhien'), msn ? q('kd_moissanite') : pearl ? q('kd_ngoctrai') : f.nguon === 'tunhien' ? q('kd_tunhien') : null, q(gem && f.da !== 'CZ' ? 'menh_da' : 'menh'),
     f.loai === 'nhan' ? (f.freesize ? null : q('nhan')) : f.loai === 'bong-tai' ? q(K?.nu ? 'tai_nu' : 'tai') : f.loai === 'mat-day' ? (v.length ? q('matday') : null) : f.loai === 'day-chuyen' ? q('daychuyen') : q('lactay'), q('baohanh'), q('giaohang'), q('giongAnh')].filter(Boolean);
-  const cat = pearl && ['day-chuyen', 'lac-tay'].includes(f.loai) ? S.dm_ngoc_trai : { id: L.dm, slug: L.slug, link: L.link };
+  // Dây chuyền, lắc tay ngọc trai nằm ở cả danh mục của loại lẫn Ngọc Trai, giống các mẫu đang bán; link trong bài trỏ về Ngọc Trai.
+  const ngoc = pearl && ['day-chuyen', 'lac-tay'].includes(f.loai), dm = [...new Set([L.dm, ngoc && S.dm_ngoc_trai.id])].filter(Boolean);
+  const cat = { ...(ngoc ? S.dm_ngoc_trai : { id: L.dm, slug: L.slug, link: L.link }), ids: dm, ten: dm.map(id => S.dm_ten[id]).join(', ') };
   const hash = [...S.hashtags[0], ...D.hashtags, ...L.hashtags, ...S.hashtags[1]].slice(0, 12);
   const html = [p(e(intro)), h3('Thông số sản phẩm'), ul(spec.map(([k, x]) => `<strong>${k}:</strong> ${e(x)}`)), h3('Ý nghĩa'), p(e(D.y_nghia)), '<div class="opl-fengshui">', h3('Phong thủy'), p(e(`${pt} ${D.phong_thuy} Sở hữu ${L.nay}, bạn mang theo bên mình không chỉ một tác phẩm tinh xảo mà còn là nguồn năng lượng ${D.nang_luong} đồng hành mỗi ngày.`)), '</div>',
     h3(`Vì sao nên chọn ${e(ten)}?`), ul(reasons.map(e)), h3('Sản phẩm này dành cho ai?'), p('Nếu Quý khách thuộc một trong những nhóm dưới đây, đây là thiết kế phù hợp:'), ul(forWho.map(e)), h3('Trọn bộ sản phẩm'),

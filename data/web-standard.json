@@ -8,6 +8,13 @@
   "nguon_goc": 6,
   "giac_cat": 7
  },
+ "dm_ten": {
+  "21": "Lắc Tay",
+  "22": "Bông Tai",
+  "23": "Ngọc Trai",
+  "24": "Nhẫn",
+  "37": "Dây Chuyền & Mặt Dây"
+ },
  "dm_ngoc_trai": {
   "id": 23,
   "slug": "ngoc-trai",
@@ -581,7 +588,7 @@
   "lac-tay": {
    "ten": "Lắc Tay",
    "tim": "lắc tay|vòng tay|lắc đeo tay|vòng đeo tay|chuỗi tay",
-   "dm": 0,
+   "dm": 21,
    "slug": "lac-tay",
    "tags": [],
    "hashtags": [
@@ -593,7 +600,7 @@
    "nay": "chiếc lắc tay này",
    "bo": "01 Lắc tay",
    "faq": "lactay",
-   "link": "trang sức bạc S925",
+   "link": "lắc tay bạc S925",
    "danh_cho": [
     "Người muốn điểm nhấn ở cổ tay khi làm việc hay cầm ly nước",
     "Người thích đeo một món thay cho đồng hồ trong dịp đặc biệt"

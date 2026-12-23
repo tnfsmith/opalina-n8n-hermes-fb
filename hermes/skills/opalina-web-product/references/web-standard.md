@@ -25,9 +25,9 @@
 | Nhẫn (nhan) | RG | 24 | nhẫn | 01 Nhẫn nữ |
 | Mặt Dây (mat-day) | PP | 37 | mặt dây | 01 Mặt dây |
 | Dây Chuyền (day-chuyen) | NK | 37 | dây chuyền, vòng cổ, chuỗi cổ | 01 Dây chuyền |
-| Lắc Tay (lac-tay) | BR | chưa có (không đăng được) | lắc tay, vòng tay, lắc đeo tay, vòng đeo tay, chuỗi tay | 01 Lắc tay |
+| Lắc Tay (lac-tay) | BR | 21 | lắc tay, vòng tay, lắc đeo tay, vòng đeo tay, chuỗi tay | 01 Lắc tay |
 
-Ngọc trai (dây chuyền, lắc tay ngọc trai) vào danh mục Ngọc Trai 23. Nhẫn có phân loại Size 8–17. Mặt dây có 4 phân loại: Mặt dây, Dây (295.000 → 266.000đ), Combo 42cm, Combo 45cm (giá combo = mặt + dây).
+Dây chuyền, lắc tay ngọc trai vào cả danh mục của loại lẫn Ngọc Trai 23. Nhẫn có phân loại Size 8–17. Mặt dây có 4 phân loại: Mặt dây, Dây (295.000 → 266.000đ), Combo 42cm, Combo 45cm (giá combo = mặt + dây).
 
 ## Kiểu dáng đã có lời chuẩn
 

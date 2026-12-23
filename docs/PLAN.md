@@ -55,7 +55,7 @@ Một `chat_id + media_group` có một menu. Không mặc định ưu tiên vid
 ### Giai đoạn 3 — mở rộng
 - [x] Logo/khung thương hiệu chèn xác định cho mọi ảnh bìa; bìa ghép 3 kiểu × 18 dịp (22/12/2026).
 - [x] Giá và nhãn ưu đãi trên bìa và bài, kênh mua hàng cấu hình được, kho mẫu, bản trước, hẹn giờ tùy ý (22/12/2026).
-- [x] Đăng sản phẩm mới lên opalina.vn từ Telegram theo khung bài chuẩn (22/12/2026). Còn: danh mục Lắc Tay trên web.
+- [x] Đăng sản phẩm mới lên opalina.vn từ Telegram theo khung bài chuẩn (22/12/2026). Danh mục Lắc Tay (id 21) đã nối 23/12/2026.
 - Reels (video dọc 9:16, 3–90 giây) qua `/video_reels`; Instagram nếu Page nối IG.
 - Đăng song song Zalo OA / kênh Telegram khuyến mãi của telebot (`promo_channel`).
 

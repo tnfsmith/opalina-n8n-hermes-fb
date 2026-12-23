@@ -1,7 +1,7 @@
 ---
 name: opalina-web-product
 description: Viết và kiểm bài sản phẩm cho website opalina.vn đúng khung chuẩn và SEO.
-version: 1.4.0
+version: 1.4.1
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]

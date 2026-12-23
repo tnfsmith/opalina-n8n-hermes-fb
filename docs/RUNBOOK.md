@@ -16,7 +16,7 @@
    hermes -p opalina_cskh skills list | grep opalina
    grep -m1 -H version ~/.hermes/profiles/opalina_cskh/skills/opalina/*/SKILL.md
    ```
-   Đúng khi dòng cuối ra `opalina-event-visual` 2.2.0, `opalina-fb-content` 3.2.0, `opalina-web-product` 1.4.0. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
+   Đúng khi dòng cuối ra `opalina-event-visual` 2.2.0, `opalina-fb-content` 3.2.0, `opalina-web-product` 1.4.1. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
 4. **Publish** workflow. Kiểm: nhắn `/start` → bot trả lời hướng dẫn.
 5. R2: không đặt lifecycle xóa theo tuổi file (ảnh cũ vẫn được ♻️ dùng lại). Xem mục B5.
 
@@ -178,5 +178,5 @@ build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại
 | SKU … đã có trên web | Mẫu đã có: bấm Bỏ bài web. Mẫu khác: trả lời tin bản nháp kèm mã mới, ví dụ `OPL-RG-GAR-7-V2` |
 | Tạo phân loại chưa đủ / Tải ảnh lên web lỗi | Sản phẩm đang là nháp, khách chưa thấy. Bấm Đăng lên web lại: bot tìm đúng nháp của mình (meta `_opalina_studio`) và làm tiếp, không tạo trùng |
 | … clip chưa lên được | Thường do clip nặng hơn giới hạn tải lên của WordPress. Tăng `upload_max_filesize` ở hosting hoặc gửi clip nhẹ hơn, rồi bấm cập nhật lại; tệp đã lên không bị tải lại |
-| web chưa có danh mục Lắc Tay | Tạo danh mục trong WooCommerce trước, báo người giữ repo thêm id vào `data/web-standard.json` |
+| web chưa có danh mục … | Loại hàng đó đang để `dm: 0` trong `data/web-standard.json`. Tạo danh mục trong WooCommerce trước, rồi thêm id vào `loai.<loại>.dm` và `dm_ten`, build, đẩy bot và cổng đọc. Lắc Tay đã nối (id 21) từ 23/12/2026 |
 | khung bài trên web đã đổi | Cập nhật `data/web-standard.json`, chạy build + `scripts/gen-web-skill.mjs`, cài lại skill |
