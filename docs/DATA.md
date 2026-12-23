@@ -15,7 +15,7 @@
 
 `meta_json` (bài Facebook) = `{v, goc, than, the, ud, uk, cau, giong, tu, an, ls}`:
 - `goc`: ID bản nháp đầu tiên của mẫu. Mọi bản nhân ra, bản lưu, bài web (`<goc>W`) dùng chung khóa này, nhờ vậy nút 🌐 và kho luôn khớp.
-- `than` thân bài, `the` hashtag, `cau` câu dẫn ưu đãi, `giong` giọng viết. `caption` luôn được dựng lại từ các phần này (`dungBai` trong `code/bai.js`), không cắt ghép chữ.
+- `than` thân bài, `the` hashtag, `cau` câu dẫn ưu đãi, `giong` giọng viết (khóa trong `code/styles.js`; `yeu`, `me`, `dongnghiep` là lời người tặng, `code/nguoi-nhan.js`). `caption` luôn được dựng lại từ các phần này (`dungBai` trong `code/bai.js`), không cắt ghép chữ.
 - `ud` giá và ưu đãi đã đọc: `ma` nhãn, `thu` giá khách trả, `goc` giá gốc, `giam` phần trăm in ra (0 = không in), `pct` phần trăm chủ shop gõ, `bot` số tiền giảm đã gõ, `tiet_kiem`, `to` con số in to (`tien` hoặc `pct`), `den` hạn, `luat` phiên bản luật giá (`LUAT_GIA` trong `code/uu-dai.js`, hiện là 2). Dòng thiếu hoặc khác `luat` là bài tính theo luật cũ: `docMeta` tính lại khi đọc, trừ bài đã đăng. `uk` khóa ưu đãi dùng trong tên ảnh bìa.
 - `ls` tối đa 5 bản trước (thân bài, ghi chú, dịp, kiểu bìa). `an` = thời điểm bỏ khỏi kho (mili giây; dòng trước 22/12/2026 tối ghi `true`). `tu` = tạo từ bản nào.
 Bài web dùng `{v, goc, fb, fbn}`: `fb` bài Facebook đã mở, `fbn` ghi chú lúc soạn, khác ghi chú hiện tại thì nút đổi thành "Cập nhật bài web".

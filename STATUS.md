@@ -9,6 +9,7 @@ Cập nhật: 23/12/2026 17:50 (giờ VN), Claude.
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
 | Workflow `DCM19IahKqTTl0sT` | ✅ Live **`5a8acce8`** (336 node, `webReady: true`, `dryRunPost: false`), Publish 17:40 23/12 theo lời anh Thái. Bản trước: `717f20d0` | Anh dùng thử trên Telegram | Anh Thái |
+| Bài viết bằng lời người tặng: người yêu, mẹ, đồng nghiệp; bước soát giọng | 🟡 Đã viết và kiểm offline 18:30 23/12/2026, chưa bật | Thử với model thật, Publish cổng ra lệnh và bot, rồi merge | Claude, anh Thái |
 | Lịch đăng lại, xoay vòng bài đã đăng: `/xoay` và màn Đăng lại trên web | ✅ Live 17:40 23/12/2026, PR #21: bot `5a8acce8`, cổng quản lý `eb257787`, bảng `content_xoay` (`2zarM8uUrO86yYMU`). Chưa có lịch nào, chưa bài nào tự đăng lại | Anh tạo lịch đầu tiên bằng `/xoay` hoặc màn Đăng lại rồi bấm bật; xem lượt đầu lên Page đúng giờ | Anh Thái |
 | Bot hiểu số bộ, menu mẫu đang chờ | ✅ Live 13:25 23/12/2026, PR #15, cùng ba cổng dashboard đọc, soạn, quản lý. Bộ lỗi #37 từ 22/12 còn trong danh sách chờ | Gõ `/cho`, bấm bộ #37 để dùng phần đã nhận hoặc bỏ | Anh Thái |
 | Ảnh và clip gửi chung: lưu riêng từng phần, nhắc phần còn lại, `/tulieu` | ✅ Live 17:00 23/12/2026, PR #20, cùng hai cổng dashboard soạn, quản lý | Gõ `/tulieu 49` để đăng clip bộ #49 | Anh Thái |
@@ -22,7 +23,7 @@ Cập nhật: 23/12/2026 17:50 (giờ VN), Claude.
 | Credential Cloudflare sp.opalina | Token sống, không thấy account (thiếu Account Read) | Không cần cho MVP; sửa nếu muốn tự động hóa bucket | Anh Thái (tùy) |
 | Model ảnh | `cx/gpt-image-2.6-flare`, dự phòng `cx/gpt-image-2.5` | | |
 | Model viết bài | `cx/gpt-6.3-astra` gọi thẳng 9router, lỗi thì Hermes (docs/CONTENT-MODEL.md) | Tài khoản Antigravity (`ag/*`) trong 9router báo thiếu projectId, đăng nhập lại nếu muốn dùng | Anh Thái (tùy) |
-| Skill Hermes | Live trên máy Hermes: hai skill 1.2.0. Repo: `opalina-fb-content` **3.1.0**, `opalina-event-visual` **2.2.0**, `opalina-web-product` **1.3.0**. Chưa cài bản mới thì bot vẫn chạy đúng vì đề bài gửi kèm đủ luật; riêng khi nhờ Hermes viết trực tiếp thì còn luật cũ | Chạy lệnh ở RUNBOOK §A mục 3 (`git pull && bash hermes/install.sh opalina_cskh`) rồi khởi động lại Hermes | Anh Thái |
+| Skill Hermes | Live trên máy Hermes: hai skill 1.2.0. Repo: `opalina-fb-content` **3.2.0**, `opalina-event-visual` **2.2.0**, `opalina-web-product` **1.3.0**. Chưa cài bản mới thì bot vẫn chạy đúng vì đề bài gửi kèm đủ luật; riêng khi nhờ Hermes viết trực tiếp thì còn luật cũ | Chạy lệnh ở RUNBOOK §A mục 3 (`git pull && bash hermes/install.sh opalina_cskh`) rồi khởi động lại Hermes | Anh Thái |
 | 12 mẫu dải giảm giá (🏷), hai mẫu trong suốt; ảnh chính bìa ghép lớn hơn | ✅ Live 16:49 23/12/2026, PR #18. Nháp cũ giữ bìa cũ tới khi bấm 🧩 | Xem bìa đầu tiên trên Telegram | Anh Thái |
 | Bìa ghép, logo, dải ưu đãi | 3 bố cục × 20 dịp × 82 lựa chọn trang trí (🎀), bìa mới + đủ ảnh gốc, logo và dải giá vẽ bằng code, không đè sản phẩm | | |
 | Giá, gõ thẳng vào bài đang mở, kênh mua hàng, kho mẫu, hẹn giờ | ✅ Live, luật giá số 2 (RUNBOOK §B2–B4) | | |

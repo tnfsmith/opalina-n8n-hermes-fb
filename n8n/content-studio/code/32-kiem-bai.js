@@ -2,13 +2,13 @@
 // Giá, ưu đãi, kênh mua hàng do code ghép (uu-dai.js, bai.js), AI chỉ viết thân bài và một câu ưu đãi.
 const cfg = $('Cấu hình').first().json;
 const j = $('Soạn: chuẩn bị').first().json;
-const res = $input.first().json || {};
-let out = null, src = 'ai', warn = [];
-try {
-  const c = String(res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content || '');
-  const m = c.match(/\{[\s\S]*\}/);
-  if (m) out = JSON.parse(m[0]);
-} catch (e) { out = null; }
+// Lượt sửa giọng (34-soat-giong.js) trả bài đủ thì dùng, không thì quay về bài AI viết lúc đầu.
+const soat = $('Soát giọng').isExecuted ? $('Soát giọng').first().json : null, nhan = $input.first().json || {};
+const docBai = r => { try { return JSON.parse(String(r?.choices?.[0]?.message?.content || '').match(/\{[\s\S]*\}/)[0]); } catch (e) { return null; } };
+const duBai = o => !!o && typeof o.caption === 'string' && !!o.caption.trim() && (!j.split_video || typeof o.video_caption === 'string' && !!o.video_caption.trim());
+const dung = soat?.sua && nhan.choices?.[0]?.finish_reason !== 'length' && duBai(docBai(nhan)), res = !soat ? nhan : dung ? nhan : soat.goc;
+// Giá và sản phẩm luôn lấy từ lượt đọc tư liệu đầu tiên; lượt sửa chỉ được đổi lời văn.
+let out = docBai(res), src = 'ai', warn = []; const dau = dung ? docBai(soat.goc) : null; if (dau) out = { ...dau, ...Object.fromEntries(['caption', 'video_caption', 'uu_dai'].filter(k => typeof out[k] === 'string').map(k => [k, out[k]])) };
 if (!out || typeof out.caption!=='string' || !out.caption.trim()) { src = 'mẫu'; warn.push('AI không trả bài (' + (res.choices?.[0]?.finish_reason === 'length' ? 'bài bị cắt giữa chừng vì hết token' : '') + String(res.error && (res.error.message || res.error) || res.message || (res.choices ? '' : 'không rõ')).slice(0, 120) + '), dùng bài mẫu.'); out = { product_ids: j.sure_id ? [j.sure_id] : [], caption: '', hashtags: [], confidence: 0, note: '' }; }
 
 if ($('Soạn: gắn ảnh').isExecuted && $('Soạn: gắn ảnh').first().json.seen < j.vision_keys.length) warn.push('Không đọc đủ ảnh. Kiểm tra mô tả và thông số.');
@@ -38,7 +38,7 @@ warn.push(...ud.nhac);
 
 const BAN = chuCam(ud);
 const money = chuTien();
-const sach = raw => String(raw || '').replace(/https?:\/\/\S+|#[\p{L}\d_]+|(?:\+?84|0)[ .-]?\d{2,3}[ .-]?\d{3}[ .-]?\d{3,4}/giu,'').replace(money,'');
+const sach = raw => String(raw || '').replace(/([^\s\d])[ \t]+[—–][ \t]+(?=\S)/g, '$1, ').replace(/https?:\/\/\S+|#[\p{L}\d_]+|(?:\+?84|0)[ .-]?\d{2,3}[ .-]?\d{3}[ .-]?\d{3,4}/giu,'').replace(money,'');
 function copy(raw,video) {
   let cap = sach(raw).split(/\r?\n/).filter(l=>{
       if (!BAN.some(r=>r.test(l))) return true;
@@ -51,6 +51,7 @@ function copy(raw,video) {
     cap += '\n\n💌 Nhắn Opalina màu áo bạn thường mặc để cùng chọn cách phối nhé.';
     warn.push('Đang dùng bài dự phòng, kiểm tra trước khi đăng.');
   }
+  const con = soatGiong(cap, j.style); if (con.length && src === 'ai') warn.push('Đọc lại trước khi đăng, bài còn ' + con.slice(0, 2).join('; ') + '. Bấm ♻️ để viết bản khác.');
   const count = (cap.match(/\p{Extended_Pictographic}/gu)||[]).length;
   if (!count) cap = (video?'🎬 ':/xà cừ đen/i.test(cap)?'🖤 ':/ngọc trai|ngọc biển/i.test(cap)?'🐚 ':'✨ ') + cap;
   if (count < 2 && !cap.includes('💌')) cap = cap.replace(/(^|\n)([^\n]+)$/, '$1💌 $2');

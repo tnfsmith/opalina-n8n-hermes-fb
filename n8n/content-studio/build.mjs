@@ -23,8 +23,8 @@ const WEB = (() => { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/
 const LENH = (() => { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/lenh-web.json'), 'utf8')); delete d._doc; return d; })();
 const LENH_BO = JSON.parse(fs.readFileSync(path.join(root, 'data/soan-web.json'), 'utf8')).lenh;
 // Mỗi tệp dùng chung chỉ chèn một lần, đúng thứ tự phụ thuộc. Khóa → tệp cần có.
-const CAN = { uuDai: ['uu-dai'], bai: ['uu-dai', 'bai'], gio: ['gio'], web: ['uu-dai', 'web-chuan'], kieu: ['dai-gia', 'kieu'], bia: ['dai-gia', 'kieu', 'bia'], suaBai: ['uu-dai', 'gio', 'dai-gia', 'kieu', 'sua-bai'], veBia: ['uu-dai', 'dai-gia', 'bia', 've-bia', 'hoa-tiet'], styles: ['styles'], inbox: ['inbox'], boCho: ['uu-dai', 'bai', 'inbox', 'bo-cho'], don: ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'don'], dash: ['dash'], luatChu: ['luat-chu'], caiDat: ['cai-dat'], tuLieu: ['uu-dai', 'bai', 'gio', 'inbox', 'bo-cho', 'tu-lieu'], xoay: ['uu-dai', 'bai', 'gio', 'xoay'] };
-const THU_TU = ['cai-dat', 'dash', 'uu-dai', 'bai', 'gio', 'web-chuan', 'dai-gia', 'kieu', 'bia', 'sua-bai', 've-bia', 'hoa-tiet', 'styles', 'inbox', 'bo-cho', 'tu-lieu', 'luat-chu', 'don', 'xoay'];
+const CAN = { uuDai: ['uu-dai'], bai: ['uu-dai', 'bai'], gio: ['gio'], web: ['uu-dai', 'web-chuan'], kieu: ['dai-gia', 'kieu'], bia: ['dai-gia', 'kieu', 'bia'], suaBai: ['uu-dai', 'gio', 'dai-gia', 'kieu', 'sua-bai'], veBia: ['uu-dai', 'dai-gia', 'bia', 've-bia', 'hoa-tiet'], styles: ['styles', 'nguoi-nhan'], nguoiNhan: ['nguoi-nhan'], inbox: ['inbox'], boCho: ['uu-dai', 'bai', 'inbox', 'bo-cho'], don: ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'don'], dash: ['dash'], luatChu: ['luat-chu'], caiDat: ['cai-dat'], tuLieu: ['uu-dai', 'bai', 'gio', 'inbox', 'bo-cho', 'tu-lieu'], xoay: ['uu-dai', 'bai', 'gio', 'xoay'] };
+const THU_TU = ['cai-dat', 'dash', 'uu-dai', 'bai', 'gio', 'web-chuan', 'dai-gia', 'kieu', 'bia', 'sua-bai', 've-bia', 'hoa-tiet', 'styles', 'nguoi-nhan', 'inbox', 'bo-cho', 'tu-lieu', 'luat-chu', 'don', 'xoay'];
 const SAU = { 'web-chuan': `\nconst WEB = ${WEB};`, 'hoa-tiet': `\nconst COVER_KIT = ${COVER[0]};\nconst COVER_FONT = ${COVER[1]};\nconst LOGO = ${COVER[2]};` };
 const inject = (src, what) => { const co = new Set(what.flatMap(k => CAN[k] || [])); return THU_TU.filter(f => co.has(f)).map(f => code(f + '.js') + (SAU[f] || '') + '\n').join('') + '// ==== build.mjs chèn: ' + what.join(', ') + ' (sửa data/*.json, không sửa ở đây) ====\n' +
   (what.includes('OCC') ? 'const PITCH = ' + JSON.stringify(PITCH) + ';\nconst OCC = ' + JSON.stringify(OCC_ROWS) + '.map(([key, theme, label, kind, icon, date, s, e, title]) => ({ key, theme, label, kind, icon, date, starts_ms: s * 1000, ends_ms: e * 1000, title, pitch: PITCH[theme] || \'\' }));\n' : '') +
@@ -244,9 +244,10 @@ SW('Viết lại: bước nào?',[X(8),Y(3)],'={{ $json.route }}',['styles','dat
 const rewriteButton=(label,arg)=>[label,`={{ 'r|' + $json.draft_id + '|${arg}' }}`];
 tgSend('TG: chọn giọng',[X(9),Y(2.7)],CHAT,'={{ $json.reply }}',[
  [rewriteButton('Tự chọn theo mẫu','auto'),rewriteButton('Tạp chí','editor')],
- [rewriteButton('Gợi ý phối đồ','stylist'),rewriteButton('Quà tặng','gift')],
- [rewriteButton('Bán hàng','sell'),rewriteButton('Đời thường · bỏ lễ','daily')],
- [rewriteButton('Chọn dịp cho bài và bìa','dates')]
+ [rewriteButton('❤️ Tặng người yêu','yeu'),rewriteButton('🌷 Tặng mẹ','me')],
+ [rewriteButton('☕ Tặng đồng nghiệp','dongnghiep'),rewriteButton('🎁 Quà tặng chung','gift')],
+ [rewriteButton('Gợi ý phối đồ','stylist'),rewriteButton('Bán hàng','sell')],
+ [rewriteButton('Đời thường · bỏ lễ','daily'),rewriteButton('Chọn dịp cho bài và bìa','dates')]
 ]); C('Viết lại: bước nào?','TG: chọn giọng');
 const dates=['auto','christmas','newyear','tet','thantai','valentine','women83','reunify','mother','thattich','vulan','national','midautumn','women2010','teacher','blackfriday','double','thanks'];
 tgSend('TG: chọn dịp',[X(10),Y(2.7)],CHAT,'={{ $json.reply }}',Array.from({length:dates.length/2},(_,i)=>dates.slice(i*2,i*2+2).map(k=>rewriteButton(KIT[k]?.name||'Theo lịch 7 ngày','event:'+k)))); C('Viết lại: bước nào?','TG: chọn dịp',1);
@@ -274,7 +275,12 @@ N('Hermes: viết bài', 'n8n-nodes-base.httpRequest', 4.2, [X(13), Y(0.5)], { m
   jsonBody: `={{ JSON.stringify({ model: "opalina_cskh", messages: ${DE_BAI}, temperature: 0.7, max_tokens: 8192 }) }}`, options: { timeout: 240000, response: { response: { neverError: true } } } },
   { credentials: CRED.hermes, onError: 'continueRegularOutput', alwaysOutputData: true });
 C('Soạn: gắn ảnh', 'Viết bằng model riêng?'); C('Cần đọc ảnh?', 'Viết bằng model riêng?', 1); C('Viết bằng model riêng?', 'Hermes: viết bài', 1); C('9router trả bài?', 'Hermes: viết bài', 1);
-jsNode('Kiểm bài', [X(14), Y(0.5)], '32-kiem-bai.js', { inject: ['THEME_KIT', 'kieu', 'bai', 'luatChu'] }); C('Hermes: viết bài', 'Kiểm bài'); C('9router trả bài?', 'Kiểm bài');
+// Đọc lại bài vừa viết; còn câu sáo hoặc sai tiếng nói người tặng thì model sửa một lượt, đạt rồi thì đi thẳng.
+jsNode('Soát giọng', [X(13.6), Y(1.2)], '34-soat-giong.js', { inject: ['nguoiNhan'] }); C('Hermes: viết bài', 'Soát giọng'); C('9router trả bài?', 'Soát giọng');
+IF('Cần sửa giọng?', [X(14), Y(1.2)], '={{ $json.sua }}'); C('Soát giọng', 'Cần sửa giọng?');
+N('9router: sửa giọng', 'n8n-nodes-base.httpRequest', 4.2, [X(14.4), Y(1.1)], { method: 'POST', url: ROUTER_CHAT, sendHeaders: true, headerParameters: { parameters: [{ name: 'Authorization', value: '__COPY_9ROUTER_AUTH__' }] }, sendBody: true, specifyBody: 'json',
+  jsonBody: "={{ JSON.stringify({ model: $('Soạn: chuẩn bị').first().json.model, messages: $json.messages, max_tokens: 16000, stream: false }) }}", options: { timeout: 180000, response: { response: { neverError: true } } } }, { onError: 'continueRegularOutput', alwaysOutputData: true }); C('Cần sửa giọng?', '9router: sửa giọng');
+jsNode('Kiểm bài', [X(14), Y(0.5)], '32-kiem-bai.js', { inject: ['THEME_KIT', 'kieu', 'bai', 'luatChu', 'nguoiNhan'] }); C('9router: sửa giọng', 'Kiểm bài'); C('Cần sửa giọng?', 'Kiểm bài', 1);
 jsNode('Soạn: tư liệu đã dùng', [X(15), Y(-0.5)], '33-danh-dau-da-dung.js'); C('Bài: lưu bản xem trước', 'Soạn: tư liệu đã dùng'); C('Soạn: tư liệu đã dùng', 'Tư liệu: đánh dấu đã dùng');
 
 // ===== Lane D: ảnh =====

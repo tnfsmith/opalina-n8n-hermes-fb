@@ -22,7 +22,7 @@ const TT = { review: 'BẢN NHÁP', scheduled: 'ĐANG HẸN GIỜ', posted: 'Đ�
 const head = (dangSua ? '📝 BẢN NHÁP ' : j.status === 'scheduled' ? '🗓 ĐANG HẸN GIỜ ' + gio + ' · ' : '📌 ' + (TT[j.status] || j.status) + ' · ') + j.draft_id + '\n' +
   (prods.length ? '🏷 ' + prods.map(p => p.name).join(' + ') : '🏷 Mẫu chưa có trên web') + '\n' +
   (nV ? '🎬 BÀI VIDEO' : nP ? '🖼 BÀI ẢNH · '+nP+' ảnh gốc · '+MODE[bo]+(kieu?'\n🎀 '+kieu:'')+(plan.added?'\n📚 '+(['review','scheduled'].includes(j.status)?'Sẽ đăng ':'Bộ ')+plan.keys.length+' ảnh: 1 bìa mới + '+(plan.keys.length-1)+' ảnh gốc':'') : 'BÀI CHỮ') + (meta._split?' · duyệt riêng từng bài':'') + '\n' +
-  (M.giong && M.giong!=='auto' ? 'Giọng: '+({editor:'Tạp chí',stylist:'Phối đồ',gift:'Quà tặng',sell:'Bán hàng',daily:'Đời thường',event:'Theo dịp'})[M.giong]+'\n':'') +
+  (M.giong && M.giong!=='auto' ? 'Giọng: '+({editor:'Tạp chí',stylist:'Phối đồ',gift:'Quà tặng',yeu:'Tặng người yêu',me:'Tặng mẹ',dongnghiep:'Tặng đồng nghiệp',sell:'Bán hàng',daily:'Đời thường',event:'Theo dịp'})[M.giong]+'\n':'') +
   (j.permalink ? '🔗 ' + j.permalink + '\n' : '') +
   (alerts.length ? '⚠️ ' + alerts.join('\n⚠️ ') + '\n' : '') +
   (dangSua ? '✏️ Gõ thẳng để sửa bài này: 3tr 30% · viết vui hơn · 25/12 20:00\n' : '') +

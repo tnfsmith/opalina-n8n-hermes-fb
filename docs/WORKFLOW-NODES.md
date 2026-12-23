@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (336 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (339 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -120,8 +120,11 @@ Nguồn: `n8n/content-studio/workflow.json` (336 node). Tên node là khóa: cod
 | Soạn: gắn ảnh | code | đọc/xử lý | Viết bằng model riêng? |
 | Viết bằng model riêng? | if | đọc/xử lý | 9router: viết bài (nhánh 0), Hermes: viết bài (nhánh 1) |
 | 9router: viết bài | httpRequest | đọc/xử lý | 9router trả bài? |
-| 9router trả bài? | if | đọc/xử lý | Kiểm bài (nhánh 0), Hermes: viết bài (nhánh 1) |
-| Hermes: viết bài | httpRequest | đọc/xử lý | Kiểm bài |
+| 9router trả bài? | if | đọc/xử lý | Soát giọng (nhánh 0), Hermes: viết bài (nhánh 1) |
+| Hermes: viết bài | httpRequest | đọc/xử lý | Soát giọng |
+| Soát giọng | code | đọc/xử lý | Cần sửa giọng? |
+| Cần sửa giọng? | if | đọc/xử lý | 9router: sửa giọng (nhánh 0), Kiểm bài (nhánh 1) |
+| 9router: sửa giọng | httpRequest | đọc/xử lý | Kiểm bài |
 | Kiểm bài | code | đọc/xử lý | Giữ bản cũ? |
 | Soạn: tư liệu đã dùng | code | đọc/xử lý | Tư liệu: đánh dấu đã dùng |
 | Bài: đọc (đổi ảnh) | dataTable | đọc/xử lý | Ảnh: đổi chế độ |

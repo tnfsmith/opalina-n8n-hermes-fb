@@ -317,3 +317,12 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 17:33.
 - Cho mã mới đọc bài thật (không ghi, không gửi tin): 2 bài Giáng sinh đăng lại được; 2 bài khác anh đã bỏ khỏi kho nên không tính. Tính thử 8h và 18h đến hết dịp ra 5 lượt, từ 18h 23/12 tới 18h 25/12.
 - Chưa tạo lịch thật, chưa đăng lại bài nào lên Facebook.
 - Quay lại: tạm dừng các lịch, Publish bot `717f20d0`, cổng quản lý `ba74451b`.
+
+## 23/12/2026 18:30 VN — Claude · bài viết bằng lời người tặng: người yêu, mẹ, đồng nghiệp (chưa bật)
+**Vì sao:** anh Thái nhờ lúc 18:21: menu Viết lại chỉ có “Quà tặng” chung. Cần bài ảnh và video viết riêng cho từng đối tượng, đúng ngôn ngữ họ nói với nhau, tuyệt đối không kiểu máy móc.
+- **Ba giọng mới** (`code/nguoi-nhan.js`): Tặng người yêu, Tặng mẹ, Tặng đồng nghiệp. Khoảng ba phần tư bài là lời người tặng nói thẳng với người nhận; cuối bài có dòng “Món trong hộp:” và câu chốt 💌 của Opalina. Mỗi giọng có xưng hô, cách nói, điều tránh, 9–10 tình huống xoay vòng, một bài ảnh và một bài video mẫu.
+- **Chọn:** nút trong ♻️ Viết lại, ô Phong cách trên content.opalina.vn, hoặc ghi “tặng mẹ”, “viết cho người yêu” trong mô tả hay lời nhắn. Vợ, chồng, bạn trai, mẹ chồng, sếp thì đổi vai theo. Nêu nhiều người thì viết giọng thường. Đổi dịp vẫn giữ người nhận.
+- **Bước soát giọng** (mọi giọng): câu sáo, sai xưng hô, lẫn giọng shop thì model sửa một lượt; sửa hỏng thì giữ bài đầu và báo ở bản xem trước. Gạch dài giữa câu đổi thành dấu phẩy.
+- Bot 339 node (thêm `Soát giọng`, `Cần sửa giọng?`, `9router: sửa giọng`), cổng ra lệnh, dashboard. Skill `opalina-fb-content` 3.2.0, thêm `references/nguoi-nhan.md`.
+- Kiểm: bài test mới `scripts/test-nguoi-nhan.mjs` cùng toàn bộ bài test bot và dashboard. **Chưa thử với model viết thật và n8n thật.**
+- Thứ tự bật: Publish cổng ra lệnh, bot, rồi mới merge (dashboard tự triển khai từ `main`). Quay lại: bot `5a8acce8`, cổng ra lệnh `4aa1c686`.
