@@ -16,7 +16,7 @@
    hermes -p opalina_cskh skills list | grep opalina
    grep -m1 -H version ~/.hermes/profiles/opalina_cskh/skills/opalina/*/SKILL.md
    ```
-   Đúng khi dòng cuối ra `opalina-event-visual` 2.2.0, `opalina-fb-content` 3.1.0, `opalina-web-product` 1.3.0. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
+   Đúng khi dòng cuối ra `opalina-event-visual` 2.2.0, `opalina-fb-content` 3.2.0, `opalina-web-product` 1.3.0. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
 4. **Publish** workflow. Kiểm: nhắn `/start` → bot trả lời hướng dẫn.
 5. R2: không đặt lifecycle xóa theo tuổi file (ảnh cũ vẫn được ♻️ dùng lại). Xem mục B5.
 
