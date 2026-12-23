@@ -30,6 +30,7 @@ test("Bản nháp chạy thử không hiện; bài của người dùng khác c�
 test("Giá: khách trả 3 triệu, giảm 30%, giá gốc 4.290.000đ", () => {
   const b = mot("D1").bai; assert.match(b.gia, /^3\.000\.000đ .*4\.290\.000đ.*30%/); assert.equal(b.uuDai, "SALE TẾT"); assert.equal(b.chu, "Chữ đã lưu của D1");
   const cu = mot("D9", [bai("D9", "review", { meta: { ud: { ...ud, goc: 39e5, giam: 23, tiet_kiem: 9e5, luat: 1 } } })]).bai; assert.match(cu.gia, /30%/); assert.match(cu.chu, /4\.290\.000đ/); assert.ok(cu.nhac.some(s => /giá cũ/.test(s)));
+  const cb = mot("D8", [bai("D8", "review", { notes: "Mặt dây vỏ ốc bạc S925 1tr6 30% + dây 550k 30%", meta: { ud: { ...ud, thu: 16e5, goc: 229e4, tiet_kiem: 69e4, luat: 2 } } })]).bai; assert.match(cb.gia, /^combo 2 món 2\.150\.000đ/); assert.match(cb.chu, /COMBO 2 MÓN/); assert.equal(cb.ud.mon.length, 2); assert.equal(cb.ud.thu, 215e4); assert.ok(cb.nhac.some(s => /đọc combo/.test(s)));
 });
 test("Bảng trống, dòng hỏng, việc lạ đều không làm vỡ cổng", () => {
   assert.deepEqual(ds([]), []); assert.equal(chayDoc({ viec: "xoa" }, rowsMau).ok, false); assert.equal(chayDoc(undefined, rowsMau).ok, false);

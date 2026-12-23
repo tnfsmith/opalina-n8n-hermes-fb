@@ -1,7 +1,7 @@
 ---
 name: opalina-fb-content
 description: Viết bài bán hàng ảnh và video Facebook cho Opalina Pearl, đúng luật giá, đúng dịp lễ, thúc người đọc nhắn mua.
-version: 3.0.0
+version: 3.1.0
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
@@ -45,6 +45,7 @@ Thay hẳn luật cũ (cộng thêm 30%, in 23%). Áp dụng cho mọi bài, k�
 - **Số tiền gõ là giá khách trả. Phần trăm gõ là phần trăm in ra.** Giá gốc tính ngược: giá khách trả chia cho (1 − phần trăm), làm tròn lên chục nghìn (dưới 1 triệu thì lên nghìn).
 - `3tr 30%`, `30% 3tr`, `sale 30% 3tr`, `giá 3tr giảm 30%` là một: khách trả **3.000.000đ**, in **giảm 30%**, giá gốc **4.290.000đ**, tiết kiệm **1.290.000đ**.
 - **Con số in to:** tiết kiệm từ 500.000đ trở lên thì in số tiền ("GIẢM NGAY 1.290.000đ"), ít hơn thì in phần trăm ("GIẢM 30%"). Con số còn lại vẫn in nhỏ bên cạnh. Mốc nằm ở `nguongGhiTien` trong node Cấu hình.
+- **Combo (chốt 13:43 ngày 23/12/2026):** nhiều món nối bằng dấu `+`, mỗi món giữ giá và mức giảm riêng, con số lớn trên bài và bìa là **tổng các món**. `mặt dây 1tr6 30% + dây 550k 30%`: trọn bộ **2.150.000đ**, giá gốc **3.076.000đ**, giảm **926.000đ**; bên dưới in từng món. Viết thân bài cho cả bộ, nhắc đủ các món. Một món một giá thì là giá lẻ, không gọi là combo.
 - `giá gốc 3tr9 còn 3tr`: dùng đúng hai giá. Gõ cả ba số mà không khớp nhau thì chỉ in số tiền, không in phần trăm sai.
 - Chỉ gõ `3tr6` là đổi giá, giữ phần trăm; chỉ gõ `40%` là đổi phần trăm, giữ giá.
 - Giá gốc nên là giá Opalina đã bán thật. Mức giảm trên 50% phải nhắc chủ shop kiểm lại.

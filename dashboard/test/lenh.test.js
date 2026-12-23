@@ -101,4 +101,7 @@ test("Ô giá trên trang và cách bot đọc giá hiểu như nhau", () => {
   for (const [v, thu, pct, ma] of [[{ nhan: "", pct: "30", gia: "3tr", den: "" }, 3e6, 30, "sale"], [{ nhan: "", pct: "", gia: "890", den: "" }, 89e4, 0, ""], [{ nhan: "flash sale", pct: "15", gia: "1.250.000", den: "2026-12-31" }, 125e4, 15, "flash"], [{ nhan: "black friday", pct: "50", gia: "12tr5", den: "" }, 125e5, 50, "bf"], [{ nhan: "hot", pct: "", gia: "", den: "" }, 0, 0, "hot"]]) {
     const d = dongGia(v), o = bot.docUuDai("nhẫn garnet\n" + d, null); assert.equal(o.thu, thu, d); assert.equal(o.pct || 0, pct, d); assert.equal(String(o.ma || "").replace(/:.*/, ""), ma, d); if (v.den) assert.equal(o.den, "31/12");
   }
+  // Bài combo: ô "Giá trọn bộ" đổi giá cả bộ; giữ nguyên số thì từng món không đổi.
+  const nen = "Mặt dây vỏ ốc bạc S925 1tr6 30% + dây 550k 30%", cb = v => { const u = bot.docUuDai(nen + "\n" + dongGia({ nhan: "sale", den: "", combo: true, ...v })); return [u.thu, u.goc, u.giam, u.mon.map(m => m.thu)]; };
+  assert.deepEqual(cb({ gia: "2.150.000đ", pct: "30" }), [215e4, 3076e3, 30, [16e5, 55e4]]); assert.deepEqual(cb({ gia: "2tr", pct: "30" }), [2e6, 286e4, 30, [16e5, 55e4]]);
 });

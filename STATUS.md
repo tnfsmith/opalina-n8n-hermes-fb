@@ -10,6 +10,7 @@ Cập nhật: 23/12/2026 13:30 (giờ VN), Claude.
 |---|---|---|---|
 | Workflow `DCM19IahKqTTl0sT` | ✅ Live **`a6f4b66d`** (290 node, `webReady: true`, `dryRunPost: false`), Publish 13:25 23/12 theo lời anh Thái. Bản trước: `c1f52532` | Anh dùng thử trên Telegram | Anh Thái |
 | Bot hiểu số bộ, menu mẫu đang chờ | ✅ Live 13:25 23/12/2026, PR #15, cùng ba cổng dashboard đọc, soạn, quản lý. Bộ lỗi #37 từ 22/12 còn trong danh sách chờ | Gõ `/cho`, bấm bộ #37 để dùng phần đã nhận hoặc bỏ | Anh Thái |
+| Phân biệt giá combo và giá lẻ | Đã viết và kiểm, chưa bật (CHANGELOG 23/12 14:40) | Anh duyệt rồi Publish bot và hai cổng đọc, quản lý | Claude, anh Thái |
 | Bot Telegram Content | Credential giữ nguyên, gắn đủ 26 node trên bản mới | | |
 | `allowedUserIds`, `notifyChatIds` | Đã có người dùng, chưa bật nhắc dịp; không đổi | Tùy nhu cầu | Anh Thái |
 | R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được. Không đặt lifecycle theo tuổi file (docs/DON-KHO.md) | | |
@@ -17,7 +18,7 @@ Cập nhật: 23/12/2026 13:30 (giờ VN), Claude.
 | Credential Cloudflare sp.opalina | Token sống, không thấy account (thiếu Account Read) | Không cần cho MVP; sửa nếu muốn tự động hóa bucket | Anh Thái (tùy) |
 | Model ảnh | `cx/gpt-image-2.6-flare`, dự phòng `cx/gpt-image-2.5` | | |
 | Model viết bài | `cx/gpt-6.3-astra` gọi thẳng 9router, lỗi thì Hermes (docs/CONTENT-MODEL.md) | Tài khoản Antigravity (`ag/*`) trong 9router báo thiếu projectId, đăng nhập lại nếu muốn dùng | Anh Thái (tùy) |
-| Skill Hermes | Live trên máy Hermes: hai skill 1.2.0. Repo: `opalina-fb-content` **3.0.0**, `opalina-event-visual` **2.0.0**, `opalina-web-product` **1.2.0**. Chưa cài bản mới thì bot vẫn chạy đúng vì đề bài gửi kèm đủ luật; riêng khi nhờ Hermes viết trực tiếp thì còn luật cũ | Chạy lệnh ở RUNBOOK §A mục 3 (`git pull && bash hermes/install.sh opalina_cskh`) rồi khởi động lại Hermes | Anh Thái |
+| Skill Hermes | Live trên máy Hermes: hai skill 1.2.0. Repo: `opalina-fb-content` **3.1.0**, `opalina-event-visual` **2.1.0**, `opalina-web-product` **1.3.0**. Chưa cài bản mới thì bot vẫn chạy đúng vì đề bài gửi kèm đủ luật; riêng khi nhờ Hermes viết trực tiếp thì còn luật cũ | Chạy lệnh ở RUNBOOK §A mục 3 (`git pull && bash hermes/install.sh opalina_cskh`) rồi khởi động lại Hermes | Anh Thái |
 | Bìa ghép, logo, dải ưu đãi | 3 bố cục × 20 dịp × 82 lựa chọn trang trí (🎀), bìa mới + đủ ảnh gốc, logo và dải giá vẽ bằng code, không đè sản phẩm | | |
 | Giá, gõ thẳng vào bài đang mở, kênh mua hàng, kho mẫu, hẹn giờ | ✅ Live, luật giá số 2 (RUNBOOK §B2–B4) | | |
 | Đăng sản phẩm lên opalina.vn | ✅ Live, credential "WordPress opalina.vn" đã gắn. Đã lưu thử một nháp thật (số 3180), chưa đăng công khai sản phẩm nào | Xem nháp 3180 rồi quyết định đăng. Lắc tay ngọc trai vào danh mục Ngọc Trai; lắc tay không ngọc trai chưa đăng được vì web chưa có danh mục Lắc Tay | Anh Thái |

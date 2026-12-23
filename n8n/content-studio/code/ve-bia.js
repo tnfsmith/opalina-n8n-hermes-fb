@@ -214,11 +214,24 @@ function seal(c, x, y, r, dong, font) {
 }
 // Chữ trong con dấu: tiết kiệm nhiều tiền thì ghi tiền, ít thì ghi phần trăm (uu-dai.js → inTo). Làm tròn xuống, không bao giờ in cao hơn mức thật.
 const chuDau = u => { if (u.to === 'pct') return ['GIẢM', String(u.giam).replace('.', ',') + '%']; const v = u.tiet_kiem, so = (n, d) => String(+(Math.floor(n * 10 ** d + 1e-6) / 10 ** d)).replace('.', ','); return v >= 1e6 ? ['GIẢM', so(v / 1e6, v % 1e4 ? 3 : 2), 'TRIỆU'] : ['GIẢM', so(v / 1000, 0) + 'K']; };
+// Combo có giá từng món (u.mon): dải cao thêm một hàng dưới ghi "COMBO 2 MÓN" và giá, mức giảm của từng món; hàng trên in con số tổng.
+// Tên món viết HOA vì bộ chữ của bìa chỉ có đủ dấu tiếng Việt ở chữ hoa.
+const CAO_COMBO = 1.46, tenNgan = (m, ds) => { const s = (/^(?:mặt (?:dây|đá)|dây (?:chuyền|cổ)|vòng cổ|bông tai|hoa tai|khuyên tai|(?:lắc|vòng) (?:tay|chân)|cài áo|hộp quà|món thứ \p{L}+|\p{L}+)/iu.exec(m.ten) || [m.ten])[0]; return ds.filter(x => x.ten.toLowerCase().startsWith(s.toLowerCase() + ' ') || x.ten === s).length > 1 ? m.ten.split(' ').slice(0, 4).join(' ') : s; };
+function hangCombo(c, x, y, w, h, u, f) {
+  const gold = GOLD[1], ivory = [255, 252, 244], pad = h * .32, nhan = 'COMBO ' + u.mon.length + ' MÓN', ns = h * .36, nw = measure(f, nhan, ns, ns * .05), pw = nw + ns * 1.3, ph = h * .66, L = x + pad + pw + h * .3, max = x + w - pad - L;
+  fill(c, [ribbon([[x + pad, y], [x + w - pad, y]], Math.max(1, h * .02))], gold, .55);
+  fill(c, [bo(x + pad, y + (h - ph) / 2, pw, ph, ph / 2)], foil(...GOLD, pw)); writeAt(c, f, nhan, x + pad + (pw - nw) / 2, y + h / 2 + ns * .36, ns, [70, 8, 14], 1, ns * .05);
+  const ten = m => tenNgan(m, u.mon).toUpperCase(), gia = m => vndBia(m.thu) + (!u.tong && m.giam > 0 ? ' -' + String(m.giam).replace('.', ',') + '%' : ''), cach = '  +  ';
+  let mieng = u.mon.flatMap((m, i) => [...(i ? [[cach, gold]] : []), [ten(m) + ' ', gold], [(u.tong ? 'LẺ ' : '') + gia(m), ivory]]), dai = s => mieng.reduce((a, [t]) => a + measure(f, t, s), 0), s = Math.min(h * .46, h * .46 * max / dai(h * .46));
+  if (s < h * .27) { mieng = u.mon.flatMap((m, i) => [...(i ? [[cach, gold]] : []), [ten(m), ivory]]); s = Math.min(h * .44, h * .44 * max / dai(h * .44)); } // nhiều món quá thì chỉ ghi tên, giá từng món nằm trong bài
+  let v = L + Math.max(0, (max - dai(s)) / 2); for (const [t, m] of mieng) v += writeAt(c, f, t, v, y + h / 2 + s * .36, s, m);
+}
 function dealBar(c, x, y, w, h, u, ten, FONT, bleed = false) {
   const f = FONT.sans, [c0, c1] = (DEAL_COLOR[String(u.ma).replace(/:.*/, '')] || ['#8a0f1c', '#cf2631']).map(hex), gold = GOLD[1], ivory = [255, 252, 244], fit = (t, size, max, tr = 0) => Math.min(size, size * max / measure(f, t, size, tr));
   if (!bleed) shadow(c, x + 2, y + h * .06, w - 4, h * .96, h * .14, .4);
   fill(c, [rect(x, y, w, h)], (i, j) => mix(c1, c0, smooth(Math.hypot((i - x - w * .5) / w, (j - y) / h * .5) * 1.5)));
   for (const q of [y + h * .055, y + h * .945]) fill(c, [ribbon([[x + (bleed ? 0 : h * .06), q], [x + w - (bleed ? 0 : h * .06), q]], Math.max(1.4, h * .016))], foil(...GOLD, w / 3), .95);
+  const ca = h; if (u.mon && u.thu) { h = h / CAO_COMBO; hangCombo(c, x, y + h, w, ca - h - ca * .055, u, f); } else if (u.combo && u.thu) ten = (ten || u.ten) + ' · COMBO' + (u.soMon ? ' ' + u.soMon + ' MÓN' : '');
   const big = u.tiet_kiem > 0 && u.thu > 0, pad = h * .2, r = h * (bleed ? .46 : .53); let L = x + pad, R = x + w - pad; ten = (ten || u.ten || 'ƯU ĐÃI').toUpperCase();
   if (big) { seal(c, x + pad * .7 + r, y + h / 2, r, chuDau(u), f); L = x + pad * .7 + r * 2 + h * .2; }
   if (!u.thu) { // chỉ có nhãn
@@ -239,19 +252,19 @@ function dealBar(c, x, y, w, h, u, ten, FONT, bleed = false) {
   const tw = measure(f, them, ss), ph = ss * 1.62, pw = tw + ss * 1.1, py = y + h * .54; fill(c, [bo(R - pw, py, pw, ph, ph / 2)], foil(...GOLD, pw)); writeAt(c, f, them, R - pw + (pw - tw) / 2, py + ph / 2 + ss * .3, ss, mix(c0, [30, 0, 0], .3));
 }
 // Ảnh đơn: nối dải khuyến mãi bên dưới ảnh, ảnh giữ nguyên từng điểm ảnh.
-function addDeal(im, u, ten, FONT) { const h = Math.round(Math.max(im.w * .165, Math.min(im.w, im.h) * .13)), c = canvas(im.w, im.h + h); c.d.set(im.d); dealBar(c, 0, im.h, im.w, h, u, ten, FONT, true); return c; }
+function addDeal(im, u, ten, FONT) { const h = Math.round(Math.max(im.w * .165, Math.min(im.w, im.h) * .13) * (u.mon && u.thu ? CAO_COMBO : 1)), c = canvas(im.w, im.h + h); c.d.set(im.d); dealBar(c, 0, im.h, im.w, h, u, ten, FONT, true); return c; }
 
 // --- Dựng bìa ghép 1080x1350 (4:5) ---
 // style = bố cục ('' thiệp, tapchi, lehoi); ma = kiểu trang trí của dịp (cover-kit.json → kieu), trống = kiểu đầu tiên của dịp.
 function buildCover(photos, theme, style, KIT, FONT, logo, deal = null, ma = '') {
   const goc = KIT[theme] || KIT.light, k0 = goc.kieu?.[ma] || (ma && KIT.light.kieu?.[ma] ? { ...KIT.light.kieu[ma], title: goc.title } : {}), kit = { ...goc, ...k0, deco: ma || goc.deco }, W = 1080, H = 1350, c = canvas(W, H), R = rng([...theme + style + ma].reduce((s, x) => s * 31 + x.charCodeAt(0) | 0, 17)), [d0, d1] = kit.dark.map(hex), [l0, l1] = kit.light.map(hex), ratios = photos.map(p => p.w / p.h), g = foil(...GOLD, 240), acc = hex(kit.accent);
-  const fitSize = (font, text, size, max, track = 0) => Math.min(size, size * max / measure(font, text, size, track));
+  const fitSize = (font, text, size, max, track = 0) => Math.min(size, size * max / measure(font, text, size, track)), them = deal?.mon && deal.thu ? Math.round(148 * (CAO_COMBO - 1)) : 0; // combo: dải giá cao thêm một hàng, ảnh nhường chỗ
   if (style === 'tapchi') { // nền giấy sáng, khoảng thở rộng, ảnh lớn, chữ nằm dưới
     backdrop(c, l0, l1, .35, .3, .75); fill(c, [rect(W * .56, -2, W * .46, H + 4)], mix(l0, acc, .2), .75); decorate(c, kit.deco, kit.accent, .62, false, R, false, 110);
-    const room = deal ? 842 : 1000, best = arrange(ratios, W - 128, room, 30); if (!best) return null; const lift = (room - best.h) * .1, ty = Math.min(deal ? 1026 : 1190, 70 + (room + best.h) / 2 - lift + (deal ? 124 : 160));
+    const room = deal ? 842 - them : 1000, best = arrange(ratios, W - 128, room, 30); if (!best) return null; const lift = (room - best.h) * .1, ty = Math.min(deal ? 1026 - them : 1190, 70 + (room + best.h) / 2 - lift + (deal ? 124 : 160));
     best.o.forEach((r, i) => { const x = Math.round(64 + r.x), y = Math.round(70 + r.y - lift); shadow(c, x + 4, y + 16, r.w, r.h, 24, .26); const im = resample(photos[i], Math.round(r.w), Math.round(r.h)); fill(c, [rect(x - 7, y - 7, im.w + 14, im.h + 14)], [255, 253, 249]); paste(c, im, x, y); });
     const size = fitSize(FONT.script, kit.title, 104, 760); write(c, FONT.script, kit.title, W / 2, ty, size, mix(acc, [20, 10, 10], .25)); fill(c, [ribbon([[W / 2 - 150, ty + 36], [W / 2 + 150, ty + 36]], 1.6)], g);
-    if (deal) dealBar(c, 64, 1084, W - 128, 148, deal, deal.nhan, FONT);
+    if (deal) dealBar(c, 64, 1084 - them, W - 128, 148 + them, deal, deal.nhan, FONT);
     const lw = deal ? 250 : 270; drawLogo(c, logo, (W - lw) / 2, deal ? 1262 : 1250, lw, 'toi'); return c;
   }
   const rich = style === 'lehoi';
@@ -260,11 +273,11 @@ function buildCover(photos, theme, style, KIT, FONT, logo, deal = null, ma = '')
   if (rich) { const wire = bez([-20, 18], [W * .3, 92], [W * .7, 92], [W + 20, 18], 60); fill(c, [ribbon(wire, 2.4)], mix(d0, [0, 0, 0], .4)); wire.forEach(([x, y], i) => { if (i % 4 !== 2) return; glow(c, x, y + 14, 46, [255, 214, 130], .75); fill(c, [disc(x, y + 14, 7, 10)], [255, 246, 214]); }); }
   const size = fitSize(FONT.script, kit.title, 122, 610), ty = rich ? 208 : 196; write(c, FONT.script, kit.title, W / 2 + 3, ty + 5, size, [0, 0, 0], .35); write(c, FONT.script, kit.title, W / 2, ty, size, g);
   const cap = 'TRANG SỨC BẠC S925 · NGỌC TRAI · ĐÁ QUÝ'; write(c, FONT.serif, cap, W / 2, ty + 72, 19, GOLD[1], .92, 4.2);
-  const top = ty + 100, area = [rich ? 66 : 70, top, W - (rich ? 132 : 140), H - top - 146 - (deal ? 166 : 0)], gap = rich ? 40 : 34, best = arrange(ratios, area[2] - (rich ? 24 : 16), area[3] - (rich ? 34 : 16), gap); if (!best) return null;
+  const top = ty + 100, area = [rich ? 66 : 70, top, W - (rich ? 132 : 140), H - top - 146 - (deal ? 166 + them : 0)], gap = rich ? 40 : 34, best = arrange(ratios, area[2] - (rich ? 24 : 16), area[3] - (rich ? 34 : 16), gap); if (!best) return null;
   best.o.forEach((r, i) => { const x = area[0] + (rich ? 12 : 8) + r.x, y = area[1] + (rich ? 8 : 8) + r.y;
     if (rich) { const im = resample(photos[i], Math.round(r.w - 12), Math.round((r.w - 12) * photos[i].h / photos[i].w)); pasteTilt(c, im, x + r.w / 2, y + r.h / 2, [-.016, .02, -.018, .016, -.02][i], 11, 22); return; }
     const im = resample(photos[i], Math.round(r.w), Math.round(r.h)), X = Math.round(x), Y = Math.round(y); shadow(c, X - 4, Y + 16, im.w + 8, im.h + 8, 26, .5); fill(c, [rect(X - 8, Y - 8, im.w + 16, im.h + 16)], g); fill(c, [rect(X - 6, Y - 6, im.w + 12, im.h + 12)], [253, 249, 241]); paste(c, im, X, Y); });
-  if (deal) dealBar(c, 70, H - 296, W - 140, 148, deal, deal.nhan, FONT);
+  if (deal) dealBar(c, 70, H - 296 - them, W - 140, 148 + them, deal, deal.nhan, FONT);
   const lw = 300, lh = lw * logo.sang.h / logo.sang.w; drawLogo(c, logo, (W - lw) / 2, H - 92 - lh / 2, lw, 'sang'); return c;
 }
 // Logo thật được nén chạy dài (đếm, r, g, b, a) trong data/logo.json để node nhẹ.

@@ -43,11 +43,16 @@ function wFacts(notes, S) {
   if (f.kieu !== null && S.kieu[f.kieu].sku === 'NK' && !['PRL', 'NNG'].includes(f.da)) f.kieu = null;
   // Giá đọc theo luật chung ở uu-dai.js: số gõ kèm mức giảm là giá thu về, giá gốc (regular_price) suy ngược ra để mức giảm đúng bằng số đã gõ.
   const u = docUuDai([...list].reverse()), nhieu = u.nhac.some(x => /nhiều giá/.test(x));
-  f.gia = u.tiet_kiem > 0 ? u.goc : u.thu; f.gia_ban = u.tiet_kiem > 0 ? u.thu : 0;
+  // Combo: bài web bán từng món nên lấy giá của đúng món đó; sợi dây và giá combo vào các phân loại Dây, Combo.
+  const mon = u.mon || [], soi = mon.find(m => m.loai === 'day') || u.kem, loaiMau = { nhan: 'nhan', 'bong-tai': 'tai', 'mat-day': 'mat', 'day-chuyen': 'co', 'lac-tay': 'tay' }[f.loai], chinh = mon.find(m => m.loai === loaiMau) || mon[0] || u;
+  f.gia = chinh.goc > chinh.thu ? chinh.goc : chinh.thu; f.gia_ban = chinh.goc > chinh.thu ? chinh.thu : 0;
   if (nhieu) f.thieu.push('một giá bán rõ ràng (đang có nhiều con số khác nhau)'); else if (!f.gia) f.thieu.push('giá bán');
+  else if (u.combo && !mon.length && f.loai === 'mat-day') f.thieu.push('giá riêng của mặt dây và của sợi dây (đang chỉ có giá combo), ví dụ: 1tr6 30% + dây 550k 30%');
+  if (mon.filter(m => m.loai !== 'day').length > 1) f.canh_bao.push('ghi chú là combo ' + mon.map(m => m.ten.toLowerCase()).join(' + ') + '; bài web này chỉ đăng ' + chinh.ten.toLowerCase() + ' với giá riêng của món đó');
   if (u.giam > 50) f.canh_bao.push('mức giảm ' + u.giam + '% vượt trần 50% của khuyến mãi thông thường');
   const day = last(n => { const m = wMoney(n).filter(x => x.nhan === 'day'); return m.length ? m[m.length - 1].v : null; });
-  f.gia_day = u.kem?.pct ? { goc: u.kem.goc, ban: u.kem.thu } : day ? { goc: day, ban: 0 } : { goc: S.day_le.goc, ban: S.day_le.ban };
+  f.gia_day = soi?.goc > soi?.thu ? { goc: soi.goc, ban: soi.thu } : soi ? { goc: soi.thu, ban: 0 } : day ? { goc: day, ban: 0 } : { goc: S.day_le.goc, ban: S.day_le.ban };
+  f.gia_combo = u.tong && mon.length === 2 && soi ? { goc: u.goc || u.thu, ban: u.goc > u.thu ? u.thu : 0 } : null; // giá chốt riêng cho combo
   f.sku = last(n => (n.match(/\bOPL-[A-Z0-9]+(?:-[A-Z0-9]+){1,4}\b/i) || [])[0])?.toUpperCase() || '';
   f.ton = last(n => { const m = n.toLowerCase().match(/(?:tồn(?: kho)?|số lượng|\bsl)\s*:?\s*(\d{1,4})(?!\s*(?:tr|k|[.,]?\d))/u) || n.toLowerCase().match(/còn\s+(\d{1,3})\s*(?:cái|chiếc|đôi|sợi|món)/u); return m ? Number(m[1]) : null; });
   f.dai = last(n => (n.match(/(\d{2}(?:\s*[-–]\s*\d{2})?)\s*cm\b/i) || [])[1]) || '';
@@ -121,7 +126,7 @@ function wBuild(f, ai, S, catalog = [], warn = []) {
   // Phân loại
   const price = (g, b) => ({ regular_price: String(g), ...(b ? { sale_price: String(b) } : {}) }), v = [];
   if (f.loai === 'nhan' && !f.freesize) for (const s of f.size || Array.from({ length: S.size_nhan[1] - S.size_nhan[0] + 1 }, (_, i) => S.size_nhan[0] + i)) v.push({ ten: 'Size ' + s, sku: `${sku}-S${s}`, ...price(f.gia, f.gia_ban) });
-  if (f.loai === 'mat-day' && !f.chi_mat) { const d = f.gia_day, g = f.gia + d.goc, b = f.gia_ban || d.ban ? (f.gia_ban || f.gia) + (d.ban || d.goc) : 0; v.push({ ten: 'Mặt dây', sku: sku + '-M', ...price(f.gia, f.gia_ban) }, { ten: 'Dây', sku: sku + '-D', ...price(d.goc, d.ban) }, { ten: 'Combo (Mặt + Dây 42cm)', sku: sku + '-C42', ...price(g, b) }, { ten: 'Combo (Mặt + Dây 45cm)', sku: sku + '-C', ...price(g, b) }); }
+  if (f.loai === 'mat-day' && !f.chi_mat) { const d = f.gia_day, g = f.gia_combo?.goc || f.gia + d.goc, b = f.gia_combo ? f.gia_combo.ban : f.gia_ban || d.ban ? (f.gia_ban || f.gia) + (d.ban || d.goc) : 0; v.push({ ten: 'Mặt dây', sku: sku + '-M', ...price(f.gia, f.gia_ban) }, { ten: 'Dây', sku: sku + '-D', ...price(d.goc, d.ban) }, { ten: 'Combo (Mặt + Dây 42cm)', sku: sku + '-C42', ...price(g, b) }, { ten: 'Combo (Mặt + Dây 45cm)', sku: sku + '-C', ...price(g, b) }); }
   // HTML theo đúng thứ tự mục của web
   const p = s => `<p>${s}</p>`, ul = a => '<ul>\n' + a.map(x => `<li>${x}</li>`).join('\n') + '\n</ul>', h3 = s => `<h3>${s}</h3>`, e = wEsc;
   const mon = `${K ? K.bo : L.bo + (kieu ? ' ' + kieu.toLowerCase() : '')} bạc S925${hong.toLowerCase()}${f.vien_cz ? ' viền đá CZ' : ''}${none ? '' : ' đính ' + J([phu && phu + ' và', stone, li.toLowerCase()])}`;
