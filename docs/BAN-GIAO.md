@@ -2,8 +2,19 @@
 
 Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026.
 
-## Đang làm dở
-Nối bot với danh mục Lắc Tay (số 21 trên opalina.vn): mã đã viết và chạy thử, chưa lên n8n, chưa gộp vào `main` tính đến 23:25 ngày 23/12. Xem các PR và nhánh mới nhất trên GitHub.
+## Trạng thái lúc bàn giao (23/12/2026, 23:35)
+Không có việc nào đang làm dở. Mã trên `main` là mã đang chạy.
+
+| Workflow | Đang chạy | Bản trước |
+|---|---|---|
+| Bot `DCM19IahKqTTl0sT` | `a9d89e7a` | `3092430a` |
+| Cổng đọc `AZl29nIQmdXptwSB` | `d6262f39` | `51fd5d1b` |
+| Cổng ra lệnh `3kNg0DVbPRs2RBSh` | `45b354f0` | `932ea5e8` |
+| Cổng soạn `FhAdHHM8xEd4qTYg` | `9662811a` | `c394ab56` |
+| Cổng quản lý `qRhQarKbq1RW53Bu` | `86cbaaa5` | `efb3b44e` |
+| Đồng bộ nguồn `gHZTYEmTLHNa2Vze` | `06deeb88` | chưa có |
+
+Việc mới nhất: bot đã dùng danh mục Lắc Tay (số 21) trên opalina.vn. Lắc tay cỏ bốn lá xà cừ đen (sản phẩm 3180) anh Thái đã đăng công khai, đang nằm ở cả Lắc Tay và Ngọc Trai. Skill Hermes anh đã cài và khởi động lại gateway tối 23/12; `opalina-web-product` 1.4.1 ra sau đó, chỉ đổi bảng danh mục, cài lại lúc nào tiện.
 
 ## Dự án có gì
 | Phần | Ở đâu |
@@ -41,6 +52,7 @@ Những phần dưới đã qua test và n8n thử với dịch vụ giả, như
 - Hẹn giờ và đăng Facebook từ web. Bài đầu tiên đăng từ web thì mở Page xem lại.
 - Một lượt đăng lại theo lịch lên Page; tin bot tự gợi ý lịch.
 - Trên web: nút Gửi sang Telegram, ảnh HEIC từ iPhone, clip gần 99 MB.
+- Tạo một lắc tay mới trên web qua danh mục Lắc Tay (đã thử trên n8n thử).
 - Sản phẩm website có nhiều size; nút Cập nhật lên opalina.vn với sản phẩm đang bán.
 - Đổi kênh, giờ đăng hoặc model ở màn Cài đặt rồi soạn bài thật (mới thử một mục, số ngày trước dịp lễ).
 

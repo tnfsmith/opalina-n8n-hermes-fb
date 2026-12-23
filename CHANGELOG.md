@@ -409,3 +409,10 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Publish 22:58: bot `a9d89e7a` (Web: chuẩn bị, Web: kiểm bài, Web: xem trước, Web: dựng sản phẩm), cổng đọc `d6262f39` (Dựng kết quả). Mã băm khớp repo; tham số, credential, đường nối giữ nguyên.
 - Chưa thử thật: tạo một lắc tay mới trên web qua danh mục này. Sản phẩm 3180 đăng trước lúc nối, chưa sửa danh mục.
 - Quay lại: Publish bot `3092430a`, cổng đọc `51fd5d1b`, revert PR này.
+
+## 23/12/2026 23:35 VN — Claude · bộ bàn giao sang tài khoản Claude khác
+**Vì sao:** anh Thái nhờ lúc 22:54 (mục 2): đưa đủ thông tin lên repo để tài khoản Claude khác làm tiếp, không mất gì. Bộ nhớ project, chat và tài liệu riêng của tài khoản cũ không mang sang được.
+- Thêm `CLAUDE.md`, `docs/BAN-GIAO.md`, `docs/YEU-CAU-QUYET-DINH.md`, `docs/KINH-NGHIEM.md`, `docs/ke-hoach/` (PR #31), và `scripts/may-thu/` (n8n thử với dịch vụ giả).
+- Lệnh test trong README, AGENTS, RUNBOOK thêm `test-tu-lieu-web.mjs`, trước đây bị sót.
+- 23:23: sản phẩm 3180 thêm vào danh mục Lắc Tay theo lựa chọn của anh Thái, giữ cả Ngọc Trai. Giá, tồn kho 10, nội dung giữ nguyên. Câu "chưa sửa danh mục" ở mục 23:00 đã cũ.
+- Không đổi mã hay workflow. Kiểm: trang danh mục Lắc Tay trên opalina.vn có hiện sản phẩm; tệp mới không có khóa hay dữ liệu khách.

@@ -31,9 +31,10 @@ Chắc nhất là build rồi xem `git diff --stat` của các `workflow*.json`:
 
 ## Chạy thử trong máy trước khi bật
 Test đơn vị không bắt được lỗi do chính n8n gây ra (ví dụ bàn phím Telegram bị bỏ trắng), nên thay đổi ở luồng bot phải chạy thử trên n8n trong máy:
+- **Bộ có sẵn:** `scripts/may-thu/` có máy giả cho Telegram, Facebook, R2, WordPress, model viết và các kịch bản; làm theo README trong đó. Tối 23/12 đã chạy lại `gia`, `chay`, `thu`, `kb1` từ bản này; `kb2` đến `kb4`, `cong`, `xem`, `chup` chạy trong ngày nhưng chưa chạy lại sau khi đổi đường dẫn.
 - Node 24, n8n 2.50.18: `npm i n8n@2.50.18 --ignore-scripts`, rồi vào `node_modules/sqlite3` chạy `npx prebuild-install -r napi`.
 - Biến môi trường: `N8N_LISTEN_ADDRESS=127.0.0.1`, `N8N_EXPRESSION_ENGINE=legacy` (isolated-vm không build được trong container). Tránh cổng 5679, n8n tự dùng.
-- Dựng máy chủ giả cho Telegram, Facebook, R2, WordPress, model viết; trỏ credential tới đó (Telegram có ô `baseUrl`).
+- Credential giả trỏ tới máy giả (Telegram có ô `baseUrl`).
 - Bật workflow xong chờ vài giây rồi mới gọi webhook.
 
 Thử giọng văn với model thật mà không đụng dữ liệu: tạo workflow tạm trên n8n thật, gửi đề bài dựng từ mã node của bot, đọc kết quả rồi xóa workflow đó.

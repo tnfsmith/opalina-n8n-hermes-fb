@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 23/12/2026 23:30 (giờ VN), Claude.
+Cập nhật: 23/12/2026 23:35 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -30,10 +30,10 @@ Cập nhật: 23/12/2026 23:30 (giờ VN), Claude.
 | 12 mẫu dải giảm giá (🏷), hai mẫu trong suốt; ảnh chính bìa ghép lớn hơn | ✅ Live 16:49 23/12/2026, PR #18. Nháp cũ giữ bìa cũ tới khi bấm 🧩 | Xem bìa đầu tiên trên Telegram | Anh Thái |
 | Bìa ghép, logo, dải ưu đãi | 3 bố cục × 20 dịp × 82 lựa chọn trang trí (🎀), bìa mới + đủ ảnh gốc, logo và dải giá vẽ bằng code, không đè sản phẩm | | |
 | Giá, gõ thẳng vào bài đang mở, kênh mua hàng, kho mẫu, hẹn giờ | ✅ Live, luật giá số 2 (RUNBOOK §B2–B4) | | |
-| Đăng sản phẩm lên opalina.vn | ✅ Live, credential "WordPress opalina.vn" đã gắn. Sản phẩm 3180 (lắc tay xà cừ đen, ngọc trai) anh Thái đã đăng công khai. Từ 22:58 23/12 bot dùng danh mục Lắc Tay (id 21): lắc tay ngọc trai vào Lắc Tay và Ngọc Trai, lắc tay khác vào Lắc Tay; dây chuyền ngọc trai vào Dây Chuyền & Mặt Dây và Ngọc Trai | Sản phẩm 3180 đăng trước lúc nối nên chỉ nằm ở Ngọc Trai, thêm Lắc Tay khi anh Thái đồng ý. Chưa có lắc tay mới nào đăng thật qua danh mục này | Anh Thái |
+| Đăng sản phẩm lên opalina.vn | ✅ Live, credential "WordPress opalina.vn" đã gắn. Sản phẩm 3180 (lắc tay xà cừ đen, ngọc trai) anh Thái đã đăng công khai. Từ 22:58 23/12 bot dùng danh mục Lắc Tay (id 21): lắc tay ngọc trai vào Lắc Tay và Ngọc Trai, lắc tay khác vào Lắc Tay; dây chuyền ngọc trai vào Dây Chuyền & Mặt Dây và Ngọc Trai | Sản phẩm 3180 đã thêm vào Lắc Tay lúc 23:23 theo lựa chọn của anh Thái, nằm ở cả Lắc Tay và Ngọc Trai. Chưa có lắc tay mới nào đăng thật qua danh mục này | Anh Thái |
 | Đăng Facebook | Đã thử hai đường chọn file tới tải R2 ở bản QA cách ly, không gọi Graph | Kiểm tra thật sau khi chủ shop duyệt | Anh Thái |
-| Dashboard content.opalina.vn, giai đoạn 1 (chỉ xem) | ✅ Live từ 22/12/2026: Worker `opalina-content` tự triển khai từ `main`, workflow đọc `AZl29nIQmdXptwSB` (Publish `e21f2ecb`, bản trước `2028cdfd`) | | |
-| Dashboard giai đoạn 2 (sửa, hẹn giờ, đăng Facebook từ web) | ✅ Live 22:30 22/12: cổng ra lệnh `3kNg0DVbPRs2RBSh` (Publish `932ea5e8`, bản trước `4aa1c686`). Đã thử trên một bản nháp ở trang thật. Chưa hẹn giờ hay đăng bài thật từ web | Bài đầu tiên đăng từ web: mở Page xem lại | Anh Thái |
+| Dashboard content.opalina.vn, giai đoạn 1 (chỉ xem) | ✅ Live từ 22/12/2026: Worker `opalina-content` tự triển khai từ `main`, workflow đọc `AZl29nIQmdXptwSB` (nay `d6262f39`, bản trước `51fd5d1b`) | | |
+| Dashboard giai đoạn 2 (sửa, hẹn giờ, đăng Facebook từ web) | ✅ Live 22:30 22/12: cổng ra lệnh `3kNg0DVbPRs2RBSh` (nay `45b354f0`, bản trước `932ea5e8`). Đã thử trên một bản nháp ở trang thật. Chưa hẹn giờ hay đăng bài thật từ web | Bài đầu tiên đăng từ web: mở Page xem lại | Anh Thái |
 | Dashboard giai đoạn 3 (soạn bài mới từ web) | ✅ Live 08:33 23/12/2026: cổng `FhAdHHM8xEd4qTYg` (`9662811a`, bản trước `c394ab56`), PR #9, khóa ghi R2 đã dán. Đã thử trên trang thật bằng một bản nháp | Thử Gửi sang Telegram và ảnh chụp từ iPhone | Anh Thái |
 | Dashboard giai đoạn 4 (bài website từ web), menu trái đổi độ rộng, nút làm mới dạng icon | ✅ Live 10:08 23/12/2026, PR #11. Đã lưu một nháp WordPress thật từ web (số 3180), bấm lại không trùng | Xem nháp, bấm Đăng nếu ưng; thử một mẫu nhẫn nhiều size | Anh Thái |
 | Dashboard giai đoạn 5 (Cài đặt, Dọn dẹp chỉ báo cáo) | ✅ Live 10:40 23/12/2026, PR #13: cổng `qRhQarKbq1RW53Bu` (nay `86cbaaa5`, bản trước `efb3b44e`), bảng `content_config`. Đã lưu thử một mục trên trang thật, bot nhận đúng, rồi trả về mặc định. Chưa xóa gì | Xem danh sách ở màn Dọn dẹp; đúng rồi mới quyết định làm nút xóa | Anh Thái |
@@ -52,6 +52,7 @@ Cập nhật: 23/12/2026 23:30 (giờ VN), Claude.
 - Giờ đăng mặc định 11:30 và 20:00 có hợp không (`postSlots`).
 
 ## Ghi chú bàn giao
+- 23/12 23:35, Claude → tài khoản Claude mới: đọc [docs/BAN-GIAO.md](docs/BAN-GIAO.md) trước.
 - 22/12 21:00, Claude → mọi agent: file trên R2 giờ **nhiều dòng cùng trỏ vào một file**. Không xóa file hay dòng theo bài. Thêm chỗ lưu khóa R2 (kể cả dashboard) thì khai vào `raKho` trong cùng commit. Đọc docs/DON-KHO.md.
 - 22/12 15:50, Claude → mọi agent: **luật giá đã đổi**, bỏ hẳn cách "cộng thêm 30%, in 23%". Đọc AGENTS.md mục Giá và RUNBOOK §B2 trước khi đụng tới giá. Bài soạn trước đó có `ud.luat` khác 2, `docMeta` tự tính lại khi mở; không sửa tay trong Data Table. `content_inbox` có thêm dòng `kind = focus` (bài đang mở), đừng xóa. `image_mode` có đuôi kiểu trang trí, so sánh bằng `tach(mode).bo` hoặc `isPair`, không so bằng `===`. Hai bản nháp chạy thử `D2612221539i31`, `D2612221542i33` (chat `test`) còn trong `content_posts`.
 - 22/12 13:30, Claude → mọi agent: bản live là `df0ac954`. Bảng `content_posts` có thêm cột `meta_json` (thân bài, ưu đãi, bản trước, kho); đọc DATA.md trước khi sửa caption. Không sửa workflow CSKH. Workflow tạm so model `EX3xnNtK1ksEWNZJ` đã xóa khóa và cho vào lưu trữ, xóa hẳn lúc nào cũng được. Các điểm web đang tự mâu thuẫn, đã né trong bài mới: FAQ bông tai ghi đổi trả 7 ngày trong khi tab chính sách loại trừ bông tai; combo ghi "rẻ hơn 10%" nhưng giá là cộng thẳng; một FAQ ngọc trai ghi tự nhiên trong khi là nuôi cấy; chưa có danh mục Lắc Tay.
