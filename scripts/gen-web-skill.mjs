@@ -10,7 +10,7 @@ L.push('# Chuẩn bài sản phẩm opalina.vn', '', '> Tệp sinh tự động 
 L.push('## Khung bài (thứ tự thẻ h3)', '', 'Đoạn mở `<p>` (từ khóa chính trong 200 ký tự đầu, có liên kết nội bộ) rồi lần lượt:', '', ...S.khung.map((k, i) => `${i + 1}. ${k}${/về$/.test(k) ? ' <tên sản phẩm>' : ''}`), '');
 L.push('## Loại trang sức', '', '| Loại | Mã SKU | Danh mục WP | Nhận ra khi ghi chú có | Trọn bộ |', '|---|---|---|---|---|');
 for (const [k, v] of Object.entries(S.loai)) L.push(`| ${v.ten} (${k}) | ${v.sku} | ${v.dm || 'chưa có (không đăng được)'} | ${v.tim.replace(/\|/g, ', ')} | ${v.bo} |`);
-L.push('', `Ngọc trai (dây chuyền, lắc tay ngọc trai) vào danh mục Ngọc Trai ${S.dm_ngoc_trai.id}. Nhẫn có phân loại Size ${S.size_nhan[0]}–${S.size_nhan[1]}. Mặt dây có 4 phân loại: Mặt dây, Dây (${S.day_le.goc.toLocaleString('vi-VN')} → ${S.day_le.ban.toLocaleString('vi-VN')}đ), Combo 42cm, Combo 45cm (giá combo = mặt + dây).`, '');
+L.push('', `Dây chuyền, lắc tay ngọc trai vào cả danh mục của loại lẫn Ngọc Trai ${S.dm_ngoc_trai.id}. Nhẫn có phân loại Size ${S.size_nhan[0]}–${S.size_nhan[1]}. Mặt dây có 4 phân loại: Mặt dây, Dây (${S.day_le.goc.toLocaleString('vi-VN')} → ${S.day_le.ban.toLocaleString('vi-VN')}đ), Combo 42cm, Combo 45cm (giá combo = mặt + dây).`, '');
 L.push('## Kiểu dáng đã có lời chuẩn', '', '| Loại | Kiểu | Mã | Nhận ra khi có |', '|---|---|---|---|');
 for (const k of S.kieu) L.push(`| ${k.loai} | ${k.kieu || '(cơ bản)'} | ${k.sku} | ${k.tim.replace(/\|/g, ', ')} |`);
 L.push('', 'Kiểu khác: Hermes đặt tên dáng 1–4 từ (ví dụ "Trái Tim", "Giọt Nước"), mã SKU dùng mã loại.', '');

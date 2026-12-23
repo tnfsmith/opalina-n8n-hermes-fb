@@ -12,7 +12,7 @@ const so = v => Number(v) || 0;
 function gonWeb(r) {
   const P = rdJson(r.product_json, {}) || {}, W = rdJson(r.meta_json, {}) || {}, m = media(r), dong = String(r.notes || '').split('\n').find(l => l && !/^https?:/.test(l));
   return { id: r.draft_id, chat: String(r.chat_id), tt: r.status, web: true, ten: P.name || r.caption || (dong || 'Bài web chưa đặt tên').slice(0, 80), gia: P.regular ? tienBai(P.sale || P.regular) + (P.sale ? ' (giá gốc ' + tienBai(P.regular) + ', giảm ' + chuPct(mucGiam(P.regular, P.sale)) + ')' : '') : '',
-    sku: P.sku || '', danhMuc: P.danh_muc?.link || '', soLoi: (P.loi || []).length, soNhac: (P.nhac || []).length, anh: m.find(x => x.kind === 'photo')?.key || '', nAnh: m.filter(x => x.kind === 'photo').length, nClip: m.filter(x => x.kind === 'video').length, tep: demTep(m), chuaLen: r.status === 'web_posted' && lenDu(r) === false, hen: 0, tao: so(r.created_ms), sua: so(r.updated_ms),
+    sku: P.sku || '', danhMuc: P.danh_muc?.ten || P.danh_muc?.link || '', soLoi: (P.loi || []).length, soNhac: (P.nhac || []).length, anh: m.find(x => x.kind === 'photo')?.key || '', nAnh: m.filter(x => x.kind === 'photo').length, nClip: m.filter(x => x.kind === 'video').length, tep: demTep(m), chuaLen: r.status === 'web_posted' && lenDu(r) === false, hen: 0, tao: so(r.created_ms), sua: so(r.updated_ms),
     link: /^https:\/\//.test(r.permalink || '') ? r.permalink : '', loi: String(r.error || ''), an: false, the: '', goc: W.goc || r.draft_id.replace(/W$/i, ''), fb: W.fb || '', trich: '' };
 }
 function gonBai(r) {

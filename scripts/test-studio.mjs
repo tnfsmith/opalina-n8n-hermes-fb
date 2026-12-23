@@ -263,12 +263,14 @@ test('Web: câu AI bịa giá, khuyến mãi, kim cương hoặc thẻ HTML khô
  const {P}=make('nhẫn trái tim garnet thiên nhiên 7 li bạc S925 xi bạch kim giá 1178k',{ly_do:['Giảm giá 50% hôm nay','Đẹp như kim cương thật','Chỉ 500.000đ cho hôm nay','<script>alert(1)</script>','Viền tim gọn gàng, tôn viên đá ở giữa']});
  assert.doesNotMatch(P.html,/50%|500\.000|<script|như kim cương thật/);assert.match(P.html,/Viền tim gọn gàng/);
 });
-test('Web: trùng mẫu bị khóa; đá lạ không có phần riêng bị khóa; lắc tay chưa có danh mục bị khóa',()=>{
+test('Web: trùng mẫu bị khóa; đá lạ không có phần riêng bị khóa; lắc tay vào danh mục Lắc Tay; loại chưa có danh mục bị khóa',()=>{
  const n='Bông tai nữ 4 cánh hoa mini moissanite trắng 4 li bạc S925 giá 800k',a=make(n).P;
  assert.match(make(n,{},[{id:9,name:a.name,sku:'OPL-Z-9',slug:a.slug,permalink:'https://opalina.vn/z/'}]).loi.join(),/đã có trên web/);
  assert.ok(make('nhẫn ruby thiên nhiên 6 li bạc S925 giá 2tr').loi.length);
- assert.equal(make('lắc tay bạc S925 ngọc trai biển 8 li giá 3tr6').P.danh_muc.id,23);
- assert.match(make('lắc tay bạc S925 moissanite trắng 4 li giá 2tr').loi.join(),/danh mục/);
+ const lt=make('lắc tay bạc S925 ngọc trai biển 8 li giá 3tr6').P;assert.deepEqual(lt.danh_muc.ids,[21,23]);assert.equal(lt.danh_muc.ten,'Lắc Tay, Ngọc Trai');
+ const la=make('lắc tay bạc S925 đính moissanite trắng 4 li giá 1tr2');assert.deepEqual(la.P.danh_muc.ids,[21]);assert.doesNotMatch(la.loi.join(),/danh mục/);assert.match(la.P.html,/href="\/lac-tay\/">lắc tay bạc S925<\/a>/);
+ assert.deepEqual(make('dây chuyền bạc S925 ngọc trai biển 8 li giá 3tr6').P.danh_muc.ids,[37,23]);
+ const thieu=structuredClone(WEB);thieu.loai['lac-tay'].dm=0;const f=web.wFacts(['lắc tay bạc S925 moissanite trắng 4 li giá 2tr'],thieu);assert.match(web.wCheck(web.wBuild(f,{},thieu,other,[]),f,thieu,other,3).loi.join(),/chưa có danh mục Lắc Tay/);
 });
 test('Web: nhẫn có size, mặt dây có mặt/dây/combo với giá cộng đúng',()=>{
  assert.equal(make('nhẫn trái tim garnet thiên nhiên 7 li bạc S925 giá 1178k').P.variations.length,WEB.size_nhan[1]-WEB.size_nhan[0]+1);

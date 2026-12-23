@@ -24,9 +24,11 @@ if (vu) return [{ json: { ...xong, body: { images, ...(metaPhim.length ? { meta_
 
 // Tồn kho: số anh ghi, không ghi thì mặc định trong data/web-standard.json. Sản phẩm đã có số tồn (anh sửa trong WordPress) thì chỉ đổi khi anh ghi số mới.
 const ton = P.stock ?? WEB.ton_mac_dinh, tonGo = P.ton_go ?? P.stock != null;
+// Bài soạn trước khi có danh sách ids: lấy danh mục của loại cùng danh mục đã ghi.
+const dm = P.danh_muc.ids || [...new Set([WEB.loai[P.loai]?.dm, P.danh_muc.id])].filter(Boolean);
 const body = { name: P.name, slug: P.slug, type: P.variations.length ? 'variable' : 'simple', status: 'draft', catalog_visibility: 'visible', sku: P.sku, description: P.html, short_description: P.short,
   ...(P.variations.length ? {} : { regular_price: String(P.regular), sale_price: P.sale ? String(P.sale) : '' }),
   ...(k.tonCo && !tonGo ? {} : { manage_stock: true, stock_quantity: ton, backorders: 'notify' }),
-  ...(P.danh_muc.id ? { categories: [{ id: P.danh_muc.id }] } : {}), tags: P.tags.map(id => ({ id })), brands: [{ id: WEB.thuong_hieu }], attributes: P.attributes, upsell_ids: P.upsell, cross_sell_ids: P.cross, images,
+  ...(dm.length ? { categories: dm.map(id => ({ id })) } : {}), tags: P.tags.map(id => ({ id })), brands: [{ id: WEB.thuong_hieu }], attributes: P.attributes, upsell_ids: P.upsell, cross_sell_ids: P.cross, images,
   meta_data: [{ key: 'rank_math_title', value: P.seo.title }, { key: 'rank_math_description', value: P.seo.desc }, { key: 'rank_math_focus_keyword', value: P.seo.keyword }, { key: '_opalina_studio', value: r.draft_id }, ...metaPhim] };
 return [{ json: { ...xong, body } }];

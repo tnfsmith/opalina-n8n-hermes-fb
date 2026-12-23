@@ -399,3 +399,13 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Web: phần "Có thể cùng mẫu" gập lại, bấm mới mở. Lưới tệp có tên lớp riêng (`luoi-web`, `o-web`), không còn đè lên lưới ở màn Soạn bài mới.
 - Publish 22:15: bot `3092430a` (6 node: Web: chuẩn bị, Web: kế hoạch đăng, Web: dựng sản phẩm, Web: kết quả, Tệp: xử lý, Nhắc web: tính), cổng đọc `51fd5d1b` (`Dựng kết quả`). Mã băm khớp repo.
 - Quay lại: Publish bot `5913b501`, cổng đọc `08569b43`, revert PR này.
+
+## 23/12/2026 23:00 VN — Claude · nối bot với danh mục Lắc Tay
+**Vì sao:** opalina.vn đã có danh mục Lắc Tay (id 21) nhưng bot chưa biết, nên lắc tay không ngọc trai bị chặn, lắc tay ngọc trai chỉ vào Ngọc Trai. Anh Thái nhờ lúc 22:54: gắn bot lên danh mục "Lắc Tay" ngay.
+- `data/web-standard.json`: `loai["lac-tay"].dm` = 21, thêm `dm_ten` (tên từng danh mục). Loại nào còn `dm: 0` thì bot vẫn chặn như trước.
+- Một sản phẩm giờ có thể ở nhiều danh mục (`danh_muc.ids`): lắc tay ngọc trai vào Lắc Tay và Ngọc Trai; dây chuyền ngọc trai vào Dây Chuyền & Mặt Dây và Ngọc Trai, giống các mẫu đang bán. Bài soạn trước đó không có `ids` thì lúc lưu tự lấy danh mục của loại cùng danh mục cũ.
+- Telegram và dashboard ghi tên đủ các danh mục. Skill `opalina-web-product` 1.4.1.
+- Kiểm: test tư liệu web 15/15, studio 156/156, dashboard 74/74; chạy khung bài với 5 mô tả lắc tay trên danh mục thật.
+- Publish 22:58: bot `a9d89e7a` (Web: chuẩn bị, Web: kiểm bài, Web: xem trước, Web: dựng sản phẩm), cổng đọc `d6262f39` (Dựng kết quả). Mã băm khớp repo; tham số, credential, đường nối giữ nguyên.
+- Chưa thử thật: tạo một lắc tay mới trên web qua danh mục này. Sản phẩm 3180 đăng trước lúc nối, chưa sửa danh mục.
+- Quay lại: Publish bot `3092430a`, cổng đọc `51fd5d1b`, revert PR này.
