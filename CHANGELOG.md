@@ -380,3 +380,15 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Publish 21:48: bot `35870397` (9 node: Gợi ý: tính, Kho: dựng trang, TG: đọc tin, Xem trước: chuẩn bị, ba node Xoay, Đăng: chọn bài, Đăng: khóa bài), cổng đọc `e21f2ecb` (`Dựng kết quả`), cổng quản lý `86cbaaa5` (`Xoay: xét`), vá lên bản của PR #26. Đọc lại sau khi đẩy: mã băm khớp repo, credential và node Cấu hình giữ nguyên.
 - Không sửa bài đã lên Facebook, không bật lịch nào.
 - Quay lại: Publish bot `ad38f472`, cổng đọc `2028cdfd`, cổng quản lý `efb3b44e`, revert PR #27. Lịch đã lưu `de_xuat.xep` để nguyên, bản cũ không đọc.
+
+## 23/12/2026 22:10 VN — Claude · bài website gom đủ ảnh gốc, ảnh trang trí và clip
+**Vì sao:** anh Thái nhờ lúc 21:25 (mục 4): Facebook bắt đăng ảnh và clip riêng, còn website thì gom được hết vào một sản phẩm; sản phẩm mới lên Woo phải có tồn kho 10.
+- Bài website tự gom mọi tư liệu của cùng sản phẩm: ảnh gốc, ảnh trang trí, clip, kể cả từ bài Facebook khác và phần ảnh, clip còn lưu trong `/tulieu` (`tu-lieu-web.js`). Ảnh gốc làm ảnh chính, clip gắn vào ảnh thư viện.
+- Telegram: nút 🗂 Ảnh, clip mở bảng ảnh có đánh số, bật tắt từng tệp, đổi ảnh chính, trả về thứ tự gợi ý. Web: ô "Ảnh, clip lên website" ở màn Bài website, kéo thứ tự và bỏ chọn được.
+- Sản phẩm đã có trên web: khi có thêm ảnh hay clip mới, bot nhắc và có nút Cập nhật lên opalina.vn. Cập nhật không đổi tồn kho và trạng thái nháp hay công khai.
+- Tồn kho mặc định 10 (`ton_mac_dinh` trong `data/web-standard.json`) khi mô tả không ghi số lượng.
+- Tệp nào tải lỗi thì các tệp khác vẫn lưu, lần sau chỉ tải lại tệp lỗi.
+- Kiểm: bộ test studio, tư liệu và dashboard đạt; chạy trên n8n thử với Telegram, WordPress, R2, Facebook giả; bấm thử giao diện trên máy tính và điện thoại.
+- Publish 22:08: bot `5913b501` (18 node đổi, 32 node mới), cổng đọc `08569b43` (thêm `Tư liệu: đọc`), cổng ra lệnh `45b354f0` (`Đọc yêu cầu`, `Xét lệnh`), vá lên bản của PR #26 và #27. Đọc lại sau khi đẩy: mã, tham số, đường nối khớp repo; credential và node Cấu hình giữ nguyên. Cổng quản lý và cổng soạn không đổi.
+- Không thêm node xóa, không đăng công khai sản phẩm nào.
+- Quay lại: Publish bot `35870397`, cổng đọc `e21f2ecb`, cổng ra lệnh `932ea5e8`, revert PR này. Dữ liệu chọn tệp nằm trong `meta_json`, bản cũ không đọc.
