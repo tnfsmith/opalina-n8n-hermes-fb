@@ -47,7 +47,7 @@ function wFacts(notes, S) {
   if (nhieu) f.thieu.push('một giá bán rõ ràng (đang có nhiều con số khác nhau)'); else if (!f.gia) f.thieu.push('giá bán');
   if (u.giam > 50) f.canh_bao.push('mức giảm ' + u.giam + '% vượt trần 50% của khuyến mãi thông thường');
   const day = last(n => { const m = wMoney(n).filter(x => x.nhan === 'day'); return m.length ? m[m.length - 1].v : null; });
-  f.gia_day = day ? { goc: day, ban: 0 } : { goc: S.day_le.goc, ban: S.day_le.ban };
+  f.gia_day = u.kem?.pct ? { goc: u.kem.goc, ban: u.kem.thu } : day ? { goc: day, ban: 0 } : { goc: S.day_le.goc, ban: S.day_le.ban };
   f.sku = last(n => (n.match(/\bOPL-[A-Z0-9]+(?:-[A-Z0-9]+){1,4}\b/i) || [])[0])?.toUpperCase() || '';
   f.ton = last(n => { const m = n.toLowerCase().match(/(?:tồn(?: kho)?|số lượng|\bsl)\s*:?\s*(\d{1,4})(?!\s*(?:tr|k|[.,]?\d))/u) || n.toLowerCase().match(/còn\s+(\d{1,3})\s*(?:cái|chiếc|đôi|sợi|món)/u); return m ? Number(m[1]) : null; });
   f.dai = last(n => (n.match(/(\d{2}(?:\s*[-–]\s*\d{2})?)\s*cm\b/i) || [])[1]) || '';

@@ -13,12 +13,17 @@ if (cfg.route==='msg') {
   if (m.act!=='revise' || !cfg.allowedUserIds.map(String).includes(m.user_id)) return [];
   return [{json:{...m,act:m.nut || (/W$/i.test(m.draft_id)?'w':'r'),arg:m.nut==='r' || !m.nut ? 'auto' : m.arg || ''}}];
 }
+if ($('Chọn mẫu: xử lý').isExecuted) {
+  // Bấm trong menu "đang chờ": 17-chon-mau.js đã tìm ra dòng chữ và mẫu được chọn. Chọn bộ ảnh thì hiện menu của bộ, chọn bài thì đi đúng đường sửa bài.
+  const c = $('Chọn mẫu: xử lý').first().json, duoc = cfg.allowedUserIds.map(String).includes(c.user_id), mat = c.phaiGhi && !$input.all().some(i => i.json.id);
+  return [{json:{act:!duoc?'deny':mat?'cm':c.act,draft_id:c.draft_id,arg:c.act==='r'?'auto':c.arg||'',brief:c.brief||'',chat_id:c.chat_id,user_id:c.user_id,query_id:c.query_id,answer:!duoc?'Bạn không có quyền dùng bot này.':mat?'Dòng này vừa được ghép rồi.':c.answer}}];
+}
 const q = cfg.cq || {};
 const uid = String(q.from && q.from.id || '');
 const chat = String(q.message && q.message.chat && q.message.chat.id || uid);
 const [act, draft_id = '', arg = ''] = String(q.data || '').split('|');
 const brief = '';
 const ok = cfg.allowedUserIds.map(String).includes(uid);
-const LABEL = { c: 'Đang soạn bài…', p: 'Đang đăng…', f: 'Đang đăng lại…', s: 'Đã nhận, đang lên lịch…', o: 'Dùng ảnh gốc, gắn logo…', l: 'Đang tạo điểm nhấn…', e: 'Đang trang trí theo dịp…', g: 'Đang dựng bìa ghép…', tt: arg ? 'Đang đổi trang trí…' : 'Chọn kiểu trang trí…', r: !arg || arg==='dates'?'Chọn cách viết…':'Đang viết lại…', w: 'Đang soạn bài website…', wp: 'Đang đăng lên opalina.vn…', wd: 'Đang lưu nháp WordPress…', wx: 'Đang bỏ bài web…', x: 'Đang kiểm tra bản nháp…', x0: 'Đang kiểm tra tư liệu…',
+const LABEL = { c: 'Đang soạn bài…', p: 'Đang đăng…', f: 'Đang đăng lại…', s: 'Đã nhận, đang lên lịch…', o: 'Dùng ảnh gốc, gắn logo…', l: 'Đang tạo điểm nhấn…', e: 'Đang trang trí theo dịp…', g: 'Đang dựng bìa ghép…', tt: arg ? 'Đang đổi trang trí…' : 'Chọn kiểu trang trí…', r: !arg || arg==='dates'?'Chọn cách viết…':'Đang viết lại…', w: 'Đang soạn bài website…', cn: 'Đang mở bộ ảnh…', ck: 'Dùng phần đã nhận…', wp: 'Đang đăng lên opalina.vn…', wd: 'Đang lưu nháp WordPress…', wx: 'Đang bỏ bài web…', x: 'Đang kiểm tra bản nháp…', x0: 'Đang kiểm tra tư liệu…',
   km: arg ? 'Đang đổi ưu đãi…' : 'Giá và ưu đãi…', v: 'Đang mở bài…', wv: 'Đang mở bài website…', z: 'Đang lấy lại bản trước…', kn: 'Đang tạo bản nháp mới từ mẫu này…', u: 'Đang gỡ lịch…', sd: 'Chọn ngày giờ…', k: 'Đang mở kho…', kl: 'Đang lưu vào kho…', kx: 'Đang bỏ khỏi kho…' };
 return [{ json: { act: ok ? act : 'deny', draft_id, arg, brief, chat_id: chat, user_id: uid, query_id: q.id, answer: ok ? (LABEL[act] || 'OK') : 'Bạn không có quyền dùng bot này.' } }];

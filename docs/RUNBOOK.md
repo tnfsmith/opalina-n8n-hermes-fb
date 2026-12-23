@@ -22,7 +22,7 @@
 
 ## B. Dùng hằng ngày
 1. Gửi một album cho một mẫu: tối đa 10 ảnh và 1 video; mỗi file ≤ 20 MB. Để mô tả chung trong caption album. Gửi cùng một lượt, không tách tin nếu muốn một menu. Dùng `/dip` trước nếu cần.
-2. Bot chờ 4 giây sau khi lưu từng file và đọc lại trạng thái cả bộ. Thiếu mô tả: giữ bộ và hỏi 1–2 dòng, chưa hiện nút soạn. Trả lời tin “Bộ #…” bằng tên mẫu, đặc điểm, khách muốn hướng tới, dịp hoặc link sản phẩm. Ví dụ: “Lắc tay bạc S925 xi bạch kim, xà cừ đen và ngọc biển 8 li. Quà Noel cho người thích sơ mi trắng, ghép 2 ảnh.” Nếu chờ nhiều bộ, dùng `/mota 23 Mô tả…` (23 là số bộ hiển thị). Album ảnh hoặc clip đơn đủ mô tả có **Soạn bài**. Nếu có cả hai, bot hỏi một lần:
+2. Bot chờ 4 giây sau khi lưu từng file và đọc lại trạng thái cả bộ. Thiếu mô tả: giữ bộ và hỏi 1–2 dòng, chưa hiện nút soạn. Trả lời tin “Bộ #…” bằng tên mẫu, đặc điểm, khách muốn hướng tới, dịp hoặc link sản phẩm. Ví dụ: “Lắc tay bạc S925 xi bạch kim, xà cừ đen và ngọc biển 8 li. Quà Noel cho người thích sơ mi trắng, ghép 2 ảnh.” Chờ nhiều bộ thì gõ số bộ kiểu nào cũng được (`Bộ #23 …`, `#23 …`, `bộ 23 …`), hoặc cứ gõ mô tả trơn: bot hiện menu các mẫu đang chờ, bấm một nút là dòng vừa gõ vào đúng mẫu. Không bắt buộc lệnh nào. Album ảnh hoặc clip đơn đủ mô tả có **Soạn bài**. Nếu có cả hai, bot hỏi một lần:
    - **Chỉ bài ảnh**: giữ ảnh đúng thứ tự Telegram, bìa theo chế độ chọn; không đăng clip.
    - **Chỉ video**: giữ clip, không gắn ảnh; không hiện nút chỉnh ảnh.
    - **Tách hai bài · duyệt riêng**: một nháp album, một nháp video (ID thêm `V`), hai caption khác nhau. Không có lựa chọn đăng chung hai định dạng trong một bài. Chọn một định dạng cũng đóng bộ tư liệu, phần không chọn không lẫn vào bài sau.
@@ -33,7 +33,9 @@
    - **Viết lại** / đổi ảnh chỉ dành cho `review`. Muốn đăng lại bài đã đăng: ♻️ Dùng lại (mục B3). Nháp cũ lẫn ảnh và video: hủy rồi gửi lại album.
 4. Đăng xong bot gửi link bài. Comment dưới bài được luồng CSKH trả lời (bài tự vào `fb_watch_posts`).
 - Theo dịp: gửi `/dip christmas` (mã: tet, thantai, valentine, women83, reunify, mother, thattich, vulan, national, midautumn, women2010, teacher, culture, double, blackfriday, thanksgiving, thanks, christmas, newyear) **trước** khi gửi ảnh. `/dip tat` để bỏ. `/dip` không mã = dịp gần nhất.
-- `/bo` bỏ tư liệu trống của chat; nút Bỏ tư liệu gắn với bộ chọn. Ghi chú gửi trước chỉ ghép với bộ kế tiếp trong 30 phút. Ghi chú gửi sau dùng số bộ; nếu đang chờ nhiều bộ, trả lời đúng tin hoặc dùng `/mota`. Không cần gửi lại tư liệu.
+- `/bo` hỏi bỏ bộ nào nếu đang có nhiều bộ; `/bo #23` hoặc nút Bỏ chỉ bỏ đúng bộ đó. Ghi chú gửi trước chỉ ghép với bộ kế tiếp trong 30 phút.
+- Chữ gõ vào chat thuộc mẫu nào, theo thứ tự: số bộ trong câu → tin hoặc ảnh được bấm trả lời → bản nháp đang mở → bộ vừa chọn → bộ duy nhất đang chờ (hoặc duy nhất còn thiếu mô tả) → menu để bấm. Bộ vừa chọn đã đủ mô tả mà còn bộ khác chưa có thì một mô tả mới cũng ra menu, không đoán.
+- `/cho` (hoặc gõ “danh sách chờ”, `/mota` trống, `/xem` trống) mở menu: bộ ảnh, bài Facebook chờ duyệt, bài website còn dở. Quá 8 mẫu có nút Xem tiếp.
 - **Viết lại** mở menu: Tự chọn theo mẫu, Tạp chí, Gợi ý phối đồ, Quà tặng, Bán hàng, Đời thường (bỏ lễ), Chọn dịp cho bài và bìa. **Theo lịch 7 ngày** chỉ chọn dịp lớn; không có thì dùng bài thường. Không tự áp lễ cho mọi mẫu. Có thể yêu cầu trong mô tả như “quà Noel”, “không ghép”, “giữ nguyên ảnh gốc”.
 - Thay toàn bộ mô tả: Reply **tin bản nháp của bot** hoặc gửi `/sua <ID nháp> <mô tả mới>`. Áp dụng ngay cho nháp `review` đó, không sửa bài khác. Nếu thiếu thông tin, bot yêu cầu bổ sung. Nháp cũ chưa có mô tả phải bổ sung trước khi đăng. Nếu viết lại lỗi, giữ bản cũ. Không có mẫu catalog hợp lệ thì không thêm giá hoặc link sản phẩm.
 - Nếu có hai góc bổ trợ nhau, Hermes có thể đề xuất bìa ghép. Bìa ghép dùng tối đa 5 ảnh đầu, ảnh đầu làm chính, theo dịp đang chọn (không có dịp thì "Dấu Ấn Tinh Tế"). Không thay ảnh nếu bài chỉ có clip. Lời nhắn có chữ "ghép", "collage", "bìa ghép" cũng bật bìa ghép.
@@ -83,7 +85,7 @@ Thử đăng không lên Facebook: đặt `dryRunPost: true` trong Cấu hình.
 |---|---|---|
 | Bot im lặng | Executions có lượt mới không? Workflow đã Publish? Credential Telegram đúng bot? | Nếu không có lượt: `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` (anh tự gõ, không dán token vào chat); Publish lại |
 | "Bot này chỉ dành cho quản trị" | ID chưa có trong `allowedUserIds` | Thêm ID |
-| "Tải tư liệu chưa đủ" | Một file trong album rớt mạng khi tải từ Telegram hoặc khi lưu R2. Bot đã tự thử 3 lần | `/bo`, gửi lại cả bộ. File đã lưu rồi thì bot dùng lại, không lưu thêm |
+| "Tải tư liệu chưa đủ" | Một file trong album rớt mạng khi tải từ Telegram hoặc khi lưu R2. Bot đã tự thử 3 lần | Bấm **Dùng … đã nhận** để làm tiếp với phần đã tải được, hoặc **Bỏ bộ #…** rồi gửi lại cả bộ. Bộ lỗi không chặn các bộ khác. File đã lưu rồi thì bot dùng lại, không lưu thêm |
 | "Không tải được file" | File > 20MB (giới hạn Bot API) | Nén video hoặc gửi ảnh |
 | Bài không có giá/link, cảnh báo "Chưa nhận ra mẫu" | Mẫu chưa có trên opalina.vn, hoặc mô tả quá chung | Trả lời tin nháp bằng mô tả kèm đúng link sản phẩm opalina.vn |
 | "Đang dùng bài dự phòng" | Cả `9router: viết bài` và `Hermes: viết bài` đều lỗi? Xem execution | Bài mẫu vẫn đăng được; sửa Hermes rồi ♻️ |
@@ -111,7 +113,7 @@ build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại
 
 ## G. Kiểm thử và xử lý album
 - `node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node --test scripts/test-studio.mjs`. Kiểm tra case 2 ảnh + 1 clip, callback cũ, ảnh thiếu, giá/link và trạng thái đã đóng. Không gọi Facebook trong test.
-- Không dùng `$getWorkflowStaticData` làm khóa album. `content_inbox` giữ chỗ trước khi tải. Kiểm `chat_id`, `media_group`, `msg_id`, `used_by`. Video chậm: đợi hết `uploading`; bấm khi chưa đủ thì gửi lại đúng album. Nếu lỗi tải, `/bo` rồi gửi lại. Không gộp hai album khác ID.
+- Không dùng `$getWorkflowStaticData` làm khóa album. `content_inbox` giữ chỗ trước khi tải. Kiểm `chat_id`, `media_group`, `msg_id`, `used_by`. Video chậm: đợi hết `uploading`; bấm khi chưa đủ thì gửi lại đúng album. Kẹt `uploading` quá 10 phút tính là lỗi tải. Nếu lỗi tải, bấm nút trên tin báo lỗi. Không gộp hai album khác ID.
 - Nếu `busy:D…` treo: kiểm tra execution đã dừng và `content_posts` theo cả `D…` và `D…V`. Nếu đã có nháp thì không chạy lại. Nếu không có nháp và không còn execution, quản trị mới trả dòng neo về `menu` và dùng nút cũ. Tương tự với `uploading` bị ngắt: xác minh rồi đánh `dropped` cho cả bộ lỗi trước khi gửi lại.
 - Cập nhật workflow đã Publish bằng Public API: `PUT /api/v1/workflows/DCM19IahKqTTl0sT?publishIfActive=false` để lưu **draft**. Không bỏ tham số: server tự republish theo mặc định. Đọc lại `versionId`, `activeVersionId`, kiểm cấu hình đang chạy, credential, lịch, webhook và `dryRunPost`. Chỉ Publish theo AGENTS.md.
 

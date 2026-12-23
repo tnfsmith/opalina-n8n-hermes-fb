@@ -128,9 +128,9 @@ test('Mô tả sau album: tìm đúng bộ, không tạo nháp chữ, không nu�
  const rec=note(m,waiting);assert.equal(rec.anchor,6);assert.equal(rec.mixed,true);assert.equal(rec.media_group,'brief:6');
  const filled=[...waiting,{...rec,id:20,used_by:''}];assert.match(compose('split',filled).notes,/xà cừ/);
  const other={...waiting[0],id:22,media_group:'second',msg_id:'7:66'};
- assert.equal(note(m,[...waiting,other]).skip,true);assert.equal(note({...m,anchor:'22'},[...waiting,other]).anchor,22);
+ const hoi=note(m,[...waiting,other]);assert.equal(hoi.giu,'chon');assert.equal(hoi.ban_phim.rows.length,2);assert.equal(note({...m,so:'22',con:m.text,chac:true},[...waiting,other]).anchor,22);
  assert.equal(compose('photo',[...waiting,{...rec,id:20,media_group:'brief:22'}]).empty,true);
- assert.equal(note(message('🎄'),waiting).skip,true);assert.equal(note({...m,anchor:'99'},waiting).skip,true);
+ assert.equal(note(message('🎄'),waiting).skip,true);assert.equal(note({...m,so:'99',con:m.text,chac:true},waiting).giu,'chon');
 });
 test('Viết lại chỉ mở lựa chọn, đọc hai ảnh và văn mẫu; không làm mất ID hoặc nguồn gốc',()=>{
  const pick=(arg,r=draft)=>call('Viết lại: chọn giọng',{[btn]:[{chat_id,draft_id:'D1',act:'r',arg}]},[r])[0];
@@ -155,9 +155,9 @@ test('Bìa ghép là ảnh MỚI đăng kèm đủ ảnh gốc, đúng ở xem t
 test('Reply hoặc /sua giữ đúng ID, từ chối người lạ và nháp đã đóng',()=>{
  const msg=(text,more={})=>call('TG: đọc tin',{'Cấu hình':[{...cfg,m:{text,chat:{id:7},message_id:81,from:{id:7},...more}}]})[0];
  const typed=msg('/sua D2612220818i11 Lắc tay xà cừ tặng mẹ');assert.equal(typed.act,'revise');assert.equal(typed.draft_id,'D2612220818i11');
- assert.equal(msg('Lắc tay ngọc biển',{reply_to_message:{from:{is_bot:true},text:'Đã nhận. Bộ #6 · Anh gửi thêm 1–2 dòng'}}).anchor,'6');
+ assert.equal(msg('Lắc tay ngọc biển',{reply_to_message:{from:{is_bot:true},text:'Đã nhận. Bộ #6 · Anh gửi thêm 1–2 dòng'}}).ref,'6');
  assert.equal(msg('Nhẫn Garnet',{reply_to_message:{from:{is_bot:true},text:'📝 BẢN NHÁP D2612220818i11'}}).act,'revise');
- assert.equal(msg('/sua D123 Lắc tay',{from:{id:9}}).act,'reply');assert.equal(msg('/mota 6 Nhẫn Garnet').anchor,'6');
+ assert.equal(msg('/sua D123 Lắc tay',{from:{id:9}}).act,'reply');assert.deepEqual((x=>[x.so,x.con,x.chac])(msg('/mota 6 Nhẫn Garnet')),['6','Nhẫn Garnet',true]);
  const row={...draft,notes:'',draft_id:typed.draft_id};
  assert.equal(call('Đăng: chọn bài',{'Bài: đọc (đăng)':[row],...button('','p')},[row])[0]._skip,true);
  assert.equal(call('Bài: đặt lịch / hủy',button('1','s'),[row])[0]._skip,true);
@@ -176,7 +176,7 @@ test('Đề xuất bìa cần 2 ảnh đọc được, không vượt lệnh kh�
 test('Mô tả trước, ghi chú trong lúc tải, điều hướng và cache theo dịp',()=>{
  const start={...message('Bông tai Topaz tặng mẹ'),media_group:'',id:4,used_by:''};
  assert.equal(compose('split',[...bare,start]).empty,false);
- const pending=note(start,bare.map((r,i)=>i?r:{...r,used_by:'uploading'}));assert.equal(pending.silent,true);
+ const pending=note(start,bare.map((r,i)=>i?r:{...r,used_by:'uploading',created_ms:Date.now()}));assert.equal(pending.silent,true);
  assert.equal(notify([...bare,{...pending,id:90,used_by:''}]).filter(i=>i.needsBrief).length,0);
  const row={...draft,theme:'christmas',image_mode:'pair'};
  assert.equal(call('Ảnh: chuẩn bị',{},[row])[0]._cacheKey,'v3_pair_christmas');
@@ -594,7 +594,8 @@ test('Web: mỗi lệnh trong danh sách đều có đường chạy trong bot; 
 });
 test('Web: không lệnh nào nhắn Telegram, trừ tin bài đã đăng hay đăng lỗi',()=>{
  const di=new Set(['Nút gì?']),q=['Nút gì?'];while(q.length)for(const k of ra(q.pop()).flat())if(!di.has(k)){di.add(k);q.push(k);}
- const gui=w.nodes.filter(n=>di.has(n.name)&&/\.telegram$/.test(n.type)&&n.name!=='TG: đáp nút').map(n=>n.name);assert.ok(gui.length>8);
+ const gui=w.nodes.filter(n=>di.has(n.name)&&/\.telegram$/.test(n.type)&&n.name!=='TG: đáp nút'&&!n.name.startsWith('TG: chọn mẫu ')).map(n=>n.name).concat('Chọn mẫu: mấy nút?');assert.ok(gui.length>8);
+ for(const n of w.nodes.filter(n=>n.name.startsWith('TG: chọn mẫu ')))assert.deepEqual(Object.keys(w.connections).filter(k=>ra(k).flat().includes(n.name)),['Chọn mẫu: mấy nút?'],n.name);
  for(const g of gui){const cha=Object.keys(w.connections).filter(k=>ra(k).flat().includes(g));assert.deepEqual(cha.filter(c=>di.has(c)&&!c.startsWith('Dash? ')&&!gui.includes(c)),[],g+' chưa có cửa Dash?');for(const c of cha.filter(c=>c.startsWith('Dash? '))){assert.deepEqual(ra(c)[1],[g],c);assert.ok(ra(c)[0].length&&ra(c)[0].every(k=>k==='Dash: kết quả'||!gui.includes(k)),c);}}
  for(const n of w.nodes.filter(n=>n.name.startsWith('Dash? ')))assert.match(JSON.stringify(n.parameters),/Đăng: kết quả/,n.name);
 });
@@ -657,14 +658,14 @@ test('Bộ web và bộ Telegram cùng chờ: không lẫn chữ, dịp, ảnh c
 test('Chữ gõ trên Telegram không lọt vào bộ web chưa gửi sang chat; gửi rồi thì ghép như thường và dòng sau thắng',()=>{
  const go=(text,inbox,posts=[])=>call('Ghi chú: ghép đúng bộ',{'TG: đọc tin':[{chat_id:'7',msg_id:'7:350',user_id:'7',kind:'text',act:'note',text,media_group:'',anchor:'',reply:'Đã ghi.'}],'Ghi chú: đọc bộ':inbox},posts)[0];
  assert.equal(go('nhẫn ruby đỏ 7 li bạc S925',boWeb()).media_group,'');assert.equal(go('lắc tay ngọc biển 8 li',[...boWeb(),...boTg]).media_group,'brief:20');
- const k=go('giá 2tr5',boWeb({},'menu'));assert.equal(k.media_group,'brief:50');assert.match(k.reply,/Đã bổ sung cho bộ #50/);
+ const k=go('giá 2tr5',boWeb({},'menu'));assert.equal(k.media_group,'brief:50');assert.match(k.reply,/Đã ghi vào bộ #50[^]*2\.500\.000đ/);
  const d=soanTu([...boWeb({},'menu'),{id:60,chat_id:'7',msg_id:'7:350',kind:'text',r2_key:'',text:'2500k',media_group:'brief:50',used_by:'',created_ms:Date.now()}],50);assert.match(d.notes,/3000k\n2500k$/);
  const cho=boWeb({created_ms:Date.now()}),mo={id:9,chat_id:'7',msg_id:'7:focus',kind:'focus',text:'D1a',media_group:'xem',used_by:'focus',created_ms:Date.now()-5e3};
  assert.equal(go('3tr 30%',[...cho,mo],[{...draft,draft_id:'D1a',chat_id:'7',status:'review',fb_post_id:'',updated_ms:1}]).draft_id,'D1a','bộ đang tải trên web không cướp bài đang mở trên Telegram');
 });
 test('/bo không bỏ bộ web chưa gửi sang Telegram; nút Bỏ của bộ web bỏ cả chữ của bộ',()=>{
  const bo=(b,all)=>call('Bỏ tư liệu: đánh dấu',b,all).map(r=>r.msg_id);
- assert.deepEqual(bo({'TG: đọc tin':[{chat_id:'7'}]},[...boWeb(),...boTg]),['7:300']);assert.equal(bo({'TG: đọc tin':[{chat_id:'7'}]},[...boWeb({},'menu'),...boTg]).length,6);
+ assert.deepEqual(bo({'TG: đọc tin':[{chat_id:'7'}]},[...boWeb(),...boTg]),['7:300']);assert.equal(bo({'TG: đọc tin':[{chat_id:'7'}]},[...boWeb({},'menu'),...boTg]).length,0,'hai bộ thì hỏi bỏ bộ nào');assert.equal(bo({[btn]:[{chat_id:'7',act:'x0',draft_id:'het'}]},[...boWeb({},'menu'),...boTg]).length,6);assert.deepEqual(bo({'TG: đọc tin':[{chat_id:'7',so:'20'}]},[...boWeb({},'menu'),...boTg]),['7:300']);
  assert.equal(bo({[btn]:[{chat_id:'7',act:'x0',draft_id:'50'}]},[...boWeb(),...boTg]).length,5);
 });
 test('Gửi bộ web sang Telegram: đúng menu của bot, và báo về web đúng kết quả',()=>{
@@ -693,4 +694,108 @@ test('Script đẩy giữ đúng giá trị đang chạy trong node Cấu hình,
  const js=nodes['Cấu hình'].jsCode,dau=js.indexOf('const CFG'),cuoi=js.indexOf('\n};',dau),day=fs.readFileSync(new URL('n8n-push.js',import.meta.url),'utf8'),luat=[...day.matchAll(/thay\('(\w+)', (\/.*?\/)\)/g)].map(m=>[m[1],new RegExp(m[2].slice(1,-1))]);assert.equal(luat.length,7);
  for(const [k,re] of [...luat,['allowedUserIds',/allowedUserIds:\s*\[[^\]]*\]/],['notifyChatIds',/notifyChatIds:\s*\[[^\]]*\]/],['dryRunPost',/dryRunPost: (true|false)/],['webReady',/webReady: (true|false)/]]){const i=js.search(re);assert.ok(i>dau&&i<cuoi,k);}
  const cat=fs.readFileSync(new URL('n8n-push-dashboard.js',import.meta.url),'utf8').match(/dau = (js\.indexOf.*?), bot = (new Function\(.*?'\))\(\)/);assert.equal(new Function('js','const dau='+cat[1]+';return '+cat[2]+'()')(js).bucket,'opalina-media');
+});
+
+// ===== 23/12/2026: bot không hiểu "Bộ #49: …", bộ tải lỗi chen vào danh sách chờ, bắt dùng /mota =====
+const VO='Mặt dây hình vỏ ốc bạc S925 ngọc trai biển 8li 1tr6 30% + dây bạc xi bạch kim 550k 30%', HN=Date.now(), anhChup=(id,nhom,o={})=>({id,chat_id:'7',msg_id:'7:'+(id+164),kind:'photo',r2_key:'f'+id,mime:'image/jpeg',text:'',media_group:nhom,used_by:'',created_ms:HN-9e5,ma_file:'',...o});
+// Đúng các dòng trong bảng lúc 10:11 ngày 23/12: bộ 36–40 hỏng từ tối hôm trước, bộ 49–53 vừa gửi.
+const boHong=[anhChup(36,'g1',{used_by:'error_menu'}),anhChup(37,'g1'),anhChup(38,'g1',{kind:'video'}),anhChup(39,'g1'),anhChup(40,'g1',{used_by:'upload_error'})].map(r=>({...r,created_ms:HN-14*3600e3}));
+const bo49=[anhChup(49,'g2',{used_by:'menu'}),anhChup(50,'g2'),anhChup(51,'g2',{kind:'video'}),anhChup(52,'g2'),anhChup(53,'g2')], bo60=[anhChup(60,'g3',{used_by:'menu',created_ms:HN-6e5}),anhChup(61,'g3',{created_ms:HN-6e5})];
+const nhapFB={...draft,draft_id:'D2612221404c4284',chat_id:'7',notes:'Lắc tay bạc S925 xà cừ đen',updated_ms:HN-20*3600e3,meta_json:'',product_json:'[]'}, nhapWeb={...nhapFB,draft_id:'D2612221154i21W',status:'web_draft',product_json:'{"name":"Lắc Tay Cỏ Bốn Lá"}'};
+const doc=(text,more={})=>call('TG: đọc tin',{'Cấu hình':[{...cfg,m:{chat:{id:7},from:{id:7},message_id:233,text,...more}}]})[0];
+const goTin=(text,inbox,posts=[],more={})=>{const m=doc(text,more);if(m.act!=='note')return m;return call('Ghi chú: ghép đúng bộ',{'TG: đọc tin':[m],'Ghi chú: đọc bộ':inbox},posts)[0];};
+const nutCua=x=>(x.ban_phim?.rows||[]).flatMap(r=>r.row.buttons.map(b=>b.additionalFields.callback_data)), nhanCua=x=>(x.ban_phim?.rows||[]).flatMap(r=>r.row.buttons.map(b=>b.text));
+const bam=(data,inbox,posts=[],ghiDuoc=true)=>{const cq={id:'q1',data,from:{id:7},message:{chat:{id:7}}},[x]=call('Chọn mẫu: xử lý',{'Cấu hình':[{...cfg,route:'btn',cq}],'Chọn mẫu: đọc bộ':inbox},posts);const [b]=call(btn,{'Cấu hình':[{...cfg,route:'btn',cq}],'Chọn mẫu: xử lý':[x]},[ghiDuoc?{id:1}:{}]);return {...x,nut:b};};
+const sauGhi=(inbox,x)=>inbox.map(r=>{const g=x.ghi.find(g=>g.msg_id===r.msg_id&&g.cu===(r.used_by||''));return g?{...r,used_by:g.used_by,media_group:g.media_group}:r;});
+test('Đúng ba tin 10:11, 10:13, 10:14 ngày 23/12: bộ lỗi không chen ngang, số bộ gõ kiểu nào cũng hiểu',()=>{
+ const kho=[...boHong,...bo49];
+ for(const t of [VO,'Bộ #49: '+VO,'Bộ #49 '+VO,'bộ #49 '+VO,'BỘ 49 '+VO,'bo 49: '+VO,'#49 '+VO,'# 49 - '+VO,'bộ số 49, '+VO,'mô tả bộ #49: '+VO,'thông tin cho bộ 49 '+VO,'/mota #49 '+VO,'/mota 49 '+VO,'/mota bộ #49 '+VO,'/mota '+VO,'/sua #49 '+VO,'mẫu 49 '+VO,'Bộ 50 '+VO,'Bộ #49\n'+VO,VO+' cho bộ #49','Bộ #49: '.normalize('NFD')+VO]){
+  const r=goTin(t,kho);assert.equal(r.media_group,'brief:49',t);assert.equal(r.text,VO,t);assert.equal(r.skip,undefined);assert.equal(r.silent,false);assert.equal(r.needsBrief,false);assert.equal(r.mixed,true);
+  assert.match(r.reply,/Đã ghi vào bộ #49[^]*1\.600\.000đ \(giá gốc 2\.290\.000đ, giảm 30%[^]*Dây bạc xi bạch kim: 550\.000đ \(giá gốc 786\.000đ, giảm 30%\) · trọn bộ 2\.150\.000đ[^]*Bộ #49/,t);assert.doesNotMatch(r.reply,/\/mota/);
+ }
+ const j=compose('split',[...kho.map(r=>({...r,chat_id})),{id:70,chat_id,msg_id:'7:233',kind:'text',text:VO,media_group:'brief:49',used_by:'',created_ms:HN}]);assert.equal(j.empty,true); // nút của bộ khác (số 6) không lấy nhầm
+});
+test('Câu có con số không phải số bộ thì không bị hiểu nhầm',()=>{
+ for(const t of ['3tr 30%','25/12 20:00','20h30 mai','40%','bộ 3 món trang sức bạc S925','Bộ 2 nhẫn đôi bạc S925 giá 2tr','lắc tay 8 li ngọc biển','mặt dây 1tr6','nhẫn size 12','bộ 3tr nhẫn bạc','8 li ngọc trai biển']){const m=doc(t);assert.ok(!m.chac,t);const r=goTin(t,bo49);assert.ok(!/Không có bộ/.test(r.reply||''),t+' '+r.reply);if(r.text)assert.equal(r.text,t);}
+ assert.equal(goTin('/mota 8 li ngọc trai biển bạc S925',bo49).text,'8 li ngọc trai biển bạc S925');
+});
+test('Nhiều bộ cùng chờ: hiện menu, giữ dòng đã gõ, bấm một lần là vào đúng bộ hoặc đúng bài',()=>{
+ const kho=[...boHong,...bo49,...bo60],bai=[nhapFB,nhapWeb],r=goTin(VO,kho,bai);
+ assert.equal(r.giu,'chon');assert.equal(r.plain,true);assert.doesNotMatch(r.reply,/\/mota|Trả lời đúng tin/);assert.deepEqual(nutCua(r),['cn|60|233','cn|49|233','cn|37|233','cn|D2612221404c4284|233','cn|D2612221154i21W|233']);
+ assert.match(nhanCua(r).join('\n'),/Bộ #60 · 2 ảnh · chưa có mô tả[^]*Bộ #49 · 3 ảnh, 1 clip|Bộ #49 · 4 ảnh/);assert.match(nhanCua(r)[2],/thiếu 2 tệp/);assert.match(nhanCua(r)[4],/Website · Lắc Tay Cỏ Bốn Lá · nháp WordPress/);for(const d of nutCua(r))assert.ok(Buffer.byteLength(d)<=64);
+ const dong={id:80,chat_id:'7',msg_id:'7:233',kind:'text',text:VO,media_group:'',used_by:'chon',created_ms:HN},co=[...kho,dong];
+ const a=bam('cn|49|233',co,bai);assert.deepEqual(a.ghi,[{msg_id:'7:233',cu:'chon',used_by:'',media_group:'brief:49'}]);assert.deepEqual([a.nut.act,a.nut.draft_id,a.nut.query_id],['cn','49','q1']);assert.equal(a.tin.menu,true);assert.equal(a.tin.needsBrief,false);assert.equal(a.tin.mixed,true);assert.match(a.tin.reply,/Đã ghi vào bộ #49[^]*1\.600\.000đ/);
+ // bấm nhầm: bấm lại bộ khác thì dòng chuyển theo; đã vào bài thì thôi
+ const sau=sauGhi(co,a),b=bam('cn|60|233',sau,bai);assert.equal(b.ghi[0].media_group,'brief:60');assert.equal(b.tin.needsBrief,false);assert.match(bam('cn|60|233',co.map(x=>x===dong?{...x,used_by:'D1'}:x),bai).tin.reply,/đã dùng cho một bài rồi/);
+ // bấm hai lần liền: lần sau không ghi được dòng nào thì không chạy
+ assert.equal(bam('cn|D2612221404c4284|233',co,bai,false).nut.act,'cm');
+ const d=bam('cn|D2612221404c4284|233',co.map(x=>x===dong?{...x,text:'3tr 30%'}:x),bai);assert.deepEqual([d.nut.act,d.nut.draft_id,d.nut.brief],['km','D2612221404c4284','3tr 30%']);assert.equal(d.ghi[0].used_by,'D2612221404c4284');assert.equal(bam('cn|D2612221154i21W|233',co,bai).nut.act,'w');
+ // một bộ đã có mô tả, một bộ chưa: mô tả vào bộ còn thiếu, không hỏi
+ assert.equal(goTin(VO,[...bo49,{...bo60[0],text:'Nhẫn bạc S925 garnet'},bo60[1]]).media_group,'brief:49');
+ // “ok”, biểu tượng cảm xúc: vẫn hiện menu nhưng không giữ làm mô tả
+ const ok=goTin('ok em',kho,bai);assert.equal(ok.skip,true);assert.equal(nutCua(ok)[0],'cn|60');assert.equal(nutCua(ok)[3],'v|D2612221404c4284');
+ // người lạ bấm nút
+ const la=call('Chọn mẫu: xử lý',{'Cấu hình':[{...cfg,cq:{id:'1',data:'cn|49',from:{id:9},message:{chat:{id:7}}}}],'Chọn mẫu: đọc bộ':kho},[])[0];assert.equal(call(btn,{'Cấu hình':[cfg],'Chọn mẫu: xử lý':[la]},[{}])[0].act,'deny');
+});
+test('Chọn bộ rồi gõ tiếp: mọi dòng sau đó vào đúng bộ, tới khi có bộ mới',()=>{
+ const kho=[...bo49,...bo60],nhoDong=(ctx)=>call('Nhớ: bài đang mở?',{'Cấu hình':[cfg],...ctx})[0];
+ for(const t of ['#49','bộ 49','Bộ #49','/mota 49','/xem #49']){const r=goTin(t,kho);assert.equal(r.skip,true,t);assert.equal(r.nho,'49',t);assert.equal(r.menu,true);assert.equal(r.needsBrief,true);assert.match(r.reply,/Bộ #49 .*còn thiếu tên mẫu/);}
+ const f=nhoDong({'Ghi chú: ghép đúng bộ':[goTin('#49',kho)]});assert.deepEqual([f.text,f.media_group,f.used_by,f.msg_id],['49','bo','focus','7:focus']);assert.equal(nhoDong({[btn]:[{act:'cn',chat_id:'7',draft_id:'60'}]}).text,'60');assert.equal(nhoDong({[btn]:[{act:'cm',chat_id:'7',draft_id:'ds'}]}),undefined);
+ const F={...f,id:90};assert.equal(goTin(VO,[...kho,F]).media_group,'brief:49');const gia=goTin('1tr6 30%',[...kho,F]);assert.equal(gia.media_group,'brief:49');assert.equal(gia.needsBrief,true);assert.match(gia.reply,/còn thiếu tên mẫu[^]*1\.600\.000đ/);
+ assert.equal(goTin(VO,[...kho,F,anhChup(95,'g5',{used_by:'menu',created_ms:HN+5e3})]).giu,'chon');
+});
+test('Bộ vừa chọn đã đủ mô tả mà còn bộ khác chưa có: thêm một mô tả nữa thì hỏi, dòng giá vẫn vào bộ đang chọn',()=>{
+ const kho=[{...bo49[0],text:VO},...bo49.slice(1),...bo60,{id:90,chat_id:'7',msg_id:'7:focus',kind:'focus',text:'49',media_group:'bo',used_by:'focus',created_ms:HN}];
+ const r=goTin('Bông tai xà cừ trắng bạc S925 1tr2',kho);assert.equal(r.giu,'chon');assert.deepEqual(nutCua(r),['cn|60|233','cn|49|233']);assert.equal(goTin('1tr5 30%',kho).media_group,'brief:49');
+});
+test('Nhiều hơn 8 mẫu chờ: lật trang, không mẫu nào bị giấu, giữ nguyên dòng đã gõ',()=>{
+ const kho=Array.from({length:17},(_,i)=>anhChup(200+i,'m'+i,{used_by:'menu',created_ms:HN-1000*(20-i)})),dong={id:300,chat_id:'7',msg_id:'7:233',kind:'text',text:VO,media_group:'',used_by:'chon',created_ms:HN},r=goTin(VO,kho),thay=[];let x=r;
+ for(let i=0;i<3;i++){const n=nutCua(x);assert.ok(n.length<=8);thay.push(...n.slice(0,-1));x=bam(n.at(-1),[...kho,dong]).tin;assert.match(x.reply,/vỏ ốc/);}
+ assert.equal(new Set(thay).size,17);assert.ok(thay.every(d=>/^cn\|\d+\|233$/.test(d)));assert.deepEqual(nutCua(x),nutCua(r));
+ const web=Array.from({length:10},(_,i)=>({...nhapFB,draft_id:'D26122214040'+i,updated_ms:HN-i})),t=goTin('/web',bo49,web),y=bam(nutCua(t).at(-1),bo49,web).tin;assert.equal(nutCua(t).at(-1),'cn|web||1');assert.ok(nutCua(y).slice(0,-1).every(d=>/^w\|/.test(d)));
+ const nut=w.nodes.filter(n=>/^TG: chọn mẫu \d$/.test(n.name));assert.deepEqual(nut.map(n=>n.parameters.inlineKeyboard.rows.length),[1,2,3,4,5,6,7,8]);
+});
+test('Bấm trả lời tin của bot hoặc chính ảnh đã gửi đều vào đúng bộ; bộ đã soạn thì sửa bài của bộ đó',()=>{
+ const kho=[...bo49,...bo60],bot={from:{is_bot:true}};
+ assert.equal(goTin(VO,kho,[],{reply_to_message:{...bot,text:'Đã nhận 2 ảnh. Bộ #60 · Anh gửi thêm'}}).media_group,'brief:60');assert.equal(goTin(VO,kho,[],{reply_to_message:{message_id:215,from:{id:7}}}).media_group,'brief:49');
+ assert.equal(goTin('bộ #49 '+VO,kho,[],{reply_to_message:{...bot,text:'Bộ #60 · Anh gửi thêm'}}).media_group,'brief:49','số gõ trong câu thắng');
+ const xong=[...bo49.map(r=>({...r,used_by:nhapFB.draft_id})),...bo60],s=goTin('bộ #49 3tr 30%',xong,[nhapFB]);assert.deepEqual([s.act,s.nut,s.draft_id,s.brief],['revise','km',nhapFB.draft_id,'3tr 30%']);
+ const m=goTin('#49',xong,[nhapFB]);assert.match(m.reply,/đã soạn thành bài D2612221404c4284/);assert.equal(nutCua(m)[0],'v|D2612221404c4284');assert.match(goTin('#49',bo49.map((r,i)=>({...r,used_by:i?'':'busy:D1a'}))).reply,/đang được soạn/);
+ const la=goTin('Bộ #99: '+VO,kho,[nhapFB]);assert.match(la.reply,/Không có bộ #99/);assert.equal(la.giu,'chon');assert.equal(la.text,VO);assert.match(goTin('#36',boHong.map(r=>({...r,used_by:'dropped'})),[nhapFB]).reply,/đã bỏ trước đó/);
+});
+test('Bộ tải thiếu tệp: báo rõ, có nút dùng phần đã nhận hoặc bỏ riêng bộ đó, không im lặng nuốt mô tả',()=>{
+ const r=goTin(VO,boHong);assert.equal(r.silent,false);assert.equal(r.plain,true);assert.deepEqual(nutCua(r),['ck|37','x0|37']);assert.match(r.reply,/Đã ghi vào bộ #37[^]*thiếu 2 tệp/);assert.equal(r.media_group,'brief:37');
+ assert.deepEqual(nutCua(goTin('Thử lại',boHong)),['ck|37','x0|37']);
+ const chu={id:48,chat_id:'7',msg_id:'7:212',kind:'text',text:VO,media_group:'brief:36',used_by:'',created_ms:HN},co=[...boHong,chu],x=bam('ck|37',co);assert.equal(x.nut.act,'ck');assert.equal(x.tin.menu,true);assert.equal(x.tin.needsBrief,false);assert.equal(x.tin.mixed,true);
+ const sau=sauGhi(co,x);assert.deepEqual(sau.map(r=>r.used_by),['dropped','menu','','','dropped','']);assert.equal(sau[5].media_group,'brief:37');
+ const j=call(prep,{[btn]:[{chat_id:'7',act:'c',draft_id:'37',arg:'photo'}],'Soạn: tư liệu của chat':sau,'Catalog: sản phẩm opalina.vn':catalog})[0];assert.equal(j.empty,false);assert.deepEqual(j.media.map(m=>m.key),['f37','f39']);assert.match(j.notes,/vỏ ốc/);
+ // tệp đầu có trên kho (có ma_file) thì vẫn dùng được
+ assert.deepEqual(nutCua(goTin('#36',boHong.map(r=>r.id===36?{...r,ma_file:'abc'}:r))),['ck|36','x0|36']);
+ const bo=(b,all)=>call('Bỏ tư liệu: đánh dấu',b,all).map(r=>r.msg_id);assert.equal(bo({[btn]:[{chat_id:'7',act:'x0',draft_id:'37'}]},[...co,...bo49]).length,6);assert.equal(bo({'TG: đọc tin':[doc('/bo #49')]},[...co,...bo49]).length,5);
+ const hoi=call('Bỏ tư liệu: trả lời',{'TG: đọc tin':[doc('/bo')],'Bỏ tư liệu: lấy tư liệu':[...co,...bo49]},[{}])[0];assert.deepEqual(nutCua(hoi),['x0|49','x0|37','x0|het']);
+ const loi=call(ack,{'TG: đọc tin':[{chat_id:'7',msg_id:'7:204',media_group:'g1'}]},boHong.map((r,i)=>i?r:{...r,used_by:''}))[0];assert.equal(loi.bad,true);assert.equal(nutCua(loi).length,2);assert.doesNotMatch(loi.reply,/\/bo/);
+ // chữ và dịp gửi trước cho bộ mới không bị bộ hỏng chặn
+ const dip={id:41,chat_id:'7',msg_id:'7:210',kind:'theme',text:'tet',media_group:'',used_by:'',created_ms:HN-10e5};assert.equal(call(prep,{[btn]:[{chat_id:'7',act:'c',draft_id:'49',arg:'photo'}],'Soạn: tư liệu của chat':[...boHong,dip,{...bo49[0],text:VO},...bo49.slice(1)],'Catalog: sản phẩm opalina.vn':catalog})[0].theme,'tet');
+ // dòng "đang tải" kẹt lại sau 10 phút được coi là lỗi, không treo cả chat
+ assert.equal(goTin(VO,[...bo49,anhChup(60,'g3',{used_by:'uploading',created_ms:HN-20*60e3})]).media_group,'brief:49');
+});
+test('Gõ lệnh thiếu thông tin hoặc hỏi danh sách: ra menu, không giảng cú pháp',()=>{
+ const kho=[...bo49,...bo60];for(const t of ['/mota','/sua','/xem','/cho','/danhsach','danh sách','danh sách chờ','các bài đang chờ','bài nào đang chờ?','xem các mẫu đang chờ','đang chờ']){const r=goTin(t,kho,[nhapFB,nhapWeb]);assert.equal(r.skip,true,t);assert.deepEqual(nutCua(r),['cn|60','cn|49','v|D2612221404c4284','wv|D2612221154i21W'],t);assert.match(r.reply,/2 bộ ảnh, 1 bài Facebook, 1 bài website/);}
+ assert.match(goTin('/cho',[]).reply,/Chưa có mẫu nào đang chờ/);assert.equal(nutCua(goTin('/web',kho,[nhapFB]))[0],'w|D2612221404c4284|D2612221404c4284');
+ assert.deepEqual((x=>[x.act,x.nut,x.draft_id])(doc('D2612221404c4284')),['revise','v','D2612221404c4284']);assert.deepEqual((x=>[x.nut,x.draft_id,x.brief])(doc('D2612221404c4284 3tr 30%')),['km','D2612221404c4284','3tr 30%']);
+ for(const t of ['nhẫn cho người đang chờ ngày cưới','lắc tay bạc S925 còn chờ duyệt giá 2tr'])assert.notEqual(doc(t).kind,'menu',t);
+ const ds=bam('cn|ds',kho,[nhapFB]);assert.equal(ds.nut.act,'cm');assert.equal(nutCua(ds.tin).length,3);
+});
+test('Dòng tiêu đề do Telegram Desktop thêm khi chép tin không lọt vào mô tả',()=>{
+ assert.equal(doc('[22-Dec-26 20:37] Le Quoc Thai: [ 5 media ]\n\n'+VO).text,VO);assert.equal(doc('[22/12/2026 20:37] Le Quoc Thai: '+VO).text,VO);assert.equal(doc('Nhẫn [mẫu mới] bạc S925').text,'Nhẫn [mẫu mới] bạc S925');
+});
+test('Tuổi bạc S925 đứng ngay trước giá không dính vào giá',()=>{
+ for(const [t,v] of [['Nhẫn garnet bạc S925 900k',900000],['Nhẫn bạc 925 900k 30%',900000],['Nhẫn bạc S925 900.000đ',900000],['Nhẫn bạc 925 900.000đ',900000],['Nhẫn bạc S925 1.290.000',1290000],['Lắc bạc S925 1tr2',1200000],['nhẫn size 12 850k',850000],['giá 1 290 000đ',1290000],['giá 890 000',890000],['1.250.000',1250000],['nhẫn 925,900k',900000]])assert.equal(L.docUuDai([t]).thu,v,t);
+});
+test('Giá mặt và giá dây trong một dòng: đọc đủ cả hai, in riêng, không cộng lẫn vào mức giảm',()=>{
+ const u=L.docUuDai([VO]);assert.deepEqual([u.thu,u.goc,u.giam,u.kem],[1600000,2290000,30,{ten:'Dây bạc xi bạch kim',thu:550000,pct:30,goc:786000}]);assert.deepEqual(L.docUuDai([L.dongUuDai(u)]).kem,u.kem);
+ assert.deepEqual((x=>[x.giam,x.kem.pct])(L.docUuDai(['dây 550k 20%, mặt 1tr6 30%'])),[30,20]);assert.equal(L.docUuDai(['mặt dây bạc S925 1tr6']).thu,1600000);assert.equal(L.docUuDai(['Mặt dây moissanite kèm dây 2tr']).thu,2000000);assert.equal(L.docUuDai(['Dây bạc 45cm 550k 30%']).thu,550000);
+ const r=coMeta({notes:VO,theme:'light'});assert.match(r.caption,/^🔥 SALE · GIẢM NGAY 690\.000đ\n💰 Chỉ còn 1\.600\.000đ \(giá gốc 2\.290\.000đ, giảm 30%\)\n➕ Dây bạc xi bạch kim: 550\.000đ \(giá gốc 786\.000đ, giảm 30%\) · trọn bộ 2\.150\.000đ\n/);
+ const k=nhanh('km',r,{brief:'1tr5'});assert.match(k.caption,/1\.500\.000đ[^]*Dây bạc xi bạch kim: 550\.000đ[^]*trọn bộ 2\.050\.000đ/);
+ const w=web.wFacts(['Mặt dây moissanite 8 li bạc S925 xi bạch kim 1tr6 30% + dây bạc xi bạch kim 550k 30%'],WEB);assert.deepEqual([w.gia,w.gia_ban,w.gia_day],[2290000,1600000,{goc:786000,ban:550000}]);
 });

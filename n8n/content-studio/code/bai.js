@@ -10,6 +10,8 @@ const tenUuDai = (u, theme = '') => !u || !u.ma ? '' : TEN_DIP[theme] && ['sale'
 // Con số in to ở dòng đầu (tiền hoặc phần trăm, uu-dai.js → inTo); con số còn lại nằm cạnh giá.
 const giamTo = u => !(u?.tiet_kiem > 0) ? '' : u.to === 'pct' ? 'GIẢM ' + chuPct(u.giam) : 'GIẢM NGAY ' + tienBai(u.tiet_kiem);
 const giaChu = (u, gon) => !u || !u.thu ? '' : (u.tu ? 'từ ' : '') + tienBai(u.thu) + (u.ghi || u.tiet_kiem > 0 ? ' (' + [u.ghi, u.tiet_kiem > 0 && 'giá gốc ' + tienBai(u.goc), u.tiet_kiem > 0 && u.giam > 0 && !(gon && u.to === 'pct') && 'giảm ' + chuPct(u.giam), u.tiet_kiem > 0 && !(gon && u.to !== 'pct') && 'tiết kiệm ' + tienBai(u.tiet_kiem)].filter(Boolean).join(', ') + ')' : '');
+// Dây bán kèm có giá riêng: in thành dòng riêng cạnh giá của mẫu, không cộng lẫn vào con số giảm trên bìa.
+const kemChu = u => !u?.kem || u.an ? '' : u.kem.ten + ': ' + tienBai(u.kem.thu) + (u.kem.pct ? ' (giá gốc ' + tienBai(u.kem.goc) + ', giảm ' + chuPct(u.kem.pct) + ')' : '') + (u.thu && !u.tu ? ' · trọn bộ ' + tienBai(u.thu + u.kem.thu) : '');
 function docMeta(row) {
   const m = rdJson(row && row.meta_json, null);
   if (m && m.v) {
@@ -30,12 +32,13 @@ function kenhMua(cfg, sp) {
   }).join('\n');
 }
 function dungBai(m, row, cfg) {
-  const u = m.ud, sp = rdJson(row.product_json, [])[0], ten = tenUuDai(u, row.theme), gia = giaChu(u, !!ten), dau = [];
+  const u = m.ud, sp = rdJson(row.product_json, [])[0], ten = tenUuDai(u, row.theme), gia = giaChu(u, !!ten), kem = kemChu(u), dau = [];
   if (ten) {
     dau.push((u.icon || '🎁') + ' ' + (u.ma === 'hot' ? 'MẪU ĐANG HOT' : ten) + (giamTo(u) && ' · ' + giamTo(u)) + (!gia && u.den ? ' · đến hết ' + u.den : ''));
     if (gia) dau.push('💰 ' + (u.tu ? 'Giá ' : u.tiet_kiem > 0 ? 'Chỉ còn ' : 'Giá ') + gia + (u.den ? ' · đến hết ' + u.den : ''));
+    if (kem) dau.push('➕ ' + kem);
   }
-  return [dau.join('\n'), ten ? m.cau : '', String(m.than || '').slice(0, 2200), !ten && gia ? 'Giá ' + gia : '', kenhMua(cfg, sp), (m.the || []).join(' ')].filter(Boolean).join('\n\n');
+  return [dau.join('\n'), ten ? m.cau : '', String(m.than || '').slice(0, 2200), !ten && (gia || kem) ? [gia && 'Giá ' + gia, kem && '➕ ' + kem].filter(Boolean).join('\n') : '', kenhMua(cfg, sp), (m.the || []).join(' ')].filter(Boolean).join('\n\n');
 }
 const luuMeta = m => { const { doi, ...x } = m; return JSON.stringify(x); }; // doi chỉ là cờ lúc đọc, không ghi lại
 // Chữ của bài theo đúng luật giá hiện hành. Bài đã đăng thì giữ nguyên chữ đã đăng.

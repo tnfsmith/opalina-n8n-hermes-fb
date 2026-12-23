@@ -185,3 +185,21 @@ Theo lựa chọn "Bật giai đoạn 5" của anh Thái lúc 10:35.
 - Thử trên trang thật: lưu "số ngày trước dịp lễ" 7 → 8, lượt chạy 10:42 của bot đọc ra 8; bấm Về mặc định, trở lại 7. Bảng còn một dòng `occasionLeadDays` với giá trị rỗng, nghĩa là dùng node Cấu hình.
 - Màn Dọn dẹp với kho thật: 75 tệp (52,7 MB), 4 đang dùng, 0 hết hạn, 71 trong hạn giữ, sớm nhất 28/12. Đối chiếu riêng với hai bảng: ba bài còn sống nhắc tới 5 tệp, đúng 4 tệp đang dùng và 1 bìa đã thử. 10 tệp thuộc hai bài đã đăng nhưng đã bỏ khỏi kho.
 - Sửa nhỏ trên trang: tệp trùng nội dung có khung riêng, trước đó nằm dưới tiêu đề "Trong hai bảng dữ liệu".
+
+## 23/12/2026 11:35 VN — Claude · bot hiểu số bộ, menu mẫu đang chờ (chưa bật)
+**Vì sao:** anh Thái báo lúc 11:11: gõ "Bộ #49" kèm mô tả, bot không hiểu, hỏi lặp và bắt dùng `/mota`.
+**Nguyên nhân, đọc trên bảng thật:** bot chỉ nhận số bộ sau lệnh `/mota`; bộ #36 lỗi tải từ tối 22/12 vẫn tính là "đang chờ" nên bot thấy hai bộ và hỏi mãi; chữ gửi cho bộ lỗi bị nuốt im lặng; `/bo` bỏ luôn mọi bộ.
+- Số bộ gõ kiểu nào cũng nhận (`Bộ #49`, `bộ 49`, `#49`, `/mota #49`, ở đầu hay cuối câu). Không rõ mẫu thì hiện menu nút: bộ ảnh, bài Facebook, bài website đang chờ; bấm là dòng vừa gõ vào đúng chỗ. `/cho` mở menu, quá 8 mẫu thì lật trang.
+- Bộ tải lỗi có nút dùng phần đã nhận hoặc bỏ riêng bộ đó, không chặn bộ khác. `/bo` hỏi bỏ bộ nào.
+- Đọc đủ hai giá trong một dòng (mặt và dây), in dây riêng kèm giá trọn bộ. Chép tin từ Telegram Desktop thì bỏ dòng tiêu đề.
+- **Lỗi bắt được khi chạy trên n8n thử:** (1) bàn phím viết bằng một biểu thức bị n8n bỏ trắng, menu ra không có nút, nên chuyển sang 8 node theo số nút; (2) bộ vừa chọn đã đủ mô tả vẫn nuốt mô tả của bộ khác; (3) lỗi có từ trước: "bạc S925 900k" đọc thành 925.900đ.
+- Bot 290 node (trước 272). Code giá dùng chung nên ba cổng dashboard đọc, soạn, quản lý cũng đổi; cổng ra lệnh giữ nguyên.
+- Kiểm: 90 bài test bot, 46 bài test dashboard; chạy thật trên n8n 2.50.18 trong máy với Telegram, R2, AI giả: album lỗi, nhiều bộ, menu, lật trang, bấm hai lần cùng lúc, soạn bài, sửa giá, `/bo`.
+- Chưa chạy trên n8n thật.
+
+## 23/12/2026 13:30 VN — Claude · bật bản hiểu số bộ
+Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 11:33.
+- Publish bot `a6f4b66d` (290 node), cổng đọc `5e98a06d`, cổng soạn `c394ab56`, cổng quản lý `1e12a9a7`; merge PR #15. Cổng ra lệnh không đổi.
+- Vá thẳng lên bản live: chỉ đổi node có khác, đối chiếu mã băm từng node với repo trước khi đẩy, đọc lại sau khi đẩy khớp hết, credential và Cấu hình giữ nguyên.
+- Cho đoạn mã mới đọc bảng thật (không ghi, không gửi tin): `/cho` ra đúng 5 mẫu đang chờ, "Bộ #49 …" vào đúng bài đã soạn từ bộ 49.
+- Quay lại: Publish bot `c1f52532`, cổng đọc `d1bb0085`, cổng soạn `72983cee`, cổng quản lý `acabacfd`.

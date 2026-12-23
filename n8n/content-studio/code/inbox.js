@@ -45,7 +45,9 @@ function selectInbox(all, chat, anchor) {
   if (own.some(r => r.used_by === 'uploading' || ['upload_error','error_menu'].includes(r.used_by) || String(r.used_by).startsWith('busy:'))) return [];
   const anchors = new Set(own.filter(free).map(r=>'brief:'+r.id));
   // Chữ gửi trước chỉ đi với bộ kế tiếp, không nhập chung từ album khác hay từ hôm trước.
-  const first = rows.filter(media).filter(r=>free(r)||r.used_by==='uploading'||String(r.used_by).startsWith('busy:')).sort((a,b)=>a.id-b.id)[0];
+  // Bộ tải thiếu tệp nằm lại từ trước không được chen vào làm "bộ kế tiếp", nếu không chữ và dịp gửi trước cho bộ mới sẽ mất.
+  const hong = new Set(rows.filter(r => media(r) && r.media_group && ['upload_error','error_menu'].includes(r.used_by)).map(r => r.media_group));
+  const first = rows.filter(media).filter(r=>!hong.has(r.media_group) && (free(r)||r.used_by==='uploading'||String(r.used_by).startsWith('busy:'))).sort((a,b)=>a.id-b.id)[0];
   const prior = r => !first ? (!anchor || r===key || r.kind==='theme') :
     own.includes(first) && r.id < first.id && first.created_ms-(r.created_ms || 0) < 30*60e3;
   return rows.filter(r => free(r) && (media(r) ? own.includes(r) :
