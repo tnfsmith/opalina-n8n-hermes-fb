@@ -91,6 +91,9 @@ Bấm **🎀 Trang trí** dưới bản nháp để chọn 1 trong 6 kiểu, ho�
 - **🗑 Bỏ khỏi tư liệu** chỉ cất bộ khỏi danh sách, không xóa tệp; bấm **↩️ Lấy lại** để dùng tiếp.
 
 ### B3c. Lịch đăng lại, xoay vòng bài đã đăng (`/xoay`)
+- **Bot tự gợi ý theo dịp.** Dịp đang bán có từ 2 bài đã đăng mà chưa có lịch thì bot gom thành **lịch nháp** và nhắn “💡 GỢI Ý LỊCH ĐĂNG LẠI”. Bài mới của dịp tự vào nháp. Đã có lịch thì bot chỉ hỏi **➕ Thêm vào lịch / Không thêm**, mỗi bài một lần. Bài đăng sau lượt cuối vẫn vào nhóm nhưng không đăng lại. Bấm **🗑 Bỏ gợi ý** thì dịp đó thôi gợi ý. Không lịch nào tự bật.
+- Bot nhắn trong khoảng 5 phút sau khi bài lên Page, từ 7h đến 22h; bài đăng đêm thì gợi ý lúc 8h05 sáng.
+- **Thẻ sự kiện**: bài nào cũng tự có một thẻ (`Christmas2026`, `NewYear2027`, `Tet2027`, `2-2-2027`, `20-10-2027`…). `/the` xem các nhóm, `/the Tet2027` hoặc `#Tet2027` lọc kho. Đổi thẻ: trên web, mở bài, mục Thông tin. Thẻ chỉ dùng nội bộ, không in lên bài Facebook.
 - Gõ “đăng ngày 2 lần 8h sáng 18h chiều”, “xoay vòng bài Noel 8h 20h trong 5 ngày”, hoặc `/xoay`. Có nút **🔁 Lịch đăng lại** trong `/kho`; trên web là màn **Đăng lại**. Hai nơi cùng một danh sách lịch.
 - Bot tự chọn dịp đang có nhiều bài đã đăng nhất và tích sẵn bài của dịp đó (mẫu đăng nhiều lần chỉ lấy bản mới nhất). Đổi giờ, thời gian, dịp, từng bài bằng nút rồi bấm **▶️ BẬT LỊCH**. Chưa bấm thì chưa đăng gì.
 - Thời gian: đến hết dịp, trong 1 đến 60 ngày, hoặc đến một ngày. Mỗi ngày tối đa 6 giờ, cách nhau từ 30 phút; tối đa 40 bài.

@@ -27,7 +27,7 @@ Bìa nào cũng có logo Opalina ở góc trống, không đè sản phẩm. G�
 Gõ `3tr 30%` cùng ảnh hoặc gõ thẳng khi đang mở bài: khách trả 3.000.000đ, bài và bìa in giảm 30%, giá gốc 4.290.000đ, tiết kiệm 1.290.000đ. Tiết kiệm từ 500.000đ thì số tiền in to, ít hơn thì phần trăm in to. Bìa có dải giá riêng, không đè sản phẩm. Kênh mua hàng (web, Shopee, bot Telegram, Zalo, hotline) bật tắt trong node Cấu hình. Mọi bản nháp lưu 5 bản trước; `/kho` xem lại và ♻️ Dùng lại để đăng cùng mẫu với bìa, giá, lời văn khác. Chi tiết: [RUNBOOK §B2–B4](docs/RUNBOOK.md#b2-giá-và-khuyến-mãi).
 
 ## Rà kho ảnh
-Gõ `/xoay` hoặc “đăng ngày 2 lần 8h sáng 18h chiều” để bot tự đăng xoay vòng các bài đã đăng, trong dịp hoặc trong số ngày anh chọn (RUNBOOK §B3c).
+Gõ `/xoay` hoặc “đăng ngày 2 lần 8h sáng 18h chiều” để bot tự đăng xoay vòng các bài đã đăng, trong dịp hoặc trong số ngày anh chọn (RUNBOOK §B3c). Mỗi bài tự có thẻ sự kiện (`Christmas2026`, `Tet2027`, `2-2-2027`…); dịp có từ 2 bài đã đăng thì bot tự gom lịch nháp và gợi ý.
 
 Gõ `/don` để xem kho R2 và hai bảng đang giữ gì: đang dùng, trong hạn giữ, hết hạn, trùng. Bản hiện tại chỉ báo cáo, không xóa. Gửi lại ảnh hoặc clip cũ thì bot dùng file đã có, không lưu thêm. Luật: [`docs/DON-KHO.md`](docs/DON-KHO.md).
 

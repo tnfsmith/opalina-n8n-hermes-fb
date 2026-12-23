@@ -102,3 +102,5 @@ iframe.thap{height:38vh}details.phu{border:0!important;padding:.1rem 0 .5rem}det
 /* Phân trang */
 .pager{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;justify-content:flex-end;margin-top:.8rem}.pager select{width:auto;padding:.4rem .55rem}
 @media(max-width:700px){.pager{justify-content:center}#loc-trang span{display:none}}
+/* Thẻ sự kiện và gợi ý đăng lại */
+.the-sk{display:inline-block;width:fit-content;font-size:.75rem;font-weight:600;padding:.05rem .45rem;border-radius:.4rem;color:color-mix(in srgb,var(--brand) 55%,var(--ink));background:color-mix(in srgb,var(--brand) 10%,var(--card));border:1px solid color-mix(in srgb,var(--brand) 25%,var(--card));overflow-wrap:anywhere}.goi-y{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}#dat-the{max-width:100%;padding:.35rem .5rem}#loc-the{width:auto;max-width:100%}.chips a.tab{display:inline-block;padding:.3rem .8rem;border:1px solid var(--line);border-radius:99px;color:var(--ink);background:var(--card);text-decoration:none}.chips a.tab:hover{background:var(--hover)}

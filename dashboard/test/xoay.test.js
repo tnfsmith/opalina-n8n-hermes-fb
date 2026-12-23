@@ -35,3 +35,21 @@ test("Cổng tắt hoặc bản cổng cũ chưa biết lịch đăng lại: ẩ
 test("Bot vừa nhận một lượt đúng lúc bấm lưu: không ghi đè, báo mở bản mới, bấm lại được", async () => {
   await luu(bat); const rev = m.tt.lich[0].updated_ms, b = { lam: "dung", ma: "Xabc123de", rev }; m.tt.chenXoay = true; assert.deepEqual(await ma(await luu(b)), [409, "lich_moi"]); assert.equal(m.tt.lich[0].trang_thai, "chay"); assert.equal((await luu(b)).status, 200); assert.equal(m.tt.lich[0].trang_thai, "dung");
 });
+test("Bài của dịp chưa có lịch thì trang gợi ý; nháp bot gom sẵn bật, lưu, bỏ được; bài mới chỉ thêm khi bấm", async () => {
+  const theo = (id, o = {}) => dang(id, { chat_id: "111", media_json: JSON.stringify([{ key: "inbox/" + id + ".jpg", kind: "photo" }]), meta: { nhan: DIP.the }, ...o }), DIP = { the: "" };
+  m.tt.rows = [dang("D11"), dang("D12")]; const co = (await doc()).nguon[0].dip[0]; if (!co) return; // ngoài mọi dịp thì không có gì để gợi ý
+  DIP.the = co.the; m.tt.rows = [theo("D11"), theo("D12")]; let v = await doc(); assert.equal(v.nguon[0].dip[0].co, false); assert.deepEqual(v.nguon[0].dip[0].bai.sort(), ["D11", "D12"]);
+  const l = lich({ keo: "n:5", theme: co.theme, bai: ["D11"], bo: ["D12"] }), g = async (lam, o = {}) => { const r = await luu({ lam, ma: "Xnhap1234", rev: m.tt.lich[0]?.updated_ms || 0, ...o }); return [r.status, await r.json()]; };
+  let [s, j] = await g("nhap", { lich: l }); assert.equal(s, 200); assert.deepEqual([j.lich[0].tt, j.lich[0].bai, j.lich[0].the, j.nguon[0].dip.find(d => d.the === co.the).co], ["nhap", ["D11"], co.the, true]);
+  m.tt.rows.push(theo("D14")); assert.deepEqual((await doc()).lich[0].bai, ["D11", "D14"], "bài mới tự vào nháp, bài đã bỏ thì không");
+  [s, j] = await g("bat", { lich: { ...l, bai: ["D11", "D14"], bo: [] } }); assert.equal(s, 200); assert.equal(m.tt.lich.length, 1); assert.equal(j.lich[0].tt, "chay");
+  m.tt.rows.push(theo("D15")); assert.deepEqual((await doc()).lich[0].cho, ["D15"]); assert.equal(JSON.parse(m.tt.lich[0].bai).length, 2);
+  for (const bai of [[], ["x"], "D15", undefined, Array(41).fill("D15")]) assert.equal((await g("them", { bai }))[0], 400); assert.equal((await g("dung", { bai: ["D15"] }))[0], 400);
+  [s, j] = await g("them", { bai: ["D15"] }); assert.equal(s, 200); assert.deepEqual(j.lich[0].bai, ["D11", "D14", "D15"]); assert.deepEqual(j.lich[0].cho, []);
+});
+test("Đổi thẻ sự kiện: chỉ đổi thẻ, giữ nguyên giờ đăng và lời bài; bản cũ, thẻ lạ, trang khác bị từ chối", async () => {
+  const r = m.tt.rows[0], truoc = structuredClone(r), gui = (o, x) => luu({ lam: "the", id: "D11", rev: r.updated_ms, the: "Tet2027", ...o }, x), xem = async () => (await (await m.goi("/api/bai/D11?moi=1", { cookie })).json()).bai;
+  const v = await gui({}); assert.equal(v.status, 200); assert.deepEqual(await v.json(), { ok: true, the: "Tet2027" }); let b = await xem(); assert.deepEqual([b.the, b.theTay], ["Tet2027", "Tet2027"]); assert.ok(b.theChon.some(t => t.ma === "Tet2027")); assert.deepEqual({ ...r, meta_json: "" }, { ...truoc, meta_json: "" });
+  assert.equal((await gui({ the: "khong" })).status, 200); assert.equal((await xem()).the, ""); assert.equal((await gui({ the: "" })).status, 200); assert.equal(r.meta_json, truoc.meta_json);
+  assert.deepEqual(await ma(await gui({ rev: 5 })), [409, "ban_moi"]); assert.deepEqual(await ma(await gui({ id: "D99" })), [404, "khong_thay"]); for (const o of [{ the: "<img>" }, { the: 5 }, { id: "../x" }, { the: "A".repeat(30) }]) assert.deepEqual(await ma(await gui(o)), [400, "lenh_la"]); assert.equal((await gui({}, { headers: { "sec-fetch-site": "cross-site" } })).status, 403);
+});

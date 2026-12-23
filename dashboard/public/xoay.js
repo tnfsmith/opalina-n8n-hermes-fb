@@ -1,7 +1,7 @@
 // Màn Đăng lại: lịch xoay vòng các bài đã đăng. Trang không tự tính lượt: cổng trên n8n tính bằng đúng xoay.js của bot, trang chỉ giúp chọn và hiện kết quả.
 // Dùng chung hàm của app.js, nut.js, quan-ly.js; ngoài hàm chỉ có hằng và biến trạng thái.
 "use strict";
-const XO = { biet: false, mo: false, lich: [], nguon: [], gioDang: [], loi: "" }, TT_LICH = { chay: ["Đang chạy", "done"], dung: ["Tạm dừng", "unpaid"], xong: ["Đã xong", "cancelled"], huy: ["Đã dừng", "cancelled"] };
+const XO = { biet: false, mo: false, lich: [], nguon: [], gioDang: [], loi: "" }, TT_LICH = { nhap: ["Bản nháp", "prepare"], chay: ["Đang chạy", "done"], dung: ["Tạm dừng", "unpaid"], xong: ["Đã xong", "cancelled"], huy: ["Đã dừng", "cancelled"] };
 let NV = null, manXoay = null, dangXoay = false; // NV: lịch đang soạn trên biểu mẫu
 const vet = v => JSON.stringify([v.lich, v.nguon]), nguonCua = chat => XO.nguon.find(n => n.chat === chat), tenBai = (chat, id) => nguonCua(chat)?.bai.find(b => b.id === id)?.ten || D.bai.find(b => b.id === id)?.ten || id, veLaiXoay = () => { manXoay = null; if (man === "dang-lai" && !$("app").hidden) ve(); };
 const cauLich = x => ({ gio: x.gio, keo: x.keo, bai: x.bai, theme: x.theme, ten: x.ten, chat: x.chat }), ngayMa = ms => { const x = ngayVN(ms); return x.y + "-" + p2(x.m + 1) + "-" + p2(x.d); };
@@ -32,16 +32,40 @@ async function luuLich(body, conDung) {
     }
   } finally { dangXoay = false; veLaiXoay(); }
 }
-const doiTrangThai = async (x, lam, xong) => { if (await luuLich({ lam, ma: x.ma, rev: x.rev }, y => y.tt === x.tt)) bao(xong); };
+const doiTrangThai = async (x, lam, xong, them = {}) => { if (await luuLich({ lam, ma: x.ma, rev: x.rev, ...them }, y => y.tt === x.tt && (!them.lich || giong(cauLich(y), cauLich(x))))) bao(xong); };
+
+// ===== Gợi ý theo dịp: lịch nháp bot đã gom, dịp đủ bài mà chưa có lịch, bài mới chưa vào lịch đang chạy =====
+const cuaToi = c => { const n = $("nguoi").value; return !n || n === c; };
+const dipChua = () => XO.nguon.filter(n => cuaToi(n.chat)).flatMap(n => n.dip.filter(d => !d.co && d.bai.length > 1).map(d => ({ chat: n.chat, d })));
+const goiYLai = () => !XO.mo ? [] : [...XO.lich.filter(x => x.tt === "nhap" && x.theme && cuaToi(x.chat)).map(x => "Đã gom " + x.bai.length + " bài " + x.the + " thành lịch nháp, chưa bật."), ...dipChua().map(({ d }) => d.ten + " có " + d.bai.length + " bài đã đăng, chưa có lịch đăng lại."), ...XO.lich.filter(x => x.cho?.length && cuaToi(x.chat)).map(x => x.cho.length + " bài mới của " + x.the + " chưa nằm trong lịch “" + x.ten + "”.")];
+const hopGoiY = () => { const ds = goiYLai(); return ds.length > 0 && el("section", { class: "card goi-y" }, el("h2", {}, "💡 Gợi ý đăng lại"), ds.map(t => el("p", {}, t)), el("div", { class: "actions" }, el("a", { class: "nut primary", href: "#/dang-lai" }, "Xem gợi ý"))); };
+const dsBai = (chat, ids) => el("ul", { class: "luot" }, ids.slice(0, 6).map(id => el("li", {}, el("a", { href: "#/dang-lai/" + id }, tenBai(chat, id)))), ids.length > 6 && el("li", { class: "muted" }, "và " + (ids.length - 6) + " bài nữa"));
+const theChip = t => t && el("span", { class: "the-sk" }, t);
+function theNhap(x) {
+  const tat = dangXoay || x.hong;
+  return el("section", { class: "card lich-lai goi-y" }, el("div", { class: "actions" }, el("h2", {}, (x.theme ? "💡 Gợi ý · " : "📝 ") + x.ten), theChip(x.the), el("span", { class: "chip s-prepare" }, "Bản nháp"), XO.nguon.length > 1 && el("span", { class: "muted" }, tenNguoi(x.chat))),
+    el("p", {}, x.bai.length + " bài, mỗi ngày " + x.gio.length + " lần: ", el("b", {}, x.gio.join(", ")), " · " + x.keoChu + (x.tongLuot ? " · " + x.tongLuot + " lượt" : "")), dsBai(x.chat, x.bai), x.loi && el("p", { class: "box bad" }, x.loi),
+    el("p", { class: "note" }, "Chưa bật nên chưa bài nào tự đăng lại." + (x.theme ? " Bài mới đăng của dịp này tự vào lịch nháp." : "")),
+    el("div", { class: "actions" }, el("button", { type: "button", class: "primary", disabled: tat || Boolean(x.loi), onclick: async () => { if (await hoiLai("Bật lịch đăng lại?", "Bật lịch", [el("p", {}, "Bot sẽ tự đăng " + x.tongLuot + " lượt lên Facebook, không hỏi lại từng bài. Tạm dừng hoặc dừng hẳn lúc nào cũng được."), dsLuot(x.chat, x.sap, 8, false), nhacHop(x.nhac)])) doiTrangThai(x, "bat", "Đã bật lịch đăng lại.", { lich: cauLich(x) }); } }, "Bật lịch"),
+      el("button", { type: "button", disabled: tat, onclick: () => moLich(x) }, "Xem và sửa"), el("button", { type: "button", class: "xau", disabled: tat, onclick: async () => { if (await hoiLai("Bỏ lịch nháp “" + x.ten + "”?", "Bỏ", el("p", {}, "Các bài vẫn giữ nguyên. " + (x.theme ? "Bot không gợi ý lại dịp này nữa; khi cần thì tạo lịch bằng tay." : "")), { xau: true })) doiTrangThai(x, "huy", "Đã bỏ lịch nháp."); } }, x.theme ? "Bỏ gợi ý" : "Bỏ nháp")));
+}
+const theDip = ({ chat, d }) => el("section", { class: "card lich-lai goi-y" }, el("div", { class: "actions" }, el("h2", {}, "💡 Gợi ý · " + d.ten), theChip(d.the), XO.nguon.length > 1 && el("span", { class: "muted" }, tenNguoi(chat))),
+  el("p", {}, d.bai.length + " bài đã đăng của dịp này, chưa có lịch đăng lại. Dịp " + hanDip(d) + "."), dsBai(chat, d.bai), el("div", { class: "actions" }, el("button", { type: "button", class: "primary", disabled: dangXoay, onclick: () => moLich(null, d.theme, chat) }, "Xem lịch gợi ý")));
+const hopBaiMoi = x => x.cho?.length > 0 && el("div", { class: "box moi" }, el("p", {}, el("b", {}, x.cho.length + " bài mới của " + x.the + " chưa có trong lịch")), dsBai(x.chat, x.cho), el("div", { class: "actions" }, el("button", { type: "button", class: "primary", disabled: dangXoay, onclick: () => doiTrangThai(x, "them", "Đã thêm vào lịch.", { bai: x.cho }) }, "Thêm vào lịch"), el("button", { type: "button", disabled: dangXoay, onclick: () => doiTrangThai(x, "khong", "Giữ lịch như cũ.", { bai: x.cho }) }, "Không thêm")));
+// Bài đã đăng gom theo thẻ sự kiện; bấm một thẻ là mở Kho mẫu lọc sẵn.
+function nhomThe() {
+  const dem = new Map(); for (const b of fb().filter(b => b.tt === "posted" && !b.an && !laLai(b)).sort((a, b) => b.sua - a.sua)) if (b.the) dem.set(b.the, (dem.get(b.the) || 0) + 1);
+  return dem.size > 0 && el("section", { class: "card" }, el("h2", {}, "Bài đã đăng theo sự kiện"), el("div", { class: "chips" }, [...dem].map(([k, n]) => el("a", { class: "tab", href: "#/kho", onclick: () => { loc["kho.nhom"] = "posted"; loc["kho.the"] = k; loc["kho.tim"] = ""; loc["kho.t"] = 0; } }, k + " · " + n + " bài"))));
+}
 
 // ===== Danh sách lịch =====
 const dsLuot = (chat, sap, n = 6, link = true) => el("ul", { class: "luot" }, sap.slice(0, n).map(s => el("li", { class: s.id ? "" : "muted" }, el("b", {}, luc(s.t)), " ", s.id ? (link ? el("a", { href: "#/dang-lai/" + s.id }, tenBai(chat, s.id)) : tenBai(chat, s.id)) : "bỏ qua, không có bài phù hợp")), sap.length > n && el("li", { class: "muted" }, "và " + (sap.length - n) + " lượt nữa"));
 const nhacHop = ds => ds.length > 0 && el("div", { class: "box alert" }, ds.map(t => el("p", {}, t)));
 function theLich(x) {
-  const con = ["chay", "dung"].includes(x.tt), tat = dangXoay || x.hong, xong = x.log.filter(l => l.tt === "posted").length, KQ = { lo: "Lỡ giờ, không đăng", bo: "Bỏ qua, không có bài phù hợp", mat: "Không còn dòng bài" };
-  return el("section", { class: "card lich-lai" }, el("div", { class: "actions" }, el("h2", {}, "🔁 " + x.ten), el("span", { class: "chip s-" + (TT_LICH[x.tt]?.[1] || "cancelled") }, TT_LICH[x.tt]?.[0] || x.tt), XO.nguon.length > 1 && el("span", { class: "muted" }, tenNguoi(x.chat))),
+  if (x.tt === "nhap") return theNhap(x); const con = ["chay", "dung"].includes(x.tt), tat = dangXoay || x.hong, xong = x.log.filter(l => l.tt === "posted").length, KQ = { lo: "Lỡ giờ, không đăng", bo: "Bỏ qua, không có bài phù hợp", mat: "Không còn dòng bài" };
+  return el("section", { class: "card lich-lai" }, el("div", { class: "actions" }, el("h2", {}, "🔁 " + x.ten), theChip(x.the), el("span", { class: "chip s-" + (TT_LICH[x.tt]?.[1] || "cancelled") }, TT_LICH[x.tt]?.[0] || x.tt), XO.nguon.length > 1 && el("span", { class: "muted" }, tenNguoi(x.chat))),
     el("p", {}, "Mỗi ngày " + x.gio.length + " lần: ", el("b", {}, x.gio.join(", ")), " · " + x.keoChu + (con && x.den ? " (hết " + luc(x.den) + ")" : "") + " · " + x.bai.length + " bài" + (xong ? " · đã đăng lại " + xong + " lượt" : "")),
-    x.hong && el("p", { class: "box bad" }, "Dòng lịch này bị hỏng nên bot không chạy. Tạo lịch mới thay cho nó."), con && x.loi && el("p", { class: "box bad" }, x.loi), con && nhacHop(x.nhac),
+    x.hong && el("p", { class: "box bad" }, "Dòng lịch này bị hỏng nên bot không chạy. Tạo lịch mới thay cho nó."), con && x.loi && el("p", { class: "box bad" }, x.loi), con && nhacHop(x.nhac), con && hopBaiMoi(x),
     con && x.sap.length > 0 && [el("h3", { class: "nho" }, x.tt === "chay" ? "Sắp đăng, còn " + x.tongLuot + " lượt" : "Khi chạy tiếp sẽ đăng"), dsLuot(x.chat, x.sap, 4)],
     x.log.length > 0 && el("details", {}, el("summary", {}, "Các lượt vừa qua"), el("ul", { class: "luot" }, x.log.map(l => el("li", {}, el("b", {}, luc(l.t)), " ", l.id && (l.dong ? el("a", { href: "#/dang-lai/" + l.dong }, tenBai(x.chat, l.id)) : tenBai(x.chat, l.id)), l.id && " · ", KQ[l.tt] || TT[l.tt]?.[0] || l.tt, l.link && [" · ", ngoai(l.link, "Xem trên Facebook")], l.ly.length > 0 && el("small", { class: "muted" }, " (" + l.ly.map(b => tenBai(x.chat, b.id) + ": " + b.ly).join("; ") + ")"))))),
     el("div", { class: "actions" }, x.tt === "chay" && el("button", { type: "button", disabled: tat, onclick: () => doiTrangThai(x, "dung", "Đã tạm dừng. Bot không đăng lại bài nào của lịch này cho tới khi bấm chạy tiếp.") }, "Tạm dừng"),
@@ -49,49 +73,53 @@ function theLich(x) {
       con && el("button", { type: "button", disabled: tat, onclick: () => moLich(x) }, "Sửa lịch"), con && el("button", { type: "button", class: "xau", disabled: tat, onclick: async () => { if (await hoiLai("Dừng hẳn lịch “" + x.ten + "”?", "Dừng hẳn", el("p", {}, "Các bài đã lên Facebook vẫn giữ nguyên. Bot không đăng thêm bài nào của lịch này."), { xau: true })) doiTrangThai(x, "huy", "Đã dừng hẳn lịch."); } }, "Dừng hẳn")));
 }
 function dungDs() {
-  const c = $("nguoi").value, ds = XO.lich.filter(x => !c || x.chat === c), con = ds.filter(x => ["chay", "dung"].includes(x.tt)), cu = ds.filter(x => !con.includes(x));
+  const c = $("nguoi").value, ds = XO.lich.filter(x => !c || x.chat === c), con = ds.filter(x => ["chay", "dung"].includes(x.tt)), nhap = ds.filter(x => x.tt === "nhap"), cu = ds.filter(x => !con.includes(x) && !nhap.includes(x)), chua = dipChua();
   return el("div", { class: "ds-lich", "data-nguoi": c }, el("div", { class: "actions" }, el("button", { type: "button", class: "primary", disabled: dangXoay || !XO.nguon.length, onclick: () => moLich() }, "Tạo lịch đăng lại"), dangXoay && el("span", { class: "muted" }, "Đang lưu…")),
-    !XO.nguon.length ? trong("Chưa có bài nào đã đăng. Đăng bài đầu tiên xong thì tạo lịch được ở đây.") : con.length ? con.map(theLich) : trong("Chưa có lịch nào đang chạy. Chọn bài đã đăng, giờ đăng và thời gian, bot sẽ tự đăng xoay vòng."),
-    cu.length > 0 && el("details", { class: "box" }, el("summary", {}, "Lịch cũ · " + cu.length), cu.map(theLich)));
+    !XO.nguon.length ? trong("Chưa có bài nào đã đăng. Đăng bài đầu tiên xong thì tạo lịch được ở đây.") : [nhap.map(theLich), chua.map(theDip), con.map(theLich)], XO.nguon.length > 0 && !con.length && !nhap.length && !chua.length && trong("Chưa có lịch nào đang chạy. Chọn bài đã đăng, giờ đăng và thời gian, bot sẽ tự đăng xoay vòng."),
+    nhomThe(), cu.length > 0 && el("details", { class: "box" }, el("summary", {}, "Lịch cũ · " + cu.length), cu.map(theLich)));
 }
 
 // ===== Tạo và sửa lịch =====
 const hanDip = d => d ? "hết " + ngay(d.den) : "";
-function moLich(x) {
-  const chat = x?.chat || (nguonCua($("nguoi").value) || XO.nguon.reduce((a, b) => b.bai.length > a.bai.length ? b : a)).chat, d = nguonCua(chat).dip[0];
-  NV = x ? { ...banSao(cauLich(x)), ma: x.ma, rev: x.rev, goc: banSao(cauLich(x)) } : { ma: "X" + Date.now().toString(36) + p2(Math.floor(Math.random() * 99)), rev: 0, chat, ten: "", gio: ["08:00", "18:00"], theme: d?.theme || "", keo: d ? "dip" : "n:7", bai: [...(d ? d.bai : nguonCua(chat).thuong)] };
-  NV.tim = ""; NV.loc = "dip"; NV.n = 12; NV.thu = null; NV.doi = false; veLaiXoay(); scrollTo(0, 0); thuLich();
+function moLich(x, theme, cua) {
+  const chat = x?.chat || cua || (nguonCua($("nguoi").value) || XO.nguon.reduce((a, b) => b.bai.length > a.bai.length ? b : a)).chat, G = nguonCua(chat), d = theme === undefined ? G.dip.find(d => !d.co) || G.dip[0] : G.dip.find(d => d.theme === theme), nhap = !x && d && XO.lich.find(l => l.tt === "nhap" && l.chat === chat && l.the === d.the); if (nhap) x = nhap; // dịp đã có lịch nháp thì mở nháp đó
+  NV = x ? { ...banSao(cauLich(x)), ma: x.ma, rev: x.rev, nhap: x.tt === "nhap", goc: banSao(cauLich(x)) } : { nhap: true, ma: "X" + Date.now().toString(36) + p2(Math.floor(Math.random() * 99)), rev: 0, chat, ten: "", gio: ["08:00", "18:00"], theme: d?.theme || "", keo: d ? "dip" : "n:7", bai: [...(d ? d.bai : nguonCua(chat).thuong)] };
+  NV.tim = ""; NV.loc = "dip"; NV.t = 0; NV.thay = (x ? G.dip.find(d => d.theme === x.theme) : d)?.bai || []; NV.thu = null; NV.doi = false; veLaiXoay(); scrollTo(0, 0); thuLich();
 }
 async function dongLich() { if (NV?.doi && !await hoiLai("Bỏ lịch đang soạn?", "Bỏ", el("p", {}, "Phần vừa chọn chưa được lưu."), { xau: true })) return; NV = null; veLaiXoay(); }
-const guiLich = () => { const { gio, keo, bai, theme, ten, chat } = NV; return { gio, keo, bai, theme, ten, chat }; };
+const guiLich = () => { const { gio, keo, bai, theme, ten, chat } = NV; return { gio, keo, bai, theme, ten, chat, ...(NV.nhap ? { bo: NV.thay.filter(i => !bai.includes(i)) } : {}) }; }; // bo: bài của dịp đã hiện mà không chọn, bot không gợi ý lại
 // Tính thử sau mỗi lần đổi, đợi ngừng tay một chút. Trả lời về trễ của lần trước thì bỏ.
 function thuLich(cho = 0) {
   clearTimeout(thuLich.t); if (!NV) return; const nay = NV, so = nay.lanThu = (nay.lanThu || 0) + 1; nay.dangThu = true; veThu();
   thuLich.t = setTimeout(async () => {
-    let r; try { r = await gui("xoay", { lam: "thu", ma: nay.rev ? nay.ma : "", lich: guiLich() }); } catch (e) { r = { loi: e.message === "lich_sai" ? e.data.chu || loiChu(e) : loiChu(e) }; }
+    let r; try { r = await gui("xoay", { lam: "thu", ma: nay.rev && !nay.nhap ? nay.ma : "", lich: guiLich() }); } catch (e) { r = { loi: e.message === "lich_sai" ? e.data.chu || loiChu(e) : loiChu(e) }; }
     if (NV === nay && nay.lanThu === so) { nay.thu = r; nay.dangThu = false; veThu(); }
   }, cho);
 }
+async function luuNhap() {
+  const nv = NV; if (await luuLich({ lam: "nhap", ma: nv.ma, rev: nv.rev, lich: guiLich() }, x => giong(cauLich(x), nv.goc))) { NV = null; veLaiXoay(); bao("Đã lưu lịch nháp. Bot chưa đăng gì cho tới khi bật."); }
+  else { const x = XO.lich.find(l => l.ma === nv.ma); if (nv.rev && x && x.rev !== nv.rev) moLich(x); }
+}
 async function luuNV() {
-  const sua = NV.rev > 0, r = NV.thu; if (!r || r.loi || NV.dangThu) return;
+  const sua = !NV.nhap, r = NV.thu; if (!r || r.loi || NV.dangThu) return;
   if (!await hoiLai(sua ? "Lưu thay đổi của lịch?" : "Bật lịch đăng lại?", sua ? "Lưu" : "Bật lịch", [el("p", {}, "Bot sẽ tự đăng " + r.tongLuot + " lượt lên Facebook, đến " + luc(r.den) + ", không hỏi lại từng bài. Bài giữ nguyên bìa, giá và lời văn. Tạm dừng hoặc dừng hẳn lúc nào cũng được."), dsLuot(NV.chat, r.sap, 8, false), nhacHop(r.nhac)])) return;
   const nv = NV, goc = nv.goc; if (await luuLich({ lam: sua ? "doi" : "bat", ma: nv.ma, rev: nv.rev, lich: guiLich() }, x => giong(cauLich(x), goc))) { NV = null; veLaiXoay(); bao(sua ? "Đã lưu lịch." : "Đã bật lịch đăng lại."); }
-  else if (sua) { const x = XO.lich.find(l => l.ma === nv.ma); if (!x || !["chay", "dung"].includes(x.tt)) { NV = null; veLaiXoay(); } else if (x.rev !== nv.rev) moLich(x); }
+  else if (nv.rev) { const x = XO.lich.find(l => l.ma === nv.ma); if (!x || !["nhap", "chay", "dung"].includes(x.tt)) { NV = null; veLaiXoay(); } else if (x.rev !== nv.rev) moLich(x); }
 }
 function veThu() {
-  const o = $("xo-thu"); if (!o || !NV) return; const r = NV.thu, sua = NV.rev > 0, dung = sua && XO.lich.find(x => x.ma === NV.ma)?.tt === "dung";
+  const o = $("xo-thu"); if (!o || !NV) return; const r = NV.thu, sua = !NV.nhap, dung = sua && XO.lich.find(x => x.ma === NV.ma)?.tt === "dung";
   o.classList.toggle("cho", Boolean(NV.dangThu));
   o.replaceChildren(...[el("h2", {}, "Bot sẽ đăng"), !r ? el("p", { class: "note" }, "Đang tính…") : r.loi ? el("p", { class: "box bad" }, r.loi) : [el("p", {}, el("b", {}, r.tongLuot + " lượt"), " đến " + luc(r.den)), dsLuot(NV.chat, r.sap, 10), nhacHop(r.nhac)],
-    el("div", { class: "actions" }, el("button", { type: "button", class: "primary", disabled: Boolean(!r || r.loi || NV.dangThu || dangXoay), onclick: luuNV }, dangXoay ? "Đang lưu…" : sua ? "Lưu thay đổi" : "Bật lịch"), el("button", { type: "button", disabled: dangXoay, onclick: dongLich }, "Thôi")), dung && el("p", { class: "note" }, "Lịch đang tạm dừng: lưu xong vẫn dừng, bấm Chạy tiếp để đăng.")].flat().filter(Boolean));
+    el("div", { class: "actions" }, el("button", { type: "button", class: "primary", disabled: Boolean(!r || r.loi || NV.dangThu || dangXoay), onclick: luuNV }, dangXoay ? "Đang lưu…" : sua ? "Lưu thay đổi" : "Bật lịch"), !sua && el("button", { type: "button", disabled: Boolean(!NV.bai.length || dangXoay), onclick: luuNhap }, "Lưu nháp"), el("button", { type: "button", disabled: dangXoay, onclick: dongLich }, "Thôi")), dung && el("p", { class: "note" }, "Lịch đang tạm dừng: lưu xong vẫn dừng, bấm Chạy tiếp để đăng.")].flat().filter(Boolean));
 }
 function dungForm() {
   const N = NV, G = nguonCua(N.chat), o = (id, ten, dung) => { const s = el("section", { class: "card", id }), veLai = () => s.replaceChildren(el("h2", {}, ten), ...[dung(veLai)].flat(9).filter(Boolean)); s.veLai = veLai; veLai(); return s; }, doi = (cho = 500) => { N.doi = true; thuLich(cho); };
   const veO = (...ids) => ids.forEach(i => $(i)?.veLai()), dip = k => G.dip.find(d => d.theme === k);
-  const chonDip = k => { const d = dip(k); N.theme = k; N.keo = d ? "dip" : N.keo === "dip" ? "n:7" : N.keo; N.bai = [...(d ? d.bai : G.thuong)]; N.loc = "dip"; N.n = 12; veO("xo-dip", "xo-gio", "xo-keo", "xo-bai", "xo-thu-tu"); doi(0); };
+  const chonDip = k => { const d = dip(k); if (N.nhap && k !== N.theme && (N.rev || XO.lich.some(l => l.tt === "nhap" && l.chat === N.chat && l.theme === k))) return moLich(null, k, N.chat); N.thay = d?.bai || []; N.theme = k; N.keo = d ? "dip" : N.keo === "dip" ? "n:7" : N.keo; N.bai = [...(d ? d.bai : G.thuong)]; N.loc = "dip"; N.t = 0; veO("xo-dip", "xo-gio", "xo-keo", "xo-bai", "xo-thu-tu"); doi(0); };
   const MAU = [["1 lần", ["20:00"]], ["2 lần", ["08:00", "18:00"]], ["3 lần", ["08:00", "12:00", "20:00"]], ...(XO.gioDang.length ? [["Theo Cài đặt", XO.gioDang.slice(0, 6)]] : [])].map(([t, g]) => [t, [...g].sort()]);
   const trai = el("div", {},
-    o("xo-dip", "Dịp", () => [XO.nguon.length > 1 && !N.rev && el("label", {}, "Bài của", el("select", { onchange: ev => { N.chat = ev.target.value; const d = nguonCua(N.chat).dip[0]; N.theme = d?.theme || ""; N.keo = d ? "dip" : "n:7"; N.bai = [...(d ? d.bai : nguonCua(N.chat).thuong)]; N.doi = true; veLaiXoay(); thuLich(); } }, XO.nguon.map(n => el("option", { value: n.chat, selected: n.chat === N.chat }, tenNguoi(n.chat) + " · " + n.bai.length + " bài")))),
-      el("div", { class: "chips" }, [...G.dip.map(d => [d.theme, d.ten + " · " + d.so + " bài · " + hanDip(d)]), ...(N.theme && !dip(N.theme) ? [[N.theme, "Dịp đã qua"]] : []), ["", "Không theo dịp"]].map(([k, t]) => el("button", { type: "button", class: "tab" + (k === N.theme ? " on" : ""), "aria-pressed": String(k === N.theme), onclick: () => chonDip(k) }, t))), el("p", { class: "note" }, "Chọn dịp thì trang tự tích các bài đã đăng của dịp đó. Mẫu đăng nhiều lần chỉ lấy bản mới nhất.")]),
+    o("xo-dip", "Dịp", () => [XO.nguon.length > 1 && !N.rev && el("label", {}, "Bài của", el("select", { onchange: ev => { N.chat = ev.target.value; const d = nguonCua(N.chat).dip[0]; N.theme = d?.theme || ""; N.keo = d ? "dip" : "n:7"; N.bai = [...(d ? d.bai : nguonCua(N.chat).thuong)]; N.thay = d?.bai || []; N.doi = true; veLaiXoay(); thuLich(); } }, XO.nguon.map(n => el("option", { value: n.chat, selected: n.chat === N.chat }, tenNguoi(n.chat) + " · " + n.bai.length + " bài")))),
+      el("div", { class: "chips" }, [...G.dip.map(d => [d.theme, d.ten + " · " + d.so + " bài · " + hanDip(d)]), ...(N.theme && !dip(N.theme) ? [[N.theme, "Dịp đã qua"]] : []), ["", "Không theo dịp"]].map(([k, t]) => el("button", { type: "button", class: "tab" + (k === N.theme ? " on" : ""), "aria-pressed": String(k === N.theme), onclick: () => chonDip(k) }, t))), el("p", { class: "note" }, "Chọn dịp thì trang tự tích các bài đã đăng của dịp đó. Mẫu đăng nhiều lần chỉ lấy bản mới nhất." + (N.nhap && N.theme ? " Khi còn là nháp, bài mới đăng của dịp tự vào đây." : ""))]),
     o("xo-gio", "Giờ đăng mỗi ngày", veLai => [el("div", { class: "chips" }, MAU.map(([t, g]) => el("button", { type: "button", class: "tab" + (giong(g, [...N.gio].sort()) ? " on" : ""), onclick: () => { N.gio = [...g]; veLai(); doi(0); } }, t + ": " + g.join(", ")))),
       el("div", { class: "hang gio" }, N.gio.map((g, i) => el("span", {}, el("input", { type: "time", value: g, "aria-label": "Giờ đăng lại " + (i + 1), onchange: ev => { if (ev.target.value) { N.gio[i] = ev.target.value; doi(0); } } }), N.gio.length > 1 && nutNho("Bỏ", "Bỏ giờ " + g, () => { N.gio.splice(i, 1); veLai(); doi(0); }))), N.gio.length < 6 && el("button", { type: "button", onclick: () => { N.gio.push(["08:00", "12:00", "18:00", "20:00", "10:00", "15:00", "21:30"].find(g => !N.gio.includes(g))); veLai(); doi(0); } }, "Thêm giờ"))]),
     o("xo-keo", "Đăng trong bao lâu", veLai => { const d = dip(N.theme), k = N.keo.split(":")[0], dat = v => { N.keo = v; veLai(); doi(0); }, r = (loai, chu, con, v) => el("label", { class: "check" }, el("input", { type: "radio", name: "xo-keo", checked: k === loai, onchange: () => dat(v) }), chu, k === loai && con);
@@ -99,18 +127,19 @@ function dungForm() {
         r("n", "Trong số ngày:", el("input", { type: "number", min: "1", max: "60", class: "so-ngay", "aria-label": "Số ngày", value: N.keo.slice(2), oninput: ev => { N.keo = "n:" + (Number(ev.target.value) || 0); doi(); } }), "n:7"),
         r("ngay", "Đến hết ngày:", el("input", { type: "date", class: "den-ngay", "aria-label": "Đến hết ngày", min: ngayMa(Date.now()), max: ngayMa(Date.now() + 60 * NGAY), value: N.keo.slice(5), onchange: ev => { if (ev.target.value) { N.keo = "ngay:" + ev.target.value; doi(0); } } }), "ngay:" + ngayMa(Date.now() + 6 * NGAY))]; }),
     o("xo-bai", "Chọn bài đã đăng", veLai => {
-      const hop = G.bai.filter(b => (N.loc === "het" || N.loc === "chon" && N.bai.includes(b.id) || N.loc === "dip" && (b.dip === N.theme || N.bai.includes(b.id))) && (!N.tim || gap(b.ten + " " + b.id).includes(gap(N.tim)))), macDinh = dip(N.theme)?.bai || (N.theme ? [] : G.thuong);
+      const theN = dip(N.theme)?.the, hop = G.bai.filter(b => (N.loc === "het" || N.loc === "chon" && N.bai.includes(b.id) || N.loc === "dip" && ((N.theme ? theN && b.the === theN : !b.dip) || N.bai.includes(b.id))) && (!N.tim || gap(b.ten + " " + b.id + " " + b.the).includes(gap(N.tim)))), macDinh = dip(N.theme)?.bai || (N.theme ? [] : G.thuong);
       const bam = id => { const i = N.bai.indexOf(id); if (i >= 0) N.bai.splice(i, 1); else if (N.bai.length >= 40) return bao("Mỗi lịch tối đa 40 bài.", true); else N.bai.push(id); veO("xo-bai", "xo-thu-tu"); $("xo-b-" + id)?.focus(); doi(); }, anh = id => D.bai.find(b => b.id === id);
-      let cho; const tim = el("input", { type: "search", id: "xo-tim", placeholder: "Tìm tên mẫu…", "aria-label": "Tìm tên mẫu", value: N.tim, oninput: ev => { N.tim = ev.target.value; N.n = 12; clearTimeout(cho); cho = setTimeout(() => { const c = $("xo-tim").selectionStart; veLai(); $("xo-tim").focus(); $("xo-tim").setSelectionRange(c, c); }, 220); } });
-      return [tabs([["dip", N.theme ? "Bài của dịp" : "Bài không theo dịp"], ["het", "Mọi bài đã đăng", G.bai.length], ["chon", "Đang chọn", N.bai.length]], N.loc, k => { N.loc = k; N.n = 12; veLai(); }), el("div", { class: "toolbar" }, tim, el("button", { type: "button", disabled: !macDinh.length, onclick: () => { N.bai = [...new Set([...N.bai, ...macDinh])].slice(0, 40); veO("xo-bai", "xo-thu-tu"); doi(0); } }, "Chọn hết"), el("button", { type: "button", disabled: !N.bai.length, onclick: () => { N.bai = []; veO("xo-bai", "xo-thu-tu"); doi(0); } }, "Bỏ chọn hết")),
-        hop.length ? el("div", { class: "gridp" }, hop.slice(0, N.n).map(b => { const i = N.bai.indexOf(b.id), a = anh(b.id); return el("button", { type: "button", id: "xo-b-" + b.id, class: "p chon" + (i >= 0 ? " on" : "") + (b.ly ? " mo" : ""), "aria-pressed": String(i >= 0), disabled: Boolean(b.ly) && i < 0, onclick: () => bam(b.id) }, hinh(a?.anh, b.clip ? "Bài video" : "Bài chữ"), i >= 0 && el("span", { class: "so-thu" }, String(i + 1)),
-          el("span", { class: "p-body" }, el("b", {}, b.ten), a && el("span", { class: "muted" }, [a.uuDai, giaGon(a)].filter(Boolean).join(" · ")), el("small", { class: "muted" }, "Đăng " + ngay(b.dang) + (b.lan ? " · đã đăng lại " + b.lan + " lần" : "") + (b.clip ? " · clip" : "")), b.ly && el("small", { class: "ly" }, "Không đăng lại được: " + b.ly))); })) : trong("Không có bài nào ở mục này."),
-        hop.length > N.n && el("div", { class: "more" }, el("button", { type: "button", onclick: () => { N.n += 24; veLai(); } }, "Xem thêm"))];
+      let cho; const tim = el("input", { type: "search", id: "xo-tim", placeholder: "Tìm tên mẫu…", "aria-label": "Tìm tên mẫu", value: N.tim, oninput: ev => { N.tim = ev.target.value; N.t = 0; clearTimeout(cho); cho = setTimeout(() => { const c = $("xo-tim").selectionStart; veLai(); $("xo-tim").focus(); $("xo-tim").setSelectionRange(c, c); }, 220); } });
+      const { hien, thanh } = phanTrang(hop, N.t, t => { N.t = t; veLai(); lenDau($("xo-bai")); });
+      return [tabs([["dip", N.theme ? "Bài của dịp" : "Bài không theo dịp"], ["het", "Mọi bài đã đăng", G.bai.length], ["chon", "Đang chọn", N.bai.length]], N.loc, k => { N.loc = k; N.t = 0; veLai(); }), el("div", { class: "toolbar" }, tim, el("button", { type: "button", disabled: !macDinh.length, onclick: () => { N.bai = [...new Set([...N.bai, ...macDinh])].slice(0, 40); veO("xo-bai", "xo-thu-tu"); doi(0); } }, "Chọn hết"), el("button", { type: "button", disabled: !N.bai.length, onclick: () => { N.bai = []; veO("xo-bai", "xo-thu-tu"); doi(0); } }, "Bỏ chọn hết")),
+        hop.length ? el("div", { class: "gridp" }, hien.map(b => { const i = N.bai.indexOf(b.id), a = anh(b.id); return el("button", { type: "button", id: "xo-b-" + b.id, class: "p chon" + (i >= 0 ? " on" : "") + (b.ly ? " mo" : ""), "aria-pressed": String(i >= 0), disabled: Boolean(b.ly) && i < 0, onclick: () => bam(b.id) }, hinh(a?.anh, b.clip ? "Bài video" : "Bài chữ"), i >= 0 && el("span", { class: "so-thu" }, String(i + 1)),
+          el("span", { class: "p-body" }, el("b", {}, b.ten), a && el("span", { class: "muted" }, [a.uuDai, giaGon(a)].filter(Boolean).join(" · ")), el("small", { class: "muted" }, "Đăng " + ngay(b.dang) + (b.lan ? " · đã đăng lại " + b.lan + " lần" : "") + (b.clip ? " · clip" : "")), b.the && b.the !== theN && theChip(b.the), b.ly && el("small", { class: "ly" }, "Không đăng lại được: " + b.ly))); })) : trong("Không có bài nào ở mục này."),
+        thanh];
     }));
   const phai = el("div", { class: "cot-phai" }, el("section", { class: "card", id: "xo-thu", "aria-live": "polite" }),
     o("xo-thu-tu", "Thứ tự xoay vòng", veLai => { const dich = (i, d) => { const [x] = N.bai.splice(i, 1); N.bai.splice(i + d, 0, x); veO("xo-bai", "xo-thu-tu"); doi(); }; return N.bai.length ? el("ol", { class: "thu-tu" }, N.bai.map((id, i) => el("li", {}, el("span", {}, tenBai(N.chat, id)), nutNho("↑", "Đưa " + tenBai(N.chat, id) + " lên", () => dich(i, -1), i === 0), nutNho("↓", "Đưa " + tenBai(N.chat, id) + " xuống", () => dich(i, 1), i === N.bai.length - 1)))) : el("p", { class: "note" }, "Chưa chọn bài nào."); }),
     el("section", { class: "card" }, el("label", {}, "Tên lịch (không bắt buộc)", el("input", { value: N.ten, maxlength: "40", placeholder: dip(N.theme)?.ten || "Đăng lại bài cũ", oninput: ev => { N.ten = ev.target.value; N.doi = true; } })), el("p", { class: "note" }, "Tới lượt nào bot kiểm lại lượt đó: bài hết ưu đãi, hết dịp, hết hàng hoặc đã đổi giá trên web thì bỏ qua, lấy bài kế tiếp và nhắn Telegram lý do.")));
-  return el("div", {}, el("h2", { class: "dau-form" }, N.rev ? "Sửa lịch “" + N.goc.ten + "”" : "Lịch đăng lại mới"), el("div", { class: "soan" }, trai, phai));
+  return el("div", {}, el("h2", { class: "dau-form" }, N.rev ? (N.nhap ? "Lịch nháp “" : "Sửa lịch “") + N.goc.ten + "”" : "Lịch đăng lại mới"), el("div", { class: "soan" }, trai, phai));
 }
 function veXoay() {
   if (!XO.mo) return [trong(XO.loi || (XO.biet ? "Màn này đang tắt trên n8n. Trên bot Telegram, gõ /xoay." : "Đang tải…"))];

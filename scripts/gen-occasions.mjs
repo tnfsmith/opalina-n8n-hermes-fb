@@ -7,8 +7,8 @@ import {pathToFileURL} from "node:url";
 const root = process.argv[2] || "../telebot-shop";
 const {holidays, THEMES} = await import(pathToFileURL(path.resolve(root, "src/campaigns.js")).href);
 const seen = new Map();
-const startYear = new Date().getUTCFullYear();
-for (let y = startYear; y <= startYear + 3; y++) {
+const startYear = 2026; // giữ cả dịp đã qua: thẻ sự kiện của bài cũ (Christmas2026, 2-2-2027…) tính từ lịch này
+for (let y = startYear; y <= new Date().getUTCFullYear() + 3; y++) {
   const from = Math.floor(Date.UTC(y, 0, 1) / 1000) - 86400 * 40;
   for (const o of holidays(from, 800)) {
     const key = o.theme + "-" + o.date;
@@ -20,6 +20,6 @@ for (let y = startYear; y <= startYear + 3; y++) {
     });
   }
 }
-const nowMs = Date.now();
-const list = [...seen.values()].filter(o => o.ends_ms > nowMs).sort((a, b) => a.date.localeCompare(b.date) || a.theme.localeCompare(b.theme));
+const tu = Date.UTC(2026, 11, 1); // thẻ sự kiện có từ tháng 12/2026
+const list = [...seen.values()].filter(o => o.ends_ms > tu).sort((a, b) => a.date.localeCompare(b.date) || a.theme.localeCompare(b.theme));
 process.stdout.write(JSON.stringify(list, null, 1) + "\n");

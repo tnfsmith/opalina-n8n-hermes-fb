@@ -21,6 +21,7 @@ if (plan.dropped) alerts.push('Album quá dài: bỏ ' + plan.dropped + ' ảnh 
 const TT = { review: 'BẢN NHÁP', scheduled: 'ĐANG HẸN GIỜ', posted: 'ĐÃ ĐĂNG', saved: 'BẢN LƯU TRONG KHO', failed: 'ĐĂNG LỖI', cancelled: 'ĐÃ HỦY', posting: 'ĐANG ĐĂNG' };
 const head = (dangSua ? '📝 BẢN NHÁP ' : j.status === 'scheduled' ? '🗓 ĐANG HẸN GIỜ ' + gio + ' · ' : '📌 ' + (TT[j.status] || j.status) + ' · ') + j.draft_id + '\n' +
   (prods.length ? '🏷 ' + prods.map(p => p.name).join(' + ') : '🏷 Mẫu chưa có trên web') + '\n' +
+  (theBai(j) ? '🗂 ' + theBai(j) + '\n' : '') +
   (nV ? '🎬 BÀI VIDEO' : nP ? '🖼 BÀI ẢNH · '+nP+' ảnh gốc · '+MODE[bo]+(kieu?'\n🎀 '+kieu:'')+(plan.added?'\n📚 '+(['review','scheduled'].includes(j.status)?'Sẽ đăng ':'Bộ ')+plan.keys.length+' ảnh: 1 bìa mới + '+(plan.keys.length-1)+' ảnh gốc':'') : 'BÀI CHỮ') + (meta._split?' · duyệt riêng từng bài':'') + '\n' +
   (M.giong && M.giong!=='auto' ? 'Giọng: '+({editor:'Tạp chí',stylist:'Phối đồ',gift:'Quà tặng',yeu:'Tặng người yêu',me:'Tặng mẹ',dongnghiep:'Tặng đồng nghiệp',sell:'Bán hàng',daily:'Đời thường',event:'Theo dịp'})[M.giong]+'\n':'') +
   (j.permalink ? '🔗 ' + j.permalink + '\n' : '') +

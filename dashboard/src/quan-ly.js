@@ -40,22 +40,33 @@ export async function xemXoay(env) {
   let v; try { v = await cong(env, { viec: "xoay" }, 30000); } catch (e) { if (e instanceof Loi && e.message === "n8n_off") return json({ mo: false }); throw e; }
   if (v.loi === "viec_la" || v.loi === "lenh_la") return json({ mo: false }); can(v.ok, "n8n_down", 502); return json({ mo: true, ...v });
 }
-const TU_CHOI_XOAY = { lich_moi: 409, khong_thay: 404, lenh_la: 400 };
+const laMaBai = v => typeof v === "string" && /^D[A-Za-z0-9]{2,40}$/.test(v);
+const TU_CHOI_XOAY = { lich_moi: 409, ban_moi: 409, khong_thay: 404, lenh_la: 400 };
 // lam = thu: tính thử, không ghi gì. Các việc còn lại: mỗi bản của một lịch (ma + rev) chỉ một lượt lưu được đi, D1 giữ chỗ bằng khóa chính.
+// Thẻ sự kiện của một bài (Christmas2026, 2-2-2027…). the = "" là để bot tự tính, "khong" là không thuộc sự kiện nào. Không đụng chữ, ảnh hay lịch của bài.
+async function datThe(env, ai, email, { id, rev, the }) {
+  can(laMaBai(id) && Number.isSafeInteger(rev) && rev > 0 && typeof the === "string" && the.length <= 24, "lenh_la"); await dungBang(env); const q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
+  can(await q("SELECT count(*) AS n FROM lenh WHERE ten=? AND luc>unixepoch()-60", ai.ten).first("n") < MOI_PHUT, "qua_nhieu", 429);
+  const v = await cong(env, { viec: "xoay-the", id, rev, the }, 30000); if (!v.ok) throw TU_CHOI_XOAY[v.loi] ? new Loi(TU_CHOI_XOAY[v.loi], v.loi) : new Loi(502, "n8n_down");
+  await q("INSERT INTO lenh(ma,ten,email,act,arg,bai,ket) VALUES(?,?,?,'the',?,'-','nhan')", "the-" + crypto.randomUUID(), ai.ten, email, JSON.stringify({ id, the })).run();
+  return json({ ok: true, the: v.the });
+}
 export async function luuXoay(request, env, ai, email) {
   cungTrang(request); laJson(request);
-  const { lam, ma = "", rev = 0, lich } = await than(request, 8000);
-  can(["thu", "bat", "doi", "dung", "chay", "huy"].includes(lam) && Number.isSafeInteger(rev) && rev >= 0 && (/^X[a-z0-9]{6,12}$/.test(ma) || lam === "thu" && ma === ""), "lenh_la");
-  can(["thu", "bat", "doi"].includes(lam) ? lich && typeof lich === "object" && !Array.isArray(lich) : lich === undefined, "lenh_la");
+  const { lam, ma = "", rev = 0, lich, bai, id, the } = await than(request, 8000);
+  if (lam === "the") return datThe(env, ai, email, { id, rev, the });
+  can(["thu", "bat", "nhap", "doi", "dung", "chay", "huy", "them", "khong"].includes(lam) && Number.isSafeInteger(rev) && rev >= 0 && (/^X[a-z0-9]{6,12}$/.test(ma) || lam === "thu" && ma === ""), "lenh_la");
+  can(["thu", "bat", "nhap", "doi"].includes(lam) ? lich && typeof lich === "object" && !Array.isArray(lich) : lich === undefined, "lenh_la");
+  can(["them", "khong"].includes(lam) ? Array.isArray(bai) && bai.length > 0 && bai.length <= 40 && bai.every(laMaBai) : bai === undefined, "lenh_la"); // bài mới của dịp: thêm vào lịch, hoặc thôi
   await dungBang(env);
   const q = (sql, ...a) => env.DB.prepare(sql).bind(...a), khoa = "xoay-" + ma + "-" + rev, thu = lam === "thu"; let v;
   if (!thu) {
     can(await q("SELECT count(*) AS n FROM lenh WHERE ten=? AND luc>unixepoch()-60", ai.ten).first("n") < MOI_PHUT, "qua_nhieu", 429);
-    const cho = await q("INSERT INTO lenh(ma,ten,email,act,arg,bai) VALUES(?,?,?,'xoay',?,'-') ON CONFLICT(ma) DO UPDATE SET ten=excluded.ten, email=excluded.email, arg=excluded.arg, luc=unixepoch(), ket='' WHERE lenh.luc<unixepoch()-120", khoa, ai.ten, email, JSON.stringify({ lam, ma, lich })).run();
+    const cho = await q("INSERT INTO lenh(ma,ten,email,act,arg,bai) VALUES(?,?,?,'xoay',?,'-') ON CONFLICT(ma) DO UPDATE SET ten=excluded.ten, email=excluded.email, arg=excluded.arg, luc=unixepoch(), ket='' WHERE lenh.luc<unixepoch()-120", khoa, ai.ten, email, JSON.stringify({ lam, ma, lich, bai })).run();
     can(cho.meta.changes, "lich_moi", 409);
   }
   const nha = () => thu ? null : q("DELETE FROM lenh WHERE ma=?", khoa).run();
-  try { v = await cong(env, thu ? { viec: "xoay-thu", ma, lich } : { viec: "xoay-luu", lam, ma, rev, lich, ten: ai.ten }, 30000); } catch (e) { await nha(); throw e; }
+  try { v = await cong(env, thu ? { viec: "xoay-thu", ma, lich } : { viec: "xoay-luu", lam, ma, rev, lich, bai, ten: ai.ten }, 30000); } catch (e) { await nha(); throw e; }
   if (!v.ok) { await nha(); if (v.loi === "lich_sai") return json({ loi: "lich_sai", chu: String(v.chu || "") }, 422); throw TU_CHOI_XOAY[v.loi] ? new Loi(TU_CHOI_XOAY[v.loi], v.loi) : new Loi(502, "n8n_down"); }
   if (!thu) await q("UPDATE lenh SET ket='nhan' WHERE ma=?", khoa).run();
   return json({ mo: true, ...v });

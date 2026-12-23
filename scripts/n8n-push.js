@@ -39,7 +39,11 @@
     }
     // content_lenh giữ sổ lệnh của dashboard, content_config giữ cài đặt lưu trên web, content_xoay giữ lịch đăng lại.
     const BANG = { __BANG_CONTENT_LENH__: await bangTheoTen(H, 'content_lenh', ['ma_lenh', 'draft_id', 'act', 'arg', 'ten', 'email', 'trang_thai', 'ket_qua', 'bai_moi'], ['created_ms', 'updated_ms']), __BANG_CONTENT_CONFIG__: await bangTheoTen(H, 'content_config', ['khoa', 'gia_tri', 'ten'], ['updated_ms']),
-      __BANG_CONTENT_XOAY__: await bangTheoTen(H, 'content_xoay', ['ma', 'chat_id', 'ten', 'trang_thai', 'gio', 'theme', 'keo', 'bai', 'tiep', 'nhat_ky', 'nguoi'], ['tu_ms', 'den_ms', 'luot_cuoi', 'cho_ms', 'created_ms', 'updated_ms']) };
+      __BANG_CONTENT_XOAY__: await bangTheoTen(H, 'content_xoay', ['ma', 'chat_id', 'ten', 'trang_thai', 'gio', 'theme', 'keo', 'bai', 'tiep', 'nhat_ky', 'nguoi', 'de_xuat'], ['tu_ms', 'den_ms', 'luot_cuoi', 'cho_ms', 'created_ms', 'updated_ms']) };
+    { // bảng content_xoay tạo trước 23/12/2026 chưa có cột de_xuat (bài không muốn thêm, bài đã hỏi)
+      const TB = '/rest/projects/Bhz8ZQLKTvHMuLek/data-tables/' + BANG.__BANG_CONTENT_XOAY__ + '/columns', cot = async () => ((await (await fetch(TB, H)).json()).data || []).map(c => c.name); let co = BANG.__BANG_CONTENT_XOAY__ ? await cot() : ['de_xuat'];
+      if (co.length && !co.includes('de_xuat')) { await fetch(TB, { ...H, method: 'POST', body: JSON.stringify({ name: 'de_xuat', type: 'string' }) }); co = await cot(); } if (!co.includes('de_xuat')) return { err: 'Chưa thêm được cột de_xuat (kiểu string) vào bảng content_xoay, chưa đẩy gì. Thêm tay trong Data tables rồi chạy lại.', cot: co };
+    }
     const LENH = window.csBangLenh = BANG.__BANG_CONTENT_LENH__; if (Object.values(BANG).some(v => !v)) return { err: 'Chưa tạo được bảng content_lenh, content_config hoặc content_xoay, chưa đẩy gì.', bang: BANG };
     for (const n of wf.nodes) if (BANG[n.parameters.dataTableId?.value]) n.parameters.dataTableId.value = BANG[n.parameters.dataTableId.value];
     let replaced = 0;
