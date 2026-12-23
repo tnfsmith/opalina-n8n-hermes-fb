@@ -8,7 +8,7 @@ Cập nhật: 23/12/2026 10:10 (giờ VN), Claude.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`2d5a96f3`** (270 node, `webReady: true`, `dryRunPost: false`), Publish 08:31 23/12 theo lời anh Thái. Bản trước: `f89b7f8b` | Anh dùng thử trên Telegram | Anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`2a117161`** (271 node, `webReady: true`, `dryRunPost: false`), Publish 10:07 23/12 theo lời anh Thái. Bản trước: `2d5a96f3` | Anh dùng thử trên Telegram | Anh Thái |
 | Bot Telegram Content | Credential giữ nguyên, gắn đủ 26 node trên bản mới | | |
 | `allowedUserIds`, `notifyChatIds` | Đã có người dùng, chưa bật nhắc dịp; không đổi | Tùy nhu cầu | Anh Thái |
 | R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được. Không đặt lifecycle theo tuổi file (docs/DON-KHO.md) | | |
@@ -19,12 +19,12 @@ Cập nhật: 23/12/2026 10:10 (giờ VN), Claude.
 | Skill Hermes | Live trên máy Hermes: hai skill 1.2.0. Repo: `opalina-fb-content` **3.0.0**, `opalina-event-visual` **2.0.0**, `opalina-web-product` **1.2.0**. Chưa cài bản mới thì bot vẫn chạy đúng vì đề bài gửi kèm đủ luật; riêng khi nhờ Hermes viết trực tiếp thì còn luật cũ | Chạy lệnh ở RUNBOOK §A mục 3 (`git pull && bash hermes/install.sh opalina_cskh`) rồi khởi động lại Hermes | Anh Thái |
 | Bìa ghép, logo, dải ưu đãi | 3 bố cục × 20 dịp × 82 lựa chọn trang trí (🎀), bìa mới + đủ ảnh gốc, logo và dải giá vẽ bằng code, không đè sản phẩm | | |
 | Giá, gõ thẳng vào bài đang mở, kênh mua hàng, kho mẫu, hẹn giờ | ✅ Live, luật giá số 2 (RUNBOOK §B2–B4) | | |
-| Đăng sản phẩm lên opalina.vn | ✅ Live, credential "WordPress opalina.vn" đã gắn. Chưa đăng thử sản phẩm thật nào | Thử một mẫu bằng 📥 Lưu nháp WP. Lắc tay chưa đăng được vì web chưa có danh mục Lắc Tay | Anh Thái |
+| Đăng sản phẩm lên opalina.vn | ✅ Live, credential "WordPress opalina.vn" đã gắn. Đã lưu thử một nháp thật (số 3180), chưa đăng công khai sản phẩm nào | Xem nháp 3180 rồi quyết định đăng. Lắc tay ngọc trai vào danh mục Ngọc Trai; lắc tay không ngọc trai chưa đăng được vì web chưa có danh mục Lắc Tay | Anh Thái |
 | Đăng Facebook | Đã thử hai đường chọn file tới tải R2 ở bản QA cách ly, không gọi Graph | Kiểm tra thật sau khi chủ shop duyệt | Anh Thái |
-| Dashboard content.opalina.vn, giai đoạn 1 (chỉ xem) | ✅ Live từ 22/12/2026: Worker `opalina-content` tự triển khai từ `main`, workflow đọc `AZl29nIQmdXptwSB` (Publish `0ceda843`, bản trước `25ae5d52`) | | |
-| Dashboard giai đoạn 2 (sửa, hẹn giờ, đăng Facebook từ web) | ✅ Live 22:30 22/12: cổng ra lệnh `3kNg0DVbPRs2RBSh` (Publish `2622aa71`). Đã thử trên một bản nháp ở trang thật. Chưa hẹn giờ hay đăng bài thật từ web | Bài đầu tiên đăng từ web: mở Page xem lại | Anh Thái |
+| Dashboard content.opalina.vn, giai đoạn 1 (chỉ xem) | ✅ Live từ 22/12/2026: Worker `opalina-content` tự triển khai từ `main`, workflow đọc `AZl29nIQmdXptwSB` (Publish `10a231a3`, bản trước `0ceda843`) | | |
+| Dashboard giai đoạn 2 (sửa, hẹn giờ, đăng Facebook từ web) | ✅ Live 22:30 22/12: cổng ra lệnh `3kNg0DVbPRs2RBSh` (Publish `1f36ecc3`, bản trước `2622aa71`). Đã thử trên một bản nháp ở trang thật. Chưa hẹn giờ hay đăng bài thật từ web | Bài đầu tiên đăng từ web: mở Page xem lại | Anh Thái |
 | Dashboard giai đoạn 3 (soạn bài mới từ web) | ✅ Live 08:33 23/12/2026: cổng `FhAdHHM8xEd4qTYg` (`72983cee`), PR #9, khóa ghi R2 đã dán. Đã thử trên trang thật bằng một bản nháp | Thử Gửi sang Telegram và ảnh chụp từ iPhone | Anh Thái |
-| Dashboard giai đoạn 4 (bài website từ web), menu trái đổi độ rộng, nút làm mới dạng icon | Đã viết, thử với n8n thật trong máy và WordPress giả. **Chưa đẩy lên n8n, chưa merge, chưa chạm opalina.vn** | Anh Thái cho bật theo docs/DASHBOARD.md "Giai đoạn 4", rồi thử một nháp WordPress | Anh Thái |
+| Dashboard giai đoạn 4 (bài website từ web), menu trái đổi độ rộng, nút làm mới dạng icon | ✅ Live 10:08 23/12/2026, PR #11. Đã lưu một nháp WordPress thật từ web (số 3180), bấm lại không trùng | Xem nháp, bấm Đăng nếu ưng; thử một mẫu nhẫn nhiều size | Anh Thái |
 | Lịch dịp | 109 dịp từ telebot (12/2026 → 12/2030) + 12 dịp âm lịch tự thêm (`data/occasions-them.json`), workflow nhúng 2 năm | Chạy lại `gen-occasions` đầu 2028 | |
 
 ## Việc còn lại (ưu tiên)
