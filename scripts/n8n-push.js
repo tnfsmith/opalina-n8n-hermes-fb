@@ -11,11 +11,11 @@
   if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.id = 'csUpload'; inp.setAttribute('aria-label', 'CS workflow upload');
     inp.style.cssText = 'position:fixed;top:60px;left:300px;z-index:999999'; document.body.appendChild(inp); }
   inp.onchange = async () => { window.__wfText = await inp.files[0].text(); console.log('Đã đọc', window.__wfText.length, 'ký tự'); };
-  const bangLenh = async H => {
-    const D = '/rest/projects/Bhz8ZQLKTvHMuLek/data-tables', tim = async () => { const d = (await (await fetch(D + '?take=250&filter=' + encodeURIComponent(JSON.stringify({ name: 'content_lenh' })), H)).json()).data; return (d?.data || d || []).find(t => t.name === 'content_lenh')?.id; };
+  // Tìm bảng theo tên, chưa có thì tạo; không đụng bảng đang có.
+  const bangTheoTen = async (H, ten, chu, so) => {
+    const D = '/rest/projects/Bhz8ZQLKTvHMuLek/data-tables', tim = async () => { const d = (await (await fetch(D + '?take=250&filter=' + encodeURIComponent(JSON.stringify({ name: ten })), H)).json()).data; return (d?.data || d || []).find(t => t.name === ten)?.id; };
     const co = await tim(); if (co) return co;
-    const cot = [...['ma_lenh', 'draft_id', 'act', 'arg', 'ten', 'email', 'trang_thai', 'ket_qua', 'bai_moi'].map(name => ({ name, type: 'string' })), ...['created_ms', 'updated_ms'].map(name => ({ name, type: 'number' }))];
-    await fetch(D, { ...H, method: 'POST', body: JSON.stringify({ name: 'content_lenh', columns: cot }) }); return tim();
+    await fetch(D, { ...H, method: 'POST', body: JSON.stringify({ name: ten, columns: [...chu.map(name => ({ name, type: 'string' })), ...so.map(name => ({ name, type: 'number' }))] }) }); return tim();
   };
   window.csPush = async (targetId) => {
     const bid = localStorage.getItem('n8n-browserId');
@@ -37,9 +37,10 @@
       let co = await cot(); if (co.length && !co.includes(can)) { await fetch(TB, { ...H, method: 'POST', body: JSON.stringify({ name: can, type: 'string' }) }); co = await cot(); }
       if (!co.includes(can)) return { err: 'Chưa thêm được cột ' + can + ' (kiểu string) vào bảng ' + ten + ', chưa đẩy gì. Thêm tay trong Data tables rồi chạy lại.', cot: co };
     }
-    // Bảng content_lenh giữ sổ lệnh của dashboard. Tìm theo tên, chưa có thì tạo; không đụng bảng đang có.
-    const LENH = window.csBangLenh = await bangLenh(H), LE = '__BANG_CONTENT_LENH__'; if (!LENH) return { err: 'Chưa tạo được bảng content_lenh, chưa đẩy gì.' };
-    for (const n of wf.nodes) if (n.parameters.dataTableId?.value === LE) n.parameters.dataTableId.value = LENH;
+    // content_lenh giữ sổ lệnh của dashboard, content_config giữ cài đặt lưu trên web.
+    const BANG = { __BANG_CONTENT_LENH__: await bangTheoTen(H, 'content_lenh', ['ma_lenh', 'draft_id', 'act', 'arg', 'ten', 'email', 'trang_thai', 'ket_qua', 'bai_moi'], ['created_ms', 'updated_ms']), __BANG_CONTENT_CONFIG__: await bangTheoTen(H, 'content_config', ['khoa', 'gia_tri', 'ten'], ['updated_ms']) };
+    const LENH = window.csBangLenh = BANG.__BANG_CONTENT_LENH__; if (Object.values(BANG).some(v => !v)) return { err: 'Chưa tạo được bảng content_lenh hoặc content_config, chưa đẩy gì.', bang: BANG };
+    for (const n of wf.nodes) if (BANG[n.parameters.dataTableId?.value]) n.parameters.dataTableId.value = BANG[n.parameters.dataTableId.value];
     let replaced = 0;
     for (const n of wf.nodes) for (const p of (n.parameters.headerParameters?.parameters || [])) if (p.value === '__COPY_9ROUTER_AUTH__') { p.value = auth; replaced++; }
     if (!targetId) {
@@ -55,11 +56,12 @@
     for (const k of ['allowedUserIds', 'notifyChatIds']) { const v = keep(k); if (v && !/\[\s*\]/.test(v)) cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(new RegExp(k + ':\\s*\\[[^\\]]*\\]'), v); }
     // Kênh mua hàng, công tắc link và model viết: bản đang chạy trên n8n thắng repo (sửa thẳng ở node Cấu hình là giữ được qua các lần đẩy)
     const giu = [], thay = (ten, re) => { const v = curCfg.match(re)?.[0]; if (v && re.test(cfgNode.parameters.jsCode)) { cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(re, () => v); giu.push(ten); } };
-    thay('kenh', /kenh:\s*\[[^\]]*\]/); thay('linkTrongBai', /linkTrongBai: (true|false)/); thay('modelViet', /modelViet: '[^']*'/); thay('nguongGhiTien', /nguongGhiTien: \d+/); thay('giuNgay', /giuNgay: \{[^}]*\}/);
+    // Khóa đã lưu trên content.opalina.vn (bảng content_config) thì bot dùng bản đó, giá trị ở đây chỉ là mặc định.
+    thay('kenh', /kenh:\s*\[[^\]]*\]/); thay('linkTrongBai', /linkTrongBai: (true|false)/); thay('modelViet', /modelViet: '[^']*'/); thay('nguongGhiTien', /nguongGhiTien: \d+/); thay('giuNgay', /giuNgay: \{[^}]*\}/); thay('postSlots', /postSlots: \[[^\]]*\]/); thay('occasionLeadDays', /occasionLeadDays: \d+/);
     // dryRunPost là công tắc của anh Thái: luôn giữ đúng giá trị đang chạy
     const dry = (curCfg.match(/dryRunPost: (true|false)/) || [])[1]; if (dry) cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(/dryRunPost: (true|false)/, 'dryRunPost: ' + dry);
     const r = await fetch('/rest/workflows/' + targetId, { ...H, method: 'PATCH', body: JSON.stringify({ name: wf.name, nodes: wf.nodes, connections: wf.connections, settings: { ...cur.settings, ...wf.settings }, versionId: cur.versionId }) });
-    const j = await r.json(); return { patched: r.status, versionId: j.data?.versionId, err: j.message, replaced, bangLenh: LENH, keptTelegram: !!tg, dryRunPost: dry, giuCauHinh: giu, nodes: wf.nodes.length, website };
+    const j = await r.json(); return { patched: r.status, versionId: j.data?.versionId, err: j.message, replaced, bangLenh: LENH, bangCaiDat: BANG.__BANG_CONTENT_CONFIG__, keptTelegram: !!tg, dryRunPost: dry, giuCauHinh: giu, nodes: wf.nodes.length, website };
   };
   return 'Chọn file workflow.json ở ô góc trên, rồi gọi csPush(...)';
 })();

@@ -31,3 +31,5 @@ Bài bị cắt giữa chừng (`finish_reason: length`) không được dùng: 
 
 ## Giọng bài phụ thuộc đề bài nhiều hơn model
 Đề bài hiện tại (`code/30-soan-chuan-bi.js`, viết lại chiều 22/12) có 13 luật chia ba phần: đọc kỹ tư liệu, viết theo mạch thuyết phục (câu mở, cảnh đang đeo, chi tiết kèm lợi ích, gỡ băn khoăn bằng cam kết có thật, lý do chọn hôm nay, câu chốt đặt mua), và sự thật. Mỗi dịp gửi kèm phong tục, thói quen mua và điều kiêng từ `data/theme-kit.json` ([DIP-LE.md](DIP-LE.md)). Hai bài đạt để model học nhịp. Sửa đề bài xong chạy `node scripts/gen-fb-skill.mjs` để skill Hermes khớp.
+
+Đổi model: màn Cài đặt trên content.opalina.vn, hoặc `modelViet` trong node Cấu hình (web đã lưu thì web thắng). Danh sách chọn trên web là `MODEL_VIET` trong `code/cai-dat.js`; thử xong model mới thì thêm vào đó.

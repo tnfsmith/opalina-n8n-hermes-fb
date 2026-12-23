@@ -53,3 +53,4 @@ Anh Thái duyệt cách làm ngày 22/12/2026 lúc 20:31 (giờ VN). **Bản hi�
 2. Bấm xong đồ vào danh sách chờ 30 ngày, khôi phục được bằng một nút.
 3. Hết 30 ngày: đếm lại từ đầu; file nào có người dùng lại thì bỏ khỏi danh sách. Mỗi lượt xóa tối đa 50 file, sai lệch bất kỳ thì dừng.
 4. Hai bảng nhật ký Zalo v7.1 cũ (nghiệm thu, lượt hội thoại) không thuộc bot này: hỏi riêng.
+- Màn Dọn dẹp trên content.opalina.vn (giai đoạn 5) hiện đúng kết quả của `raKho`, kèm ảnh nhỏ, lý do, hạn giữ và bài liên quan từng tệp (`ds[].bai`). Chỉ báo cáo; workflow của nó không có node xóa và có test giữ điều đó.

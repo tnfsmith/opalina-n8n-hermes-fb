@@ -23,8 +23,8 @@ const WEB = (() => { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/
 const LENH = (() => { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/lenh-web.json'), 'utf8')); delete d._doc; return d; })();
 const LENH_BO = JSON.parse(fs.readFileSync(path.join(root, 'data/soan-web.json'), 'utf8')).lenh;
 // Mỗi tệp dùng chung chỉ chèn một lần, đúng thứ tự phụ thuộc. Khóa → tệp cần có.
-const CAN = { uuDai: ['uu-dai'], bai: ['uu-dai', 'bai'], gio: ['gio'], web: ['uu-dai', 'web-chuan'], kieu: ['kieu'], bia: ['kieu', 'bia'], suaBai: ['uu-dai', 'gio', 'kieu', 'sua-bai'], veBia: ['uu-dai', 'bia', 've-bia', 'hoa-tiet'], styles: ['styles'], inbox: ['inbox'], don: ['uu-dai', 'bai', 'kieu', 'bia', 'don'], dash: ['dash'], luatChu: ['luat-chu'] };
-const THU_TU = ['dash', 'uu-dai', 'bai', 'gio', 'web-chuan', 'kieu', 'bia', 'sua-bai', 've-bia', 'hoa-tiet', 'styles', 'inbox', 'luat-chu', 'don'];
+const CAN = { uuDai: ['uu-dai'], bai: ['uu-dai', 'bai'], gio: ['gio'], web: ['uu-dai', 'web-chuan'], kieu: ['kieu'], bia: ['kieu', 'bia'], suaBai: ['uu-dai', 'gio', 'kieu', 'sua-bai'], veBia: ['uu-dai', 'bia', 've-bia', 'hoa-tiet'], styles: ['styles'], inbox: ['inbox'], don: ['uu-dai', 'bai', 'kieu', 'bia', 'don'], dash: ['dash'], luatChu: ['luat-chu'], caiDat: ['cai-dat'] };
+const THU_TU = ['cai-dat', 'dash', 'uu-dai', 'bai', 'gio', 'web-chuan', 'kieu', 'bia', 'sua-bai', 've-bia', 'hoa-tiet', 'styles', 'inbox', 'luat-chu', 'don'];
 const SAU = { 'web-chuan': `\nconst WEB = ${WEB};`, 'hoa-tiet': `\nconst COVER_KIT = ${COVER[0]};\nconst COVER_FONT = ${COVER[1]};\nconst LOGO = ${COVER[2]};` };
 const inject = (src, what) => { const co = new Set(what.flatMap(k => CAN[k] || [])); return THU_TU.filter(f => co.has(f)).map(f => code(f + '.js') + (SAU[f] || '') + '\n').join('') + '// ==== build.mjs chèn: ' + what.join(', ') + ' (sửa data/*.json, không sửa ở đây) ====\n' +
   (what.includes('OCC') ? 'const PITCH = ' + JSON.stringify(PITCH) + ';\nconst OCC = ' + JSON.stringify(OCC_ROWS) + '.map(([key, theme, label, kind, icon, date, s, e, title]) => ({ key, theme, label, kind, icon, date, starts_ms: s * 1000, ends_ms: e * 1000, title, pitch: PITCH[theme] || \'\' }));\n' : '') +
@@ -34,6 +34,7 @@ const inject = (src, what) => { const co = new Set(what.flatMap(k => CAN[k] || [
 const T = { // Data Tables
   inbox: ['3aln5lmWCPnI10E3', 'content_inbox'], posts: ['QM4qP8onotrKcV9j', 'content_posts'],
   lenh: ['__BANG_CONTENT_LENH__', 'content_lenh'], // lệnh từ dashboard; scripts/n8n-push.js tìm bảng theo tên (chưa có thì tạo) rồi thay id
+  config: ['__BANG_CONTENT_CONFIG__', 'content_config'], // cài đặt chỉnh trên dashboard; script đẩy tìm hoặc tạo như trên
   pages: ['q4nyA0Hw0I5zHTXI', 'fb_pages'], watch: ['GQO3ZP6chLCa0tMB', 'fb_watch_posts'],
 };
 const CRED = {
@@ -93,10 +94,12 @@ N('Lịch: đăng bài đến giờ (5 phút)', 'n8n-nodes-base.scheduleTrigger'
 N('Lịch: nhắc dịp lễ (8h05)', 'n8n-nodes-base.scheduleTrigger', 1.2, [X(0), Y(4)], { rule: { interval: [{ field: 'cronExpression', expression: '5 8 * * *' }] } });
 N('Chạy thử bằng tay', 'n8n-nodes-base.manualTrigger', 1, [X(0), Y(6)], {});
 N('Lịch: rà kho (9h thứ Hai)', 'n8n-nodes-base.scheduleTrigger', 1.2, [X(0), Y(8)], { rule: { interval: [{ field: 'cronExpression', expression: '0 9 * * 1' }] } });
-jsNode('Cấu hình', [X(1), Y(3)], '00-cau-hinh.js');
+// Cài đặt lưu trên web. Bảng trống hay đọc lỗi thì vẫn đi tiếp, node Cấu hình dùng giá trị của chính nó.
+dtGet('Cài đặt: đọc', [X(0.55), Y(3)], 'config', [], { executeOnce: true, onError: 'continueRegularOutput' });
+jsNode('Cấu hình', [X(1), Y(3)], '00-cau-hinh.js', { inject: ['caiDat'] }); C('Cài đặt: đọc', 'Cấu hình');
 // Lệnh từ content.opalina.vn: workflow "Opalina: Content Dashboard (ra lệnh)" kiểm khóa, kiểm bản sửa rồi gọi vào đây. Đi chung đường với nút Telegram.
 N('Dash: nhận lệnh', 'n8n-nodes-base.executeWorkflowTrigger', 1.1, [X(0), Y(10)], { inputSource: 'passthrough' });
-for (const t of ['Dash: nhận lệnh', 'TG: nhận tin (bot Content)', 'Lịch: đăng bài đến giờ (5 phút)', 'Lịch: nhắc dịp lễ (8h05)', 'Chạy thử bằng tay', 'Lịch: rà kho (9h thứ Hai)']) C(t, 'Cấu hình');
+for (const t of ['Dash: nhận lệnh', 'TG: nhận tin (bot Content)', 'Lịch: đăng bài đến giờ (5 phút)', 'Lịch: nhắc dịp lễ (8h05)', 'Chạy thử bằng tay', 'Lịch: rà kho (9h thứ Hai)']) C(t, 'Cài đặt: đọc');
 SW('Việc gì?', [X(2), Y(3)], '={{ $json.route }}', ['msg', 'btn', 'post_due', 'occ', 'test', 'don']);
 C('Cấu hình', 'Việc gì?');
 
@@ -287,7 +290,8 @@ N('Xem trước: tin kèm nút', 'n8n-nodes-base.code', 2, [X(31.6), Y(1)], { js
 SW('Xem trước: bộ nút nào?', [X(32.2), Y(1.5)], '={{ $json.kb }}', ['anh', 'chu', 'hen', 'kho', 'bao']); C('Xem trước: tin kèm nút', 'Xem trước: bộ nút nào?'); C('Có ảnh xem trước?', 'Xem trước: bộ nút nào?', 1);
 const nut = (label, act, arg = '') => [label, `={{ '${act}|' + $json.draft_id${arg ? ` + '|${arg}'` : ''} }}`];
 const WEB_NUT = ['={{ $json.web_label }}', '={{ $json.web_cb }}'], KHO_NUT = ['📂 Kho mẫu', '={{ $json.kho_cb }}'], LUU_NUT = nut('💾 Lưu vào kho', 'kl');
-const DANG = [nut('✅ Đăng ngay', 'p'), nut('🕚 11:30', 's', '1'), nut('🕗 20:00', 's', '2'), nut('📅 Chọn giờ', 'sd')];
+const nutGio = n => ["={{ '🕗 ' + $('Cấu hình').first().json.postSlots[" + (n - 1) + "] }}", `={{ 's|' + $json.draft_id + '|${n}' }}`]; // giờ đăng chỉnh được trên web
+const DANG = [nut('✅ Đăng ngay', 'p'), nutGio(1), nutGio(2), nut('📅 Chọn giờ', 'sd')];
 const SUA = [nut('♻️ Viết lại', 'r'), ['={{ $json.prev_label }}', "={{ 'z|' + $json.draft_id }}"]], KM_NUT = ['={{ $json.km_label }}', "={{ 'km|' + $json.draft_id }}"];
 tgSend('TG: gửi bài + nút duyệt', [X(33), Y(0)], CHAT, '={{ $json.text }}', [DANG, [nut('🖼 Ảnh gốc', 'o'), nut('✨ Ảnh nhấn', 'l'), nut('🎨 Ảnh dịp lễ', 'e')], [nut('🧩 Bìa ghép', 'g'), nut('📰 Ghép tạp chí', 'g', 'tapchi'), nut('🎉 Ghép lễ hội', 'g', 'lehoi')], [['={{ $json.tt_label }}', "={{ 'tt|' + $json.draft_id }}"]], [KM_NUT, WEB_NUT], SUA, [LUU_NUT, KHO_NUT, nut('❌ Hủy', 'x')]]);
 tgSend('TG: duyệt video hoặc chữ', [X(33), Y(1)], CHAT, '={{ $json.text }}', [DANG, [KM_NUT, ...SUA], [LUU_NUT, KHO_NUT, nut('❌ Hủy', 'x')]]);

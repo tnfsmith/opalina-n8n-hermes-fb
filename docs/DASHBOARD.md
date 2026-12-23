@@ -137,10 +137,38 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 - Chưa thử trên web thật: sản phẩm có phân loại (nhẫn nhiều size), và nút Đăng.
 - Đăng từ web xong thì bài Facebook cùng mẫu đang chờ duyệt được gắn link.
 
+## Giai đoạn 5: Cài đặt và Dọn dẹp
+Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboard (cài đặt, dọn dẹp)", đường `opalina-dashboard-quan-ly`), dùng chung khóa với các cổng kia. Cổng tắt thì hai màn tự ẩn, bot vẫn dùng cài đặt đã lưu.
+
+**Cài đặt** sửa sáu mục của node Cấu hình: `kenh`, `linkTrongBai`, `postSlots`, `nguongGhiTien`, `modelViet`, `occasionLeadDays`.
+- Lưu vào bảng `content_config`, mỗi khóa một dòng. Bot, cổng đọc và cổng quản lý cùng gộp bằng `code/cai-dat.js`, nên web và Telegram luôn dùng một bộ.
+- **Đã lưu trên web thì web thắng node Cấu hình.** Sửa khóa đó trong node sẽ không thấy tác dụng cho tới khi bấm Về mặc định trên web.
+- Dòng sai luật, bảng trống, bảng mất: bot bỏ qua và dùng node Cấu hình. Riêng màn Cài đặt thì báo lỗi, không hiện mặc định giả làm cài đặt đang dùng.
+- Kênh mới vào bài soạn mới và bài được sửa sau khi lưu. Nháp và bài đã hẹn giữ chữ cũ tới khi có người sửa, vì lời bài đã ghi sẵn.
+- `allowedUserIds`, `notifyChatIds`, `dryRunPost`, `giuNgay` không sửa được từ web; cổng từ chối mọi khóa lạ.
+- Hai người lưu cùng lúc: mỗi mốc sửa chỉ một lượt được ghi (khóa chính trong D1, rồi cổng so mốc lần nữa). Người kia bấm Mở bản mới, phần sửa ở mục khác vẫn còn. Ai lưu gì nằm trong D1 `lenh`, act `cai-dat`.
+
+**Dọn dẹp** chỉ báo cáo, không có nút xóa và cổng không có node xóa. Danh sách lấy từ đúng hàm `raKho` của `/don` (docs/DON-KHO.md); trang không tự xét tệp nào là rác. Nút xóa là việc riêng, cần lời anh Thái sau khi đối chiếu danh sách.
+
+### Thứ tự bật (chưa làm, cần lời anh Thái)
+1. Bot: `scripts/n8n-push.js`. Script tạo bảng `content_config` nếu chưa có. So credential, Publish, thử một nút trên Telegram. Bảng còn trống nên bot chạy y như trước.
+2. `scripts/n8n-push-dashboard.js` với `workflow.json`, Publish; rồi `workflow-quan-ly.json`, Publish. Node `Dọn: đọc file R2` phải có credential R2, node cổng phải có credential `Opalina Dashboard (đọc)`.
+3. Merge PR: Worker tự triển khai, hai mục hiện ở menu trái. Không cần khóa Cloudflare mới.
+
+### Quay lui
+- Tắt cổng quản lý: hai màn ẩn, cài đặt đã lưu vẫn có hiệu lực. Muốn bỏ hẳn cài đặt trên web thì bấm Về mặc định ở từng mục trước khi tắt.
+- Bot có gì lạ: Publish lại bản `2a117161`; bản đó không đọc bảng nên về đúng node Cấu hình. Cổng đọc bản trước `10a231a3`. Bảng `content_config` để nguyên.
+
+### Nghiệm thu giai đoạn 5
+- Đổi một kênh, soạn một nháp trên Telegram: cuối bài có kênh mới. Bấm Về mặc định, soạn lại: về kênh cũ.
+- Đổi giờ đăng: hai nút 🕗 dưới nháp mới trên Telegram đổi theo.
+- Số tệp ở màn Dọn dẹp khớp với `/don`.
+
 ## Sửa và triển khai
 - `cd dashboard && npm ci && npm test`. Test chạy Worker thật trong máy với Access, n8n, R2 giả; không gọi ra Internet.
 - Đổi `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js`, `theme-kit.json` thì build lại **cả hai** workflow (`node n8n/content-dashboard/build.mjs`) và đẩy lại cả hai, nếu không giá trên web lệch với bot.
-- Đổi `kenh`, `nguongGhiTien`, `linkTrongBai`, `maxPhotos` trong Cấu hình của bot thì chạy lại bước 2 để chép sang. Chỉ ảnh hưởng chữ xem trước của bài còn theo luật giá cũ.
+- Đổi giá trị trong node Cấu hình của bot (kể cả `giuNgay`) thì chạy lại `scripts/n8n-push-dashboard.js` cho `workflow.json` và `workflow-quan-ly.json` để chép sang. Đổi trên màn Cài đặt thì không cần.
+- Đổi `cai-dat.js` hoặc `don.js` thì đẩy lại bot và cổng quản lý; `cai-dat.js` thêm cả cổng đọc.
 - Quay lui: gỡ Custom domain khỏi Worker, tắt workflow đọc. Không có dữ liệu bài nào nằm ở Worker.
 
 ## Khi lỗi
@@ -152,6 +180,8 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 | Không kết nối được n8n | Máy n8n tắt, mất mạng |
 | Đang ở chế độ chỉ xem | Chưa Publish cổng ra lệnh |
 | Workflow của bot trên n8n đang tắt | Bot chưa Publish, hoặc bản bot cũ chưa có node `Dash: nhận lệnh` |
+| Không thấy mục Cài đặt, Dọn dẹp | Chưa Publish cổng quản lý |
+| Rà kho dừng giữa chừng | Khóa R2 trên n8n sai hoặc bảng bài đọc ra rỗng; bot cố ý không phân loại tiếp |
 | Phần bài website đang tắt trên trang này | Biến `TAT_DANG_WEB` đang là `1` |
 | Không rõ kết quả | Lượt chạy bị ngắt giữa chừng (n8n khởi động lại). Mở lại bài xem trạng thái rồi mới bấm tiếp |
 | Kho ảnh từ chối khóa ghi | `R2_GHI_*` sai, hết hạn hoặc không có quyền trên bucket |

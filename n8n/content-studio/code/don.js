@@ -48,7 +48,7 @@ function raKho({ posts, inbox, files, now, giu }) {
     const den = Math.max(sua + NGAY, ...(ai.length ? ai.map(x => x.t + hanCua(x.nhom, giu) * NGAY) : [sua + giu.rac * NGAY]));
     const g = (den <= now ? o.het.nhom : o.nhom)[nhom] ??= { n: 0, b: 0, den: Infinity, bai: [] }; vao(g, b); g.den = Math.min(g.den, den); if (den <= now) vao(o.het, b);
     for (const x of ai) if (x.id && !g.bai.includes(x.id)) g.bai.push(x.id);
-    o.ds.push({ key: f.Key, nhom, den, bytes: b });
+    o.ds.push({ key: f.Key, nhom, den, bytes: b, bai: [...new Set(ai.map(x => x.id).filter(Boolean))] });
   }
   for (const [k, ai] of giuBoi) if (!co.has(k)) { const x = ai.find(x => x.nhom === 'dung'); if (x && !o.thieu.includes(x.id)) o.thieu.push(x.id); }
   o.baiDung = baiDung.size;

@@ -168,3 +168,12 @@ Theo lựa chọn "Bật và thử một nháp" của anh Thái lúc 10:03.
 - Lần này không dùng `csPush`: vá thẳng lên bản live (chỉ đổi node có khác, mọi thứ khác lấy nguyên từ n8n, `WP: nháp đã có` dùng credential của `WP: tìm SKU`). Cách này không thể làm rơi credential như lần đẩy đầu của giai đoạn 3.
 - Thử thật từ content.opalina.vn: soạn bài website từ bài Facebook `D2612221601c4426` (78 giây), lưu nháp WordPress số 3180 (15 giây), bấm lại: vẫn 3180, vẫn ảnh 3178 và 3179, không tải ảnh lần nữa. Nháp không hiện với khách. Lượt Telegram trong cùng thời gian chạy bình thường trên bản mới.
 - Chưa thử trên web thật: sản phẩm có phân loại, nút Đăng.
+
+## 23/12/2026 10:45 VN — Claude · dashboard giai đoạn 5: Cài đặt và Dọn dẹp (chưa bật)
+**Vì sao:** anh Thái chọn "Làm giai đoạn 5" lúc 10:14: viết và thử trong máy, bot chưa đổi, chưa xóa gì.
+- Bot 272 node: thêm `Cài đặt: đọc` giữa mọi lối vào và `Cấu hình`. Khóa đã lưu trên web thắng node; bảng mất hay sai thì bot dùng node như cũ. Hai nút hẹn giờ trên Telegram lấy giờ từ cấu hình, trước đây ghi cứng 11:30 và 20:00 nên đổi `postSlots` thì nhãn nút sẽ sai.
+- Cổng đọc 6 node (thêm bảng cài đặt). Cổng mới `workflow-quan-ly.json` 16 node: xem, lưu cài đặt, rà kho. Không có node xóa.
+- `raKho` trả thêm mã bài của từng tệp. Script đẩy tạo bảng `content_config`, giữ thêm `postSlots`, `occasionLeadDays`.
+- **Lỗi bắt được khi thử:** `n8n-push-dashboard.js` cắt nhầm đoạn cấu hình sau khi node Cấu hình có phần luật chèn phía trên. Đã sửa và có test.
+- Thử trong máy bằng n8n 2.50.18, Telegram, R2, AI giả: đổi kênh rồi viết lại bài, đổi giờ rồi bấm nút hẹn, đổi model, xóa hẳn bảng, R2 từ chối khóa, hai người cùng lưu (cùng mục và khác mục), tắt cổng, máy tính và điện thoại. 13 trên 14 lệnh Facebook và 22 bước bài website như trước; lệnh còn lại (`r event:tet`) lệch vì phép so của kịch bản thử gọt nhầm khi bot tình cờ chọn trúng kiểu trang trí của dữ liệu mẫu.
+- Chưa thử trên n8n thật, R2 thật.

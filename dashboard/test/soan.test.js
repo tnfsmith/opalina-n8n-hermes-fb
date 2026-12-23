@@ -72,5 +72,5 @@ test("Cổng soạn bài: có khóa, không lưu lượt chạy, chỉ thêm dò
 test("Dấu vân tay tính trên trình duyệt khớp MD5 chuẩn ở mọi độ dài; mọi lý do từ chối đều có câu báo", async () => {
   const doc = f => fs.readFileSync(new URL("../public/" + f, import.meta.url), "utf8"), f = new Function(doc("md5.js") + ";return md5")();
   for (const n of [0, 1, 55, 56, 57, 63, 64, 65, 119, 120, 1000, 5000]) { const b = crypto.randomBytes(n); assert.equal(await f(new Blob([b]), 128), md5(b), String(n)); }
-  const src = fs.readFileSync(new URL("../src/soan.js", import.meta.url), "utf8"), app = doc("app.js"); for (const k of ["bo_dong", "dang_ban", "thieu_mo_ta", "chon_cach", "nhieu_tep", "tep_la", "tep_lon", "tep_dut", "tep_mat", "chat_la", "lenh_la", "bot_tat", "chua_co_khoa_ghi", "r2_key_ghi", "r2_down"]) assert.match(app, new RegExp("[ ,{]" + k + ": \""), k); assert.ok(src.length);
+  const src = fs.readFileSync(new URL("../src/soan.js", import.meta.url), "utf8"), app = doc("app.js"); for (const k of ["bo_dong", "dang_ban", "thieu_mo_ta", "chon_cach", "nhieu_tep", "tep_la", "tep_lon", "tep_dut", "tep_mat", "chat_la", "lenh_la", "bot_tat", "chua_co_khoa_ghi", "r2_key_ghi", "r2_down", "cai_dat_moi"]) assert.match(app, new RegExp("[ ,{]" + k + ": \""), k); assert.ok(src.length);
 });

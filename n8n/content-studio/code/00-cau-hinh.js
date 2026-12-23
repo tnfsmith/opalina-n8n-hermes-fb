@@ -1,4 +1,5 @@
 // Cấu hình Content Studio. Sửa ở đây, không sửa rải rác trong node khác.
+// Các khóa kenh, linkTrongBai, postSlots, nguongGhiTien, modelViet, occasionLeadDays chỉnh được trên content.opalina.vn, mục Cài đặt. Khóa nào đã lưu trên web thì giá trị ở đây chỉ là mặc định.
 // Không ghi token/khóa vào đây: token Page lấy từ Data Table fb_pages, khóa model nằm trong credential/node HTTP.
 const CFG = {
   pageId: '585501644649938',            // Opalina PEARL
@@ -12,7 +13,7 @@ const CFG = {
   imageFallback: 'cx/gpt-image-2.5',
   imageQuality: 'high',               // low | medium | high (high tốn quota hơn, ít khác biệt với ảnh sản phẩm)
   editCoverOnly: true,                  // chỉ sửa ảnh bìa (ảnh đầu); các ảnh còn lại đăng nguyên gốc
-  postSlots: ['11:30', '20:00'],        // giờ VN cho 2 nút "Lên lịch"
+  postSlots: ['11:30', '20:00'],        // giờ VN; hai giờ đầu là 2 nút "Lên lịch" trên Telegram
   maxPhotos: 10,
   // === KÊNH MUA HÀNG in ở cuối mỗi bài Facebook, đúng thứ tự dưới đây. Sửa thẳng trong node này, lần đẩy code sau vẫn được giữ ===
   // Thêm kênh: chép một dòng rồi sửa. Tắt tạm: bat: true → bat: false. Bỏ hẳn: xóa dòng.
@@ -54,4 +55,5 @@ else if (ran('TG: nhận tin (bot Content)')) {
 } else if (ran('Lịch: đăng bài đến giờ (5 phút)')) route = 'post_due';
 else if (ran('Lịch: nhắc dịp lễ (8h05)')) route = 'occ';
 else if (ran('Lịch: rà kho (9h thứ Hai)')) route = 'don';
-return [{ json: { ...CFG, route, ...payload, now: Date.now() } }];
+const luuWeb = (() => { try { return $('Cài đặt: đọc').all().map(i => i.json); } catch (e) { return []; } })(); // bảng không đọc được thì dùng CFG ở trên
+return [{ json: { ...gopCaiDat(CFG, luuWeb), route, ...payload, now: Date.now() } }];
