@@ -61,7 +61,7 @@ return out({ ...dung({ ...row, ...cung }, thayUuDai(row.notes, dong), { ...M, ls
 
 // Bài combo mà chỉ gõ một số tiền: nói rõ bot đã hiểu là giá cả combo hay giá món chính, kèm cách gõ cho ý còn lại.
 function hieuCombo(dong) {
-  const nay = hienCo(), g = b.brief && nay?.mon ? docDongGia(b.brief) : null; if (!g?.thu || g.mon || g.loai || g.combo || g.le) return [];
+  const nay = hienCo(), g = b.brief && nay?.mon ? docDongGia(b.brief) : null; if (!g?.thu || g.mon || g.loai || g.combo || g.caBo || g.le) return [];
   const chinh = nay.mon[0].ten.toLowerCase(), so = tien(g.thu); return [ganTong(nay.mon, g.thu) ? 'Hiểu ' + so + ' là giá trọn bộ combo. Nếu là giá riêng ' + chinh + ' thì gõ lại cả hai món, ví dụ: ' + so + ' + ' + nay.mon[1].ten.toLowerCase() + ' ' + tien(nay.mon[1].thu) : 'Hiểu ' + so + ' là giá riêng ' + chinh + '. Nếu là giá trọn bộ thì gõ: combo ' + so];
 }
 function hienCo() { return M.ud || docUuDai(row.notes, sp[0] || null); }

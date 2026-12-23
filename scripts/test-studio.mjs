@@ -330,7 +330,7 @@ test('Logo đọc được trên mọi nền bìa: tương phản tối thiểu 
 
 // ===== Giá, ưu đãi, kênh mua hàng, kho mẫu =====
 const src=f=>fs.readFileSync(new URL('../n8n/content-studio/code/'+f,import.meta.url),'utf8');
-const L=new Function('THEME_KIT','cfg',src('uu-dai.js')+src('bai.js')+src('gio.js')+src('kieu.js')+src('sua-bai.js')+';return {docUuDai,dongUuDai,chiUuDai,khoaUuDai,thayUuDai,gopUuDai,capNhatUd,dungBai,docMeta,docNgayGio,gioChu,tenUuDai,NHAN_UU_DAI,tach,dsKieu,timKieu,datKieu,kieuTuChon,tenKieu,nutSua,themPct}')(KIT,cfg);
+const L=new Function('THEME_KIT','cfg',src('uu-dai.js')+src('bai.js')+src('gio.js')+src('kieu.js')+src('sua-bai.js')+';return {cungMon,docUuDai,dongUuDai,chiUuDai,khoaUuDai,thayUuDai,gopUuDai,capNhatUd,dungBai,docMeta,docNgayGio,gioChu,tenUuDai,NHAN_UU_DAI,tach,dsKieu,timKieu,datKieu,kieuTuChon,tenKieu,nutSua,themPct}')(KIT,cfg);
 const ALL=async(name,data={},input=[],helpers={})=>{const ctx={'Cấu hình':[cfg],...data};const $=k=>({isExecuted:k in ctx,...items(ctx[k]||[])});const F=Object.getPrototypeOf(async function(){}).constructor;return (await new F('$','$input',nodes[name].jsCode).call({helpers},$,{all:()=>input,first:()=>input[0]})).map(i=>i.json);};
 test('Luật giá anh Thái chốt 22/12: giá gõ là giá khách trả, phần trăm gõ là phần trăm in ra, giá gốc suy ngược',()=>{
  for(const [s,ten,thu,goc,giam] of [
@@ -742,7 +742,7 @@ test('Chọn bộ rồi gõ tiếp: mọi dòng sau đó vào đúng bộ, tới
  for(const t of ['#49','bộ 49','Bộ #49','/mota 49','/xem #49']){const r=goTin(t,kho);assert.equal(r.skip,true,t);assert.equal(r.nho,'49',t);assert.equal(r.menu,true);assert.equal(r.needsBrief,true);assert.match(r.reply,/Bộ #49 .*còn thiếu tên mẫu/);}
  const f=nhoDong({'Ghi chú: ghép đúng bộ':[goTin('#49',kho)]});assert.deepEqual([f.text,f.media_group,f.used_by,f.msg_id],['49','bo','focus','7:focus']);assert.equal(nhoDong({[btn]:[{act:'cn',chat_id:'7',draft_id:'60'}]}).text,'60');assert.equal(nhoDong({[btn]:[{act:'cm',chat_id:'7',draft_id:'ds'}]}),undefined);
  const F={...f,id:90};assert.equal(goTin(VO,[...kho,F]).media_group,'brief:49');const gia=goTin('1tr6 30%',[...kho,F]);assert.equal(gia.media_group,'brief:49');assert.equal(gia.needsBrief,true);assert.match(gia.reply,/còn thiếu tên mẫu[^]*1\.600\.000đ/);
- assert.equal(goTin(VO,[...kho,F,anhChup(95,'g5',{used_by:'menu',created_ms:HN+5e3})]).giu,'chon');
+ assert.equal(goTin(VO,[...kho,F,anhChup(95,'g5',{used_by:'menu',created_ms:f.created_ms+5e3})]).giu,'chon');
 });
 test('Bộ vừa chọn đã đủ mô tả mà còn bộ khác chưa có: thêm một mô tả nữa thì hỏi, dòng giá vẫn vào bộ đang chọn',()=>{
  const kho=[{...bo49[0],text:VO},...bo49.slice(1),...bo60,{id:90,chat_id:'7',msg_id:'7:focus',kind:'focus',text:'49',media_group:'bo',used_by:'focus',created_ms:HN}];
@@ -820,6 +820,32 @@ test('Sửa giá bài combo: đổi đúng món, đổi cả bộ, bỏ combo v�
  for(const [t,...v] of [['1tr5',2050000,2936000,30,886000],['2tr',2000000,3076000,34,1076000],['combo 2tr 30%',2000000,2860000,30,860000],['40%',2150000,3587000,40,1437000],['dây 600k',2200000,3148000,30,948000],['mặt 1tr7 20%',2250000,2916000,22,666000],['giảm 500k',2150000,2650000,18,500000],['bỏ sale',2150000,0,0,0],['bán lẻ',1600000,2290000,30,690000],['giá lẻ 1tr7 20%',1700000,2130000,20,430000],['bán lẻ dây',550000,786000,30,236000],['nhẫn 1tr 30% + dây 550k 30%',1550000,2216000,30,666000]]){
   assert.deepEqual(sua(t),v,t);const g=L.gopUuDai(L.docUuDai([VO]),t);assert.deepEqual(sua(g),v,'ghép '+t+' → '+g);assert.ok(L.chiUuDai(g),g);}
  assert.equal(L.docUuDai([VO,'ẩn giá']).thu,0);assert.equal(L.docUuDai([VO,'bán lẻ','1tr5']).combo,undefined);
+});
+test('Combo: mọi cách gõ giá thường gặp ra cùng một kết quả, không cách nào âm thầm in sai số',()=>{
+ const dung=[2150000,3076000,30,926000];
+ for(const t of ['Mặt dây vỏ ốc 1.600k 30% + dây 550k 30%','Mặt dây vỏ ốc 1600 30% + dây 550 30%','mặt 1tr6 sale 30% kèm dây 550 sale 30%','Mặt dây 1t6 30% + dây 550k 30%','Mặt dây 1 triệu 6 30% + dây 550 nghìn 30%','Mặt dây 1tr6 30% + dây 550 ngàn 30%','Giá mặt: 1tr6 (-30%)\nGiá dây: 550k (-30%)','Mặt dây hình vỏ ốc bạc S925 ngọc trai biển 8li\n1tr6 30%\nDây bạc xi bạch kim\n550k 30%','Mặt dây 1tr6 30%, dây chuyền bạc 550k 30%','Mặt dây 1tr6 30% + dây 550k 30% → 2tr150','Mặt dây 1tr6 30% + dây 550k 30% (có bán lẻ)','Combo 2tr150 (mặt dây 1tr6 30% + dây 550k 30%)','2 món: mặt dây 1tr6 30%, dây 550k 30%','Dây 550k 30% + mặt dây 1tr6 30%','30% mặt dây 1tr6 + 30% dây 550k','Mặt dây 1tr6 30% + dây 550k 30%, tặng hộp quà trị giá 100k','Mặt dây 1tr6 30% + dây 550k 30%, phí ship 30k']){const u=L.docUuDai([t]);assert.deepEqual(NGAN(u).slice(0,4),dung,t);assert.equal(u.soMon,2,t);assert.deepEqual(u.nhac,[],t);}
+ // một giá cho cả bộ
+ for(const [t,thu,goc,so] of [['Combo mặt dây vỏ ốc + dây bạc 2tr150 30%',2150000,3080000,2],['Combo mặt dây + dây 2tr150, giá gốc 3tr076',2150000,3076000,2],['trọn bộ mặt dây và dây 2tr150 30%',2150000,3080000,2],['Set nhẫn và bông tai 1tr8 30%',1800000,2580000,2],['Combo mặt 1tr6 và dây 550k còn 1tr9',1900000,2150000,2],['Mặt dây 2tr3 -> 1tr6 + dây 790k -> 550k',2150000,3090000,2]]){const u=L.docUuDai([t]);assert.deepEqual([u.thu,u.goc,!!u.combo,u.soMon,u.kem],[thu,goc,true,so,undefined],t);const v=L.docUuDai([L.dongUuDai(u)]);assert.deepEqual([v.thu,v.goc,v.combo],[thu,goc,true],'đọc lại '+t);}
+ assert.deepEqual(NGAN(L.docUuDai(['Combo mặt dây vỏ ốc + dây bạc 2tr150 30%','2tr'])).slice(0,2),[2000000,2860000]);assert.equal(L.docUuDai(['Combo mặt dây vỏ ốc + dây bạc 2tr150 30%','2tr']).combo,true);
+ // chưa chắc thì hỏi, không in bừa
+ for(const [t,re] of [['Mặt dây vỏ ốc + dây bạc 2tr150 30%',/giá riêng của dây bạc[^]*combo 2\.150\.000đ 30%/],['Mặt dây vỏ ốc + dây bạc 2tr150, giá gốc 3tr076',/Gõ lại/],['Mặt dây 1tr6 30% + dây 550k 30%, mua cả bộ giảm thêm 10%',/Chưa tính phần giảm thêm/]])assert.match(L.docUuDai([t]).nhac.join(),re,t);
+ assert.equal(L.docUuDai(['Mặt dây vỏ ốc + dây bạc 550k 30%','combo 2tr150 30%']).thu,2150000); // giá sợi dây cũ không cộng thêm vào giá combo
+ // giá lẻ: số trần, giá gốc của sợi dây; mã hàng và tuổi bạc không phải giá
+ for(const [t,thu,goc] of [['Nhẫn garnet 1.600k 30%',1600000,2290000],['Nhẫn garnet 890 30%',890000,1272000],['Dây bạc 550k, giá gốc 790k',550000,790000],['30%, freeship đơn từ 2tr nhẫn 900k',900000,1286000],['30%, freeship đơn từ 2tr  900k',900000,1286000],['nhẫn 2859 30%',0,0],['nhẫn bạc 925 30%',0,0],['nhẫn #2850 30%',0,0]]){const u=L.docUuDai([t]);assert.deepEqual([u.thu,u.goc,!!u.combo],[thu,goc,false],t);}
+});
+test('Ghi chú chỉ có một giá đứng sau sợi dây: AI đọc ra đúng con số đó thì in là giá cả bộ, không cộng trùng',()=>{
+ const mot='Mặt dây vỏ ốc bạc S925 + dây bạc 2tr150 30%',j=call(prep,{[btn]:[{chat_id,act:'r',draft_id:'D1i1',arg:'auto',brief:''}],'Bài: đọc (viết lại)':[coMeta({notes:mot})],'Catalog: sản phẩm opalina.vn':[]})[0];
+ const kiem=gia=>L.docMeta(call('Kiểm bài',{[prep]:[j]},[{choices:[{message:{content:JSON.stringify({caption:'A 🐚',km:{nhan:'',phan_tram:30,gia}})}}]}])[0]).ud;
+ for(const g of [2150000,3080000]){const u=kiem(g);assert.deepEqual([u.thu,u.goc,u.combo],[2150000,3080000,true],String(g));}
+});
+test('Bài combo đang mở: gõ tên món kèm giá là đổi giá món đó, không bị coi là mô tả mới; bỏ dây thì còn mặt dây',()=>{
+ for(const [t,...v] of [['mặt dây 1tr7 20%',2250000,2916000,22],['dây 600',2200000,3148000,30],['mặt 1500',2050000,2936000,30],['dây chuyền 600k',2200000,3148000,30],['dây 40%',2150000,3207000,32],['trọn bộ 2tr',2000000,3076000,34],['cả bộ 1tr7',1700000,3076000,44],['bỏ dây',1600000,2290000,30],['không bán kèm dây',1600000,2290000,30],['chỉ bán dây',550000,786000,30]]){
+  assert.deepEqual(NGAN(L.docUuDai([VO,t])).slice(0,3),v,t);assert.deepEqual(NGAN(L.docUuDai([L.gopUuDai(L.docUuDai([VO]),t)])).slice(0,3),v,'ghép '+t);assert.equal(L.nutSua('D1i1',t,Date.now())[0],'km',t);}
+ for(const t of ['Nhẫn garnet đỏ 7 li','mặt dây hình vỏ ốc ngọc trai 1tr6','lắc tay cho mẹ'])assert.equal(L.chiUuDai(t,true),false,t);
+ assert.equal(L.cungMon(VO,'mặt dây 1tr7'),true);assert.equal(L.cungMon(VO,'dây 600'),true);assert.equal(L.cungMon(VO,'nhẫn 1tr 30%'),false);
+ assert.equal(L.chiUuDai('mặt dây 1tr6'),false); // chưa mở bài nào thì vẫn là mô tả của một bộ
+ const nhap={...nhapFB,notes:VO,updated_ms:Date.now()-6e4};for(const t of ['mặt dây 1tr7 20%','dây 600','trọn bộ 2tr']){const r=goTin(t,[],[nhap]);assert.deepEqual([r.act,r.nut,r.draft_id,r.brief],['revise','km',nhap.draft_id,t],t);}
+ assert.notEqual(goTin('nhẫn 1tr 30%',[],[nhap]).nut,'km'); // khác loại trang sức: không đổi giá bài đang mở
 });
 test('Bài và bìa combo in tổng của cả bộ kèm từng món; đổi giá món nào thì bìa cũng vẽ lại',()=>{
  const r=coMeta({notes:VO,theme:'light'});assert.match(r.caption,/^🔥 SALE · COMBO 2 MÓN · GIẢM NGAY 926\.000đ\n💰 Trọn bộ chỉ còn 2\.150\.000đ \(giá gốc 3\.076\.000đ, giảm 30%\)\n▫️ Mặt dây hình vỏ ốc: 1\.600\.000đ \(giá gốc 2\.290\.000đ, giảm 30%\)\n▫️ Dây bạc xi bạch kim: 550\.000đ \(giá gốc 786\.000đ, giảm 30%\)\n/);

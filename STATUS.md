@@ -8,8 +8,9 @@ Cập nhật: 23/12/2026 13:30 (giờ VN), Claude.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`6ce2430f`** (290 node, `webReady: true`, `dryRunPost: false`), Publish 14:05 23/12 theo lời anh Thái. Bản trước: `a6f4b66d` | Anh dùng thử trên Telegram | Anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`e2e653d5`** (290 node, `webReady: true`, `dryRunPost: false`): bản `6ce2430f` bật 14:05 23/12, anh Thái bấm Publish lại trong trình soạn lúc 14:10, mã y hệt. Bản trước: `a6f4b66d` | Anh dùng thử trên Telegram | Anh Thái |
 | Bot hiểu số bộ, menu mẫu đang chờ | ✅ Live 13:25 23/12/2026, PR #15, cùng ba cổng dashboard đọc, soạn, quản lý. Bộ lỗi #37 từ 22/12 còn trong danh sách chờ | Gõ `/cho`, bấm bộ #37 để dùng phần đã nhận hoặc bỏ | Anh Thái |
+| Đọc giá combo: thêm các cách gõ tắt, sửa giá từng món | Đã viết và kiểm, chưa bật (CHANGELOG 23/12 14:55) | Anh duyệt rồi Publish bot và hai cổng đọc, quản lý | Claude, anh Thái |
 | Phân biệt giá combo và giá lẻ | ✅ Live 14:05 23/12/2026, PR #16, cùng hai cổng dashboard đọc và quản lý | Bản nháp combo soạn trước đó: gõ `/xem` kèm mã bài để tính lại chữ và dựng lại bìa | Anh Thái |
 | Bot Telegram Content | Credential giữ nguyên, gắn đủ 26 node trên bản mới | | |
 | `allowedUserIds`, `notifyChatIds` | Đã có người dùng, chưa bật nhắc dịp; không đổi | Tùy nhu cầu | Anh Thái |
