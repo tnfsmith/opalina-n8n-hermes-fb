@@ -377,4 +377,6 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Hashtag sự kiện (`capThe`): gắn lúc xem trước và lúc đăng, cả bài mới lẫn bài đăng lại, thay hashtag dịp cũ hoặc năm cũ. `Đăng: khóa bài` ghi lại đúng chữ đã gửi lên Facebook. Thay cho quyết định trước đây "thẻ không in lên Facebook".
 - Web: nhãn Ảnh, Clip trên mọi thẻ bài, khung hình đầu của clip; lịch gợi ý, bài mới và bài trong lịch là lưới có số thứ tự, chia trang 10/20/30. Telegram: ghi "ảnh", "clip" ở mọi danh sách và nút, thêm nút 🔀 Cách xoay.
 - Kiểm: 60 lịch ngẫu nhiên, phần xem trước trùng từng lượt với lúc đăng; chạy trên n8n thử với Telegram và Facebook giả; bấm thử trên Chromium máy tính, điện thoại, nền tối.
+- Publish 21:48: bot `35870397` (9 node: Gợi ý: tính, Kho: dựng trang, TG: đọc tin, Xem trước: chuẩn bị, ba node Xoay, Đăng: chọn bài, Đăng: khóa bài), cổng đọc `e21f2ecb` (`Dựng kết quả`), cổng quản lý `86cbaaa5` (`Xoay: xét`), vá lên bản của PR #26. Đọc lại sau khi đẩy: mã băm khớp repo, credential và node Cấu hình giữ nguyên.
 - Không sửa bài đã lên Facebook, không bật lịch nào.
+- Quay lại: Publish bot `ad38f472`, cổng đọc `2028cdfd`, cổng quản lý `efb3b44e`, revert PR #27. Lịch đã lưu `de_xuat.xep` để nguyên, bản cũ không đọc.
