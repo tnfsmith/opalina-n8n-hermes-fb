@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 22/12/2026 22:40 (giờ VN), Claude.
+Cập nhật: 23/12/2026 10:10 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -24,6 +24,7 @@ Cập nhật: 22/12/2026 22:40 (giờ VN), Claude.
 | Dashboard content.opalina.vn, giai đoạn 1 (chỉ xem) | ✅ Live từ 22/12/2026: Worker `opalina-content` tự triển khai từ `main`, workflow đọc `AZl29nIQmdXptwSB` (Publish `0ceda843`, bản trước `25ae5d52`) | | |
 | Dashboard giai đoạn 2 (sửa, hẹn giờ, đăng Facebook từ web) | ✅ Live 22:30 22/12: cổng ra lệnh `3kNg0DVbPRs2RBSh` (Publish `2622aa71`). Đã thử trên một bản nháp ở trang thật. Chưa hẹn giờ hay đăng bài thật từ web | Bài đầu tiên đăng từ web: mở Page xem lại | Anh Thái |
 | Dashboard giai đoạn 3 (soạn bài mới từ web) | ✅ Live 08:33 23/12/2026: cổng `FhAdHHM8xEd4qTYg` (`72983cee`), PR #9, khóa ghi R2 đã dán. Đã thử trên trang thật bằng một bản nháp | Thử Gửi sang Telegram và ảnh chụp từ iPhone | Anh Thái |
+| Dashboard giai đoạn 4 (bài website từ web), menu trái đổi độ rộng, nút làm mới dạng icon | Đã viết, thử với n8n thật trong máy và WordPress giả. **Chưa đẩy lên n8n, chưa merge, chưa chạm opalina.vn** | Anh Thái cho bật theo docs/DASHBOARD.md "Giai đoạn 4", rồi thử một nháp WordPress | Anh Thái |
 | Lịch dịp | 109 dịp từ telebot (12/2026 → 12/2030) + 12 dịp âm lịch tự thêm (`data/occasions-them.json`), workflow nhúng 2 năm | Chạy lại `gen-occasions` đầu 2028 | |
 
 ## Việc còn lại (ưu tiên)

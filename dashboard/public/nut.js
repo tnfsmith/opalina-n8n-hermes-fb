@@ -3,7 +3,7 @@
 "use strict";
 let bat = false, dangSua = null; // cổng lệnh có mở không; hàm trả true khi ô lời bài có chữ chưa lưu
 const CHAY = new Map(); // mã lệnh → { id, ten, viec, luc }
-async function hoiCong() { try { const v = (await api("lenh")).bat; if (v !== bat) { bat = v; $("vai-tro").textContent = v ? "Nội dung" : "Nội dung · chỉ xem"; if (man === "huong-dan") ve(); if (dangMo) moBai(dangMo, true); } } catch {} }
+async function hoiCong() { try { const { bat: v, web: w = false } = await api("lenh"); if (v !== bat || w !== batWeb) { bat = v; batWeb = w; $("vai-tro").textContent = v ? "Nội dung" : "Nội dung · chỉ xem"; if (man === "huong-dan") ve(); if (dangMo) moBai(dangMo, true); } } catch {} }
 
 const dongHo = l => { const s = Math.max(0, Math.round((Date.now() - l.luc) / 1000)); return s < 60 ? s + " giây" : Math.floor(s / 60) + " phút " + p2(s % 60) + " giây"; };
 function veChay() {
@@ -26,9 +26,10 @@ async function theo(ma, l) {
 }
 async function xongLenh(l, k) {
   const ok = k.tt === "xong", dong1 = k.chu.split("\n").find(Boolean) || "";
-  bao(ok ? (["p", "f", "s", "x", "kl", "kx"].includes(k.act) ? dong1 : "Xong: " + l.viec) : (k.tt === "mat" ? "Chưa rõ kết quả: " : "Chưa làm được: ") + (dong1 || l.viec), !ok);
+  bao(ok ? (["p", "f", "s", "x", "kl", "kx", "w", "wp", "wd", "wx"].includes(k.act) ? dong1 : "Xong: " + l.viec) : (k.tt === "mat" ? "Chưa rõ kết quả: " : "Chưa làm được: ") + (dong1 || l.viec), !ok);
   await tai(true);
   if (dangMo !== l.id) return;
+  if (ok && k.act === "w" && k.bai && k.bai !== l.id) { location.hash = "#/web/" + k.bai; return; }
   if (ok && k.bai && k.bai !== l.id && ["kn", "km"].includes(k.act)) location.hash = "#/bai-viet/" + k.bai; else await moBai(l.id, true);
 }
 // Gửi một lệnh. rev là mốc sửa của bản đang hiện: bài đã đổi ở Telegram thì cổng từ chối thay vì ghi đè.
@@ -45,7 +46,7 @@ async function lam(b, act, arg = "", chu = "") {
   }
   if (dangMo === b.id) await moBai(b.id, true);
 }
-const VIEC = { v: "Tính lại giá", km: "Đổi giá", sl: "Sửa lời bài", r: "Viết lại", o: "Dùng ảnh gốc", l: "Tạo ảnh nhấn", e: "Tạo ảnh dịp lễ", g: "Dựng bìa ghép", tt: "Đổi trang trí", z: "Lấy bản trước", kn: "Dùng lại", u: "Gỡ lịch", s: "Hẹn giờ", x: "Hủy bài", kl: "Lưu vào kho", kx: "Bỏ khỏi kho", p: "Đăng Facebook", f: "Thử đăng lại" };
+const VIEC = { v: "Tính lại giá", km: "Đổi giá", sl: "Sửa lời bài", r: "Viết lại", o: "Dùng ảnh gốc", l: "Tạo ảnh nhấn", e: "Tạo ảnh dịp lễ", g: "Dựng bìa ghép", tt: "Đổi trang trí", z: "Lấy bản trước", kn: "Dùng lại", u: "Gỡ lịch", s: "Hẹn giờ", x: "Hủy bài", kl: "Lưu vào kho", kx: "Bỏ khỏi kho", p: "Đăng Facebook", f: "Thử đăng lại", w: "Soạn bài website", wp: "Đăng lên opalina.vn", wd: "Lưu nháp WordPress", wx: "Bỏ bài website" };
 
 // Hỏi lại trước việc không quay lại được. Trả true khi bấm nút đồng ý.
 function hoiLai(ten, nut, con, { xau = false, tich = "" } = {}) {
@@ -53,7 +54,7 @@ function hoiLai(ten, nut, con, { xau = false, tich = "" } = {}) {
     const h = $("hop"), cu = document.activeElement, dong = v => { h.dong = null; h.hidden = true; h.replaceChildren(); cu?.isConnected && cu.focus(); xong(v); };
     const ok = el("button", { type: "button", class: xau ? "danger" : "primary", disabled: Boolean(tich), onclick: () => dong(true) }, nut), thoi = el("button", { type: "button", onclick: () => dong(false) }, "Thôi");
     h.replaceChildren(el("div", { class: "modal-card rong", role: "dialog", "aria-modal": "true", "aria-label": ten }, el("h2", {}, ten), con, tich && el("label", { class: "check" }, el("input", { type: "checkbox", onchange: ev => { ok.disabled = !ev.target.checked; } }), tich), el("div", { class: "actions end" }, thoi, ok)));
-    h.dong = () => dong(false); h.hidden = false; thoi.focus();
+    h.dong = () => dong(false); h.hidden = false; thoi.focus({ preventScroll: true }); h.firstChild.scrollTop = 0;
   });
 }
 const xemTruoc = b => [b.nhac.length > 0 && el("div", { class: "box alert" }, b.nhac.map(t => el("p", {}, t))), el("div", { class: "duyet" }, b.dang[0] ? hinh(b.dang[0]) : null, el("dl", {}, [["Mẫu", b.ten], ["Giá", b.gia || "Không ghi giá"], ["Ưu đãi", b.uuDai], ["Tệp", [b.dang.length && b.dang.length + " ảnh", b.nClip && b.nClip + " clip"].filter(Boolean).join(", ") || "Chỉ có chữ"]].filter(x => x[1]).flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]))), el("div", { class: "cap khung-chu", tabindex: "0" }, b.chu)];
@@ -90,6 +91,7 @@ function docGia(s) {
   else if ((m = /^(\d{1,3}(?:[.,]\d{3})+|\d+)(?:đ|đồng|vnđ|vnd)?$/.exec(t))) { n = Number(m[1].replace(/[.,]/g, "")); if (n >= 100 && n < 1e5) n *= 1e3; }
   n = Math.round(n / 1e3) * 1e3; return n >= 5e4 && n <= 1e9 ? n : 0;
 }
+const giaGoc = (thu, pct) => { const b = thu < 1e6 ? 1e3 : 1e4; return Math.ceil(thu / (1 - pct / 100) / b - 1e-9) * b; }; // cùng cách làm tròn với bot (giaNiemYet trong uu-dai.js)
 const tien = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".") + "đ";
 function dongGia({ nhan, pct, gia, den }) {
   const n = docGia(gia), p = Number(pct) || 0, d = /^\d{4}-(\d\d)-(\d\d)$/.exec(den || "");
@@ -106,7 +108,7 @@ function docOGia(f) {
   if (v.gia.trim() && !docGia(v.gia)) { f.gia.focus(); bao("Chưa hiểu giá này. Gõ như 3tr, 890k hoặc 3.000.000.", true); return null; }
   return v.nhan || v.pct || v.gia.trim() ? dongGia(v) : "";
 }
-function goiYGia(f) { const n = docGia(f.gia.value), p = Number(f.pct.value) || 0; f.querySelector(".goi-y").textContent = n && p > 0 && p < 95 ? "Khách trả " + tien(n) + ", giá gốc khoảng " + tien(Math.round(n / (1 - p / 100) / 1e4) * 1e4) + "." : n ? "Khách trả " + tien(n) + "." : p ? "Không ghi giá thì bot lấy giá trên opalina.vn, nếu mẫu đã có trên web." : ""; }
+function goiYGia(f) { const n = docGia(f.gia.value), p = Number(f.pct.value) || 0; f.querySelector(".goi-y").textContent = n && p > 0 && p < 95 ? "Khách trả " + tien(n) + ", giá gốc " + tien(giaGoc(n, p)) + "." : n ? "Khách trả " + tien(n) + "." : p ? "Không ghi giá thì bot lấy giá trên opalina.vn, nếu mẫu đã có trên web." : ""; }
 function hopGia(b) {
   const f = el("form", { oninput: () => goiYGia(f), onsubmit: ev => { ev.preventDefault(); const d = docOGia(f); if (d === "") bao("Nhập giá, phần trăm giảm hoặc chọn nhãn.", true); else if (d) lam(b, "km", "", d); } },
     khungGia(b.ud || {}), el("div", { class: "actions" }, el("button", { class: "primary" }, "Áp giá"), el("button", { type: "button", onclick: () => lam(b, "km", "an") }, "Ẩn giá"), el("button", { type: "button", onclick: () => lam(b, "km", "tat") }, "Tắt ưu đãi")));
@@ -136,20 +138,27 @@ function hopBia(b) {
 // ===== Ghép vào ngăn xem bài =====
 const mo = (ten, ...con) => el("details", { class: "box" }, el("summary", {}, ten), el("fieldset", { class: "thao-tac" }, con));
 const nutLam = (b, act, t, lop) => el("button", { type: "button", class: lop, onclick: () => lam(b, act) }, t);
-function thaoTac(b, ls = []) {
-  if (!bat || b.web) return { co: false };
-  const cho = ls.filter(l => l.tt === "cho"), khoa = cho.length > 0 || b.tt === "posting", R = { co: true, khoa };
+// Phần chung của mọi bài: lệnh đang chạy, kết quả lệnh vừa xong, sổ lệnh gần đây.
+function khungLenh(b, ls, cho) {
   for (const l of cho) theo(l.ma, { id: b.id, ten: b.ten, viec: VIEC[l.act] || l.viec, luc: l.luc });
+  const cuoi = ls.filter(l => l.tt !== "cho");
+  return { dau: [cho.length > 0 && el("section", { class: "box dang-chay" }, el("span", { class: "spin", "aria-hidden": "true" }), el("span", {}, "Bot đang làm: " + (VIEC[cho[0].act] || cho[0].viec) + ". Có thể đóng ngăn này, xong trang sẽ báo.")), cuoi[0] && Date.now() - cuoi[0].xong < 30 * PHUT && cuoi[0].chu && el("section", { class: "box " + (cuoi[0].tt === "xong" ? "good" : "bad") }, el("h3", {}, (cuoi[0].tt === "xong" ? "Vừa xong: " : "Chưa làm được: ") + (VIEC[cuoi[0].act] || cuoi[0].viec) + " · " + luc(cuoi[0].xong)), el("p", { class: "cap" }, cuoi[0].chu))],
+    so: cuoi.length > 0 && el("section", { class: "box" }, el("h3", {}, "Lệnh gần đây từ web"), el("dl", {}, cuoi.slice(0, 8).flatMap(l => [el("dt", {}, luc(l.luc)), el("dd", {}, (VIEC[l.act] || l.viec) + " · " + l.ten + " · " + ({ xong: "xong", loi: "chưa làm được", mat: "không rõ kết quả" }[l.tt] || l.tt))]))) };
+}
+function thaoTac(b, ls = []) {
+  if (b.web) return thaoTacWeb(b, ls);
+  if (!bat) return { co: false };
+  const cho = ls.filter(l => l.tt === "cho"), khoa = cho.length > 0 || b.tt === "posting", R = { co: true, khoa, ...khungLenh(b, ls, cho) };
   const huy = el("button", { type: "button", class: "xau", onclick: async () => { if (await hoiLai("Hủy bài này?", "Hủy bài", el("p", {}, b.tt === "scheduled" ? "Bài đang hẹn " + luc(b.hen) + " sẽ không đăng nữa. Muốn lấy lại thì vào mục Đã hủy, bấm Dùng lại." : "Bài chuyển sang mục Đã hủy, không bị xóa. Muốn lấy lại thì bấm Dùng lại."), { xau: true })) lam(b, "x"); } }, "Hủy bài");
   const luu = nutLam(b, "kl", "Lưu vào kho"), dung = nutLam(b, "kn", "Dùng lại thành nháp mới"), dangNgay = el("button", { type: "button", class: "primary", onclick: () => dang(b) }, b.tt === "failed" ? "Thử đăng lại" : "Đăng ngay");
   const co = { review: [dangNgay, b.doi && nutLam(b, "v", "Tính lại giá"), b.truoc.length > 0 && nutLam(b, "z", "Lấy bản trước"), luu, huy], scheduled: [nutLam(b, "u", "Gỡ lịch để sửa", "primary"), dangNgay, luu, huy], failed: [dangNgay, dung, huy], posted: [dung, b.an ? nutLam(b, "kl", "Đưa lại vào kho") : nutLam(b, "kx", "Bỏ khỏi kho")], saved: [dung, b.an ? nutLam(b, "kl", "Đưa lại vào kho") : nutLam(b, "kx", "Bỏ khỏi kho")], cancelled: [dung] }[b.tt];
   if (b.tt === "scheduled") dangNgay.className = "";
-  const sua = b.tt === "review", hen = sua || b.tt === "scheduled", cuoi = ls.filter(l => l.tt !== "cho");
-  R.dau = [cho.length > 0 && el("section", { class: "box dang-chay" }, el("span", { class: "spin", "aria-hidden": "true" }), el("span", {}, "Bot đang làm: " + (VIEC[cho[0].act] || cho[0].viec) + ". Có thể đóng ngăn này, xong trang sẽ báo.")), cuoi[0] && Date.now() - cuoi[0].xong < 30 * PHUT && cuoi[0].chu && el("section", { class: "box " + (cuoi[0].tt === "xong" ? "good" : "bad") }, el("h3", {}, (cuoi[0].tt === "xong" ? "Vừa xong: " : "Chưa làm được: ") + (VIEC[cuoi[0].act] || cuoi[0].viec) + " · " + luc(cuoi[0].xong)), el("p", { class: "cap" }, cuoi[0].chu)),
+  const sua = b.tt === "review", hen = sua || b.tt === "scheduled";
+  R.dau = [R.dau,
     co && el("fieldset", { class: "thao-tac nut-chinh", disabled: khoa }, co), hen && mo(b.tt === "scheduled" ? "Đổi giờ đăng" : "Hẹn giờ đăng", hopGio(b))];
   R.bia = sua && b.nAnh > 0 && mo("Đổi bìa", hopBia(b));
   R.loi = sua && [mo("Sửa lời bài", hopLoi(b)), mo("Viết lại bằng AI", hopVietLai(b))];
   R.gia = sua && mo("Giá và ưu đãi" + (b.gia ? " · " + giaGon(b) : ""), hopGia(b));
-  R.so = cuoi.length > 0 && el("section", { class: "box" }, el("h3", {}, "Lệnh gần đây từ web"), el("dl", {}, cuoi.slice(0, 8).flatMap(l => [el("dt", {}, luc(l.luc)), el("dd", {}, (VIEC[l.act] || l.viec) + " · " + l.ten + " · " + ({ xong: "xong", loi: "chưa làm được", mat: "không rõ kết quả" }[l.tt] || l.tt))])));
+  R.webHop = hopWebCuaBai(b);
   return R;
 }

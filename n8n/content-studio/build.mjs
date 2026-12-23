@@ -333,7 +333,7 @@ wRow('Web: đọc bài web', [X(6), Y(10)], webId); C('Nút gì?', 'Web: đọc 
 jsNode('Web: tìm bài FB', [X(6.6), Y(10)], '99-web-tim-bai.js'); C('Web: đọc bài web', 'Web: tìm bài FB');
 wRow('Web: đọc bài FB', [X(7.2), Y(10)], '={{ $json.fb_id }}'); C('Web: tìm bài FB', 'Web: đọc bài FB');
 N('Web: sản phẩm hiện có', 'n8n-nodes-base.httpRequest', 4.2, [X(8), Y(10)], { url: 'https://opalina.vn/wp-json/wc/store/v1/products', sendQuery: true, queryParameters: { parameters: [{ name: 'per_page', value: '100' }, { name: 'orderby', value: 'date' }] }, options: { timeout: 30000, response: { response: { neverError: true } } } }, { executeOnce: true, onError: 'continueRegularOutput', alwaysOutputData: true }); C('Web: đọc bài FB', 'Web: sản phẩm hiện có');
-jsNode('Web: chuẩn bị', [X(9), Y(10)], '100-web-chuan-bi.js', { inject: ['web', 'bai'] }); C('Web: sản phẩm hiện có', 'Web: chuẩn bị');
+jsNode('Web: chuẩn bị', [X(9), Y(10)], '100-web-chuan-bi.js', { inject: ['dash', 'web', 'bai'] }); C('Web: sản phẩm hiện có', 'Web: chuẩn bị');
 SW('Web: đủ thông tin?', [X(10), Y(10)], '={{ $json._route }}', ['go', 'need', 'stop']); C('Web: chuẩn bị', 'Web: đủ thông tin?'); C('Web: đủ thông tin?', 'TG: trả lời', 2);
 N('Web: hai ảnh', 'n8n-nodes-base.code', 2, [X(11), Y(10)], { jsCode: 'return $input.first().json.vision_keys.map(key=>({json:{key}}));' }); C('Web: đủ thông tin?', 'Web: hai ảnh');
 s3Down('R2: ảnh nhận mẫu (web)', [X(12), Y(10)], '={{ $json.key }}'); C('Web: hai ảnh', 'R2: ảnh nhận mẫu (web)');
@@ -342,7 +342,7 @@ N('Hermes: viết bài web', 'n8n-nodes-base.httpRequest', 4.2, [X(14), Y(10)], 
 jsNode('Web: kiểm bài', [X(15), Y(10)], '102-web-kiem-bai.js', { inject: ['web'] }); C('Hermes: viết bài web', 'Web: kiểm bài');
 // Ghi: bài mới thì thêm dòng; bài cũ chỉ ghi khi trạng thái và bản sửa chưa đổi (đang đăng thì không ghi đè).
 IF('Web: bài mới?', [X(16), Y(10.5)], '={{ !$json._old }}'); C('Web: kiểm bài', 'Web: bài mới?'); C('Web: đủ thông tin?', 'Web: bài mới?', 1);
-dtWrite('Web: thêm bài', [X(17), Y(10)], 'posts', null, allCols('posts', '$json'), {}, 'insert'); C('Web: bài mới?', 'Web: thêm bài');
+dtWrite('Web: thêm bài', [X(17), Y(10)], 'posts', 'draft_id', allCols('posts', '$json'), {}); C('Web: bài mới?', 'Web: thêm bài');
 update('Web: cập nhật bài', [X(17), Y(11)], 'posts', { draft_id: '={{ $json.draft_id }}', chat_id: CHAT, status: '={{ $json._old.status }}', updated_ms: '={{ $json._old.updated_ms }}' }, Object.fromEntries(['status', 'caption', 'media_json', 'product_json', 'notes', 'updated_ms', 'meta_json'].map(k => [k, `={{ $json.${k} }}`]))); C('Web: bài mới?', 'Web: cập nhật bài', 1);
 IF('Web: còn thiếu?', [X(18), Y(10.5)], "={{ $('Web: chuẩn bị').first().json._route === 'need' }}"); C('Web: thêm bài', 'Web: còn thiếu?'); C('Web: cập nhật bài', 'Web: còn thiếu?');
 tgSend('TG: hỏi thông tin web', [X(19), Y(11)], "={{ $('Web: chuẩn bị').first().json.chat_id }}", "={{ $('Web: chuẩn bị').first().json.reply }}", [[['⬅️ Về bài Facebook', "={{ 'v|' + JSON.parse($('Web: chuẩn bị').first().json.meta_json).fb }}"], ['❌ Bỏ bài web', "={{ 'wx|' + $('Web: chuẩn bị').first().json.draft_id }}"]]]); C('Web: còn thiếu?', 'TG: hỏi thông tin web');
@@ -356,7 +356,7 @@ jsNode('Web: mở bài đã soạn', [X(7), Y(9)], '99b-web-mo-bai.js'); C('Web:
 IF('Web: mở được?', [X(8), Y(9)], "={{ $json._route === 'xem' }}"); C('Web: mở bài đã soạn', 'Web: mở được?'); C('Web: mở được?', 'Web: xem trước'); C('Web: mở được?', 'TG: trả lời', 1);
 
 wRow('Web: đọc bài (đăng)', [X(6), Y(13)], webId); C('Nút gì?', 'Web: đọc bài (đăng)', 7);
-jsNode('Web: chọn bài đăng', [X(7), Y(13)], '104-web-chon-bai.js'); C('Web: đọc bài (đăng)', 'Web: chọn bài đăng');
+jsNode('Web: chọn bài đăng', [X(7), Y(13)], '104-web-chon-bai.js', { inject: ['dash'] }); C('Web: đọc bài (đăng)', 'Web: chọn bài đăng');
 SW('Web: làm gì?', [X(8), Y(13)], '={{ $json._route }}', ['post', 'drop', 'stop']); C('Web: chọn bài đăng', 'Web: làm gì?'); C('Web: làm gì?', 'TG: trả lời', 2);
 const webRow = { draft_id: '={{ $json.draft_id }}', chat_id: CHAT, status: '={{ $json.status }}', updated_ms: '={{ $json.updated_ms }}' };
 update('Web: bỏ bài', [X(9), Y(14)], 'posts', webRow, { status: 'web_cancelled', updated_ms: '={{ Date.now() }}' }); C('Web: làm gì?', 'Web: bỏ bài', 1);
@@ -365,7 +365,9 @@ update('Web: khóa bài', [X(9), Y(13)], 'posts', webRow, { status: 'web_posting
 const WPB = 'https://opalina.vn/wp-json', wpNode = (name, pos, method, url, extra = {}, more = {}) => N(name, 'n8n-nodes-base.httpRequest', 4.2, pos, { method, url, authentication: 'predefinedCredentialType', nodeCredentialType: 'wordpressApi', ...extra, options: { timeout: 120000, response: { response: { neverError: true } }, ...(extra.options || {}) } }, { ...(CRED.wordpress ? { credentials: { wordpressApi: CRED.wordpress } } : {}), onError: 'continueRegularOutput', alwaysOutputData: true, ...more });
 const wpJson = body => ({ sendBody: true, specifyBody: 'json', jsonBody: `={{ JSON.stringify(${body}) }}` });
 wpNode('WP: tìm SKU', [X(10), Y(13)], 'GET', WPB + '/wc/v3/products', { sendQuery: true, queryParameters: { parameters: [{ name: 'sku', value: "={{ JSON.parse($('Web: chọn bài đăng').first().json.product_json).sku }}" }, { name: 'status', value: 'any' }] } }, { executeOnce: true }); C('Web: khóa bài', 'WP: tìm SKU');
-jsNode('Web: kế hoạch đăng', [X(11), Y(13)], '105-web-ke-hoach.js'); C('WP: tìm SKU', 'Web: kế hoạch đăng');
+// Bản nháp lần trước, tìm theo số sản phẩm đã lưu (0 = chưa có, WordPress trả danh sách trống)
+wpNode('WP: nháp đã có', [X(10.5), Y(13.7)], 'GET', WPB + '/wc/v3/products', { sendQuery: true, queryParameters: { parameters: [{ name: 'include', value: "={{ /^[1-9]\\d*$/.test($('Web: chọn bài đăng').first().json.product_ids || '') ? $('Web: chọn bài đăng').first().json.product_ids : '0' }}" }, { name: 'status', value: 'any' }] } }, { executeOnce: true }); C('WP: tìm SKU', 'WP: nháp đã có');
+jsNode('Web: kế hoạch đăng', [X(11), Y(13)], '105-web-ke-hoach.js'); C('WP: nháp đã có', 'Web: kế hoạch đăng');
 SW('Web: bước nào?', [X(12), Y(13)], '={{ $json._route }}', ['anh', 'san_pham', 'loi', 'xong']); C('Web: kế hoạch đăng', 'Web: bước nào?');
 s3Down('R2: ảnh lên web', [X(13), Y(12.5)], '={{ $json.key }}'); C('Web: bước nào?', 'R2: ảnh lên web');
 wpNode('WP: tải ảnh', [X(14), Y(12.5)], 'POST', WPB + '/wp/v2/media', { sendHeaders: true, headerParameters: { parameters: [{ name: 'Content-Disposition', value: "={{ 'attachment; filename=\"' + $('Web: kế hoạch đăng').all()[$itemIndex].json.file + '\"' }}" }, { name: 'Content-Type', value: "={{ $('Web: kế hoạch đăng').all()[$itemIndex].json.mime }}" }] }, sendBody: true, contentType: 'binaryData', inputDataFieldName: 'data', options: { batching: { batch: { batchSize: 1, batchInterval: 300 } } } }); C('R2: ảnh lên web', 'WP: tải ảnh');
@@ -461,14 +463,14 @@ dtWrite('Nhớ: ghi', [X(7), Y(22)], 'inbox', 'msg_id', { chat_id: CHAT, msg_id:
 
 // ===== Lệnh từ dashboard: kết quả về web, không nhắn Telegram =====
 // Mọi node nhắn Telegram mà nút bấm đi tới được đều có một cửa đứng trước: lệnh từ web thì rẽ sang ghi kết quả, lệnh từ Telegram thì qua như cũ.
-// Riêng tin đăng xong hoặc đăng lỗi vẫn gửi Telegram (anh Thái duyệt 22/12/2026), kể cả khi bấm đăng trên web.
+// Riêng tin đăng xong hoặc đăng lỗi (Facebook và opalina.vn) vẫn gửi Telegram (anh Thái duyệt 22/12/2026), kể cả khi bấm đăng trên web.
 jsNode('Dash: kết quả', [X(34), Y(5)], '120-dash-ket-qua.js');
 update('Dash: ghi kết quả', [X(35), Y(5)], 'lenh', { ma_lenh: '={{ $json.ma_lenh }}' }, Object.fromEntries(['trang_thai', 'ket_qua', 'bai_moi', 'updated_ms'].map(k => [k, `={{ $json.${k} }}`]))); C('Dash: kết quả', 'Dash: ghi kết quả');
-for (const n of ['TG: xin mô tả', 'TG: chọn cách tách', 'TG: trả lời + nút Soạn bài']) C(n, 'Dash: kết quả'); // menu của bộ gửi từ web: báo về web sau khi Telegram đã nhận. Không phải lệnh từ web thì node này không làm gì
+for (const n of ['TG: xin mô tả', 'TG: chọn cách tách', 'TG: trả lời + nút Soạn bài', 'TG: trả lời + hai nút', 'TG: bài web còn bước']) C(n, 'Dash: kết quả'); // menu của bộ gửi từ web: báo về web sau khi Telegram đã nhận. Không phải lệnh từ web thì node này không làm gì
 {
   const den = new Set(), hang = ['Nút gì?']; while (hang.length) { const t = hang.pop(); if (den.has(t)) continue; den.add(t); for (const o of conns[t]?.main || []) for (const c of o) hang.push(c.node); }
   for (const n of nodes.filter(n => n.type === 'n8n-nodes-base.telegram' && den.has(n.name))) {
-    const cua = 'Dash? ' + n.name, sau = (conns[n.name]?.main[0] || []).map(c => c.node), chan = "={{ !!$('Cấu hình').first().json.dash && !$('Đăng: kết quả').isExecuted && !$('Bộ: nội dung menu').isExecuted }}"; // tin đăng xong và menu của bộ gửi từ web là hai thứ vẫn cần tới Telegram
+    const cua = 'Dash? ' + n.name, sau = (conns[n.name]?.main[0] || []).map(c => c.node), chan = "={{ !!$('Cấu hình').first().json.dash && !$('Đăng: kết quả').isExecuted && !$('Bộ: nội dung menu').isExecuted && !($('Web: kết quả').isExecuted && $('Cấu hình').first().json.dash.act === 'wp') }}"; // tin đăng xong (Facebook, website) và menu của bộ gửi từ web vẫn cần tới Telegram
     for (const o of Object.values(conns)) for (const out of o.main) for (const c of out) if (c.node === n.name) c.node = cua;
     IF(cua, [n.position[0] - 90, n.position[1] - 70], chan);
     for (const t of sau.length ? sau : ['Dash: kết quả']) C(cua, t, 0); C(cua, n.name, 1); // tin có bước sau (ảnh rồi tới bài kèm nút) thì đi tiếp bước đó

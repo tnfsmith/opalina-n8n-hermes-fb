@@ -154,3 +154,10 @@ Anh Thái yêu cầu 20:20: dọn tài nguyên thừa trong bảng dữ liệu v
 **Chưa thử thật:** nút Gửi sang Telegram, HEIC từ iPhone, clip gần 99 MB. Hai tệp thử `inbox/2026/12/w546d…mp4`, `wb433…jpg` còn trên R2.
 
 **Bẫy khi đẩy bằng bản vá:** dựng lại workflow từ bản live phải giữ `credentials` của node cũ; thiếu thì node R2 và Hermes mất khóa mà phép so nội dung không thấy. So thêm credential trước khi Publish.
+
+## 23/12/2026 10:10 VN — Claude · dashboard giai đoạn 4: bài website từ web (chưa bật)
+- Bốn lệnh `w`, `wd`, `wp`, `wx` đi chung đường lệnh của giai đoạn 2. Cột `bai` trong `data/lenh-web.json` ghi lệnh nào dùng cho loại bài nào; cổng ra lệnh tự lấy mã gốc của mẫu khi soạn từ bài Facebook. Trang có ô điền thông tin, xem trọn bài, SEO, phân loại, lỗi, và hỏi lại trước khi lưu nháp hay đăng.
+- **Sửa lỗi có sẵn của bot:** đã lưu nháp WordPress rồi sửa số li hoặc loại đá thì SKU đổi, bot chỉ tìm theo SKU mới nên sẽ tạo sản phẩm thứ hai. Thêm node `WP: nháp đã có` tìm theo số sản phẩm đã lưu. `Web: thêm bài` chuyển sang ghi theo mã bài, để hai nơi cùng bấm soạn không sinh hai dòng.
+- Menu trái kéo được từ 190 đến 380 px, thu gọn còn icon, nhớ theo từng máy; nút Làm mới thành icon. Hộp xác nhận mở từ đầu nội dung thay vì cuối. Giá gốc báo trước trên trang làm tròn đúng như bot.
+- Thử trong máy bằng n8n 2.50.18 với WordPress, Telegram, R2 giả: thiếu thông tin, điền đủ, lưu nháp hai lần, đổi số li, đăng, hỏng giữa chừng rồi bấm lại, web và Telegram cùng bấm đăng, bỏ rồi soạn lại, nhánh Telegram như cũ. Chưa thử với WordPress thật.
+- Bot 271 node. Khi bật cần đẩy ba workflow: bot, cổng đọc, cổng ra lệnh.

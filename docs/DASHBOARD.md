@@ -1,6 +1,6 @@
 # Dashboard content.opalina.vn
 
-Giai đoạn 1 (xem) live từ 22/12/2026, theo phương án thêm mật khẩu riêng sau Google. Giai đoạn 2 (sửa, hẹn giờ, đăng bài Facebook từ web) live từ 22:30 cùng ngày: xem mục Giai đoạn 2. Giai đoạn 3 (soạn bài mới từ web) live từ 08:33 ngày 23/12/2026: xem mục Giai đoạn 3. Plan đủ năm giai đoạn: https://claude.ai/artifact/8DppwqaMfTnt6cssHFG18G
+Giai đoạn 1 (xem) live từ 22/12/2026, theo phương án thêm mật khẩu riêng sau Google. Giai đoạn 2 (sửa, hẹn giờ, đăng bài Facebook từ web) live từ 22:30 cùng ngày: xem mục Giai đoạn 2. Giai đoạn 3 (soạn bài mới từ web) live từ 08:33 ngày 23/12/2026: xem mục Giai đoạn 3. Giai đoạn 4 (bài website từ web) đã viết và thử trong máy, chờ anh Thái cho bật: xem mục Giai đoạn 4. Plan đủ năm giai đoạn: https://claude.ai/artifact/8DppwqaMfTnt6cssHFG18G
 
 ## Chạy thế nào
 ```
@@ -44,6 +44,7 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
    | `N8N_READ_URL` | Text | `https://n8n.ainextbrain.com/webhook/opalina-dashboard-doc` |
    | `R2_ENDPOINT` | Text | `https://<account id>.r2.cloudflarestorage.com` |
    | `NGUOI_DUNG` | Text, tùy chọn | `{"<Telegram ID>":"Tên hiện"}` |
+   | `TAT_DANG_WEB` | Text, tùy chọn | `1` = ẩn và chặn mọi nút bài website (giai đoạn 4) |
    | `N8N_READ_KEY` | Secret | khóa ở bước 1 |
    | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Secret | khóa ở bước 3 |
    | `SETUP_KEY` | Secret | chuỗi ngẫu nhiên khác, từ 32 ký tự |
@@ -65,7 +66,7 @@ Web hỏi GET /api/lenh/<mã bài> vài giây một lần tới khi có kết qu
 - **Không ghi đè, không đăng trùng.** Lệnh mang `rev` = `updated_ms` của bản đang xem; bài đã đổi thì dừng. Mỗi lần bấm có một mã, D1 chỉ cho đi một lần. Một bài chỉ chạy một lệnh từ web một lúc. Bước giành bài trước khi đăng của bot giữ nguyên. Lỗi mạng sau khi Facebook đã nhận bài thì vẫn phải mở Page xem trước khi thử lại, nên nút Thử đăng lại bắt tích xác nhận.
 - **Telegram** chỉ nhận tin bài đã đăng hoặc đăng lỗi. Lệnh từ web không đổi "bài đang mở" của bot.
 - **Sổ lệnh:** D1 `lenh` (tên, email, lệnh, bài, giờ, cổng có nhận không) và `content_lenh` (kết quả từng lệnh). Chưa có việc tự xóa sổ.
-- Bài website: vẫn làm trên bot (giai đoạn 4).
+- Bài website: xem Giai đoạn 4.
 
 ### Bật (đã làm 22/12/2026; đẩy bản mới sau này cũng theo thứ tự này, cần lời anh Thái)
 Không cần khóa hay biến mới trên Cloudflare. Đúng thứ tự:
@@ -113,6 +114,28 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 - Gửi lại ảnh cũ từ web hay Telegram: kho không thêm tệp.
 - Ngắt mạng giữa lúc tải: bấm lại chỉ tải phần thiếu, chỉ có một bản nháp.
 
+## Giai đoạn 4: bài website từ web
+Đi chung đường lệnh của giai đoạn 2, không có cổng hay khóa mới. Bốn lệnh thêm trong `data/lenh-web.json`, trùng mã nút của bot: `w` (soạn hoặc soạn lại), `wd` (lưu nháp WordPress), `wp` (đăng), `wx` (bỏ). Cột `bai` ghi lệnh nào đi với loại bài nào; cổng và bot cùng kiểm.
+- **Soạn:** mở bài Facebook có ảnh → mục Bài website. Cổng tự lấy mã gốc của mẫu, nên mỗi mẫu chỉ có một bài web dù đăng Facebook nhiều lần. Thiếu dữ kiện thì bot ghi danh sách vào `meta_json.thieu`, trang hiện ra và mở sẵn ô điền.
+- **Ô điền** đổi thành dòng chữ rồi gửi cho bot như khi gõ trên Telegram (`dongWeb` trong `public/web.js`). Có test cho từng lựa chọn với đúng hàm đọc của bot; thêm loại đá trong `data/web-standard.json` thì ô chọn tự có.
+- **Đăng và lưu nháp** luôn hỏi lại, kèm ảnh, giá, phân loại và trọn bài. Còn điểm chặn thì nút khóa.
+- **Không tạo trùng.** Bot tìm sản phẩm theo SKU và theo số sản phẩm đã lưu lần trước (node `WP: nháp đã có`), nên sửa số li làm SKU đổi vẫn cập nhật đúng bản nháp cũ. Dấu nhận là `_opalina_studio` = mã bài.
+- **Telegram** nhận tin khi sản phẩm đã đăng hoặc đăng lỗi. Soạn, lưu nháp, bỏ bài từ web thì không nhắn.
+- Ảnh đã lên thư viện WordPress mà bước sau hỏng trước khi có sản phẩm thì lần bấm lại tải ảnh lần nữa; ảnh thừa nằm trong thư viện, không gắn với sản phẩm nào.
+
+### Bật (cần lời anh Thái)
+1. `scripts/n8n-push.js` với workflow của bot, so credential rồi Publish. Node mới `WP: nháp đã có` phải có credential WordPress. Thử một nút trên Telegram.
+2. `scripts/n8n-push-dashboard.js` với `workflow.json` (cổng đọc) rồi `workflow-lenh.json` (cổng ra lệnh), Publish.
+3. Merge PR: Worker tự triển khai, nút hiện trong vòng một phút. Nút chỉ hiện khi cổng ra lệnh bản mới trả `web: true`.
+
+### Quay lui
+- Chỉ tắt phần website: đặt biến `TAT_DANG_WEB` = `1` cho Worker. Nút ẩn, lệnh bị chặn, phần Facebook vẫn chạy; đăng web bằng bot.
+- Bot có gì lạ: đặt biến trên rồi Publish lại bản `2d5a96f3`.
+
+### Nghiệm thu giai đoạn 4
+- Một sản phẩm thử nằm ở nháp WordPress đủ ảnh, phân loại, SEO; bấm lại không tạo sản phẩm thứ hai.
+- Đăng từ web xong thì bài Facebook cùng mẫu đang chờ duyệt được gắn link.
+
 ## Sửa và triển khai
 - `cd dashboard && npm ci && npm test`. Test chạy Worker thật trong máy với Access, n8n, R2 giả; không gọi ra Internet.
 - Đổi `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js`, `theme-kit.json` thì build lại **cả hai** workflow (`node n8n/content-dashboard/build.mjs`) và đẩy lại cả hai, nếu không giá trên web lệch với bot.
@@ -128,6 +151,7 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 | Không kết nối được n8n | Máy n8n tắt, mất mạng |
 | Đang ở chế độ chỉ xem | Chưa Publish cổng ra lệnh |
 | Workflow của bot trên n8n đang tắt | Bot chưa Publish, hoặc bản bot cũ chưa có node `Dash: nhận lệnh` |
+| Phần bài website đang tắt trên trang này | Biến `TAT_DANG_WEB` đang là `1` |
 | Không rõ kết quả | Lượt chạy bị ngắt giữa chừng (n8n khởi động lại). Mở lại bài xem trạng thái rồi mới bấm tiếp |
 | Kho ảnh từ chối khóa ghi | `R2_GHI_*` sai, hết hạn hoặc không có quyền trên bucket |
 | Chưa tải được ảnh | Tệp không còn trong R2, hoặc khóa R2 sai hay hết hạn |

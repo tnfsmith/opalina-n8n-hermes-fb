@@ -33,7 +33,7 @@ if (q.viec === 'bai') {
   const g = gon(r), m = media(r).map(({ key, kind }) => ({ key, kind })), ghiChu = String(r.notes || '');
   if (laWeb(r)) {
     const P = rdJson(r.product_json, {}) || {};
-    return [{ json: { ok: true, luc, bai: { ...g, media: m, ghiChu, sanPham: P.name ? { slug: P.slug || '', seo: P.seo || {}, tonKho: P.stock ?? null, phanLoai: (P.variations || []).map(v => ({ ten: v.ten, sku: v.sku, gia: tienBai(v.sale_price || v.regular_price), giaGoc: v.sale_price ? tienBai(v.regular_price) : '' })), loi: P.loi || [], nhac: P.nhac || [], ngan: P.short || '', html: P.html || '' } : null } } }];
+    return [{ json: { ok: true, luc, bai: { ...g, media: m, ghiChu, thieu: (rdJson(r.meta_json, {}) || {}).thieu || [], wp: /^[1-9]\d*$/.test(r.product_ids || '') ? String(r.product_ids) : '', sanPham: P.name ? { slug: P.slug || '', seo: P.seo || {}, tonKho: P.stock ?? null, phanLoai: (P.variations || []).map(v => ({ ten: v.ten, sku: v.sku, gia: tienBai(v.sale_price || v.regular_price), giaGoc: v.sale_price ? tienBai(v.regular_price) : '' })), loi: P.loi || [], nhac: P.nhac || [], ngan: P.short || '', html: P.html || '' } : null } } }];
   }
   const M = docMeta(r), ph = postPhotos(media(r), r.image_mode, r.theme, cfg.maxPhotos, M.uk), mo = ['review', 'scheduled'].includes(r.status), nhac = [];
   if (mo && g.nAnh && !ph.logo) nhac.push('Ảnh bìa chưa có logo.'); else if (mo && ph.thieu) nhac.push('Bìa chưa có dòng ưu đãi.');

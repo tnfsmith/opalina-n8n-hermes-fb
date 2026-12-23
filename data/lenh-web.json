@@ -1,5 +1,5 @@
 {
-  "_doc": "Lệnh mà dashboard content.opalina.vn được gửi cho bot. Một nguồn cho ba nơi: Worker (dashboard/src/lenh.js), cổng lệnh trên n8n (n8n/content-dashboard/code/lenh.js) và node TG: đọc nút của bot. act trùng mã nút của bot, riêng sl (sửa lời trực tiếp) chỉ có trên web. arg: mẫu của tham số, không ghi nghĩa là phải để trống. chu: số ký tự tối đa của phần chữ kèm theo. phut: quá số phút này mà chưa có kết quả thì coi như lượt chạy đã hỏng.",
+  "_doc": "Lệnh mà dashboard content.opalina.vn được gửi cho bot. Một nguồn cho ba nơi: Worker (dashboard/src/lenh.js), cổng lệnh trên n8n (n8n/content-dashboard/code/lenh.js) và node TG: đọc nút của bot. act trùng mã nút của bot, riêng sl (sửa lời trực tiếp) chỉ có trên web. arg: mẫu của tham số, không ghi nghĩa là phải để trống. chu: số ký tự tối đa của phần chữ kèm theo. bai: web = lệnh chỉ dùng cho bài website (mã kết thúc bằng W), ca = dùng được cho cả hai loại, không ghi = chỉ bài Facebook. phut: quá số phút này mà chưa có kết quả thì coi như lượt chạy đã hỏng.",
   "v": { "ten": "Tính lại giá và dựng lại bìa", "phut": 20 },
   "km": { "ten": "Đổi giá, ưu đãi", "arg": "^(p[1-9]\\d?|tat|an|sale|hot|flash|sieu|uudai|doi|bf|trian|taon|khai)?$", "chu": 160, "phut": 20 },
   "sl": { "ten": "Sửa lời bài", "chu": 2200, "phut": 20 },
@@ -17,5 +17,9 @@
   "kl": { "ten": "Lưu vào kho", "phut": 3 },
   "kx": { "ten": "Bỏ khỏi kho", "phut": 3 },
   "p": { "ten": "Đăng Facebook", "phut": 15 },
-  "f": { "ten": "Thử đăng lại", "phut": 15 }
+  "f": { "ten": "Thử đăng lại", "phut": 15 },
+  "w": { "ten": "Soạn bài website", "arg": "^(D[A-Za-z0-9]{2,35})?$", "chu": 1000, "phut": 15, "bai": "ca" },
+  "wp": { "ten": "Đăng lên opalina.vn", "phut": 15, "bai": "web" },
+  "wd": { "ten": "Lưu nháp WordPress", "phut": 15, "bai": "web" },
+  "wx": { "ten": "Bỏ bài website", "phut": 3, "bai": "web" }
 }

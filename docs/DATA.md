@@ -56,7 +56,7 @@ Mỗi chat một dòng: `msg_id = <chat>:focus`, `kind = used_by = focus`, `text
 - `pair_<theme>` hoặc `pair_light` trong `edits` của ảnh đầu. Edit Image v2 chuẩn hóa hướng từng ảnh thành PNG, ghép hai lớp riêng lên nền SVG bằng Composite, xuất JPEG, không chuyển ảnh qua model vẽ lại. Không nhúng file ảnh dạng data URL trong SVG (có thể chỉ render nền). Xem trước và đăng đọc cùng khóa R2. Nếu lỗi quay về bản gốc. Với ảnh tỉ lệ cực đoan nên chọn bìa đơn.
 
 ## Bài website (dòng `…W` trong `content_posts`)
-- `product_json` = bài đã dựng (name, slug, sku, danh_muc, tags, attributes, variations, html, short, seo, loi, nhac); `caption` = tên sản phẩm; `notes` = ghi chú chủ shop (dòng sau thắng dòng trước); `product_ids` = id sản phẩm WooCommerce sau khi tạo; `permalink` = link sản phẩm.
+- `product_json` = bài đã dựng (name, slug, sku, danh_muc, tags, attributes, variations, html, short, seo, loi, nhac); `caption` = tên sản phẩm; `notes` = ghi chú chủ shop (dòng sau thắng dòng trước); `product_ids` = id sản phẩm WooCommerce sau khi tạo (lần sau bot tìm lại bằng số này); `meta_json.thieu` = các thông tin còn thiếu khi `web_need`; `permalink` = link sản phẩm.
 - Khóa đăng: update có điều kiện `draft_id + chat_id + status + updated_ms` sang `web_posting`; kẹt quá 15 phút thì cho bấm lại. Sản phẩm do bot tạo mang meta `_opalina_studio = <draft_id>` để làm tiếp mà không tạo trùng.
 - WordPress: credential loại WordPress API (Basic Auth bằng mật khẩu ứng dụng), gọi `wc/v3/products`, `wc/v3/products/<id>/variations/batch`, `wp/v2/media`. SEO ghi meta Rank Math `rank_math_title`, `rank_math_description`, `rank_math_focus_keyword`. Thương hiệu id 41.
 
