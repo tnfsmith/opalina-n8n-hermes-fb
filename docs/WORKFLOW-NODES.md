@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (292 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (305 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -79,7 +79,7 @@ Nguồn: `n8n/content-studio/workflow.json` (292 node). Tên node là khóa: cod
 | Chọn mẫu: ghi | dataTable | đọc/xử lý | TG: đọc nút |
 | TG: đáp nút | telegram | ghi | Nút gì? |
 | Cần đáp nút? | if | đọc/xử lý | TG: đáp nút (nhánh 0), Nút gì? (nhánh 1) |
-| Nút gì? | switch | đọc/xử lý | Soạn: tư liệu của chat (nhánh 0), Bài: đọc (viết lại) (nhánh 1), Bài: đọc (đổi ảnh) (nhánh 2), Bài: đọc (đăng) (nhánh 3), Bài: đọc (lịch/hủy) (nhánh 4), Bỏ tư liệu: lấy tư liệu (nhánh 5), Web: đọc bài web (nhánh 6), Web: đọc bài (đăng) (nhánh 7), Sửa: đọc bài (nhánh 8), Kho: đọc bài (nhánh 9), Kho: đọc bản cần lưu (nhánh 10), Web: đọc để xem (nhánh 11), Bộ: đọc tư liệu (nhánh 12), Chọn mẫu: tin (nhánh 13) |
+| Nút gì? | switch | đọc/xử lý | Soạn: tư liệu của chat (nhánh 0), Bài: đọc (viết lại) (nhánh 1), Bài: đọc (đổi ảnh) (nhánh 2), Bài: đọc (đăng) (nhánh 3), Bài: đọc (lịch/hủy) (nhánh 4), Bỏ tư liệu: lấy tư liệu (nhánh 5), Web: đọc bài web (nhánh 6), Web: đọc bài (đăng) (nhánh 7), Sửa: đọc bài (nhánh 8), Kho: đọc bài (nhánh 9), Kho: đọc bản cần lưu (nhánh 10), Web: đọc để xem (nhánh 11), Bộ: đọc tư liệu (nhánh 12), Chọn mẫu: tin (nhánh 13), Tư liệu: đọc dòng của chat (nhánh 14) |
 | Chọn mẫu: tin | code | đọc/xử lý | Trả lời: loại nào? |
 | Bộ: đọc tư liệu | dataTable | đọc/xử lý | Bộ: dựng menu |
 | Bộ: dựng menu | code | đọc/xử lý | Bộ: gửi được? |
@@ -87,6 +87,17 @@ Nguồn: `n8n/content-studio/workflow.json` (292 node). Tên node là khóa: cod
 | Bộ: khóa menu | dataTable | đọc/xử lý | Bộ: giành được? |
 | Bộ: giành được? | if | đọc/xử lý | Bộ: nội dung menu (nhánh 0), Dash: kết quả (nhánh 1) |
 | Bộ: nội dung menu | code | đọc/xử lý | Thiếu mô tả? |
+| Tư liệu: đọc dòng của chat | dataTable | đọc/xử lý | Tư liệu: đọc bài của chat |
+| Tư liệu: đọc bài của chat | dataTable | đọc/xử lý | Tư liệu: xử lý |
+| Tư liệu: xử lý | code | ghi | Tư liệu: cần lưu? |
+| Tư liệu: cần lưu? | if | ghi | Tư liệu: các phần (nhánh 0), Tư liệu: dòng cần cất (nhánh 1) |
+| Tư liệu: các phần | code | ghi | Tư liệu: lưu từng phần |
+| Tư liệu: lưu từng phần | dataTable | ghi | Tư liệu: dòng cần cất |
+| Tư liệu: dòng cần cất | code | ghi | Tư liệu: cất bộ |
+| Tư liệu: cất bộ | dataTable | ghi | Tư liệu: tiếp theo |
+| Tư liệu: tiếp theo | code | ghi | Tư liệu: soạn luôn? |
+| Tư liệu: soạn luôn? | if | ghi | Soạn: tư liệu của chat (nhánh 0), Trả lời: loại nào? (nhánh 1) |
+| Nhắc: việc gì? | code | đọc/xử lý | Tư liệu: đọc dòng của chat |
 | Soạn: tư liệu của chat | dataTable | đọc/xử lý | Thư viện: bài Opalina |
 | Bài: đọc (viết lại) | dataTable | đọc/xử lý | Viết lại: chọn giọng |
 | Catalog: sản phẩm opalina.vn | httpRequest | đọc/xử lý | Soạn: chuẩn bị |
@@ -99,8 +110,10 @@ Nguồn: `n8n/content-studio/workflow.json` (292 node). Tên node là khóa: cod
 | Có tư liệu? | if | đọc/xử lý | Soạn mới? (nhánh 0), Cần chọn lại? (nhánh 1) |
 | Cần chọn lại? | if | đọc/xử lý | Dash? TG: chọn cách tách (nhánh 0), Dash? TG: trả lời (nhánh 1) |
 | Soạn mới? | if | đọc/xử lý | Soạn: khóa bộ tư liệu (nhánh 0), Cần đọc ảnh? (nhánh 1) |
-| Soạn: khóa bộ tư liệu | dataTable | đọc/xử lý | Soạn: dữ liệu đã khóa |
+| Soạn: khóa bộ tư liệu | dataTable | đọc/xử lý | Soạn: dữ liệu đã khóa, Soạn: phần cần lưu riêng |
 | Soạn: dữ liệu đã khóa | code | đọc/xử lý | Cần đọc ảnh? |
+| Soạn: phần cần lưu riêng | code | đọc/xử lý | Soạn: lưu riêng từng phần |
+| Soạn: lưu riêng từng phần | dataTable | đọc/xử lý |  |
 | Cần đọc ảnh? | if | đọc/xử lý | Soạn: hai góc ảnh (nhánh 0), Viết bằng model riêng? (nhánh 1) |
 | Soạn: hai góc ảnh | code | đọc/xử lý | R2: tải ảnh bìa (nhận mẫu) |
 | R2: tải ảnh bìa (nhận mẫu) | s3 | đọc/xử lý | Soạn: gắn ảnh |
@@ -137,7 +150,7 @@ Nguồn: `n8n/content-studio/workflow.json` (292 node). Tên node là khóa: cod
 | R2: lưu ảnh đã sửa | s3 | ghi | Ảnh: ghi vào bài |
 | Ảnh: ghi vào bài | code | đọc/xử lý | Bản mới? |
 | Bản mới? | if | đọc/xử lý | Bài: lưu bản xem trước (nhánh 0), Bài: cập nhật nếu chưa đăng (nhánh 1) |
-| Bài: lưu bản xem trước | dataTable | ghi | Soạn: tư liệu đã dùng, Xem trước: bài |
+| Bài: lưu bản xem trước | dataTable | ghi | Soạn: tư liệu đã dùng, Xem trước: bài, Nhắc: việc gì? |
 | Bài: cập nhật nếu chưa đăng | dataTable | ghi | Xem trước: bài |
 | Xem trước: bài | code | đọc/xử lý | Xem trước: bài web |
 | Xem trước: bài web | dataTable | đọc/xử lý | Xem trước: chuẩn bị |
@@ -233,7 +246,7 @@ Nguồn: `n8n/content-studio/workflow.json` (292 node). Tên node là khóa: cod
 | Bài: đặt lịch / hủy | code | ghi | Đổi được? |
 | Đổi được? | if | đọc/xử lý | Bài: ghi lịch / hủy (nhánh 0), Lịch: chọn giờ? (nhánh 1) |
 | Bài: ghi lịch / hủy | dataTable | ghi | Lịch/hủy: trả lời |
-| Lịch/hủy: trả lời | code | đọc/xử lý | Dash? TG: trả lời + hai nút |
+| Lịch/hủy: trả lời | code | đọc/xử lý | Dash? TG: trả lời + hai nút, Nhắc: việc gì? |
 | Lịch: chọn giờ? | if | đọc/xử lý | Dash? TG: chọn ngày giờ (nhánh 0), Dash? TG: trả lời (nhánh 1) |
 | TG: chọn ngày giờ | telegram | đọc/xử lý |  |
 | Đăng: bài đã lên lịch | dataTable | đọc/xử lý | Đăng: chọn bài |
@@ -256,7 +269,7 @@ Nguồn: `n8n/content-studio/workflow.json` (292 node). Tên node là khóa: cod
 | Bài: ghi kết quả đăng | dataTable | ghi | Theo dõi comment? |
 | Theo dõi comment? | if | đọc/xử lý | Bài theo dõi: thêm bài mới đăng (nhánh 0), Đăng: tin báo (nhánh 1) |
 | Bài theo dõi: thêm bài mới đăng | dataTable | ghi | Đăng: tin báo |
-| Đăng: tin báo | code | đọc/xử lý | Đăng lỗi?, Dash: kết quả |
+| Đăng: tin báo | code | đọc/xử lý | Đăng lỗi?, Nhắc: việc gì?, Dash: kết quả |
 | Đăng lỗi? | if | đọc/xử lý | Dash? TG: báo đăng lỗi (nhánh 0), Dash? TG: trả lời (nhánh 1) |
 | TG: báo đăng lỗi | telegram | ghi |  |
 | Lịch dịp: hôm nay | code | đọc/xử lý | Dash? TG: trả lời |

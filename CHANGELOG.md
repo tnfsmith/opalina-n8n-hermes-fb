@@ -280,3 +280,21 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 16:42. Đẩy sau 
 - Vá thẳng lên bản live `985da241`: 20 node đổi mã (bot 16, cổng đọc 1, ra lệnh 2, quản lý 1), 3 node đổi nút hoặc điều kiện, thêm 2 node menu dải. Mã băm từng node và đường nối khớp repo, đọc lại sau khi đẩy thì các node khác giữ nguyên.
 - Cho mã mới đọc 26 bài thật (không ghi, không gửi tin): danh sách ảnh sẽ đăng không đổi bài nào.
 - Quay lại: Publish bot `985da241`, cổng đọc `4236a82b`, cổng ra lệnh `1f36ecc3`, cổng quản lý `62d869de`.
+
+## 23/12/2026 16:45 VN — Claude · ảnh và clip gửi chung: lưu riêng, nhắc phần còn lại (chưa bật)
+**Vì sao:** anh Thái hỏi lúc 16:14: tách hai bài rồi thì clip đã lưu chưa, dùng lại thế nào. Kiểm tra bộ #49: clip còn nguyên trên R2 nhưng nháp clip đã hủy lúc 15:39, bot không báo đã lưu và /kho không hiện nháp đã hủy nên không có đường tìm lại.
+- Bấm bất kỳ cách nào ở menu tách thì ảnh và từng clip được lưu thành phần riêng (dòng `tulieu` trong `content_inbox`, không thêm bảng hay cột, không chép tệp) và bot báo 💾. Thêm nút **💾 Lưu riêng ảnh, clip · soạn sau**.
+- Soạn, đăng, hẹn, hủy xong một phần thì bot gửi thẻ của bộ: phần nào đã đăng, đã hẹn, còn trống, kèm nút mở nháp, soạn tiếp, hai giờ hẹn gợi ý. Phần khác xong hết thì im lặng.
+- `/tulieu`, `/tulieu 49`, nút trong `/cho` và `/kho`. Bộ soạn trước đó (như #49) cũng hiện ra.
+- Nhiều clip một lượt nay nhận được: mỗi clip một bài (trước đây bot từ chối).
+- `raKho` giữ tệp của tư liệu tới khi chủ shop bấm bỏ, rồi mới tính 30 ngày. Không có thao tác xóa.
+- Lỗi gặp khi chạy thử và đã sửa: gửi lại đúng ảnh cũ kèm giá mới thì phần soạn sau lấy nhầm giá lần gửi trước, vì hai bộ dùng chung tệp. Nay bài ghi số bộ trong `meta_json.bo`.
+- Kiểm (sau khi gộp PR #18, #19): 108 bài test bot, 13 bài test tư liệu, 46 bài test dashboard; chạy cả luồng trên n8n 2.50.18 trong máy với Telegram, R2, Facebook giả: tách, chỉ bài ảnh rồi soạn clip, bấm đúp, đăng ngay, hẹn, đổi giờ, hủy, đăng theo lịch, hai clip, bỏ và lấy lại, `/don`.
+- Đổi bot, cổng soạn (chỉ lời nhắn), cổng quản lý; cổng đọc và cổng ra lệnh giữ nguyên. Chưa chạy trên n8n thật.
+
+## 23/12/2026 17:00 VN — Claude · bật phần lưu riêng ảnh, clip và nhắc phần còn lại
+Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 16:55.
+- Publish cổng soạn `9662811a`, cổng quản lý `ba74451b`, bot `717f20d0` (305 node); merge PR #20. Cổng đọc và cổng ra lệnh không đổi.
+- Vá thẳng lên bản live `d1aa80b0`: 15 node đổi mã, 4 node đổi tham số, 13 node mới; mã băm từng node và toàn bộ đường nối khớp repo, đọc lại sau khi đẩy khớp hết. Credential và Cấu hình giữ nguyên.
+- Cho mã mới đọc dữ liệu thật (không ghi, không gửi tin): `/tulieu` ra 7 bộ, 6 bộ còn phần chưa đăng; bộ #49 đúng là ảnh đã đăng 16:03, clip chưa đăng.
+- Quay lại: Publish bot `d1aa80b0`, cổng quản lý `8e66ef6f`, cổng soạn `c394ab56`.

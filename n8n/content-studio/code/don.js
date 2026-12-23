@@ -30,19 +30,24 @@ function raKho({ posts, inbox, files, now, giu }) {
   let tinHet = 0;
   for (const r of inbox) {
     if (r.kind === 'focus') continue;
+    if (r.kind === 'tulieu') { // ảnh, clip gửi chung được lưu riêng từng phần (tu-lieu.js): giữ tới khi chủ shop bấm bỏ, bỏ rồi còn giữ thêm giu.bo ngày
+      let o; try { o = JSON.parse(r.text); if (!Array.isArray(o.tep)) throw 0; } catch (e) { return dung('Dòng tư liệu ' + r.msg_id + ' không đọc được'); }
+      for (const m of o.tep) them(m.key, r.chat_id === 'test' ? 'test' : r.used_by === 'dropped' ? 'bo' : 'dung', r.created_ms, r.used_by === 'dropped' ? '' : 'bộ #' + o.neo);
+      continue;
+    }
     const thu = r.chat_id === 'test', u = String(r.used_by || ''), t = Number(r.created_ms) || now, file = ['photo', 'video'].includes(r.kind);
     const nhom = thu ? 'test' : ['upload_error', 'uploading'].includes(u) ? 'loi' : u === 'dropped' ? 'bo' : /^D/.test(u) ? 'khongchon' : 'chuasoan';
     if (file) them(r.r2_key, nhom, t, /^D/.test(u) ? u : '');
     else if (now - t > (thu ? giu.rac : giu.chu) * NGAY) tinHet++;
   }
-  const o = { tong: { n: 0, b: 0 }, giu: { n: 0, b: 0 }, nhom: {}, het: { n: 0, b: 0, nhom: {} }, trung: { n: 0, b: 0 }, thieu: [], quen, baiHet, tinHet, soBai: posts.length, soTin: inbox.length, ds: [] };
+  const o = { tong: { n: 0, b: 0 }, giu: { n: 0, b: 0 }, tuLieu: { n: 0, b: 0 }, nhom: {}, het: { n: 0, b: 0, nhom: {} }, trung: { n: 0, b: 0 }, thieu: [], quen, baiHet, tinHet, soBai: posts.length, soTin: inbox.length, ds: [] };
   const vao = (x, b) => { x.n++; x.b += b; }, vet = new Map(), co = new Set(files.map(f => f.Key)), baiDung = new Set();
   const uuTien = Object.keys(NHOM);
   for (const f of files) {
     const b = Number(f.Size) || 0, sua = Date.parse(f.LastModified) || now, ai = giuBoi.get(f.Key) || [], dangDung = ai.filter(x => x.nhom === 'dung');
     vao(o.tong, b);
     const v = String(f.ETag || '').replace(/[^\w-]/g, '') + ':' + b; if (f.ETag && b) { if (vet.has(v)) vao(o.trung, b); else vet.set(v, f.Key); }
-    if (dangDung.length) { vao(o.giu, b); dangDung.forEach(x => baiDung.add(x.id)); continue; }
+    if (dangDung.length) { vao(o.giu, b); const cuaBai = dangDung.filter(x => !/^bộ #/.test(x.id)); cuaBai.forEach(x => baiDung.add(x.id)); if (!cuaBai.length) vao(o.tuLieu, b); continue; }
     const nhom = uuTien.find(k => ai.some(x => x.nhom === k)) || 'mocoi';
     // Hạn tính theo lần dùng muộn nhất trong số các bài từng dùng file; file mới sửa trong 24 giờ thì luôn bỏ qua
     const den = Math.max(sua + NGAY, ...(ai.length ? ai.map(x => x.t + hanCua(x.nhom, giu) * NGAY) : [sua + giu.rac * NGAY]));
@@ -64,7 +69,7 @@ function chuRaKho(o, now) {
   const dong = ([k, g], han) => '• ' + NHOM[k] + ': ' + dem(g) + (han ? ', giữ tới ' + luc(g.den) : '') + (g.bai.length && k !== 'test' ? '\n   ' + ke(g.bai) : '');
   const xep = n => Object.keys(NHOM).filter(k => n[k]).map(k => [k, n[k]]), con = xep(o.nhom), het = xep(o.het.nhom);
   return ['🧹 RÀ KHO ẢNH VÀ BÀI · ' + luc(now) + '\nKho ảnh có ' + dem(o.tong) + ' (miễn phí tới 10 GB). Hai bảng có ' + o.soBai + ' bài và ' + o.soTin + ' tin tư liệu.',
-    '✅ Đang dùng, giữ mãi: ' + dem(o.giu) + ' của ' + o.baiDung + ' bài',
+    '✅ Đang dùng, giữ mãi: ' + dem(o.giu) + ' của ' + o.baiDung + ' bài' + (o.tuLieu?.n ? '\n   trong đó ' + dem(o.tuLieu) + ' là ảnh, clip lưu riêng chưa đăng (/tulieu)' : ''),
     o.het.n || o.baiHet.length || o.tinHet ? '🗑 Đã hết hạn giữ, dọn được: ' + [o.het.n && dem(o.het), o.baiHet.length && o.baiHet.length + ' dòng bài', o.tinHet && o.tinHet + ' tin chữ cũ'].filter(Boolean).join(', ') + het.map(g => '\n' + dong(g)).join('') : '🗑 Chưa có gì hết hạn giữ.',
     con.length ? '⏳ Không còn dùng nhưng đang trong hạn giữ:' + con.map(g => '\n' + dong(g, true)).join('') : '',
     o.trung.n ? '🔁 File trùng nội dung: ' + dem(o.trung) + '. Từ nay gửi lại ảnh cũ thì bot dùng file đã có.' : '',

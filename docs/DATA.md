@@ -43,6 +43,14 @@ Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload mu
 - Danh mục sản phẩm: `https://opalina.vn/wp-json/wc/store/v1/products?per_page=100` (Woo Store API công khai: tên, giá VND, link, ảnh, mô tả ngắn).
 - Lịch dịp: telebot-shop `src/campaigns.js` (`holidays()`, `THEMES`) → `data/occasions.json`.
 
+## Ảnh và clip gửi chung (dòng `tulieu` trong `content_inbox`)
+Một lần gửi có từ hai phần trở lên thì mỗi phần có một dòng riêng. Phần = mọi ảnh của bộ (`a`), hoặc từng clip (`v1`, `v2`…).
+- `msg_id = <chat>:tl<số bộ><mã phần>`, `kind = tulieu`, `media_group = tl:<số bộ>`, `text` = JSON `{neo, ma, tep:[{key,kind,mime}], chu, dip, luc}`. Dòng chỉ trỏ tới tệp có sẵn, không chép tệp.
+- `used_by`: `tulieu` (đang giữ), `busy:<mã nháp>` (đang soạn, quá 15 phút coi như lượt hỏng), `dropped` (chủ shop bỏ, lấy lại được).
+- Phần nào đã đăng, đã hẹn, đang có nháp **không ghi ở đây**, luôn suy từ `content_posts`. Bài biết mình thuộc bộ nào nhờ `meta_json.bo`; bài cũ chưa có `bo` thì so tệp và phải có sau lúc gửi bộ.
+- Dòng ảnh, clip, chữ của bộ bấm **💾 Lưu riêng · soạn sau** có `used_by = luu`: rời danh sách chờ, soạn tiếp từ dòng `tulieu`.
+- Bộ soạn trước 23/12/2026 không có dòng `tulieu`: bot nhận ra từ dòng ảnh, clip và ghi thêm khi mở bộ hoặc khi nhắc. Mã: `code/tu-lieu.js`, `code/18-tu-lieu.js`, `code/19-nhac-phan-con-lai.js`.
+
 ## Bài đang mở (dòng `focus` trong `content_inbox`)
 Mỗi chat một dòng: `msg_id = <chat>:focus`, `kind = used_by = focus`, `text` = ID bài đang mở, `media_group` = việc vừa làm (`xem`, `km`, `km:p30`, `r`, `tt`, `web`, `webxem`…), `created_ms` = lúc mở. Khi chủ shop vừa chọn một bộ ảnh chưa soạn thì `text` = số bộ, `media_group = bo`. Ghi bởi `Nhớ: bài đang mở?` → `Nhớ: ghi` mỗi khi bot hiện một bài hoặc chủ shop bấm nút trên bài. Đọc ở `Ghi chú: ghép đúng bộ` để chữ gõ thẳng vào đúng bài. Bộ ảnh gửi sau lúc mở bài được ưu tiên hơn. `used_by = focus` nên các bước gom ảnh, `/bo`, soạn bài không đụng tới dòng này.
 

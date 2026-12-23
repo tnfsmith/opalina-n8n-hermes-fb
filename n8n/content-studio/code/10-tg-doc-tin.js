@@ -20,6 +20,7 @@ if (/^\/(start|help|huongdan)\b/i.test(text)) {
     '🎀 Trang trí: bấm nút 🎀 dưới bản nháp để chọn kiểu của dịp, hoặc gõ tên kiểu, ví dụ: trang trí bánh chưng bánh tét · kiểu dân gian ngày Tết · nền dải ngọc trai.\n' +
     '🏷 Dải giảm giá trên bìa: bấm nút 🏷 dưới bản nháp, hoặc gõ: dải trong suốt · dải kính mờ · dải xanh rêu · dải nhũ vàng · dải tự chọn.\n' +
     '📂 Kho mẫu: /kho xem các bản đã lưu, đã đăng, đang hẹn; /kho <tên mẫu> để tìm; ♻️ Dùng lại tạo bản nháp mới từ mẫu cũ, bản cũ giữ nguyên. /lich xem bài đang hẹn. /xem <ID> mở lại bài kèm đủ nút.\n' +
+    '📦 Tư liệu: gửi ảnh và clip chung một lần thì bot lưu riêng từng phần. Đăng, hẹn giờ hoặc hủy một bài xong, bot nhắc phần còn lại kèm nút. /tulieu xem lại mọi bộ, phần nào đã đăng, phần nào chưa. Mỗi clip là một bài.\n' +
     'Lệnh khác: /dip <mã dịp> (vd /dip christmas) để soạn theo dịp lễ, /dip tat để bỏ; /bo 49 để bỏ bộ #49, /bo để bỏ tư liệu chưa dùng; /don để rà kho: ảnh và bài nào còn dùng, cái nào dọn được.\n' +
     'Viết lại: chọn giọng hoặc dịp, hoặc trả lời bản nháp điều muốn đổi. /sua <ID nháp> <mô tả mới> để thay thông tin. Video tối đa 20 MB.\n' +
     'Bìa ghép: ghi “ghép làm bìa” (thêm “kiểu tạp chí” hoặc “kiểu lễ hội” nếu muốn). Bìa là ảnh mới, ảnh gốc vẫn đăng đủ.\n' +
@@ -38,6 +39,9 @@ if (/^\/don\b/i.test(text)) return [{ json: { ...base, act: 'don' } }];
 const nut = (act, draft_id, arg = '', brief = '') => [{ json: { ...base, act: 'revise', nut: act, draft_id, arg, brief } }];
 const kho = text.match(/^\/kho\b\s*([\s\S]*)/i);
 if (kho) return nut('k', '', 'luu:0:' + kho[1].trim().slice(0, 60));
+if (/^\/(?:tulieu|tl)(?:@\w+)?\s*$/i.test(text) || /^(?:(?:xem |mở )?(?:kho )?tư liệu(?: đã lưu)?|(?:ảnh|clip|video)(?:,? (?:và )?clip)? (?:đã lưu|chưa đăng))\s*[?.]*$/iu.test(text)) return nut('tl', 'ds');
+const tuLieu = text.match(/^\/(?:tulieu|tl)(?:@\w+)?\s+(.+)$/i), soTl = tuLieu && docSoBo(tuLieu[1], true)?.so;
+if (tuLieu) return nut('tl', soTl || 'ds');
 if (/^\/lich\b/i.test(text)) return nut('k', '', 'hen:0');
 const xem = text.match(/^(?:\/(?:xem|sua|mota)\s+(D[A-Za-z0-9]{2,35})|(D\d{10}[A-Za-z0-9]{1,24}))\s*$/i), maXem = xem && (xem[1] || xem[2]);
 if (maXem) return nut(/W$/i.test(maXem) ? 'wv' : 'v', maXem);
