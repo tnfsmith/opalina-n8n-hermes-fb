@@ -1,0 +1,44 @@
+# Cách làm việc và những gì anh Thái đã chốt
+
+Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài khoản khác không phải hỏi lại. Mục "Claude tự chọn" là điều anh chưa có ý kiến: đổi được, và nên nói với anh khi đụng tới.
+
+## Cách làm việc anh muốn
+- **Làm giúp, đừng giao việc kỹ thuật.** Anh không muốn dán script vào Console hay đọc hướng dẫn nhiều bước. Việc gì làm được qua trình duyệt anh đã đăng nhập thì làm luôn. Riêng khóa và mật khẩu anh tự dán.
+- **Nói ngắn, dùng từ thường.** Kết quả trước, việc anh cần làm sau, kèm link bấm được.
+- **Bot không hỏi lại điều đã được trả lời**, không bắt nhớ lệnh. Nhiều thứ đang chờ thì hiện menu nút; lệnh chỉ là gợi ý.
+- **Câu ví dụ phải chạy đúng.** Anh hay chép nguyên văn câu mẫu để gõ cho bot, nên thử từng câu trước khi gửi.
+- **Mỗi lần đổi skill**, gửi kèm lệnh cập nhật để anh dán vào máy Hermes (RUNBOOK §A bước 3).
+- **Xin phép một lần cho mỗi yêu cầu**, gộp cả bật lên n8n và gộp PR vào cùng câu hỏi. Câu anh hay chọn: "Bật và gộp ngay".
+- Anh có lúc tự mở n8n và bấm Publish, nên mã bản có thể khác ghi chép.
+
+## Đã chốt
+| Khi nào | Điều đã chốt | Chi tiết |
+|---|---|---|
+| 22/12 | Ảnh bìa ghép là ảnh **mới** đăng kèm đủ ảnh gốc. Bìa nào cũng có logo Opalina ở góc, không che sản phẩm | AGENTS.md |
+| 22/12 | Bài website viết theo đúng khung, SKU, SEO của opalina.vn. Bài mẫu anh chọn: `/san-pham/bong-tai-nu-4-canh-hoa-mini-moissanite-trang-4-li-bac-s925/` | `data/web-standard.json` |
+| 22/12 12:43 | Kênh mua hàng có link và chỉnh được: website, hotline 07 8484 8888, Zalo 0935.23.1818, bot Telegram bán hàng, Shopee | màn Cài đặt |
+| 22/12 14:58 | **Luật giá số 2**: "3tr 30%" là khách trả 3.000.000đ, in giảm 30%, giá gốc tính ngược 4.290.000đ. Áp cho mọi bài. Bỏ hẳn cách cũ (cộng thêm 30%, in 23%) | RUNBOOK §B2 |
+| 22/12 14:59 | Số tiền giảm nhiều thì in to số tiền, ít thì in to phần trăm | `nguongGhiTien` |
+| 22/12 | Trang trí theo dịp phải nhiều kiểu, sang; lời bài thuyết phục mạnh | DIP-LE.md |
+| 22/12 20:31 | Dọn rác "Duyệt như khuyến nghị": bản đầu chỉ báo cáo. Nút xóa cần lời riêng | DON-KHO.md, [bản đã duyệt](ke-hoach/don-rac.md) |
+| 22/12 20:31 | Dashboard "Duyệt, thêm mật khẩu": Google qua Cloudflare Access và tên, mật khẩu riêng; Telegram chỉ nhận tin đăng xong hoặc đăng lỗi | DASHBOARD.md, [plan đã duyệt](ke-hoach/plan-dashboard.md) |
+| 23/12 09:42 | Menu trái thu gọn, kéo rộng được; nút làm mới dạng icon | DASHBOARD.md |
+| 23/12 11:11 | "Bộ #49", "bộ 49", "#49" đều phải hiểu; nhiều mẫu chờ thì hiện menu | RUNBOOK §B |
+| 23/12 13:43 | **Combo**: các món nối bằng "+", mỗi món có giá và mức giảm riêng, mức giảm combo là tổng. Bài và bìa đều in ưu đãi của combo | RUNBOOK §B2 |
+| 23/12 16:14 | Dải giảm giá nhiều mẫu, có mẫu trong suốt; ảnh chính trên bìa ghép lớn hơn | RUNBOOK §B2b |
+| 23/12 16:14 | Gửi ảnh kèm clip thì lưu riêng hai phần, đăng một phần thì nhắc phần còn lại | RUNBOOK §B3b |
+| 23/12 17:05 | Đăng lại bài đã đăng theo lịch, trong dịp hoặc trong N ngày, tạo từ web và bot | RUNBOOK §B3c |
+| 23/12 18:21 | Bài tặng người yêu, mẹ, đồng nghiệp viết bằng lời người thật nói với nhau, "tuyệt đối không kiểu máy móc, AI viết" | CONTENT-MODEL.md |
+| 23/12 20:17 | Tự gợi ý lịch theo dịp, mỗi bài có thẻ sự kiện, không trùng; bài cuối cùng của dịp không đăng lại. Phân trang 10/20/30, mặc định 20 | DATA.md, DASHBOARD.md |
+| 23/12 21:25 | Nhãn Ảnh và Clip; nhiều cách xoay vòng, bài cũ nhất lên trước; hashtag sự kiện in trên Facebook; lưới 5, 6, 7 cột; đồng bộ nguồn ngoài; bài website gom ảnh gốc, ảnh trang trí, clip; tồn kho mặc định 10 | CHANGELOG 23/12 |
+| 23/12 22:54 | Gắn bot với danh mục Lắc Tay trên web; đưa mọi thông tin lên repo và bàn giao sang tài khoản Claude khác | BAN-GIAO.md |
+
+Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
+
+## Claude tự chọn, anh chưa có ý kiến
+- Mốc in to số tiền là 500.000đ.
+- Nhiều giá nối bằng dấu phẩy, không có chữ "combo", thì không cộng và không in giá.
+- Lịch đăng lại: gợi ý khi dịp có từ 2 bài; tin gợi ý chỉ gửi 7h đến 22h; tối đa 6 lượt một ngày, 40 bài, 60 ngày; bỏ qua bài hết ưu đãi, hết dịp, hết hàng hoặc web đã đổi giá.
+- Bài không trang trí đăng trong một dịp lớn thì tính vào dịp đó.
+- Ba giọng người nhận và 12 mẫu dải giá: anh đã cho bật nhưng chưa nhận xét về giọng hay mẫu.
+- Số cột mặc định: 5 khi menu mở, 6 khi menu đóng.
