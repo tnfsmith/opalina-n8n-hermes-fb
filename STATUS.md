@@ -8,9 +8,9 @@ Cập nhật: 23/12/2026 13:30 (giờ VN), Claude.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`41c6f898`** (290 node, `webReady: true`, `dryRunPost: false`), Publish 15:34 23/12 theo lời anh Thái. Bản trước: `e2e653d5` | Anh dùng thử trên Telegram | Anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`985da241`** (290 node, `webReady: true`, `dryRunPost: false`), Publish 16:44 23/12 theo lời anh Thái. Bản trước: `41c6f898` | Anh dùng thử trên Telegram | Anh Thái |
 | Bot hiểu số bộ, menu mẫu đang chờ | ✅ Live 13:25 23/12/2026, PR #15, cùng ba cổng dashboard đọc, soạn, quản lý. Bộ lỗi #37 từ 22/12 còn trong danh sách chờ | Gõ `/cho`, bấm bộ #37 để dùng phần đã nhận hoặc bỏ | Anh Thái |
-| Sửa bìa "COMBO 1 MÓN", gõ lại mô tả của bài đang mở | Đã xong mã và chạy thử trong máy, chưa bật | Publish bot, cổng đọc, cổng quản lý; merge PR | Anh Thái duyệt |
+| Sửa bìa "COMBO 1 MÓN", gõ lại mô tả của bài đang mở | ✅ Live 16:44 23/12/2026, PR #19, cùng hai cổng dashboard đọc và quản lý | | |
 | Đọc giá combo: thêm các cách gõ tắt, sửa giá từng món | ✅ Live 15:34 23/12/2026, PR #17, cùng hai cổng dashboard đọc và quản lý | | |
 | Phân biệt giá combo và giá lẻ | ✅ Live 14:05 23/12/2026, PR #16, cùng hai cổng dashboard đọc và quản lý | Bản nháp combo soạn trước đó: gõ `/xem` kèm mã bài để tính lại chữ và dựng lại bìa | Anh Thái |
 | Bot Telegram Content | Credential giữ nguyên, gắn đủ 26 node trên bản mới | | |

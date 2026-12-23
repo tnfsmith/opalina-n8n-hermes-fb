@@ -256,3 +256,10 @@ Sửa cùng loại, tìm ra khi thử chuỗi sửa giá ngẫu nhiên:
 
 Kiểm: 103 bài test bot, 46 bài test dashboard. Bài test mới so 1.050 bước sửa giá với một phép tính viết riêng, cả khi gõ từng tin lẫn khi đọc cả ghi chú. 7.488 câu giá một món ra y như bản đang chạy. Chạy lại đúng chuỗi thao tác lúc 15:41 và 15:54 trên n8n 2.50.18 trong máy, có bộ lỗi cũ còn chờ: bài và bìa đúng.
 - Đổi bot, cổng đọc, cổng quản lý. Chưa chạy trên n8n thật.
+
+## 23/12/2026 16:44 VN — Claude · bật bản sửa combo rơi món
+Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 16:42.
+- Publish cổng đọc `4236a82b`, cổng quản lý `62d869de`, bot `985da241` (290 node); merge PR #19. Cổng soạn và cổng ra lệnh không đổi.
+- Vá thẳng lên bản live `41c6f898`: 25 node đổi mã, mã băm từng node khớp repo, đọc lại sau khi đẩy thì mọi phần khác giữ nguyên.
+- Cho mã mới đọc 24 bài thật (không ghi, không gửi tin): số in ra không đổi bài nào. Câu `dây 600, trọn bộ 2tr` trên ghi chú của `D2612231541c2275` ra đủ hai món, 2.000.000đ.
+- Quay lại: Publish bot `41c6f898`, cổng đọc `ea1d6b14`, cổng quản lý `8a57865c`.
