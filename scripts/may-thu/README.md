@@ -22,7 +22,7 @@ Sửa code trong repo thì build lại, chạy lại `chay.mjs` rồi kịch b�
 - `gia.mjs`: máy giả. `/_s` trả những gì đã nhận, `/_hong` cho tệp có tên chứa chuỗi đó tải lỗi, `/_sua` sửa sản phẩm giả.
 - `chay.mjs`: thay địa chỉ thật bằng máy giả, đổi trigger Telegram và lệnh dashboard thành webhook, tắt lịch chạy.
 - `thu.mjs`: `bam(nút)` giả bấm nút Telegram, `dash({act,id,…})` giả lệnh từ dashboard, `doc`, `them`, `xoa` cho bảng.
-- `kb1` tạo bài Facebook mẫu, soạn bài web, mở bảng ảnh. `kb2` bật tắt ảnh, đổi ảnh chính, clip tải lỗi rồi lưu lại. `kb3` lưu, đăng, cập nhật từ dashboard. `kb4` đăng bài Facebook. Chạy theo thứ tự.
+- `kb1` tạo bài Facebook mẫu, soạn bài web, mở bảng ảnh. `kb2` bật tắt ảnh, đổi ảnh chính, clip tải lỗi rồi lưu lại. `kb3` lưu, đăng, cập nhật từ dashboard. `kb4` đăng bài Facebook. `kb5` (ngay sau `kb1`) chọn danh mục, clip chạy đầu, đăng rồi đổi danh mục sản phẩm đang bán. Chạy theo thứ tự.
 - `cong.mjs`: thử cổng đọc của dashboard trên cùng dữ liệu.
 - `xem.mjs`, `chup.cjs`: xem và chụp dashboard. Chép `xem.mjs` vào thư mục test của `dashboard/` (cạnh `may.js`, `mau.js`), chạy với `MAU=/tmp/may-thu/mau`, mở http://127.0.0.1:8099. `chup.cjs` cần Playwright.
 

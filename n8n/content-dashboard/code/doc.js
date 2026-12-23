@@ -9,10 +9,17 @@ const KIEU = { light: 'Ảnh nhấn', event: 'Ảnh dịp lễ', original: 'Ản
 const media = r => rdJson(r.media_json, []).filter(m => m && m.key && ['photo', 'video'].includes(m.kind));
 const so = v => Number(v) || 0;
 
+// Danh mục opalina.vn từ lần đồng bộ gần nhất (dòng sync.web của content_config, workflow đồng bộ ghi).
+const dongDm = (() => { const v = rdJson($('Cài đặt: đọc').all().map(i => i.json).find(r => r?.khoa === 'sync.web')?.gia_tri, {}) || {}; return { luc: Number(v.luc) || 0, dm: v.du?.dm || [], sp: v.du?.sp || {} }; })(), dmCo = dongDm.dm.length ? dongDm.dm : dmDuPhong();
+// Danh mục của một bài: sản phẩm đang bán thì theo website, trừ khi bot vừa đổi sau lần đồng bộ đó. Còn lại theo bài đã soạn.
+function dmBaiWeb(r, P, W) {
+  const web = r.status === 'web_posted' && dongDm.luc > so(W.dmLuc) ? dongDm.sp[r.product_ids] : null, ids = web || dmCuaBai(P), ten = i => dmCo.find(d => d.id === i)?.ten || (P.danh_muc?.ids?.length === 1 && P.danh_muc.ten) || DM_BOT[i] || '';
+  return { ids, ten: ids.map(ten).filter(Boolean).join(', ') || P.danh_muc?.ten || P.danh_muc?.link || '' };
+}
 function gonWeb(r) {
   const P = rdJson(r.product_json, {}) || {}, W = rdJson(r.meta_json, {}) || {}, m = media(r), dong = String(r.notes || '').split('\n').find(l => l && !/^https?:/.test(l));
   return { id: r.draft_id, chat: String(r.chat_id), tt: r.status, web: true, ten: P.name || r.caption || (dong || 'Bài web chưa đặt tên').slice(0, 80), gia: P.regular ? tienBai(P.sale || P.regular) + (P.sale ? ' (giá gốc ' + tienBai(P.regular) + ', giảm ' + chuPct(mucGiam(P.regular, P.sale)) + ')' : '') : '',
-    sku: P.sku || '', danhMuc: P.danh_muc?.ten || P.danh_muc?.link || '', soLoi: (P.loi || []).length, soNhac: (P.nhac || []).length, anh: m.find(x => x.kind === 'photo')?.key || '', nAnh: m.filter(x => x.kind === 'photo').length, nClip: m.filter(x => x.kind === 'video').length, tep: demTep(m), chuaLen: r.status === 'web_posted' && lenDu(r) === false, hen: 0, tao: so(r.created_ms), sua: so(r.updated_ms),
+    sku: P.sku || '', danhMuc: P.name ? dmBaiWeb(r, P, W).ten : '', soLoi: (P.loi || []).length, soNhac: (P.nhac || []).length, anh: m.find(x => x.kind === 'photo')?.key || '', nAnh: m.filter(x => x.kind === 'photo').length, nClip: m.filter(x => x.kind === 'video').length, tep: demTep(m), chuaLen: r.status === 'web_posted' && lenDu(r) === false, hen: 0, tao: so(r.created_ms), sua: so(r.updated_ms),
     link: /^https:\/\//.test(r.permalink || '') ? r.permalink : '', loi: String(r.error || ''), an: false, the: '', goc: W.goc || r.draft_id.replace(/W$/i, ''), fb: W.fb || '', trich: '' };
 }
 function gonBai(r) {
@@ -34,10 +41,10 @@ if (q.viec === 'bai') {
   if (!r) return [{ json: { ok: false, luc, loi: 'khong_thay' } }];
   const g = gon(r), m = media(r).map(({ key, kind }) => ({ key, kind })), ghiChu = String(r.notes || '');
   if (laBaiWeb(r)) {
-    const P = rdJson(r.product_json, {}) || {}, dong = rows.filter(x => String(x.chat_id) === String(r.chat_id));
+    const P = rdJson(r.product_json, {}) || {}, W = rdJson(r.meta_json, {}) || {}, dong = rows.filter(x => String(x.chat_id) === String(r.chat_id));
     // Mọi ảnh, clip dùng được cho sản phẩm này: cùng một hàm với bot (tu-lieu-web.js) nên hai nơi luôn khớp.
-    const bangChon = bangTep(r, ungVienWeb({ web: webCuaRow(r), posts: dong, inbox: $('Tư liệu: đọc').all().map(i => i.json), now: luc, gia: giaTuBai(P) })).map(x => ({ h: x.h, key: x.key, kind: x.kind, vai: x.vai, nhan: x.nhan, phu: x.phu || '', bai: x.bai || '', on: x.on, thu: x.thu, moi: x.moi, tat: x.tat || '', nghi: !!x.nghi, inGia: !!x.inGia, mov: x.kind === 'video' && /quicktime/.test(x.mime || '') }));
-    return [{ json: { ok: true, luc, bai: { ...g, media: m, ghiChu, thieu: (rdJson(r.meta_json, {}) || {}).thieu || [], wp: /^[1-9]\d*$/.test(r.product_ids || '') ? String(r.product_ids) : '', bangChon, toiDa: { anh: WT.anh, clip: WT.clip }, sanPham: P.name ? { slug: P.slug || '', seo: P.seo || {}, tonKho: P.stock ?? 10, tonMacDinh: !(P.ton_go ?? P.stock != null), phanLoai: (P.variations || []).map(v => ({ ten: v.ten, sku: v.sku, gia: tienBai(v.sale_price || v.regular_price), giaGoc: v.sale_price ? tienBai(v.regular_price) : '' })), loi: P.loi || [], nhac: P.nhac || [], ngan: P.short || '', html: P.html || '' } : null } } }];
+    const bangChon = bangTep(r, ungVienWeb({ web: webCuaRow(r), posts: dong, inbox: $('Tư liệu: đọc').all().map(i => i.json), now: luc, gia: giaTuBai(P) })).map(x => ({ h: x.h, key: x.key, kind: x.kind, vai: x.vai, nhan: x.nhan, phu: x.phu || '', bai: x.bai || '', on: x.on, thu: x.thu, mo: x.mo, moi: x.moi, tat: x.tat || '', nghi: !!x.nghi, inGia: !!x.inGia, mov: x.kind === 'video' && /quicktime/.test(x.mime || '') }));
+    return [{ json: { ok: true, luc, bai: { ...g, media: m, ghiChu, thieu: W.thieu || [], wp: /^[1-9]\d*$/.test(r.product_ids || '') ? String(r.product_ids) : '', bangChon, dm: P.name ? { co: dmCo.map(({ id, ten, so }) => ({ id, ten, so })), chon: dmBaiWeb(r, P, W).ids, cho: r.status === 'web_posted' && Array.isArray(W.dmCho) ? W.dmCho : null, luc: dongDm.luc, toiDa: DM_TOI_DA } : null, toiDa: { anh: WT.anh, clip: WT.clip }, sanPham: P.name ? { slug: P.slug || '', seo: P.seo || {}, tonKho: P.stock ?? 10, tonMacDinh: !(P.ton_go ?? P.stock != null), phanLoai: (P.variations || []).map(v => ({ ten: v.ten, sku: v.sku, gia: tienBai(v.sale_price || v.regular_price), giaGoc: v.sale_price ? tienBai(v.regular_price) : '' })), loi: P.loi || [], nhac: P.nhac || [], ngan: P.short || '', html: P.html || '' } : null } } }];
   }
   const M = docMeta(r), ph = postPhotos(media(r), r.image_mode, r.theme, cfg.maxPhotos, M.uk), mo = ['review', 'scheduled'].includes(r.status), nhac = [];
   if (mo && g.nAnh && !ph.logo) nhac.push('Ảnh bìa chưa có logo.'); else if (mo && ph.thieu) nhac.push('Bìa chưa có dòng ưu đãi.');

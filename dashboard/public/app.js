@@ -238,7 +238,7 @@ async function moBai(id, yen = false) {
   const lenh = "/xem " + b.id, chep = el("div", { class: "actions" }, el("button", { type: "button", class: "small", onclick: async () => { try { await navigator.clipboard.writeText(lenh); bao("Đã chép. Dán vào bot Telegram để sửa bài."); } catch { bao("Gõ trên bot: " + lenh); } } }, !(b.web ? batWeb : bat) ? "Chép lệnh sửa trên bot" : "Chép lệnh mở trên bot"), el("code", {}, lenh));
   const dau = el("div", { class: "d-head" }, el("h2", { id: "ngan-ten" }, b.ten), el("div", { class: "actions" }, chip(b), el("span", { class: "muted" }, thoiDiem(b)), b.link && ngoai(b.link, b.web ? "Xem trên opalina.vn" : "Xem trên Facebook")));
   const T = thaoTac(b, ls), cuon = yen ? khung.scrollTop : 0, moSan = yen ? [...khung.querySelectorAll("details[open]>summary")].map(n => n.textContent.split(" · ")[0]) : [];
-  dangSua = null; khung.replaceChildren(dong, dau, ...(b.web ? chiTietWeb : chiTietBai)(b, T).flat(9).filter(Boolean), chep);
+  dangSua = null; suaDm = ""; khung.replaceChildren(dong, dau, ...(b.web ? chiTietWeb : chiTietBai)(b, T).flat(9).filter(Boolean), chep);
   for (const n of khung.querySelectorAll("details>summary")) if (moSan.includes(n.textContent.split(" · ")[0])) n.parentNode.open = true;
   for (const n of khung.querySelectorAll("details .thao-tac")) if (khoaBai(b, ls)) n.disabled = true;
   khung.scrollTop = cuon;
@@ -267,13 +267,13 @@ function chiTietWeb(b, T) {
   const P = b.sanPham, nhap = linkNhap(b);
   return [loiHop(b), b.tt === "web_need" && b.thieu?.length > 0 && el("section", { class: "box alert" }, el("h3", {}, "Còn thiếu " + b.thieu.length + " thông tin"), el("ul", {}, b.thieu.map(t => el("li", {}, t)))), T.dau, T.nut, T.hop, P?.loi.length > 0 && el("section", { class: "box bad" }, el("h3", {}, "Chưa đăng được vì"), el("ul", {}, P.loi.map(t => el("li", {}, t)))), P?.nhac.length > 0 && el("section", { class: "box alert" }, el("h3", {}, "Nên xem lại"), el("ul", {}, P.nhac.map(t => el("li", {}, t)))),
     !P && !b.thieu?.length && el("section", { class: "box alert" }, el("h3", {}, "Còn thiếu thông tin"), el("p", {}, T.co ? "Bài chưa dựng được. Điền các mục bên trên rồi soạn, bot sẽ báo nếu còn thiếu." : "Bài chưa dựng được. Mở bài trên bot để xem còn thiếu gì và gõ bổ sung.")),
-    hopTep(b, T.khoa),
-    hopTin("Thông tin", bang([["Mã bài", b.id], ["SKU", b.sku], ["Giá", b.gia], ["Danh mục", b.danhMuc], ["Tồn kho", P && P.tonKho + (P.tonMacDinh ? " (mặc định)" : "")], ["Người dùng", tenNguoi(b.chat)], ["Ghi chú", b.ghiChu && el("span", { class: "cap" }, b.ghiChu)], ["Bài Facebook", b.fb && el("a", { href: "#/bai-viet/" + b.fb }, b.fb)], ["WordPress", nhap && b.tt !== "web_posted" && ngoai(nhap, "Mở bản nháp trong WordPress")]])),
+    hopTep(b, T.khoa), hopDanhMuc(b, T.khoa),
+    hopTin("Thông tin", bang([["Mã bài", b.id], ["SKU", b.sku], ["Giá", b.gia], ["Tồn kho", P && P.tonKho + (P.tonMacDinh ? " (mặc định)" : "")], ["Người dùng", tenNguoi(b.chat)], ["Ghi chú", b.ghiChu && el("span", { class: "cap" }, b.ghiChu)], ["Bài Facebook", b.fb && el("a", { href: "#/bai-viet/" + b.fb }, b.fb)], ["WordPress", nhap && b.tt !== "web_posted" && ngoai(nhap, "Mở bản nháp trong WordPress")]])),
     P && hopTin("SEO", bang([["Tiêu đề", (P.seo.title || "") + " (" + (P.seo.title || "").length + "/60)"], ["Mô tả", (P.seo.desc || "") + " (" + (P.seo.desc || "").length + "/160)"], ["Từ khóa", P.seo.keyword], ["Đường dẫn", "/san-pham/" + P.slug + "/"]])),
     P?.phanLoai.length > 0 && hopTin(P.phanLoai.length + " phân loại", el("table", {}, el("thead", {}, el("tr", {}, ["Tên", "SKU", "Giá bán", "Giá gốc"].map(t => el("th", {}, t)))), el("tbody", {}, P.phanLoai.map(v => el("tr", {}, [v.ten, v.sku, v.gia, v.giaGoc].map(t => el("td", {}, t))))))),
     P && hopTin("Trọn bài như khách sẽ đọc", el("iframe", { src: "/api/bai/" + b.id + "/web", title: "Bài sản phẩm " + b.ten, loading: "lazy" })), T.so];
 }
-async function dongNgan() { const s = dangSua?.(); if (s && !await hoiLai(typeof s === "string" ? "Bỏ phần ảnh, clip vừa chọn?" : "Bỏ phần lời đang sửa?", "Bỏ sửa", el("p", {}, typeof s === "string" ? "Ảnh, clip vừa chọn chưa được lưu." : "Lời bài đang gõ chưa được lưu."), { xau: true })) return; dangSua = null; location.hash = "#/" + man; }
+async function dongNgan() { const s = dangSua?.() || suaDm; if (s && !await hoiLai(typeof s === "string" ? "Bỏ phần vừa chọn?" : "Bỏ phần lời đang sửa?", "Bỏ sửa", el("p", {}, typeof s === "string" ? s : "Lời bài đang gõ chưa được lưu."), { xau: true })) return; dangSua = null; suaDm = ""; location.hash = "#/" + man; }
 
 // ===== Tài khoản =====
 function hopToi() {
@@ -286,7 +286,7 @@ function hopToi() {
 
 function theoDuong() {
   const [, m = "", id = ""] = location.hash.split("/"); man = MAN[m] ? m : "tong-quan"; ve();
-  if (/^D[A-Za-z0-9]{2,40}$/.test(id)) moBai(id); else if (!$("ngan").hidden) { dangMo = ""; dangSua = null; $("ngan").hidden = true; $("ngan").firstElementChild.replaceChildren(); truocDo?.isConnected && truocDo.focus(); }
+  if (/^D[A-Za-z0-9]{2,40}$/.test(id)) moBai(id); else if (!$("ngan").hidden) { dangMo = ""; dangSua = null; suaDm = ""; $("ngan").hidden = true; $("ngan").firstElementChild.replaceChildren(); truocDo?.isConnected && truocDo.focus(); }
 }
 async function vao() {
   $("splash").hidden = true; $("gate").hidden = true; $("app").hidden = false; $("toi").querySelector("span").textContent = "Tài khoản: " + toi.ten; $("toi").title = "Tài khoản: " + toi.ten;
@@ -320,6 +320,22 @@ function datCot(c) {
   const n = Number(c?.[menuGon ? "dong" : "mo"]); $("app").style.setProperty("--cot", [5, 6, 7].includes(n) ? n : menuGon ? 6 : 5);
 }
 datMenu();
+// ===== Độ rộng khung chỉnh sửa bên phải: mặc định rộng hơn bản đầu 1/3 (680 → 907), kéo mép trái để đổi, bấm đúp về mặc định; nhớ riêng trên từng máy =====
+const NGAN = { nho: 420, chuan: 907, chua: 48 }; // chua: phần màn hình luôn chừa lại để bấm ra ngoài là đóng
+let nganRong = Math.max(NGAN.nho, Number(giu.doc("ngan-rong", NGAN.chuan)) || NGAN.chuan);
+const nganLon = () => Math.max(NGAN.nho, innerWidth - NGAN.chua), nganThat = () => Math.min(nganRong, nganLon());
+function datNgan(rong = nganRong, luu = true) {
+  nganRong = Math.round(Math.min(luu ? nganLon() : Infinity, Math.max(NGAN.nho, rong))); $("ngan").style.setProperty("--ngan", nganRong + "px");
+  const k = $("keo-ngan"); k.setAttribute("aria-valuemin", NGAN.nho); k.setAttribute("aria-valuemax", nganLon()); k.setAttribute("aria-valuenow", nganThat()); if (luu) giu.ghi("ngan-rong", nganRong);
+}
+datNgan(nganRong, false); addEventListener("resize", () => datNgan(nganRong, false));
+$("keo-ngan").addEventListener("pointerdown", ev => {
+  if (ev.button) return; ev.preventDefault(); const k = ev.currentTarget, lech = ev.clientX - (innerWidth - nganThat()); k.setPointerCapture(ev.pointerId); $("ngan").classList.add("dang-keo");
+  const keo = e => datNgan(innerWidth - e.clientX + lech), thoi = () => { k.removeEventListener("pointermove", keo); $("ngan").classList.remove("dang-keo"); };
+  k.addEventListener("pointermove", keo); k.addEventListener("lostpointercapture", thoi, { once: true });
+});
+$("keo-ngan").addEventListener("dblclick", () => datNgan(NGAN.chuan));
+$("keo-ngan").addEventListener("keydown", ev => { const b = { ArrowLeft: 32, ArrowRight: -32 }[ev.key]; if (b) datNgan(nganThat() + b); else if (ev.key === "Home") datNgan(NGAN.nho); else if (ev.key === "End") datNgan(nganLon()); else if (ev.key === "Enter") datNgan(NGAN.chuan); else return; ev.preventDefault(); });
 $("thu-menu").addEventListener("click", () => datMenu(menuRong, !menuGon));
 $("keo-menu").addEventListener("pointerdown", ev => {
   if (ev.button) return; ev.preventDefault(); const k = ev.currentTarget; k.setPointerCapture(ev.pointerId); $("app").classList.add("dang-keo");

@@ -1,11 +1,12 @@
 // ==== tu-lieu-web.js: gom ảnh gốc, ảnh đã trang trí và clip của cùng một mẫu cho bài website (dùng chung cho bot và cổng đọc của web). Cần uu-dai, bai, kieu, bia, inbox, tu-lieu và OCC ====
 // Facebook bắt ảnh và clip đăng riêng nên tư liệu của một mẫu nằm rải ở nhiều bài; WordPress cho để chung, nên ở đây gom lại.
-// Dòng bài web giữ đúng thứ tự tệp sẽ lên web trong media_json: [{ key, kind, mime, vai, nhan }], vai = goc | trang | clip. Ảnh đầu là ảnh chính. Đăng đúng danh sách đã duyệt, không tự thêm lúc đăng.
+// Dòng bài web giữ đúng thứ tự tệp sẽ lên web trong media_json: [{ key, kind, mime, vai, nhan }], vai = goc | trang | clip. Ảnh đầu tiên trong các ảnh là ảnh chính (ảnh đại diện, WooCommerce chỉ nhận ảnh). Clip nằm sau ảnh; riêng clip đứng đầu danh sách là clip mở đầu: chạy trước ở trang sản phẩm, đặt trên ảnh chính. Đăng đúng danh sách đã duyệt, không tự thêm lúc đăng.
 // meta_json: tl = { bo: [mã đã bỏ tay], them: [mã đã thêm tay] } · wpm = { mã: số tệp trong thư viện WordPress } để không tải lên hai lần · len = [mã đang có trên sản phẩm] · cu = [mã ảnh của lần đăng trước khi có wpm].
 const WT = { goc: 10, trang: 4, clip: 3, anh: 14, bang: 20 }; // bang: số ô trên bảng chọn của Telegram
 const maTep = key => { let h = 0x811c9dc5; for (let i = 0; i < String(key).length; i++) h = Math.imul(h ^ String(key).charCodeAt(i), 0x01000193) >>> 0; return h.toString(36).padStart(7, '0'); };
 const metaWeb = r => rdJson(r?.meta_json, {}) || {}, gocWeb = r => metaWeb(r).goc || String(r?.draft_id || '').replace(/W$/i, '');
 const tepWeb = r => rdJson(r?.media_json, []).filter(m => m && m.key && ['photo', 'video'].includes(m.kind));
+const clipMo = ds => ds[0]?.kind === 'video' && ds.some(m => m.kind === 'photo') ? ds[0] : null;
 const vaiTep = m => m.vai || (m.kind === 'video' ? 'clip' : 'goc');
 const demTep = ds => { const n = v => ds.filter(m => vaiTep(m) === v).length; return [n('goc') && n('goc') + ' ảnh gốc', n('trang') && n('trang') + ' ảnh trang trí', n('clip') && n('clip') + ' clip'].filter(Boolean).join(', '); };
 // Các cặp [khách trả, giá gốc] đang bán trên bài web, lấy từ sản phẩm đã dựng hoặc từ dữ kiện đọc trong ghi chú.
@@ -71,7 +72,8 @@ function chonTep(uv, tl = {}, cu = []) {
   const co = cu.filter(m => tay.has(maTep(m.key)) && !uv.some(x => x.key === m.key)).map(m => ({ ...m, h: maTep(m.key), vai: vaiTep(m) })); // anh giữ tay, dù bài nguồn không còn
   for (const x of [...co, ...uv.filter(x => tay.has(x.h)), ...uv.filter(x => !tay.has(x.h) && !x.tat && !x.nghi)]) { if (bo.has(x.h) || !tay.has(x.h) && dem[x.vai] >= WT[x.vai] || (x.vai === 'clip' ? dem.clip >= WT.clip : dem.goc + dem.trang >= WT.anh)) continue; dem[x.vai]++; ra.push(x); }
   const stt = x => vt.has(x.key) ? vt.get(x.key) : 1e3 + (x.vai === 'goc' ? 0 : 100) + uv.indexOf(x);
-  return ra.sort((a, b) => (a.kind === 'video') - (b.kind === 'video') || stt(a) - stt(b)).map(gonTep);
+  const mo = clipMo(cu)?.key, hang = x => x.key === mo ? -1 : x.kind === 'video' ? 1 : 0;
+  return ra.sort((a, b) => hang(a) - hang(b) || stt(a) - stt(b)).map(gonTep);
 }
 const gonTep = x => ({ key: x.key, kind: x.kind, mime: x.mime || '', vai: vaiTep(x), nhan: x.nhan || (vaiTep(x) === 'clip' ? 'Clip' : 'Ảnh gốc') });
 // Bảng để chọn: mọi tệp có thể dùng, đang chọn hay không, mục nào mới. Tệp đang chọn mà bài nguồn không còn thì vẫn hiện.
@@ -79,13 +81,13 @@ function bangTep(row, uv) {
   const cu = tepWeb(row), M = metaWeb(row), tl = M.tl || {}, goiY = new Set(chonTep(uv, tl, cu).map(m => m.key)), co = new Set(uv.map(x => x.key));
   const ds = [...uv, ...cu.filter(m => !co.has(m.key)).map(m => ({ ...m, h: maTep(m.key), vai: vaiTep(m), nhan: m.nhan || (m.kind === 'video' ? 'Clip' : 'Ảnh gốc'), tat: 'bài nguồn đã đổi hoặc bỏ tệp này', roi: true }))];
   const hang = { goc: 0, trang: 1, clip: 2 };
-  return ds.map((x, i) => { const thu = cu.findIndex(m => m.key === x.key); return { ...x, i, on: thu >= 0, thu, chinh: thu >= 0 && x.key === cu.find(m => m.kind === 'photo')?.key, moi: thu < 0 && goiY.has(x.key) }; })
+  return ds.map((x, i) => { const thu = cu.findIndex(m => m.key === x.key); return { ...x, i, on: thu >= 0, thu, chinh: thu >= 0 && x.key === cu.find(m => m.kind === 'photo')?.key, mo: thu === 0 && x.kind === 'video', moi: thu < 0 && goiY.has(x.key) }; })
     .sort((a, b) => (a.nghi && !a.on) - (b.nghi && !b.on) || hang[a.vai] - hang[b.vai] || a.i - b.i);
 }
 // Ghi lại lựa chọn. chon = mã các tệp theo đúng thứ tự muốn đăng; hoi = các mã đang được quyết (không có trong đó thì không coi là đã bỏ).
 function luuTep(row, bang, chon, hoi) {
   const M = metaWeb(row), tl = M.tl || {}, C = new Set(chon), xet = new Set(hoi || bang.filter(x => x.on || x.moi).map(x => x.h)), theo = new Map(bang.map(x => [x.h, x])), tep = chon.map(h => theo.get(h)).filter(Boolean);
-  const moi = [...tep.filter(x => x.kind === 'photo'), ...tep.filter(x => x.kind === 'video')].map(gonTep), dem = v => moi.filter(m => m.vai === v).length;
+  const mo = clipMo(tep), moi = [...(mo ? [mo] : []), ...tep.filter(x => x.kind === 'photo'), ...tep.filter(x => x.kind === 'video' && x !== mo)].map(gonTep), dem = v => moi.filter(m => m.vai === v).length;
   if (tep.length !== C.size) return { loi: 'Danh sách ảnh, clip vừa đổi. Mở lại bài rồi chọn.' };
   if (!moi.some(m => m.kind === 'photo')) return { loi: 'Bài web cần ít nhất một ảnh.' };
   if (dem('goc') + dem('trang') > WT.anh) return { loi: 'Tối đa ' + WT.anh + ' ảnh cho một sản phẩm. Bỏ bớt rồi lưu lại.' };

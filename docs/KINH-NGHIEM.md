@@ -21,6 +21,7 @@ Nhiều phiên cùng làm thì báo nhau trước khi bật và làm lần lư�
 | `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js`, `dai-gia.js`, `the-su-kien.js` | bot, cổng đọc, cổng quản lý |
 | `cai-dat.js` | bot, cổng đọc, cổng quản lý, đồng bộ nguồn |
 | `tu-lieu.js`, `tu-lieu-web.js` | bot, cổng đọc |
+| `danh-muc.js`, `dm_ten` trong `data/web-standard.json` | bot, cổng đọc, đồng bộ nguồn |
 | `inbox.js` | bot, cổng đọc, cổng soạn |
 | `xoay.js`, `gio.js`, `don.js`, `97-don-thu-muc.js` | bot, cổng quản lý |
 | các tệp còn lại | bot |

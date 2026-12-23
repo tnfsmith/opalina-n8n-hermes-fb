@@ -2,7 +2,7 @@
 const cfg = $('Cấu hình').first().json, r = $('Web: chọn bài đăng').first().json, P = JSON.parse(r.product_json), j = $input.first().json || {};
 const pub = $('WP: đăng công khai').isExecuted ? $('WP: đăng công khai').first().json || {} : null, step = $('Web: kiểm phân loại').isExecuted ? $('Web: kiểm phân loại').first().json : {};
 // Nhớ số tệp WordPress và những gì đang có trên sản phẩm, kể cả khi lỗi giữa chừng, để lần sau không tải lên lại.
-const dung = $('Web: dựng sản phẩm').isExecuted ? $('Web: dựng sản phẩm').first().json : {}, daLuu = $('Web: phân loại').isExecuted && !!$('Web: phân loại').first().json.id, { cu, ...M } = metaWeb(r), canh = dung.canh || [], coTep = dung.dem ? '\n🗂 ' + dung.dem : '';
+const dung = $('Web: dựng sản phẩm').isExecuted ? $('Web: dựng sản phẩm').first().json : {}, daLuu = $('Web: phân loại').isExecuted && !!$('Web: phân loại').first().json.id, { cu, ...M } = metaWeb(r), canh = [...(dung.canh || []), ...($('Web: phân loại').isExecuted && $('Web: phân loại').first().json._dmThieu ? ['Có danh mục không còn trên opalina.vn nên sản phẩm chưa vào đủ danh mục. Bấm 📂 Danh mục để chọn lại.'] : [])], coTep = dung.dem ? '\n🗂 ' + dung.dem : '';
 const meta_json = JSON.stringify({ ...M, ...(dung.wpm ? { wpm: dung.wpm } : cu ? { cu } : {}), ...(daLuu && dung.len ? { len: dung.len } : {}) }), nhac = canh.map(x => '\n⚠️ ' + x).join('');
 if (r._act === 'wu') { // cập nhật ảnh, clip của sản phẩm đang bán: dù được hay không, bài vẫn là đã đăng
   const loi = String(j._loi || '');

@@ -5,8 +5,8 @@ const code = t => wf.nodes.find(n => n.name === t).parameters.jsCode;
 export const cfg = new Function(code("Cấu hình của bot"))()[0].json;
 // Node "Cấu hình" gộp bảng content_config lên cấu hình chép từ bot.
 export const gopCfg = rows => new Function("$", code("Cấu hình"))(k => ({ first: () => ({ json: cfg }), all: () => (k === "Cài đặt: đọc" ? rows : []).map(json => ({ json })) }))[0].json;
-export function chayDoc(body, rows, cauHinh = cfg, tuLieu = []) {
-  const ctx = { "Cổng đọc": [{ body }], "Cấu hình": [cauHinh], "Bài: đọc hết": rows.length ? rows : [{}], "Tư liệu: đọc": tuLieu.length ? tuLieu : [{}] }, lay = ds => ({ first: () => ({ json: ds[0] }), all: () => ds.map(json => ({ json })) }), $ = k => ({ ...lay(ctx[k] || []), isExecuted: k in ctx });
+export function chayDoc(body, rows, cauHinh = cfg, tuLieu = [], caiDat = []) {
+  const ctx = { "Cổng đọc": [{ body }], "Cấu hình": [cauHinh], "Bài: đọc hết": rows.length ? rows : [{}], "Tư liệu: đọc": tuLieu.length ? tuLieu : [{}], "Cài đặt: đọc": caiDat.length ? caiDat : [{}] }, lay = ds => ({ first: () => ({ json: ds[0] }), all: () => ds.map(json => ({ json })) }), $ = k => ({ ...lay(ctx[k] || []), isExecuted: k in ctx });
   return new Function("$", "$input", code("Dựng kết quả"))($, lay(ctx["Tư liệu: đọc"]))[0].json;
 }
 // Cổng lệnh: chạy đúng mã của hai node Đọc yêu cầu và Xét lệnh, bảng content_lenh giả trong tt.soLenh, lệnh tới bot nằm ở tt.botNhan.
@@ -46,11 +46,13 @@ export function chayQuanLy(body, tt) {
 // Workflow đồng bộ: chạy đúng mã node "Cần làm gì?" và "<nguồn>: xét". tt.nguon[<nguồn hoặc thu>] = câu trả lời giả của nguồn (như node HTTP với fullResponse).
 const wfDB = JSON.parse(fs.readFileSync(new URL("../../n8n/content-dashboard/workflow-dong-bo.json", import.meta.url))), codeDB = t => wfDB.nodes.find(n => n.name === t).parameters.jsCode;
 const TEN_XET = { dip: "Lịch lễ: xét", model: "Model: xét", hermes: "Hermes: xét", web: "Sản phẩm: xét", thu: "Thử model: xét" };
+// Danh mục opalina.vn đúng như wp/v2/product_cat trả về (23/12/2026).
+export const DM_WEB = { statusCode: 200, data: JSON.stringify([[22, "Bông Tai", "bong-tai", 12], [37, "Dây Chuyền &amp; Mặt Dây", "day-chuyen-mat-day", 16], [21, "Lắc Tay", "lac-tay", 1], [23, "Ngọc Trai", "ngoc-trai", 4], [24, "Nhẫn", "nhan", 5], [15, "Uncategorized", "uncategorized", 0]].map(([id, name, slug, count]) => ({ id, name, slug, count }))) };
 export function chayDongBo(body, tt) { // body = null: chạy theo lịch mỗi giờ
   const ra = { "Cài đặt: đọc": tt.caiDat.length ? tt.caiDat : [{}], ...(body ? { "Cổng đồng bộ": [{ body }] } : {}) }, $ = k => ({ isExecuted: k in ra, first: () => ({ json: ra[k][0] }), all: () => ra[k].map(json => ({ json })) });
   const viec = new Function("$", codeDB("Cần làm gì?"))($).map(i => i.json); let cuoi = { ok: false, loi: "lenh_la" };
   for (const v of viec) {
-    if (!TEN_XET[v.nguon]) continue; ra["Cần làm gì?"] = [v]; ra["Cài đặt: đọc"] = tt.caiDat.length ? [...tt.caiDat] : [{}];
+    if (!TEN_XET[v.nguon]) continue; ra["Cần làm gì?"] = [v]; if (v.nguon === "web") ra["opalina.vn: danh mục"] = [tt.nguon.dm || DM_WEB]; ra["Cài đặt: đọc"] = tt.caiDat.length ? [...tt.caiDat] : [{}];
     const d = new Function("$", "$input", codeDB(TEN_XET[v.nguon]))($, { first: () => ({ json: tt.nguon[v.nguon] }) })[0].json, { ok, loi, ...dong } = d;
     const i = tt.caiDat.findIndex(r => r.khoa === dong.khoa); if (i < 0) tt.caiDat.push(dong); else tt.caiDat[i] = dong; cuoi = { ok: true, luc: Date.now(), khoa: dong.khoa, loi };
   }

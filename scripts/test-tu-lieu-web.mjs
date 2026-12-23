@@ -43,7 +43,7 @@ test('Mẫu tên gần giống hoặc bài combo chỉ được gợi ý, không
 });
 test('Bỏ hay thêm tay được nhớ: soạn lại không tự đưa ảnh đã bỏ trở lại, giữ thứ tự và ảnh chính',()=>{
  const ds=uv(BA), row=web({}, {}, H.chonTep(ds)), bang=H.bangTep(row,ds), [a,b,noel,c]=['inbox/a.jpg','inbox/b.jpg','edited/noel.jpg','inbox/c.mp4'].map(h);
- const L=H.luuTep(row,bang,[c,noel,b]);assert.deepEqual(ten(JSON.parse(L.media_json)),['noel.jpg','b.jpg','c.mp4'],'clip luôn sau ảnh');const M=JSON.parse(L.meta_json);assert.deepEqual(M.tl.bo,[a]);
+ const L=H.luuTep(row,bang,[noel,c,b]);assert.deepEqual(ten(JSON.parse(L.media_json)),['noel.jpg','b.jpg','c.mp4'],'clip luôn sau ảnh');const M=JSON.parse(L.meta_json);assert.deepEqual(M.tl.bo,[a]);
  assert.deepEqual(ten(H.chonTep(ds,M.tl,JSON.parse(L.media_json))),['noel.jpg','b.jpg','c.mp4']);
  // Có thêm bài mới: tệp mới được đánh dấu mới, thứ đã bỏ vẫn bỏ
  const ds2=uv([...BA,fb('D4','posted',[p('m')])]), b2=H.bangTep({...row,...L},ds2);assert.deepEqual(ten(b2.filter(x=>x.moi)),['m.jpg']);assert.equal(b2.find(x=>x.h===a).on,false);assert.equal(b2.find(x=>x.h===noel).chinh,true);
@@ -130,4 +130,52 @@ test('Cùng một ảnh gửi nhiều lần (trùng đúng số byte) chỉ hi�
  const boA=web({}, {fb:'D1',tl:{bo:[h('inbox/a2.jpg')],them:[]}},[p('b')]), ra=uv([...BA,lai],{inbox,row:boA});assert.ok(!ten(H.chonTep(ra,{bo:[h('inbox/a2.jpg')]},[p('b')])).some(k=>/^a/.test(k)));
  // Hai tệp khác nhau tình cờ cùng số byte trong một lần gửi: giữ cả hai
  assert.deepEqual(ten(uv([BA[0]],{inbox:[tin('a',100,'g1'),tin('b',100,'g1')]})).filter(k=>/^[ab]\./.test(k)),['a.jpg','b.jpg']);
+});
+
+// ===== Clip chạy đầu tiên =====
+test('⭐ vào clip: clip mở đầu trang sản phẩm, ảnh chính vẫn là ảnh; bấm lại thì thôi; đổi ảnh chính và soạn lại không làm mất',()=>{
+ const c=h('inbox/c.mp4');let row=web({}, {}, H.chonTep(uv(BA))), o=bam('wm','c',row,{cq:1});assert.match(o.reply,/WordPress không cho clip làm ảnh đại diện/);assert.ok(o.nut.some(([t,d])=>t.startsWith('▶️')&&d.endsWith('d:'+c)));
+ o=bam('wm','d:'+c,row,{cq:1});assert.match(o.reply,/chạy đầu tiên/);assert.notEqual(o.reply,bam('wm','',row).reply,'tin phải đổi, nếu không Telegram im lặng');row=luu(row,o);assert.deepEqual(ten(JSON.parse(row.media_json)),['c.mp4','a.jpg','b.jpg','noel.jpg']);
+ const x=H.bangTep(row,uv(BA));assert.equal(x.find(y=>y.chinh).h,h('inbox/a.jpg'));assert.equal(x.find(y=>y.mo).h,c);
+ row=luu(row,bam('wm','d:'+h('edited/noel.jpg'),row,{cq:1}));assert.deepEqual(ten(JSON.parse(row.media_json)),['c.mp4','noel.jpg','a.jpg','b.jpg']);
+ row=luu(row,bam('wm','t:'+h('inbox/b.jpg'),row,{cq:1}));assert.deepEqual(ten(H.chonTep(uv(BA),JSON.parse(row.meta_json).tl,JSON.parse(row.media_json))),['c.mp4','noel.jpg','a.jpg']);
+ row=luu(row,bam('wm','d:'+c,row,{cq:1}));assert.deepEqual(ten(JSON.parse(row.media_json)),['noel.jpg','a.jpg','c.mp4']);
+});
+test('Clip mở đầu lên WordPress: nằm trên ảnh chính, tự chạy tắt tiếng; clip khác từ ảnh thứ hai; video anh gắn tay ở ảnh chính thì nhường',()=>{
+ const F=[FULL[3],FULL[0],FULL[1],{...v('d'),vai:'clip'}], row=web({_act:'wd'},{},F), k=keHoach(row), len=(own)=>dung(row,own?keHoach(row,{cu:[own]}):k,[1,2,3,4].map(i=>({id:100+i,source_url:'u'+i})));
+ const phim=len().body.meta_data.find(m=>m.key==='woodmart_wc_video_gallery').value;assert.deepEqual(len().body.images.map(x=>x.id),[101,102]);assert.deepEqual([phim[101].autoplay,phim[101].audio_status,phim[102].autoplay,phim[102].audio_status],['1','mute','0','unmute']);assert.deepEqual([phim[101].upload_video_id,phim[102].upload_video_id],['103','104']);
+ // chỉ có một ảnh: clip mở đầu nằm ngay trên ảnh đó
+ const mot=web({_act:'wd'},{},[FULL[3],FULL[0]]),d=dung(mot,keHoach(mot),[{id:101},{id:102}]);assert.equal(d.body.meta_data.at(-1).value[101].autoplay,'1');assert.deepEqual(d.canh,[]);
+});
+
+// ===== Danh mục =====
+const CAT=[{id:21,name:'Lắc Tay',slug:'lac-tay',count:1},{id:23,name:'Ngọc Trai',slug:'ngoc-trai',count:4},{id:37,name:'Dây Chuyền &amp; Mặt Dây',slug:'d',count:16},{id:50,name:'Charm',slug:'charm',count:0},{id:15,name:'Uncategorized',slug:'uncategorized',count:0}];
+const dm=(arg,row,{song=CAT,sp=[21,23],cq,...them}={})=>call('Danh mục: xử lý',{'Cấu hình':[{...cfg,...(cq?{cq:{message:{message_id:5}}}:{}),...them}],'TG: đọc nút':[{chat_id,act:'wc',draft_id:'D1W',arg}],'Danh mục: đọc bài':[row],'Danh mục: trên opalina.vn':song,'Danh mục: của sản phẩm':sp?[{id:5,categories:sp.map(id=>CAT.find(c=>c.id===id))}]:[{}]})[0];
+const DANG={status:'web_posted',product_ids:'5',permalink:'https://opalina.vn/x'}, PJ=r=>JSON.parse(r.product_json);
+test('Danh mục trên Telegram: đủ danh mục thật của web, bấm là đổi, không để trống, soạn lại vẫn giữ',()=>{
+ let row=web(), o=dm('',row);assert.equal(o.di,'moi');assert.equal(o.ghi,null);assert.match(o.reply,/Đang chọn: Ngọc Trai/);assert.equal(o.nut.length%2,0);assert.ok(o.nut.some(x=>/Dây Chuyền & Mặt Dây/.test(x[0]))&&o.nut.some(x=>/Charm/.test(x[0]))&&!o.nut.some(x=>/Uncat/.test(x[0])));for(const [,d] of [...o.nut,...o.phu])assert.ok(Buffer.byteLength(d)<=64);
+ o=dm('t:21',row,{cq:1});assert.equal(o.di,'sua');row={...row,...o.ghi};assert.deepEqual([PJ(row).danh_muc.ids,PJ(row).danh_muc.ten],[[23,21],'Ngọc Trai, Lắc Tay']);assert.deepEqual(JSON.parse(row.meta_json).dm.map(d=>d.id),[23,21]);
+ row={...row,...dm('t:23',row,{cq:1}).ghi};o=dm('t:21',row,{cq:1});assert.equal(o.ghi,null);assert.match(o.reply,/ít nhất một danh mục/);
+ // Đăng lên web theo đúng danh mục đã chọn
+ const r2={...row,_act:'wd',media_json:JSON.stringify([p('a')])};assert.deepEqual(dung(r2,keHoach(r2),[{id:101}]).body.categories,[{id:21}]);
+ // Web không trả lời: dùng danh sách bot nhớ và nói rõ
+ assert.match(dm('',row,{song:[{message:'x'}]}).reply,/danh sách bot đang nhớ/);
+ assert.match(dm('',web({product_json:'',status:'web_need'})).reply,/còn thiếu thông tin/);
+ // Mẫu chưa có danh mục tự xếp: chọn tay là hết lỗi chặn đăng
+ const chan=web({product_json:JSON.stringify({...P,danh_muc:{id:0,ids:[]},loi:['web chưa có danh mục Charm, cần tạo trong WordPress trước','khác']})});assert.deepEqual(PJ(dm('t:50',chan,{cq:1}).ghi).loi,['khác']);
+});
+test('Danh mục sản phẩm đang bán: lấy theo web, chọn trước rồi mới đưa lên, chỉ tin câu trả lời của WordPress',()=>{
+ let row=web(DANG), o=dm('',row);assert.match(o.reply,/Đang chọn: Lắc Tay, Ngọc Trai/);assert.match(o.reply,/đúng như đang chọn/);
+ o=dm('t:23',row,{cq:1});assert.equal(o.ghi.product_json,row.product_json);assert.match(o.reply,/chưa lên web/);row={...row,...o.ghi};assert.deepEqual(JSON.parse(row.meta_json).dmCho,[21]);
+ assert.equal(JSON.parse(dm('t:23',row,{cq:1}).ghi.meta_json).dmCho,undefined,'chọn lại như cũ thì thôi chờ');
+ o=dm('len',row,{cq:1});assert.equal(o.di,'len');assert.deepEqual([o.wp,o.dm],[5,[{id:21,ten:'Lắc Tay'}]]);assert.equal(o.ghi,null);assert.match(dm('len',web(DANG),{cq:1}).reply,/không cần cập nhật/);
+ const len=(tra)=>call('Danh mục: đã lên web',{'Danh mục: xử lý':[o],'Danh mục: đọc bài':[row]},[tra])[0];
+ let k=len({id:5,categories:[CAT[0]]});assert.match(k.reply,/Đã cập nhật danh mục trên opalina\.vn: Lắc Tay/);const M=JSON.parse(k.ghi.meta_json);assert.ok(!('dmCho' in M)&&M.dmLuc>0);assert.deepEqual(PJ(k.ghi).danh_muc.ids,[21]);
+ k=len({code:'x',message:'Từ chối'});assert.match(k.loi,/Từ chối.*giữ nguyên/);assert.ok(!k.ghi);assert.match(len({id:5,categories:[CAT[1]]}).loi,/không nhận danh mục Lắc Tay.*Ngọc Trai/);
+ assert.match(dm('t:21',row,{sp:null}).loi,/Chưa đọc được sản phẩm/);assert.equal(dm('len',row,{dryRunPost:true}).di,'chu');
+});
+test('Danh mục từ web: bài chưa đăng thì lưu, đang bán thì gọi WordPress; mã lạ hoặc bản cũ thì từ chối; WordPress chỉ nhận đúng trường danh mục',()=>{
+ const dash={ma:'1',rev:123};let o=dm('21,23',web(),{dash});assert.equal(o.di,'chu');assert.deepEqual(PJ(o.ghi).danh_muc.ids,[21,23]);assert.match(o.reply,/Đã lưu danh mục: Lắc Tay, Ngọc Trai/);
+ assert.equal(dm('21',web(DANG),{dash}).di,'len');assert.match(dm('99',web(),{dash}).loi,/không còn trên/);assert.match(dm('21',web({updated_ms:9}),{dash}).loi,/vừa được sửa/);
+ assert.match(nodes['WP: đổi danh mục'].jsonBody,/^=\{\{ JSON\.stringify\(\{ categories: /);assert.equal(nodes['WP: đổi danh mục'].method,'PUT');
 });

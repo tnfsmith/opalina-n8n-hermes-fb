@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (380 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (402 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -79,7 +79,7 @@ Nguồn: `n8n/content-studio/workflow.json` (380 node). Tên node là khóa: cod
 | Chọn mẫu: ghi | dataTable | đọc/xử lý | TG: đọc nút |
 | TG: đáp nút | telegram | ghi | Nút gì? |
 | Cần đáp nút? | if | đọc/xử lý | TG: đáp nút (nhánh 0), Nút gì? (nhánh 1) |
-| Nút gì? | switch | đọc/xử lý | Soạn: tư liệu của chat (nhánh 0), Bài: đọc (viết lại) (nhánh 1), Bài: đọc (đổi ảnh) (nhánh 2), Bài: đọc (đăng) (nhánh 3), Bài: đọc (lịch/hủy) (nhánh 4), Bỏ tư liệu: lấy tư liệu (nhánh 5), Web: đọc bài web (nhánh 6), Web: đọc bài (đăng) (nhánh 7), Sửa: đọc bài (nhánh 8), Kho: đọc bài (nhánh 9), Kho: đọc bản cần lưu (nhánh 10), Web: đọc để xem (nhánh 11), Bộ: đọc tư liệu (nhánh 12), Chọn mẫu: tin (nhánh 13), Tư liệu: đọc dòng của chat (nhánh 14), Xoay: đọc lịch (nhánh 15), Tệp: đọc bài (nhánh 16) |
+| Nút gì? | switch | đọc/xử lý | Soạn: tư liệu của chat (nhánh 0), Bài: đọc (viết lại) (nhánh 1), Bài: đọc (đổi ảnh) (nhánh 2), Bài: đọc (đăng) (nhánh 3), Bài: đọc (lịch/hủy) (nhánh 4), Bỏ tư liệu: lấy tư liệu (nhánh 5), Web: đọc bài web (nhánh 6), Web: đọc bài (đăng) (nhánh 7), Sửa: đọc bài (nhánh 8), Kho: đọc bài (nhánh 9), Kho: đọc bản cần lưu (nhánh 10), Web: đọc để xem (nhánh 11), Bộ: đọc tư liệu (nhánh 12), Chọn mẫu: tin (nhánh 13), Tư liệu: đọc dòng của chat (nhánh 14), Xoay: đọc lịch (nhánh 15), Tệp: đọc bài (nhánh 16), Danh mục: đọc bài (nhánh 17) |
 | Chọn mẫu: tin | code | đọc/xử lý | Trả lời: loại nào? |
 | Bộ: đọc tư liệu | dataTable | đọc/xử lý | Bộ: dựng menu |
 | Bộ: dựng menu | code | đọc/xử lý | Bộ: gửi được? |
@@ -347,6 +347,27 @@ Nguồn: `n8n/content-studio/workflow.json` (380 node). Tên node là khóa: cod
 | Gợi ý: thêm lịch nháp | dataTable | đọc/xử lý | Gợi ý: tin |
 | Gợi ý: lưu lịch | dataTable | đọc/xử lý | Gợi ý: tin |
 | Gợi ý: tin | code | đọc/xử lý | Trả lời: loại nào? |
+| Danh mục: đọc bài | dataTable | đọc/xử lý | Danh mục: trên opalina.vn |
+| Danh mục: trên opalina.vn | httpRequest | đọc/xử lý | Danh mục: của sản phẩm |
+| Danh mục: của sản phẩm | httpRequest | đọc/xử lý | Danh mục: xử lý |
+| Danh mục: xử lý | code | đọc/xử lý | Danh mục: lên web? |
+| Danh mục: lên web? | if | đọc/xử lý | WP: đổi danh mục (nhánh 0), Danh mục: cần ghi? (nhánh 1) |
+| WP: đổi danh mục | httpRequest | đọc/xử lý | Danh mục: đã lên web |
+| Danh mục: đã lên web | code | đọc/xử lý | Danh mục: cần ghi? |
+| Danh mục: cần ghi? | if | đọc/xử lý | Danh mục: ghi (nhánh 0), Danh mục: kết quả (nhánh 1) |
+| Danh mục: ghi | dataTable | đọc/xử lý | Danh mục: kết quả |
+| Danh mục: kết quả | code | đọc/xử lý | Dash? Danh mục: đi đâu? |
+| Danh mục: đi đâu? | switch | đọc/xử lý | TG: danh mục 1 (nhánh 0), TG: danh mục 2 (nhánh 1), TG: danh mục 3 (nhánh 2), TG: danh mục 4 (nhánh 3), TG: danh mục 5 (nhánh 4), TG: sửa danh mục 1 (nhánh 5), TG: sửa danh mục 2 (nhánh 6), TG: sửa danh mục 3 (nhánh 7), TG: sửa danh mục 4 (nhánh 8), TG: sửa danh mục 5 (nhánh 9), Dash? TG: trả lời (nhánh 10) |
+| TG: danh mục 1 | telegram | đọc/xử lý |  |
+| TG: sửa danh mục 1 | telegram | đọc/xử lý |  |
+| TG: danh mục 2 | telegram | đọc/xử lý |  |
+| TG: sửa danh mục 2 | telegram | đọc/xử lý |  |
+| TG: danh mục 3 | telegram | đọc/xử lý |  |
+| TG: sửa danh mục 3 | telegram | đọc/xử lý |  |
+| TG: danh mục 4 | telegram | đọc/xử lý |  |
+| TG: sửa danh mục 4 | telegram | đọc/xử lý |  |
+| TG: danh mục 5 | telegram | đọc/xử lý |  |
+| TG: sửa danh mục 5 | telegram | đọc/xử lý |  |
 | Nhắc web: việc gì? | code | đọc/xử lý | Nhắc web: đọc bài |
 | Nhắc web: đọc bài | dataTable | đọc/xử lý | Nhắc web: đọc tư liệu |
 | Nhắc web: đọc tư liệu | dataTable | đọc/xử lý | Nhắc web: tính |
@@ -383,3 +404,4 @@ Nguồn: `n8n/content-studio/workflow.json` (380 node). Tên node là khóa: cod
 | Dash? TG: chọn ngày giờ | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: chọn ngày giờ (nhánh 1) |
 | Dash? TG: báo đăng lỗi | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: báo đăng lỗi (nhánh 1) |
 | Dash? Xoay: mấy nút? | if | đọc/xử lý | Dash: kết quả (nhánh 0), Xoay: mấy nút? (nhánh 1) |
+| Dash? Danh mục: đi đâu? | if | đọc/xử lý | Dash: kết quả (nhánh 0), Danh mục: đi đâu? (nhánh 1) |

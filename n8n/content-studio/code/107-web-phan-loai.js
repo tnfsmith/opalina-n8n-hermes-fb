@@ -3,4 +3,5 @@ const r = $('Web: chọn bài đăng').first().json, P = JSON.parse(r.product_js
 if (!p.id) return [{ json: { _ok: false, _loi: (vu ? 'Không cập nhật được sản phẩm: ' : 'Không tạo được sản phẩm: ') + String(p.message || p.error?.message || p.error || 'không rõ').slice(0, 250) } }];
 const thieu = [['ảnh', (p.images || []).length === gui.images.length], ['clip', !phim || Object.keys(phim).every(id => (p.meta_data || []).find(m => m.key === 'woodmart_wc_video_gallery')?.value?.[id])], ...(vu ? [] : [['SKU', p.sku === P.sku], ['thuộc tính', (p.attributes || []).length === P.attributes.length], ['SEO', (p.meta_data || []).some(m => m.key === 'rank_math_title' && m.value === P.seo.title)]])].filter(x => !x[1]).map(x => x[0]);
 if (thieu.length) return [{ json: { _ok: false, id: p.id, _loi: 'Web nhận sản phẩm nhưng thiếu ' + thieu.join(', ') + (vu ? '. Phần chữ và giá không đổi.' : '. Đang để nháp, chưa công khai.') } }];
-return [{ json: { _ok: true, id: p.id, permalink: p.permalink, _var: !vu && P.variations.length > 0 } }];
+const dm = (gui.categories || []).filter(c => Array.isArray(p.categories) && !p.categories.some(x => Number(x.id) === Number(c.id))).length; // danh mục đã bị xóa trong WordPress
+return [{ json: { _ok: true, id: p.id, permalink: p.permalink, _dmThieu: dm, _var: !vu && P.variations.length > 0 } }];

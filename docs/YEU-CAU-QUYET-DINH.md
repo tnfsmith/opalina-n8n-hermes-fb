@@ -32,6 +32,7 @@ Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài kho
 | 23/12 20:17 | Tự gợi ý lịch theo dịp, mỗi bài có thẻ sự kiện, không trùng; bài cuối cùng của dịp không đăng lại. Phân trang 10/20/30, mặc định 20 | DATA.md, DASHBOARD.md |
 | 23/12 21:25 | Nhãn Ảnh và Clip; nhiều cách xoay vòng, bài cũ nhất lên trước; hashtag sự kiện in trên Facebook; lưới 5, 6, 7 cột; đồng bộ nguồn ngoài; bài website gom ảnh gốc, ảnh trang trí, clip; tồn kho mặc định 10 | CHANGELOG 23/12 |
 | 23/12 22:54 | Gắn bot với danh mục Lắc Tay trên web; đưa mọi thông tin lên repo và bàn giao sang tài khoản Claude khác | BAN-GIAO.md |
+| 23/12 23:41 | Khung chỉnh sửa trên web rộng thêm 1/3 và kéo được; clip làm ảnh chính nếu WordPress cho, không thì bot phải nói rõ; chọn danh mục sản phẩm trên bot và web, đồng bộ từ opalina.vn; cập nhật bộ bàn giao | DASHBOARD.md giai đoạn 4 |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 

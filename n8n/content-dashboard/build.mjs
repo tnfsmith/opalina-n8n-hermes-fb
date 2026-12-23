@@ -23,6 +23,9 @@ const goc = studio('00-cau-hinh'), CFG = new Function(goc.slice(goc.indexOf('con
 const cauHinh = khoa => '// Bản chép từ node "Cấu hình" của bot. Đổi ở bot, rồi chạy lại scripts/n8n-push-dashboard.js.\nreturn [{ json: ' + JSON.stringify(Object.fromEntries(khoa.map(k => [k, CFG[k]]))) + ' }];';
 const gopWeb = studio('cai-dat') + "// Phần đã lưu trên web thắng node Cấu hình của bot, đúng như bot làm.\nreturn [{ json: gopCaiDat($('Cấu hình của bot').first().json, $('Cài đặt: đọc').all().map(i => i.json)) }];";
 
+// Danh mục opalina.vn: cùng hàm và cùng danh sách dự phòng với bot.
+const maDm = studio('danh-muc') + 'const DM_BOT = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(root, 'data/web-standard.json'), 'utf8')).dm_ten) + ';\n';
+
 const uid = name => crypto.createHash('md5').update('cd:' + name).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5');
 const N = (name, type, typeVersion, x, parameters, extra = {}) => ({ id: uid(name), name, type: 'n8n-nodes-base.' + type, typeVersion, position: [240 * x, 0], parameters, ...extra });
 const nodes = [
@@ -34,7 +37,7 @@ const nodes = [
   N('Bài: đọc hết', 'dataTable', 1, 4, { operation: 'get', dataTableId: { __rl: true, mode: 'id', value: 'QM4qP8onotrKcV9j', cachedResultName: 'content_posts' }, matchType: 'allConditions', filters: { conditions: [] }, returnAll: true }, { alwaysOutputData: true }),
   // Ảnh, clip gửi lên chưa thành bài: chỉ đọc khi mở một bài website (để gom vào bảng chọn), các lượt khác lọc ra danh sách trống.
   N('Tư liệu: đọc', 'dataTable', 1, 5, { operation: 'get', dataTableId: { __rl: true, mode: 'id', value: '3aln5lmWCPnI10E3', cachedResultName: 'content_inbox' }, matchType: 'allConditions', filters: { conditions: [{ keyName: 'created_ms', condition: 'gt', keyValue: "={{ ($('Cổng đọc').first().json.body || {}).viec === 'bai' && /W$/.test(String($('Cổng đọc').first().json.body.id || '')) ? 0 : 9000000000000 }}" }] }, returnAll: true }, { alwaysOutputData: true, executeOnce: true, onError: 'continueRegularOutput' }),
-  N('Dựng kết quả', 'code', 2, 6, { jsCode: ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'inbox', 'tu-lieu', 'tu-lieu-web', 'the-su-kien'].map(studio).join('\n') + MA_OCC + 'const THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/doc.js'), 'utf8') }),
+  N('Dựng kết quả', 'code', 2, 6, { jsCode: ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'inbox', 'tu-lieu', 'tu-lieu-web', 'the-su-kien'].map(studio).join('\n') + maDm + MA_OCC + 'const THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/doc.js'), 'utf8') }),
 ];
 const connections = Object.fromEntries(nodes.slice(0, -1).map((n, i) => [n.name, { main: [[{ node: nodes[i + 1].name, type: 'main', index: 0 }]] }]));
 // Không lưu lượt chạy nào: dữ liệu vào của webhook có cả header chứa khóa.
@@ -155,14 +158,14 @@ console.log('OK', quanLy.length, 'node → n8n/content-dashboard/workflow-quan-l
 
 // ===== Đồng bộ nguồn bên ngoài =====
 const LICH = ['occasions', 'occasions-them'].flatMap(f => JSON.parse(fs.readFileSync(path.join(root, 'data/' + f + '.json'), 'utf8'))).filter(o => ['major', 'minor'].includes(o.kind)).map(({ key, theme, label, date }) => ({ key, theme, label, date })); // ngày đôi không có trong lịch Google
-const maXet = nguon => studio('cai-dat') + "const NGUON = '" + nguon + "';\n" + (nguon === 'dip' ? 'const LICH = ' + JSON.stringify(LICH) + ';\n' : 'const LICH = [];\n') + '// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/dong-bo-xet.js'), 'utf8');
+const maXet = nguon => studio('cai-dat') + "const NGUON = '" + nguon + "';\n" + (nguon === 'web' ? maDm : '') + (nguon === 'dip' ? 'const LICH = ' + JSON.stringify(LICH) + ';\n' : 'const LICH = [];\n') + '// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/dong-bo-xet.js'), 'utf8');
 const hoi = (name, y, url, o = {}, extra = {}) => { const n = N(name, 'httpRequest', 4.2, 5, { url, ...o, options: { timeout: 30000, response: { response: { fullResponse: true, neverError: true, responseFormat: 'text', outputPropertyName: 'data' } }, ...o.options } }, { onError: 'continueRegularOutput', alwaysOutputData: true, ...extra }); n.position[1] = 160 * y; return n; };
 const KHOA_ROUTER = { sendHeaders: true, headerParameters: { parameters: [{ name: 'Authorization', value: '__COPY_9ROUTER_AUTH__' }] } }, MAY_ROUTER = 'http://192.168.1.201:20128/v1/', MAY_HERMES = 'http://192.168.1.7:8642/p/opalina_cskh/v1/';
 const NGUON = [
   ['dip', 'Lịch lễ', 'Google: lịch lễ Việt Nam', 'https://calendar.google.com/calendar/ical/vi.vietnamese%23holiday%40group.v.calendar.google.com/public/basic.ics'],
   ['model', 'Model', '9router: danh sách model', MAY_ROUTER + 'models', KHOA_ROUTER],
   ['hermes', 'Hermes', 'Hermes: có trả lời không', MAY_HERMES + 'models', { authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth' }, { credentials: { httpHeaderAuth: { id: 'tuJpNj3yx6R2ApM3', name: 'Hermes Opalina CSKH (profile opalina_cskh)' } } }],
-  ['web', 'Sản phẩm', 'opalina.vn: sản phẩm', 'https://opalina.vn/wp-json/wc/store/v1/products?per_page=1'],
+  ['web', 'Sản phẩm', 'opalina.vn: sản phẩm', 'https://opalina.vn/wp-json/wc/store/v1/products?per_page=100&orderby=date&_fields=id,categories'],
   // Câu thử ngắn, đòi đúng dạng JSON có "caption" như bài thật. Không gửi ảnh, giá hay dữ liệu khách.
   ['thu', 'Thử model', '9router: gọi thử model', MAY_ROUTER + 'chat/completions', { ...KHOA_ROUTER, method: 'POST', sendBody: true, specifyBody: 'json', jsonBody: `={{ JSON.stringify({ model: $json.model, messages: [{ role: 'user', content: 'Viết một câu tiếng Việt giới thiệu nhẫn bạc đính ngọc trai. Chỉ trả về JSON đúng dạng {"caption":"..."}.' }], max_tokens: 8000, stream: false }) }}`, options: { timeout: 80000 } }],
 ];
@@ -174,11 +177,12 @@ const dongBo = [
   N('Nguồn nào?', 'switch', 3.2, 4, { rules: { values: NGUON.map(([ma]) => ({ outputKey: ma, renameOutput: true, conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, combinator: 'and', conditions: [{ id: uid('nguon ' + ma), leftValue: '={{ $json.nguon }}', rightValue: ma, operator: { type: 'string', operation: 'equals' } }] } })) }, options: { fallbackOutput: 'extra' } }),
   ...NGUON.map(([, , ten, url, o, extra], i) => hoi(ten, i - 2, url, o, extra)),
   ...NGUON.map(([ma, ten], i) => { const n = N(ten + ': xét', 'code', 2, 6, { jsCode: maXet(ma) }); n.position[1] = 160 * (i - 2); return n; }),
+  hoi('opalina.vn: danh mục', 0, 'https://opalina.vn/wp-json/wp/v2/product_cat?per_page=100&_fields=id,name,slug,count'), // đọc trước danh sách sản phẩm, cùng một lượt kiểm tra
   ghi('Đồng bộ: lưu', 7, 'upsert', [{ keyName: 'khoa', condition: 'eq', keyValue: '={{ $json.khoa }}' }], chep(COT_CONFIG), COT_CONFIG, CONFIG),
   N('Trả lời', 'code', 2, 8, { jsCode: "const x = $input.first().json, v = x.gia_tri ? JSON.parse(x.gia_tri) : null;\nreturn [{ json: v ? { ok: true, luc: Date.now(), khoa: x.khoa, loi: v.loi } : { ok: false, luc: Date.now(), loi: 'lenh_la' } }];" }),
 ];
 dongBo[1].position[1] = 200;
 const noiDB = {}; chuoi(noiDB, ['Cổng đồng bộ', 'Cài đặt: đọc', 'Cần làm gì?', 'Nguồn nào?']); day(noiDB, 'Lịch: mỗi giờ', 'Cài đặt: đọc'); day(noiDB, 'Đồng bộ: lưu', 'Trả lời');
-NGUON.forEach(([, ten, hoiTen], i) => { day(noiDB, 'Nguồn nào?', hoiTen, i); chuoi(noiDB, [hoiTen, ten + ': xét', 'Đồng bộ: lưu']); }); day(noiDB, 'Nguồn nào?', 'Trả lời', NGUON.length);
+NGUON.forEach(([ma, ten, hoiTen], i) => { if (ma === 'web') chuoi(noiDB, ['opalina.vn: danh mục', hoiTen]); day(noiDB, 'Nguồn nào?', ma === 'web' ? 'opalina.vn: danh mục' : hoiTen, i); chuoi(noiDB, [hoiTen, ten + ': xét', 'Đồng bộ: lưu']); }); day(noiDB, 'Nguồn nào?', 'Trả lời', NGUON.length);
 fs.writeFileSync(path.join(here, 'workflow-dong-bo.json'), JSON.stringify({ name: 'Opalina: Content Dashboard (đồng bộ nguồn)', nodes: dongBo, connections: noiDB, settings, pinData: {} }, null, 1) + '\n');
 console.log('OK', dongBo.length, 'node → n8n/content-dashboard/workflow-dong-bo.json');
