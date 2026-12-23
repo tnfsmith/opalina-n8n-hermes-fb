@@ -90,6 +90,15 @@ Bấm **🎀 Trang trí** dưới bản nháp để chọn 1 trong 6 kiểu, ho�
 - Nhiều clip một lượt: mỗi clip một bài, soạn clip 1 trước, các clip sau nằm trong tư liệu.
 - **🗑 Bỏ khỏi tư liệu** chỉ cất bộ khỏi danh sách, không xóa tệp; bấm **↩️ Lấy lại** để dùng tiếp.
 
+### B3c. Lịch đăng lại, xoay vòng bài đã đăng (`/xoay`)
+- Gõ “đăng ngày 2 lần 8h sáng 18h chiều”, “xoay vòng bài Noel 8h 20h trong 5 ngày”, hoặc `/xoay`. Có nút **🔁 Lịch đăng lại** trong `/kho`; trên web là màn **Đăng lại**. Hai nơi cùng một danh sách lịch.
+- Bot tự chọn dịp đang có nhiều bài đã đăng nhất và tích sẵn bài của dịp đó (mẫu đăng nhiều lần chỉ lấy bản mới nhất). Đổi giờ, thời gian, dịp, từng bài bằng nút rồi bấm **▶️ BẬT LỊCH**. Chưa bấm thì chưa đăng gì.
+- Thời gian: đến hết dịp, trong 1 đến 60 ngày, hoặc đến một ngày. Mỗi ngày tối đa 6 giờ, cách nhau từ 30 phút; tối đa 40 bài.
+- Bài đăng lại giữ nguyên bìa, giá, lời văn. Tới lượt, bot kiểm lại và bỏ qua bài đã hết ưu đãi, hết dịp, hết hàng trên web, đã bỏ khỏi kho, hoặc bìa in giá mà web đã đổi giá; lấy bài kế tiếp và nhắn lý do một lần.
+- **⏸ Tạm dừng**, **⏹ Dừng hẳn**, đổi giờ, bỏ bài có hiệu lực ngay, kể cả khi bài đã được xếp sẵn cho lượt sắp tới. Bài đã lên Facebook giữ nguyên.
+- n8n tắt qua giờ đăng: lượt đó bỏ, bot nhắn “lỡ lượt”, không đăng dồn.
+- Tắt khẩn cấp cả tính năng: trên n8n, tắt (Deactivate) node `Xoay: lịch đang chạy` rồi Publish. Bài hẹn thường vẫn chạy.
+
 ### B4. Kênh mua hàng ở cuối bài
 Mở node **Cấu hình** trên n8n, mục `kenh`. Mỗi dòng một kênh: `bat: false` để tắt, chép dòng để thêm, đổi thứ tự dòng để đổi thứ tự in. Lưu rồi Publish. Bài soạn hoặc sửa sau đó dùng danh sách mới; lần đẩy code sau vẫn giữ danh sách trên n8n.
 `linkTrongBai: false` in tên kênh không kèm link. Dùng khi Facebook báo giới hạn số bài có link: từ 12/2025, mở rộng 9/2026, một số Page chưa đăng ký gói trả phí của Meta chỉ được 2 bài có link ngoài mỗi tháng ([Social Media Today](https://socialmediatoday.com/news/facebook-pages-get-charged-for-link-posts/830743)). Nhiều link trong một bài vẫn tính là một bài; link do Page viết ở bình luận cũng bị tính ([Blotato](https://www.blotato.com/blog/meta-one-link-limits)). Page chưa thấy thông báo này thì cứ để `true`.
@@ -135,7 +144,7 @@ build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại
 - Giọng/luật bài: lời nhắc trong `code/30-soan-chuan-bi.js` + guardrails `code/32-kiem-bai.js`; sửa xong chạy `node scripts/gen-fb-skill.mjs` để skill `opalina-fb-content` khớp.
 
 ## G. Kiểm thử và xử lý album
-- `node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs`. Kiểm tra case 2 ảnh + 1 clip, callback cũ, ảnh thiếu, giá/link và trạng thái đã đóng. Không gọi Facebook trong test.
+- `node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs scripts/test-xoay.mjs`. Kiểm tra case 2 ảnh + 1 clip, callback cũ, ảnh thiếu, giá/link và trạng thái đã đóng. Không gọi Facebook trong test.
 - Không dùng `$getWorkflowStaticData` làm khóa album. `content_inbox` giữ chỗ trước khi tải. Kiểm `chat_id`, `media_group`, `msg_id`, `used_by`. Video chậm: đợi hết `uploading`; bấm khi chưa đủ thì gửi lại đúng album. Kẹt `uploading` quá 10 phút tính là lỗi tải. Nếu lỗi tải, bấm nút trên tin báo lỗi. Không gộp hai album khác ID.
 - Nếu `busy:D…` treo: kiểm tra execution đã dừng và `content_posts` theo cả `D…` và `D…V`. Nếu đã có nháp thì không chạy lại. Nếu không có nháp và không còn execution, quản trị mới trả dòng neo về `menu` và dùng nút cũ. Tương tự với `uploading` bị ngắt: xác minh rồi đánh `dropped` cho cả bộ lỗi trước khi gửi lại.
 - Cập nhật workflow đã Publish bằng Public API: `PUT /api/v1/workflows/DCM19IahKqTTl0sT?publishIfActive=false` để lưu **draft**. Không bỏ tham số: server tự republish theo mặc định. Đọc lại `versionId`, `activeVersionId`, kiểm cấu hình đang chạy, credential, lịch, webhook và `dryRunPost`. Chỉ Publish theo AGENTS.md.

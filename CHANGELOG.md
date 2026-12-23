@@ -298,3 +298,22 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 16:55.
 - Vá thẳng lên bản live `d1aa80b0`: 15 node đổi mã, 4 node đổi tham số, 13 node mới; mã băm từng node và toàn bộ đường nối khớp repo, đọc lại sau khi đẩy khớp hết. Credential và Cấu hình giữ nguyên.
 - Cho mã mới đọc dữ liệu thật (không ghi, không gửi tin): `/tulieu` ra 7 bộ, 6 bộ còn phần chưa đăng; bộ #49 đúng là ảnh đã đăng 16:03, clip chưa đăng.
 - Quay lại: Publish bot `d1aa80b0`, cổng quản lý `8e66ef6f`, cổng soạn `c394ab56`.
+
+## 23/12/2026 17:40 VN — Claude · lịch đăng lại, xoay vòng bài đã đăng (chưa bật)
+**Vì sao:** anh Thái nhờ lúc 17:05: dịp Giáng sinh muốn đăng lại các bài đã đăng theo kịch bản sẵn, ví dụ “Đăng ngày 2 lần 8h sáng 18h chiều”, chọn bài trong danh sách đã đăng, chạy trong sự kiện hoặc trong số ngày, làm được cả trên web và Telegram.
+- Bot: gõ câu như trên hoặc `/xoay`, chọn bằng nút trong một tin (sửa tại chỗ), bấm ▶️ mới chạy. Web: màn Đăng lại, có tính thử trước khi bật; màn Lịch đăng hiện lượt dự kiến. Cùng bảng `content_xoay`, cùng `code/xoay.js`.
+- Tới lượt thì kiểm lại hạn ưu đãi, dịp, giá và tồn kho trên web; bài không còn đúng thì bỏ qua, báo lý do. Hết dịp hoặc hết ngày thì tự dừng.
+- Mỗi lượt đúng một bài: giành lượt trước, tạo dòng sau, mã dòng tính từ lịch và giờ. Máy tắt qua giờ thì bỏ lượt, không đăng dồn.
+- Bài đăng lại không bị nhắc phần ảnh, clip còn lại, không làm đầy mục Đã đăng của kho.
+- Lỗi gặp khi thử và đã sửa: mẫu giờ bấm bằng nút không ăn; tạm dừng rồi chạy tiếp ngay trước giờ thì bài bị nhảy thứ tự và đếm thừa một lượt.
+- Kiểm: 108 bài test bot, 13 bài test tư liệu, 11 bài test lịch đăng lại, 52 bài test dashboard; bấm thử màn mới trên Chromium ở máy tính và điện thoại; chạy cả luồng trên n8n 2.50.18 trong máy với Telegram, R2, Facebook, opalina.vn giả: gõ câu, mọi nút, bật, hết hàng thì bỏ qua, tạm dừng và chạy tiếp từ web ngay trước giờ, bấm bật hai lần cùng lúc, tới giờ đăng đúng một bài.
+- Đổi bot (336 node) và cổng quản lý (27 node). Cổng đọc, ra lệnh, soạn giữ nguyên. Chưa chạy trên n8n thật.
+
+## 23/12/2026 17:40 VN — Claude · bật lịch đăng lại
+Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 17:33.
+- Tạo bảng `content_xoay` (`2zarM8uUrO86yYMU`, 17 cột, trống). Publish bot `5a8acce8` (336 node), rồi cổng quản lý `eb257787` (27 node); merge PR #21. Cổng đọc, ra lệnh, soạn không đổi.
+- Vá thẳng lên bản live: bot 9 node đổi, 31 node mới; cổng 1 node đổi, 11 node mới. Đọc lại sau khi đẩy: mã từng node, node mới và toàn bộ đường nối khớp mã băm với repo, các node khác giữ nguyên từng chữ. Credential và Cấu hình giữ nguyên.
+- Lượt 5 phút đầu tiên của bản mới (exec 952948) chạy xong, không lỗi, không có lịch nào nên không làm gì.
+- Cho mã mới đọc bài thật (không ghi, không gửi tin): 2 bài Giáng sinh đăng lại được; 2 bài khác anh đã bỏ khỏi kho nên không tính. Tính thử 8h và 18h đến hết dịp ra 5 lượt, từ 18h 23/12 tới 18h 25/12.
+- Chưa tạo lịch thật, chưa đăng lại bài nào lên Facebook.
+- Quay lại: tạm dừng các lịch, Publish bot `717f20d0`, cổng quản lý `ba74451b`.

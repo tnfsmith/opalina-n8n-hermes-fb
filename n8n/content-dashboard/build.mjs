@@ -2,7 +2,7 @@
 //   workflow.json      "Opalina: Content Dashboard (đọc)": chỉ có thao tác đọc bảng content_posts.
 //   workflow-lenh.json "Opalina: Content Dashboard (ra lệnh)": kiểm lệnh, ghi sổ content_lenh, gọi workflow của bot. Tắt workflow này là web trở lại chỉ xem.
 //   workflow-soan.json "Opalina: Content Dashboard (soạn bài)": bộ ảnh, clip tải từ web và các bộ đang chờ; ghi content_inbox, sổ content_lenh rồi gọi bot. Tắt workflow này là ẩn màn Soạn bài mới, phần khác vẫn chạy.
-//   workflow-quan-ly.json "Opalina: Content Dashboard (cài đặt, dọn dẹp)": đọc và lưu bảng content_config, rà kho ảnh (chỉ báo cáo, không có node xóa). Tắt workflow này là ẩn hai màn đó, bot vẫn dùng cài đặt đã lưu.
+//   workflow-quan-ly.json "Opalina: Content Dashboard (cài đặt, dọn dẹp)": đọc và lưu bảng content_config, lịch đăng lại (bảng content_xoay), rà kho ảnh (chỉ báo cáo, không có node xóa). Tắt workflow này là ẩn hai màn đó, bot vẫn dùng cài đặt đã lưu.
 //   node n8n/content-dashboard/build.mjs
 // Dùng lại code của bot (../content-studio/code) để giá, chữ, bìa trên web luôn khớp bot. Đổi các tệp đó thì build lại cả bot lẫn dashboard.
 import fs from 'node:fs';
@@ -101,12 +101,28 @@ console.log('OK', soan.length, 'node → n8n/content-dashboard/workflow-soan.jso
 export const KHOA_QL = [...new Set([...KHOA_CFG, 'modelViet', 'occasionLeadDays', 'giuNgay'])];
 const CONFIG = ['__BANG_CONTENT_CONFIG__', 'content_config'], COT_CONFIG = ['khoa:string', 'gia_tri:string', 'ten:string', 'updated_ms:number'];
 const BUCKET = 'opalina-media', chenDon = ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'don'].map(studio).join('\n') + '\nconst THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n';
+const POSTS = ['QM4qP8onotrKcV9j', 'content_posts'], XOAY = ['__BANG_CONTENT_XOAY__', 'content_xoay'], COT_XOAY = ['ma:string', 'chat_id:string', 'ten:string', 'trang_thai:string', 'gio:string', 'theme:string', 'keo:string', 'bai:string', 'tiep:string', 'nhat_ky:string', 'nguoi:string', 'tu_ms:number', 'den_ms:number', 'luot_cuoi:number', 'cho_ms:number', 'created_ms:number', 'updated_ms:number'];
+const cotGhi = Object.fromEntries(COT_XOAY.map(c => c.split(':')[0]).map(c => [c, `={{ $json.ghi.${c} }}`]));
+// Dịp bán hàng 2 năm tới, cùng nguồn và cùng khoảng với bot.
+const OCC = ['occasions', 'occasions-them'].flatMap(f => JSON.parse(fs.readFileSync(path.join(root, 'data/' + f + '.json'), 'utf8'))).filter(o => o.starts_ms < Date.now() + 730 * 86400e3).sort((a, b) => a.starts_ms - b.starts_ms).map(o => [o.theme, o.kind, o.label, o.starts_ms / 1000, o.ends_ms / 1000]);
 const quanLy = [
   N('Cổng quản lý', 'webhook', 2.1, 0, { httpMethod: 'POST', path: 'opalina-dashboard-quan-ly', authentication: 'headerAuth', responseMode: 'lastNode', responseData: 'firstEntryJson', options: {} }, { webhookId: uid('webhook-quan-ly') }),
   N('Cấu hình của bot', 'code', 2, 1, { jsCode: cauHinh(KHOA_QL) }),
   docBang('Cài đặt: đọc', 2, CONFIG, []), // ở đây đọc lỗi thì báo lỗi hẳn, không hiện nhầm mặc định thành cài đặt đang dùng
   N('Cấu hình', 'code', 2, 3, { jsCode: gopWeb }),
   N('Xét', 'code', 2, 4, { jsCode: studio('cai-dat') + fs.readFileSync(path.join(here, 'code/quan-ly.js'), 'utf8') }),
+  // Lịch đăng lại: cùng bảng, cùng xoay.js với bot. Không gọi bot, không đăng bài: chỉ ghi lịch, bộ hẹn giờ của bot tự lấy bài theo lịch.
+  neu('Đăng lại?', 4.5, '={{ $json._xoay }}'),
+  docBang('Xoay: đọc lịch', 5.5, XOAY, []),
+  docBang('Xoay: đọc bài', 6.5, POSTS, []),
+  N('Xoay: xét', 'code', 2, 7.5, { jsCode: ['uu-dai', 'bai', 'gio', 'xoay'].map(studio).join('\n') + '\nconst OCC = ' + JSON.stringify(OCC) + '.map(([theme, kind, label, s, e]) => ({ theme, kind, label, starts_ms: s * 1000, ends_ms: e * 1000 }));\n// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/quan-ly-xoay.js'), 'utf8') }),
+  neu('Xoay: cần lưu?', 8.5, '={{ $json._luu }}'),
+  neu('Xoay: lịch mới?', 9.5, '={{ $json._moi }}'),
+  ghi('Xoay: thêm lịch', 10.5, 'upsert', [{ keyName: 'ma', condition: 'eq', keyValue: '={{ $json.ghi.ma }}' }], cotGhi, COT_XOAY, XOAY), // bấm hai lần vẫn một lịch
+  { ...ghi('Xoay: lưu lịch', 10.5, 'update', [{ keyName: 'ma', condition: 'eq', keyValue: '={{ $json.ghi.ma }}' }, { keyName: 'updated_ms', condition: 'eq', keyValue: '={{ $json.rev }}' }], cotGhi, COT_XOAY, XOAY), alwaysOutputData: true },
+  N('Xoay: bài cần gỡ', 'code', 2, 11.5, { jsCode: "const x = $('Xoay: xét').first().json; return $input.first().json.ma && x.go.length ? x.go.map(draft_id => ({ json: { draft_id } })) : [{ json: { draft_id: '-' } }];" }),
+  { ...ghi('Xoay: gỡ bài hẹn', 12.5, 'update', [{ keyName: 'draft_id', condition: 'eq', keyValue: '={{ $json.draft_id }}' }, { keyName: 'status', condition: 'eq', keyValue: 'scheduled' }], { status: 'cancelled', updated_ms: '={{ Date.now() }}' }, ['status:string', 'updated_ms:number'], POSTS), alwaysOutputData: true },
+  N('Xoay: trả lời', 'code', 2, 13.5, { jsCode: "const x = $('Xoay: xét').first().json, hut = $('Xoay: lưu lịch').isExecuted && !$('Xoay: lưu lịch').first().json.ma;\nreturn [{ json: hut ? { ok: false, luc: Date.now(), loi: 'lich_moi' } : x.tra }];" }),
   neu('Rà kho?', 5, '={{ $json._kho }}'),
   docBang('Dọn: đọc bài', 6, ['QM4qP8onotrKcV9j', 'content_posts'], []),
   docBang('Dọn: đọc tư liệu', 7, INBOX, []),
@@ -119,9 +135,11 @@ const quanLy = [
   ghi('Cài đặt: lưu', 8, 'upsert', [{ keyName: 'khoa', condition: 'eq', keyValue: '={{ $json.khoa }}' }], chep(COT_CONFIG), COT_CONFIG, CONFIG),
   N('Trả lời', 'code', 2, 9, { jsCode: "return [{ json: $('Xét').first().json.tra }];" }),
 ];
-for (const n of quanLy) if (['Có gì để lưu?', 'Cài đặt: tách dòng', 'Cài đặt: lưu', 'Trả lời'].includes(n.name)) n.position[1] = 240;
-const noiQL = {}; chuoi(noiQL, ['Cổng quản lý', 'Cấu hình của bot', 'Cài đặt: đọc', 'Cấu hình', 'Xét', 'Rà kho?', 'Dọn: đọc bài', 'Dọn: đọc tư liệu', 'Dọn: các thư mục', 'Dọn: từng thư mục', 'Dọn: danh sách']);
+for (const n of quanLy) if (['Có gì để lưu?', 'Cài đặt: tách dòng', 'Cài đặt: lưu', 'Trả lời'].includes(n.name)) n.position[1] = 240; else if (/^Xoay: /.test(n.name)) n.position[1] = -240;
+const noiQL = {}; chuoi(noiQL, ['Cổng quản lý', 'Cấu hình của bot', 'Cài đặt: đọc', 'Cấu hình', 'Xét', 'Đăng lại?']); day(noiQL, 'Đăng lại?', 'Rà kho?', 1); chuoi(noiQL, ['Rà kho?', 'Dọn: đọc bài', 'Dọn: đọc tư liệu', 'Dọn: các thư mục', 'Dọn: từng thư mục', 'Dọn: danh sách']);
 day(noiQL, 'Dọn: từng thư mục', 'Dọn: đọc file R2', 1); day(noiQL, 'Dọn: đọc file R2', 'Dọn: từng thư mục');
 day(noiQL, 'Rà kho?', 'Có gì để lưu?', 1); chuoi(noiQL, ['Có gì để lưu?', 'Cài đặt: tách dòng', 'Cài đặt: lưu', 'Trả lời']); day(noiQL, 'Có gì để lưu?', 'Trả lời', 1);
+chuoi(noiQL, ['Đăng lại?', 'Xoay: đọc lịch', 'Xoay: đọc bài', 'Xoay: xét', 'Xoay: cần lưu?', 'Xoay: lịch mới?', 'Xoay: thêm lịch', 'Xoay: trả lời']);
+day(noiQL, 'Xoay: cần lưu?', 'Xoay: trả lời', 1); day(noiQL, 'Xoay: lịch mới?', 'Xoay: lưu lịch', 1); chuoi(noiQL, ['Xoay: lưu lịch', 'Xoay: bài cần gỡ', 'Xoay: gỡ bài hẹn', 'Xoay: trả lời']);
 fs.writeFileSync(path.join(here, 'workflow-quan-ly.json'), JSON.stringify({ name: 'Opalina: Content Dashboard (cài đặt, dọn dẹp)', nodes: quanLy, connections: noiQL, settings, pinData: {} }, null, 1) + '\n');
 console.log('OK', quanLy.length, 'node → n8n/content-dashboard/workflow-quan-ly.json');

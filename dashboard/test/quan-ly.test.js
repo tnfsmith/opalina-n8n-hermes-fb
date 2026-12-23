@@ -50,5 +50,5 @@ test("Dọn dẹp: phân loại như bot, không có đường xóa ở Worker l
   m.tt.tepR2 = [{ error: "Forbidden" }]; const h = await (await m.goi("/api/kho", { cookie })).json(); assert.match(h.dung, /Forbidden/); assert.equal(h.ds, undefined);
   for (const method of ["POST", "PUT", "DELETE"]) assert.equal((await m.goi("/api/kho", { cookie, method, headers: { "sec-fetch-site": "same-origin" } })).status, 405); assert.equal((await m.goi("/api/kho", {})).status, 401);
   const wf = JSON.parse(fs.readFileSync(new URL("../../n8n/content-dashboard/workflow-quan-ly.json", import.meta.url)));
-  assert.deepEqual(wf.nodes.filter(n => /s3|dataTable|httpRequest|executeWorkflow/i.test(n.type)).map(n => n.name + ":" + n.parameters.operation).sort(), ["Cài đặt: lưu:upsert", "Cài đặt: đọc:get", "Dọn: đọc bài:get", "Dọn: đọc file R2:getAll", "Dọn: đọc tư liệu:get"].sort());
+  assert.deepEqual(wf.nodes.filter(n => /s3|dataTable|httpRequest|executeWorkflow/i.test(n.type)).map(n => n.name + ":" + n.parameters.operation).sort(), ["Cài đặt: lưu:upsert", "Cài đặt: đọc:get", "Dọn: đọc bài:get", "Dọn: đọc file R2:getAll", "Dọn: đọc tư liệu:get", "Xoay: đọc lịch:get", "Xoay: đọc bài:get", "Xoay: thêm lịch:upsert", "Xoay: lưu lịch:update", "Xoay: gỡ bài hẹn:update"].sort());
 });

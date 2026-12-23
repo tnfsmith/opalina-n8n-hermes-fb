@@ -519,7 +519,7 @@ test('Bìa: mọi dịp × mọi kiểu trang trí vẽ được, có dải giá
  for(const m of Object.keys(art.HOA_TIET))assert.ok(xong.has(m),'họa tiết không dịp nào dùng: '+m);
 });
 test('Tin Telegram gửi dạng HTML có thoát ký tự: tên bot có dấu gạch dưới, dấu <, &, * không làm hỏng tin; bài Facebook giữ nguyên chữ',()=>{
- for(const n of w.nodes.filter(n=>n.type==='n8n-nodes-base.telegram')){const p=n.parameters;if(['file','callback'].includes(p.resource)||p.operation&&p.operation!=='sendMessage'){assert.ok(!p.additionalFields?.parse_mode,n.name);continue;}assert.equal(p.additionalFields?.parse_mode,'HTML',n.name);assert.match(p.text,/replace\(\/&\/g, '&amp;'\)\.replace\(\/<\/g/,n.name);}
+ for(const n of w.nodes.filter(n=>n.type==='n8n-nodes-base.telegram')){const p=n.parameters;if(['file','callback'].includes(p.resource)||p.operation&&!['sendMessage','editMessageText'].includes(p.operation)){assert.ok(!p.additionalFields?.parse_mode,n.name);continue;}assert.equal(p.additionalFields?.parse_mode,'HTML',n.name);assert.match(p.text,/replace\(\/&\/g, '&amp;'\)\.replace\(\/<\/g/,n.name);}
  const kenh=[{ma:'tele',bat:true,icon:'🤖',chu:'Đặt hàng Telegram',link:'https://t.me/opalinasell_bot?start=x'}];assert.match(L.dungBai(L.docMeta(coMeta()),bai(),{...cfg,kenh}),/https:\/\/t\.me\/opalinasell_bot\?start=x/);
 });
 
@@ -594,8 +594,8 @@ test('Web: mỗi lệnh trong danh sách đều có đường chạy trong bot; 
 });
 test('Web: không lệnh nào nhắn Telegram, trừ tin bài đã đăng hay đăng lỗi',()=>{
  const di=new Set(['Nút gì?']),q=['Nút gì?'];while(q.length)for(const k of ra(q.pop()).flat())if(!di.has(k)){di.add(k);q.push(k);}
- const gui=w.nodes.filter(n=>di.has(n.name)&&/\.telegram$/.test(n.type)&&n.name!=='TG: đáp nút'&&!n.name.startsWith('TG: chọn mẫu ')).map(n=>n.name).concat('Chọn mẫu: mấy nút?');assert.ok(gui.length>8);
- for(const n of w.nodes.filter(n=>n.name.startsWith('TG: chọn mẫu ')))assert.deepEqual(Object.keys(w.connections).filter(k=>ra(k).flat().includes(n.name)),['Chọn mẫu: mấy nút?'],n.name);
+ const gui=w.nodes.filter(n=>di.has(n.name)&&/\.telegram$/.test(n.type)&&n.name!=='TG: đáp nút'&&!/^TG: (chọn mẫu|sửa menu) /.test(n.name)).map(n=>n.name).concat('Chọn mẫu: mấy nút?','Xoay: mấy nút?');assert.ok(gui.length>8);
+ for(const [ten,cua] of [['TG: chọn mẫu ','Chọn mẫu: mấy nút?'],['TG: sửa menu ','Xoay: mấy nút?']])for(const n of w.nodes.filter(n=>n.name.startsWith(ten)))assert.deepEqual(Object.keys(w.connections).filter(k=>ra(k).flat().includes(n.name)),[cua],n.name);
  for(const g of gui){const cha=Object.keys(w.connections).filter(k=>ra(k).flat().includes(g));assert.deepEqual(cha.filter(c=>di.has(c)&&!c.startsWith('Dash? ')&&!gui.includes(c)),[],g+' chưa có cửa Dash?');for(const c of cha.filter(c=>c.startsWith('Dash? '))){assert.deepEqual(ra(c)[1],[g],c);assert.ok(ra(c)[0].length&&ra(c)[0].every(k=>k==='Dash: kết quả'||!gui.includes(k)),c);}}
  for(const n of w.nodes.filter(n=>n.name.startsWith('Dash? ')))assert.match(JSON.stringify(n.parameters),/Đăng: kết quả/,n.name);
 });

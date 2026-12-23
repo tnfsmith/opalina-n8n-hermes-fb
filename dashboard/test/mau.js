@@ -34,6 +34,11 @@ export function chayQuanLy(body, tt) {
   const ra = { "Cổng quản lý": [{ body }], "Cấu hình của bot": [cfgQL], "Cài đặt: đọc": tt.caiDat.length ? tt.caiDat : [{}], "Dọn: đọc bài": tt.rows.length ? tt.rows : [{}], "Dọn: đọc tư liệu": tt.tuLieu.length ? tt.tuLieu : [{}] };
   const $ = k => ({ isExecuted: k in ra, first: () => ({ json: ra[k][0] }), all: () => ra[k].map(json => ({ json })) }); ra["Cấu hình"] = [new Function("$", codeQL("Cấu hình"))($)[0].json];
   const x = new Function("$", codeQL("Xét"))($)[0].json;
+  if (x._xoay) { // như chuỗi node "Xoay: …": thêm mới, hoặc sửa có điều kiện theo mốc, rồi gỡ bài đã hẹn của lịch vừa dừng
+    ra["Xoay: đọc lịch"] = tt.lich.length ? tt.lich : [{}]; ra["Xoay: đọc bài"] = tt.rows.length ? tt.rows : [{}]; const k = new Function("$", codeQL("Xoay: xét"))($)[0].json; if (!k._luu) return k.tra;
+    const i = tt.lich.findIndex(r => r.ma === k.ghi.ma && (k._moi || r.updated_ms === k.rev)); if (tt.chenXoay) { tt.chenXoay = false; return { ok: false, luc: Date.now(), loi: "lich_moi" }; } if (k._moi && i < 0) tt.lich.push({ ...k.ghi }); else if (i < 0) return { ok: false, luc: Date.now(), loi: "lich_moi" }; else tt.lich[i] = { ...tt.lich[i], ...k.ghi };
+    for (const id of k.go) for (const r of tt.rows) if (r.draft_id === id && r.status === "scheduled") r.status = "cancelled"; return k.tra;
+  }
   if (x._kho) return new Function("$", "$input", codeQL("Dọn: danh sách"))($, { all: () => tt.tepR2.map(json => ({ json })) })[0].json;
   if (x._ghi) for (const d of x.dong) { const i = tt.caiDat.findIndex(r => r.khoa === d.khoa); if (i < 0) tt.caiDat.push({ ...d }); else tt.caiDat[i] = { ...tt.caiDat[i], ...d }; }
   return x.tra;
