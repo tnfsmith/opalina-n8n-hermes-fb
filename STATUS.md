@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 23/12/2026 22:10 (giờ VN), Claude.
+Cập nhật: 23/12/2026 22:20 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -8,12 +8,12 @@ Cập nhật: 23/12/2026 22:10 (giờ VN), Claude.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`5913b501`** (380 node, `webReady: true`, `dryRunPost: false`), Publish 22:08 23/12 theo lời anh Thái. Bản trước: `35870397` | Anh dùng thử trên Telegram | Anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`3092430a`** (380 node, `webReady: true`, `dryRunPost: false`), Publish 22:15 23/12 theo lời anh Thái. Bản trước: `35870397` | Anh dùng thử trên Telegram | Anh Thái |
 | Bài viết bằng lời người tặng: người yêu, mẹ, đồng nghiệp; bước soát giọng | ✅ Live 19:51 23/12/2026, PR #22: bot `8aae7bf8`, cổng ra lệnh `932ea5e8` | Bấm ♻️ Viết lại trên một bản nháp thật, chọn người nhận | Anh Thái |
 | Lịch đăng lại, xoay vòng bài đã đăng: `/xoay` và màn Đăng lại trên web | ✅ Live 17:40 23/12/2026, PR #21: bot `5a8acce8`, cổng quản lý `eb257787`, bảng `content_xoay` (`2zarM8uUrO86yYMU`). Chưa có lịch nào, chưa bài nào tự đăng lại | Anh tạo lịch đầu tiên bằng `/xoay` hoặc màn Đăng lại rồi bấm bật; xem lượt đầu lên Page đúng giờ | Anh Thái |
 | Tự gợi ý lịch đăng lại theo dịp, thẻ sự kiện | ✅ Live 20:42 23/12/2026, PR #25: bot `c9a812d2`, cổng đọc `76fea689`, cổng quản lý `ebe30cb7`. Chưa có lịch nào đang chạy | Xem lịch nháp Christmas2026 rồi bấm bật; xem tin gợi ý đầu tiên trên Telegram | Anh Thái |
 | Đăng lại xen kẽ ảnh và clip, lưới gợi ý có hình, hashtag sự kiện trên Facebook | ✅ Live 21:48 23/12/2026, PR #27: bot `35870397`, cổng đọc `e21f2ecb`, cổng quản lý `86cbaaa5`. Chưa có lịch nào đang chạy | Chọn cách xoay rồi bấm Bật lịch; xem bài mới đầu tiên có #Christmas2026 | Anh Thái |
-| Bài website gom đủ ảnh gốc, ảnh trang trí, clip; tồn kho mặc định 10 | ✅ Live 22:08 23/12/2026: bot `5913b501`, cổng đọc `08569b43`, cổng ra lệnh `45b354f0`. Chưa đăng công khai sản phẩm nào | Mở nháp 3180, xem phần Ảnh, clip lên website rồi lưu nháp hoặc đăng | Anh Thái |
+| Bài website gom đủ ảnh gốc, ảnh trang trí, clip; tồn kho mặc định 10 | ✅ Live 22:15 23/12/2026: bot `3092430a`, cổng đọc `51fd5d1b`, cổng ra lệnh `45b354f0`. Chưa đăng công khai sản phẩm nào | Mở nháp 3180, xem phần Ảnh, clip lên website rồi lưu nháp hoặc đăng | Anh Thái |
 | Bot hiểu số bộ, menu mẫu đang chờ | ✅ Live 13:25 23/12/2026, PR #15, cùng ba cổng dashboard đọc, soạn, quản lý. Bộ lỗi #37 từ 22/12 còn trong danh sách chờ | Gõ `/cho`, bấm bộ #37 để dùng phần đã nhận hoặc bỏ | Anh Thái |
 | Ảnh và clip gửi chung: lưu riêng từng phần, nhắc phần còn lại, `/tulieu` | ✅ Live 17:00 23/12/2026, PR #20, cùng hai cổng dashboard soạn, quản lý | Gõ `/tulieu 49` để đăng clip bộ #49 | Anh Thái |
 | Sửa bìa "COMBO 1 MÓN", gõ lại mô tả của bài đang mở | ✅ Live 16:44 23/12/2026, PR #19, cùng hai cổng dashboard đọc và quản lý | | |

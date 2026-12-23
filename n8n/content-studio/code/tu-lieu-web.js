@@ -51,8 +51,18 @@ function ungVienWeb({ web, posts, inbox, now, gia = [] }) {
   const clip = (s, n) => { for (const x of xep(s)) for (const m of x.media) if (m.kind === 'video') them({ key: m.key, kind: 'video', mime: m.mime || '', vai: 'clip', nhan: 'Clip', phu: x.row.status === 'cancelled' ? '' : TT_TRANG[x.row.status] || '', bai: x.row.draft_id, luc: Number(x.row.updated_ms) || 0, tat: x.row.status === 'cancelled' ? 'của bài đã hủy' : '' }, n); };
   const song = s => [...s].filter(x => x.row.status !== 'cancelled'), huy = s => [...s].filter(x => x.row.status === 'cancelled');
   for (const [s, b, n] of [[cung, boCung, false], [nghi, boNghi, true]]) { goc(song(s), n); tuBo(b, 'photo', n); goc(huy(s), n); trang(s, n); clip(song(s), n); tuBo(b, 'video', n); clip(huy(s), n); }
-  return [...ds.values()];
+  return boTrung([...ds.values()], inbox, web.biet);
 }
+// Cùng một ảnh hay clip gửi cho bot nhiều lần thì mỗi lần là một tệp riêng trên R2. Trùng loại và trùng đúng số byte, khác lần gửi, thì chỉ giữ một tệp:
+// tệp anh đã chọn hoặc đã bỏ tay (biet) trước, rồi tới tệp tự chọn được, rồi tệp đầu tiên. Hai tệp trong cùng một lần gửi luôn là hai tệp khác nhau.
+function boTrung(ds, inbox, biet = []) {
+  const B = new Set(biet), tin = new Map((inbox || []).filter(r => r.r2_key && Number(r.bytes) > 0).map(r => [r.r2_key, r])), nhom = new Map();
+  for (const x of ds) { const r = x.vai !== 'trang' && tin.get(x.key); if (r) { const k = x.kind + '|' + Number(r.bytes); nhom.set(k, [...(nhom.get(k) || []), x]); } }
+  const bo = new Set(), lan = x => String(tin.get(x.key).media_group || x.key);
+  for (const l of nhom.values()) { const co = l.filter(x => B.has(x.h)), giu = co.length ? co : [l.find(x => !x.tat && !x.nghi) || l[0]], cungLan = new Set(giu.map(lan)); for (const x of l) if (!giu.includes(x) && !cungLan.has(lan(x))) bo.add(x); }
+  return ds.filter(x => !bo.has(x));
+}
+const bietTep = row => { const tl = metaWeb(row).tl || {}; return [...tepWeb(row).map(m => maTep(m.key)), ...(tl.them || []), ...(tl.bo || [])]; };
 const tenDipWeb = theme => (TEN_DIP[theme] || (OCC.find(o => o.theme === theme)?.label || theme).replace(/\s+\d{4}$/, '')).toLowerCase().replace(/^./u, c => c.toUpperCase());
 
 // Danh sách nên đăng: thứ anh đã thêm tay luôn có, thứ đã bỏ tay thì không bao giờ tự quay lại. cu = các tệp đang chọn, giữ nguyên thứ tự.
@@ -87,5 +97,5 @@ function luuTep(row, bang, chon, hoi) {
 const cuTruoc = (row, M) => !M.wpm && !M.cu && /^[1-9]\d*$/.test(row?.product_ids || '') ? { cu: tepWeb(row).filter(m => m.kind === 'photo').slice(0, 10).map(m => maTep(m.key)) } : {};
 // Sản phẩm trên web đã khớp với lựa chọn đang lưu chưa. null = chưa biết (đăng từ trước khi có phần này).
 const lenDu = row => { const M = metaWeb(row); return Array.isArray(M.len) ? M.len.join() === tepWeb(row).map(m => maTep(m.key)).join() : null; };
-const webCuaRow = row => ({ draft_id: row.draft_id, chat_id: row.chat_id, goc: gocWeb(row), fb: metaWeb(row).fb || '', wp: /^[1-9]\d*$/.test(row.product_ids || '') ? String(row.product_ids) : '', notes: row.notes });
+const webCuaRow = row => ({ draft_id: row.draft_id, chat_id: row.chat_id, goc: gocWeb(row), fb: metaWeb(row).fb || '', wp: /^[1-9]\d*$/.test(row.product_ids || '') ? String(row.product_ids) : '', notes: row.notes, biet: bietTep(row) });
 // ==== hết tu-lieu-web.js ====

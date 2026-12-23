@@ -21,7 +21,7 @@ dong(b.brief).forEach(day);
 const f = wFacts(notes, WEB);
 if (f.khong_ho_tro) return stop('🌐 BÀI WEB ' + web_id + '\n' + f.khong_ho_tro);
 // Gom ảnh gốc, ảnh đã trang trí và clip của mẫu này từ mọi bài Facebook và các bộ gửi chung (tu-lieu-web.js). Thứ anh đã bỏ hoặc thêm tay giữ nguyên khi soạn lại.
-const wp = /^[1-9]\d*$/.test(old.product_ids || '') ? String(old.product_ids) : '', tuLieuBai = $('Web: đọc mọi bài').all().map(i => i.json), uv = ungVienWeb({ web: { draft_id: web_id, chat_id: b.chat_id, goc, fb: id, wp, notes: notes.join('\n') }, posts: [fb, ...tuLieuBai.filter(r => r.draft_id !== fb.draft_id)], inbox: $('Web: đọc tư liệu').all().map(i => i.json), now, gia: giaTuGhiChu(f) });
+const wp = /^[1-9]\d*$/.test(old.product_ids || '') ? String(old.product_ids) : '', tuLieuBai = $('Web: đọc mọi bài').all().map(i => i.json), uv = ungVienWeb({ web: { draft_id: web_id, chat_id: b.chat_id, goc, fb: id, wp, notes: notes.join('\n'), biet: bietTep(old) }, posts: [fb, ...tuLieuBai.filter(r => r.draft_id !== fb.draft_id)], inbox: $('Web: đọc tư liệu').all().map(i => i.json), now, gia: giaTuGhiChu(f) });
 const cu = tepWeb(old), media = chonTep(uv, W.tl, cu), anhGoc = media.filter(m => m.kind === 'photo');
 if (!anhGoc.length) return stop('Bài web cần ít nhất một ảnh sản phẩm. Gửi ảnh kèm mô tả rồi soạn lại.');
 const roi = uv.filter(x => x.tat && cu.some(m => m.key === x.key) && !media.some(m => m.key === x.key)), tepNhac = roi.length ? ['không dùng nữa ' + roi.length + ' ảnh trang trí: ' + [...new Set(roi.map(x => x.tat))].join('; ')] : [];

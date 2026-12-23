@@ -392,3 +392,10 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Publish 22:08: bot `5913b501` (18 node đổi, 32 node mới), cổng đọc `08569b43` (thêm `Tư liệu: đọc`), cổng ra lệnh `45b354f0` (`Đọc yêu cầu`, `Xét lệnh`), vá lên bản của PR #26 và #27. Đọc lại sau khi đẩy: mã, tham số, đường nối khớp repo; credential và node Cấu hình giữ nguyên. Cổng quản lý và cổng soạn không đổi.
 - Không thêm node xóa, không đăng công khai sản phẩm nào.
 - Quay lại: Publish bot `35870397`, cổng đọc `e21f2ecb`, cổng ra lệnh `932ea5e8`, revert PR này. Dữ liệu chọn tệp nằm trong `meta_json`, bản cũ không đọc.
+
+## 23/12/2026 22:20 VN — Claude · bỏ ảnh, clip trùng khỏi phần gợi ý của bài website
+**Vì sao:** mở sản phẩm 3180 trên dữ liệu thật thấy phần "Có thể cùng mẫu" có 13 tệp, đa số là cùng hai ảnh và một clip gửi cho bot nhiều lần từ trước khi có chặn lưu trùng.
+- `boTrung` (`tu-lieu-web.js`): trùng loại, trùng đúng số byte và khác lần gửi thì chỉ giữ một tệp. Tệp đang chọn hoặc đã bỏ tay được ưu tiên giữ, nên tệp đã bỏ không quay lại qua bản trùng. Không xóa file hay dòng bảng nào.
+- Web: phần "Có thể cùng mẫu" gập lại, bấm mới mở. Lưới tệp có tên lớp riêng (`luoi-web`, `o-web`), không còn đè lên lưới ở màn Soạn bài mới.
+- Publish 22:15: bot `3092430a` (6 node: Web: chuẩn bị, Web: kế hoạch đăng, Web: dựng sản phẩm, Web: kết quả, Tệp: xử lý, Nhắc web: tính), cổng đọc `51fd5d1b` (`Dựng kết quả`). Mã băm khớp repo.
+- Quay lại: Publish bot `5913b501`, cổng đọc `08569b43`, revert PR này.

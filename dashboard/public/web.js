@@ -84,12 +84,12 @@ function themTep(ds, x, toiDa) {
 function chuyenTep(ds, x, vt) { const ra = ds.filter(y => y !== x); ra.splice(Math.max(0, vt), 0, x); return xepTep(ra); }
 function oTep(x, ...con) {
   const u = anhUrl(x.key), hinhTep = x.kind === "video" ? el("span", { class: "pic" }, el("video", { src: u + "#t=0.1", preload: "metadata", muted: true, playsinline: true, tabindex: "-1" }), el("span", { class: "tep-phat", "aria-hidden": "true" }, "▶")) : hinh(x.key);
-  return el("div", { class: "tep" + (x.vai === "trang" ? " tep-trang" : "") }, el("a", { href: u, target: "_blank", rel: "noopener", draggable: "false", title: "Xem lớn: " + x.nhan }, hinhTep), con);
+  return el("div", { class: "o-web" + (x.vai === "trang" ? " tep-trang" : "") }, el("a", { href: u, target: "_blank", rel: "noopener", draggable: "false", title: "Xem lớn: " + x.nhan }, hinhTep), con);
 }
 function hopTep(b, khoa) {
   const ds = b.bangChon || []; if (!ds.length) return b.media.length > 0 && hopTin(b.tep || b.media.length + " tệp", el("div", { class: "strip" }, b.media.map(m => oAnh(m.key, m.kind === "video" ? "Clip" : ""))));
   const dang = b.tt === "web_posted", cu = ds.filter(x => x.on).sort((a, c) => a.thu - c.thu), dau = tepDau(b), sua = bat && batWeb && !["web_cancelled", "web_posting"].includes(b.tt), khung = el("div", {}), ma = l => l.map(x => x.h).join();
-  let chon = dau, keo = null, dong = false; const CAU = "Ảnh, clip vừa chọn chưa lưu. Bấm " + (dang ? "Cập nhật lên opalina.vn hoặc " : "") + "Lưu ảnh, clip trước.";
+  let chon = dau, keo = null, dong = false, moDoan = false; const CAU = "Ảnh, clip vừa chọn chưa lưu. Bấm " + (dang ? "Cập nhật lên opalina.vn hoặc " : "") + "Lưu ảnh, clip trước.";
   const dat = l => { if (typeof l === "string") return bao(l, true); chon = l; dong = true; dangSua = ma(chon) !== ma(dau) ? () => CAU : null; veTep(); };
   const nho = x => el("small", {}, x.nhan + (x.phu ? ", " + x.phu : "")), luuY = x => [x.tat && x.tat, x.inGia && !/giá|ưu đãi/.test(x.tat) && "ảnh có in giá", x.mov && "tệp .mov, vài máy không xem được"].filter(Boolean).join(" · ");
   const nut = (t, nhan, f, tat) => el("button", { type: "button", class: "small", title: nhan, "aria-label": nhan, disabled: tat, onclick: f }, t);
@@ -109,9 +109,9 @@ function hopTep(b, khoa) {
     khung.replaceChildren(...[
       moi > 0 && !dong && sua && el("p", { class: "note" }, "Có " + moi + " tệp mới của mẫu này, đã chọn sẵn. Xem lại rồi bấm " + (dang ? "Cập nhật lên opalina.vn." : "Lưu ảnh, clip.")),
       b.chuaLen && el("p", { class: "note" }, "Lựa chọn đã lưu chưa lên opalina.vn."),
-      el("h4", {}, "Sẽ lên web: " + (demTepWeb(chon) || "chưa có tệp nào")), chon.length > 0 && el("div", { class: "luoi-tep" }, chon.map(oChon)), !anh && el("p", { class: "tep-nhac" }, "Bài web cần ít nhất một ảnh."),
+      el("h4", {}, "Sẽ lên web: " + (demTepWeb(chon) || "chưa có tệp nào")), chon.length > 0 && el("div", { class: "luoi-web" }, chon.map(oChon)), !anh && el("p", { class: "tep-nhac" }, "Bài web cần ít nhất một ảnh."),
       sua && el("p", { class: "note" }, "Kéo để đổi thứ tự, hoặc bấm ‹ ›. Ảnh đầu là ảnh chính, bấm ★ để đổi."),
-      chac.length > 0 && [el("h4", {}, "Chưa chọn"), el("div", { class: "luoi-tep nho" }, chac.map(oBo))], doan.length > 0 && [el("h4", {}, "Có thể cùng mẫu, xem rồi thêm"), el("div", { class: "luoi-tep nho" }, doan.map(oBo))],
+      chac.length > 0 && [el("h4", {}, "Chưa chọn"), el("div", { class: "luoi-web nho" }, chac.map(oBo))], doan.length > 0 && el("details", { class: "tep-doan", open: moDoan, ontoggle: ev => { moDoan = ev.target.open; } }, el("summary", {}, "Có thể cùng mẫu · " + doan.length + " tệp, xem rồi thêm"), el("div", { class: "luoi-web nho" }, doan.map(oBo))),
       sua && el("div", { class: "actions" }, dang && el("button", { type: "button", class: "primary", disabled: !anh || !(khac || b.chuaLen), onclick: capNhat }, "Cập nhật lên opalina.vn"), el("button", { type: "button", class: dang ? "" : "primary", disabled: !anh || !khac, onclick: () => lam(b, "wm", "", ma(chon)) }, "Lưu ảnh, clip"), ma(chon) !== ma(dau) && el("button", { type: "button", onclick: () => { dong = false; chon = dau; dangSua = null; veTep(); } }, "Bỏ thay đổi")),
       sua && b.tt === "web_draft" && el("p", { class: "note" }, "Lưu xong, bấm Cập nhật nháp WordPress để bản trong WordPress đổi theo.")].flat(3).filter(Boolean));
   }
