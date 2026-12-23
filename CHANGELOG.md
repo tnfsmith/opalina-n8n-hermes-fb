@@ -345,7 +345,7 @@ Theo lựa chọn "Thử rồi bật và gộp luôn" của anh Thái lúc 19:42
 - Kiểm: bài test dashboard, thêm `dashboard/test/trang.test.js`; bấm thử trên Chromium ở máy tính và điện thoại với 67 bài, 24 bài web, 53 tệp mẫu.
 - Quay lại: revert PR này, Worker tự triển khai lại.
 
-## 23/12/2026 20:55 VN — Claude · tự gợi ý lịch đăng lại theo dịp, thẻ sự kiện (chưa bật)
+## 23/12/2026 20:35 VN — Claude · tự gợi ý lịch đăng lại theo dịp, thẻ sự kiện (chưa bật)
 **Vì sao:** anh Thái nhờ lúc 20:17: bot và web tự gom bài của sự kiện đang diễn ra thành lịch nháp, có bài mới thì tự thêm; đã có lịch thì đề xuất; không trùng bài; bài cuối vào cho đủ nhưng không đăng lại; gắn thẻ sự kiện để quản lý.
 - Thẻ sự kiện tính từ bài (`code/the-su-kien.js`), bài cũ có ngay; đổi tay được trên web. Lọc theo thẻ ở Bài viết, Kho mẫu, `/kho`, `/the`.
 - Làn mới `Gợi ý: …` (`29-xoay-goi-y.js`): từ 2 mẫu thì tạo nháp, bài mới vào nháp; lịch đã bật thì hỏi một lần cho mỗi bài. Không bao giờ tự bật lịch.
@@ -353,3 +353,12 @@ Theo lựa chọn "Thử rồi bật và gộp luôn" của anh Thái lúc 19:42
 - `content_xoay` thêm cột `de_xuat`. Không đổi đường đăng Facebook, không thêm node xóa.
 - Claude tự chọn, chưa hỏi anh: từ 2 bài mới gợi ý; bài không trang trí mà lên Page trong mùa một dịp lớn thì thuộc dịp đó; thẻ không in lên Facebook.
 - Quay lại: Publish bot `8aae7bf8`, cổng đọc và cổng quản lý bản trước, revert PR. Cột `de_xuat` để nguyên, bản cũ không đọc.
+
+## 23/12/2026 20:45 VN — Claude · bật gợi ý lịch đăng lại theo dịp và thẻ sự kiện
+Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 20:38.
+- Thêm cột `de_xuat` (string) vào `content_xoay`. Publish bot `c9a812d2` (348 node), cổng đọc `76fea689` (6 node), cổng quản lý `ebe30cb7` (30 node); merge PR #25. Cổng ra lệnh `932ea5e8` và cổng soạn `9662811a` không đổi.
+- Trước khi đẩy, cả ba bản live khớp mã băm với `main`. Đọc lại sau khi đẩy: mã, đường nối và tham số khớp repo; credential và Cấu hình giữ nguyên. Ghi chú trên n8n chỉ thêm một câu về node `Gợi ý: tính`.
+- Lượt 5 phút đầu tiên của bản mới (exec 954387) chạy xong, không lỗi, không có bài vừa đăng nên không gợi ý.
+- Cho mã mới đọc bài thật (không ghi, không gửi tin): ra một lịch nháp Christmas2026 gồm 3 bài (hai bài ảnh, một bài clip), 8h và 18h đến hết dịp là 4 lượt.
+- Chưa bật lịch nào, chưa đăng lại bài nào lên Facebook.
+- Quay lại: Publish bot `8aae7bf8`, cổng đọc `6ba7c3f6`, cổng quản lý `eb257787`, revert PR #25.
