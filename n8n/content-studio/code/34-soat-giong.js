@@ -6,6 +6,7 @@ let out = null; try { out = JSON.parse(chu.match(/\{[\s\S]*\}/)[0]); } catch (e)
 const loi = !out || !String(out.caption || '').trim() ? [] : [
   ...soatGiong(out.caption, j.style).map(x => (j.split_video ? 'caption: ' : '') + x),
   ...(j.split_video && out.video_caption ? soatGiong(out.video_caption, j.style).map(x => 'video_caption: ' + x) : []),
+  ...(Object.hasOwn(NGUOI_NHAN, j.style) && lanGiongTang(out.uu_dai) ? ['uu_dai: “' + String(out.uu_dai).slice(0, 90) + '” lẫn lời người tặng, phải là Opalina nói với người mua'] : []),
 ];
 const de = $('Soạn: gắn ảnh').isExecuted ? $('Soạn: gắn ảnh').first().json.messages : j.messages;
 return [{ json: { goc, loi, sua: !!(loi.length && j.model), messages: loi.length ? [...de, { role: 'assistant', content: chu }, { role: 'user', content:

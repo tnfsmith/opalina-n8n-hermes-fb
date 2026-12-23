@@ -38,7 +38,7 @@ warn.push(...ud.nhac);
 
 const BAN = chuCam(ud);
 const money = chuTien();
-const sach = raw => String(raw || '').replace(/([^\s\d])[ \t]+[—–][ \t]+(?=\S)/g, '$1, ').replace(/https?:\/\/\S+|#[\p{L}\d_]+|(?:\+?84|0)[ .-]?\d{2,3}[ .-]?\d{3}[ .-]?\d{3,4}/giu,'').replace(money,'');
+const sach = raw => String(raw || '').replace(/([^\s\d])[ \t]+[—–][ \t]+(?=\S)/g, '$1, ').replace(/«\s*/g, '“').replace(/\s*»/g, '”').replace(/https?:\/\/\S+|#[\p{L}\d_]+|(?:\+?84|0)[ .-]?\d{2,3}[ .-]?\d{3}[ .-]?\d{3,4}/giu,'').replace(money,'');
 function copy(raw,video) {
   let cap = sach(raw).split(/\r?\n/).filter(l=>{
       if (!BAN.some(r=>r.test(l))) return true;
@@ -63,7 +63,7 @@ if (!tags.some(t => /^#opalina$/i.test(t))) tags.unshift('#Opalina');
 tags = [...new Set(tags)].slice(0,5);
 for (const tag of ['#OpalinaPearl','#TrangSuc']) if (tags.length<3 && !tags.includes(tag)) tags.push(tag);
 if (j.rewrite && (src==='mẫu' || !String(out.caption).trim())) return [{json:{_reject:true,chat_id:j.chat_id,reply:'Chưa viết lại được. Bản cũ vẫn giữ nguyên, anh thử lại sau nhé.'}}];
-let cau = ud.ma ? sach(out.uu_dai).replace(/\s+/g,' ').trim() : ''; if (cau.length > 160 || BAN.some(r=>r.test(cau))) cau = '';
+let cau = ud.ma ? sach(out.uu_dai).replace(/\s+/g,' ').trim() : ''; if (cau.length > 160 || Object.hasOwn(NGUOI_NHAN, j.style) && lanGiongTang(cau) || BAN.some(r=>r.test(cau))) cau = '';
 
 const image_mode = autoPair && !/^pair/.test(j.image_mode) ? datKieu(ganDai('pair', maDai(j.image_mode)), j.theme || 'light', j.draft_id, tach(j.image_mode).ma || j.kieu || 'auto') : j.image_mode;
 const row = { draft_id: j.draft_id, chat_id: j.chat_id, status: 'review', theme: j.theme || '', image_mode,

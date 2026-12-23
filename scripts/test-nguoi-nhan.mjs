@@ -50,7 +50,7 @@ test('Viết lại nhiều lần thì tình huống gợi ý đổi, không quay
 test('Bài mẫu tự qua được phần soát; câu sáo, sai xưng hô, lẫn giọng shop đều bị chỉ ra',()=>{
  for(const k of K) for(const m of L.NGUOI_NHAN[k].mau) assert.deepEqual(L.soatGiong(bo(m),k),[],k);
  const cuoi='\n\n🎁 Món trong hộp: nhẫn bạc S925.\n\n💌 Nhắn Opalina size tay để lên đơn.';
- for(const [k,t,re] of [['yeu','Em là cả thế giới của anh.'+cuoi,/câu sáo/],['yeu','Nàng sẽ thích chiếc nhẫn này, anh à.'+cuoi,/giọng người bán/],['yeu','Chiếc nhẫn nhỏ xinh.'+cuoi,/xưng hô/],['me','Con cảm ơn công ơn sinh thành của mẹ.'+cuoi,/câu sáo/],['me','Món này rất đẹp.'+cuoi,/xưng hô/],['dongnghiep','Kính tặng chị vì những cống hiến.'+cuoi,/câu sáo/],['yeu','Em đeo thử đi.',/Món trong hộp/],['yeu','Em nè, nhẫn S925 garnet 7 li đó.'+cuoi,/thông số/],['sell','Món quà ý nghĩa thay lời muốn nói.',/câu sáo/]]) assert.match(L.soatGiong(t,k).join('|'),re,t);
+ for(const [k,t,re] of [['yeu','Em là cả thế giới của anh.'+cuoi,/câu sáo/],['yeu','Nàng sẽ thích chiếc nhẫn này, anh à.'+cuoi,/giọng người bán/],['yeu','Chiếc nhẫn nhỏ xinh.'+cuoi,/xưng hô/],['me','Con cảm ơn công ơn sinh thành của mẹ.'+cuoi,/câu sáo/],['me','Món này rất đẹp.'+cuoi,/xưng hô/],['dongnghiep','Kính tặng chị vì những cống hiến.'+cuoi,/câu sáo/],['yeu','Em đeo thử đi.',/Món trong hộp/],['yeu','Em nè, nhẫn S925 garnet 7 li đó.'+cuoi,/thông số/],['yeu','Em đeo thử coi.\n\n💍 Món trong hộp: nhẫn bạc S925.\n\n💌 Bạn gửi Opalina size nhẫn của em nha.',/phần cuối/],['sell','Món quà ý nghĩa thay lời muốn nói.',/câu sáo/]]) assert.match(L.soatGiong(t,k).join('|'),re,t);
  assert.deepEqual(L.soatGiong('Có hôm chỉ đổi đôi bông tai, đồng nghiệp đã hỏi: Mới cắt tóc hả?','sell'),[]);
 });
 test('Còn câu sáo thì model sửa đúng một lượt; sửa hỏng thì giữ bài đầu và báo; số liệu luôn theo lượt đầu',()=>{
@@ -63,6 +63,11 @@ test('Còn câu sáo thì model sửa đúng một lượt; sửa hỏng thì gi
  assert.equal(kiem(ok,ok).draft_id,'D1');assert.match(than(kiem(ok,ok)),/Quay lưng/); // bài đạt: node trước Kiểm bài là "Cần sửa giọng?", đưa nguyên kết quả soát
  const [khong]=call('Soát giọng',{[prep]:[{...j,model:''}]},[goc]);assert.equal(khong.sua,false);
  const [loi]=call('Soát giọng',{[prep]:[j]},[{error:'hết hạn'}]);assert.equal(loi.sua,false);assert.equal(kiem(loi,loi)._reject,true);
+});
+test('Câu ưu đãi đầu bài là lời Opalina: lẫn “em thích nha” thì nhờ sửa, sửa không xong thì bỏ câu đó',()=>{
+ const j=viet('yeu',nhap({notes:'Lắc tay bạc S925 xà cừ đen, 3tr 30%'})),dat=bo(L.NGUOI_NHAN.yeu.mau[0]),goc=tra({caption:dat,uu_dai:'Đang giảm, lấy chiếc em thích nha.'}),[s]=call('Soát giọng',{[prep]:[j]},[goc]);assert.ok(s.sua);assert.match(s.loi[0],/^uu_dai/);
+ const cau=v=>JSON.parse(call('Kiểm bài',{[prep]:[j],'Soát giọng':[s]},[v])[0].meta_json).cau;
+ assert.equal(cau(tra({caption:dat,uu_dai:'Dịp này bạn lấy trọn bộ là vừa khéo.'})),'Dịp này bạn lấy trọn bộ là vừa khéo.');assert.equal(cau({}),'');
 });
 test('Tách hai bài: soát cả lời video, lượt sửa thiếu bài video thì không dùng',()=>{
  const j=soan('Lắc tay bạc S925 xà cừ trắng, tặng mẹ',['photo','video'],'split'),[a,v]=L.NGUOI_NHAN.me.mau.map(bo),goc=tra({caption:a,video_caption:'Món quà ý nghĩa.'}),[s]=call('Soát giọng',{[prep]:[j]},[goc]);

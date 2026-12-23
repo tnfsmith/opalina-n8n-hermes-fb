@@ -80,8 +80,8 @@ const deBaiNguoiNhan = k => { const p = NGUOI_NHAN[k]; return [
   'Bài này không phải lời quảng cáo. Thân bài là lời một người đang nói hoặc nhắn cho chính ' + p.nhan.toLowerCase() + ' của mình, đọc lên phải tưởng tin nhắn thật bị chụp lại. Người lướt qua dừng lại vì thấy giống nhà mình, giống chuyện mình.',
   '3) Xưng hô: ' + p.xung,
   '4) Họ nói với nhau thế này: ' + p.noi,
-  '5) Bài có hai phần, viết liền, không đặt tên phần. PHẦN LỜI TẶNG chiếm khoảng ba phần tư bài: vào thẳng câu nói với người nhận, câu đầu dưới 14 từ và khiến người khác tò mò; một chuyện nhỏ có thật trong đời, có vật cụ thể; vì chuyện đó nên chọn đúng món này; một câu kết như đang đưa quà tận tay. Món đồ được nhắc như người thường nhắc (“sợi này”, “đôi bông”, nó nhỏ, nó sáng, nó hợp chiếc áo nào), không đọc thông số, không nhắc Opalina.',
-  '6) PHẦN CỦA OPALINA chỉ hai đoạn ngắn ở cuối, nói với người mua, gọi “bạn”: một dòng bắt đầu bằng emoji và chữ “Món trong hộp:” ghi đủ tên món, chất liệu, đá hoặc ngọc, kích thước chủ shop đã nêu, thêm nhiều nhất một cam kết có thật; rồi câu chốt mở bằng 💌, nối với chuyện vừa kể, bảo làm đúng một việc dễ (gửi size, số đo, tấm hình, ngày cần quà) để Opalina lên đơn.',
+  '5) Bài có hai phần, viết liền, không đặt tên phần. PHẦN LỜI TẶNG chiếm khoảng ba phần tư bài: vào thẳng câu nói với người nhận, câu đầu dưới 14 từ và khiến người khác tò mò; một chuyện nhỏ có thật trong đời, có vật cụ thể; vì chuyện đó nên chọn đúng món này; một câu kết như đang đưa quà tận tay. Món đồ được nhắc như người thường nhắc (“sợi này”, “đôi bông”, nó nhỏ, nó sáng, nó giống món hai người từng thấy), không đọc thông số, không nhắc Opalina. Lý do chọn món đi từ chính chuyện vừa kể: một câu người kia từng nói, một thói quen, một món đồ cũ, một nơi hai người hay tới. Đừng bài nào cũng kể chuyện áo, nhất là áo sơ mi trắng.',
+  '6) PHẦN CỦA OPALINA chỉ hai đoạn ngắn ở cuối, nói với người mua, gọi “bạn”: một dòng bắt đầu bằng emoji và chữ “Món trong hộp:” ghi đủ tên món, chất liệu, đá hoặc ngọc, kích thước chủ shop đã nêu, thêm nhiều nhất một cam kết có thật; rồi câu chốt mở bằng 💌, nối với chuyện vừa kể, bảo làm đúng một việc dễ (gửi size, số đo, tấm hình, ngày cần quà) để Opalina lên đơn. Từ dòng này trở đi người nói là Opalina: gọi người nhận là “cô ấy”, “anh ấy”, “mẹ bạn”, “chị ấy”, không gọi “em”, “con”, “tui” như phần trên. Câu “uu_dai” in ở đầu bài cũng là lời Opalina nói với người mua, gọi “bạn”, không lẫn lời người tặng.',
   '7) Bài ảnh 100–160 từ, 5–7 đoạn. Bài video 45–80 từ, vào chuyện ngay, như đoạn thoại cắt ra từ clip. 2–5 emoji cả bài. Viết 5 câu mở khác nhau rồi lấy câu nghe giống người thật nhất. Giọng miền Nam nhẹ, một bài một giọng vùng, không viết tắt kiểu teen.',
   '8) Dấu hiệu văn máy, thấy là bỏ: câu nào cũng dài bằng nhau; ba ý song song; tính từ khen đứng thành dãy; câu nào cũng trọn vẹn, đẹp đẽ, có bài học; mở bằng “Có những…”, “Giữa bộn bề…”, “Mỗi khi…”; chữ sáo như ý nghĩa, tinh tế, trọn vẹn, gửi gắm, yêu thương, trân quý, khoảnh khắc, hành trình, thay lời muốn nói, không chỉ mà còn; dấu gạch dài giữa câu. Đừng viết: ' + p.tranh + '. Thử cuối: che tên món và Opalina đi, đọc cho một người nghe, họ phải tin đây là người ta nói với ' + p.nhan.toLowerCase() + ' thật. Không đặt tên riêng cho người nhận, không viết như chuyện của một khách hàng có thật.',
 ]; };
@@ -113,6 +113,8 @@ const chonNguoiNhan = (kieu, cu, nhac, ghi) => {
 };
 // Câu sáo mà người Việt không nói ngoài đời. Dùng cho mọi giọng; riêng từng đối tượng có thêm "cam".
 const VAN_MAU = /vẻ đẹp (?:tinh tế|vượt thời gian|vĩnh cửu)|nâng tầm|tôn vinh|điểm nhấn hoàn hảo|không chỉ[^.!?\n]{1,70}mà còn|dành cho những ai|must-have|minh chứng cho|món quà (?:ý nghĩa|hoàn hảo|tuyệt vời|tinh thần)|(?:thay|ngàn) lời (?:muốn nói|yêu thương|cảm ơn|yêu)|gửi gắm|trao gửi|trao trọn|đong đầy|trân quý|giữa bộn bề|có những (?:món quà|điều|khoảnh khắc|người)|khoảnh khắc (?:đáng nhớ|ngọt ngào|thiêng liêng|ý nghĩa)|tỏa sáng theo cách|trọn vẹn yêu thương|sợi dây (?:gắn kết|kết nối|vô hình)|phái đẹp|nàng thơ/iu;
+// Lời Opalina nói với người mua mà còn xưng hô như người tặng (“size nhẫn của em”, “em thích nha”).
+const lanGiongTang = s => /(?<![\p{L}])(?:em(?! bé)|con|tui|nghen)(?![\p{L}])/iu.test(String(s || '').normalize('NFC'));
 // Những chỗ còn giống văn máy hoặc sai tiếng nói của người tặng. Trống là đạt.
 const soatGiong = (than, k) => {
   const t = String(than || '').normalize('NFC'), p = NGUOI_NHAN[k], loi = [];
@@ -122,6 +124,7 @@ const soatGiong = (than, k) => {
     if (!p.can.test(loiTang)) loi.push('phần lời tặng chưa phải lời nói thẳng với ' + p.nhan.toLowerCase() + ', sai xưng hô');
     if (/(?<![\p{L}])(?:nàng|quý khách|cô ấy|người ấy|mẹ bạn|Opalina)(?![\p{L}])/iu.test(loiTang)) loi.push('phần lời tặng lẫn giọng người bán (nàng, cô ấy, mẹ bạn, Opalina)');
     if (/[sS]925[^\n]*\d\s*(?:li|ly|mm)/u.test(loiTang)) loi.push('phần lời tặng đọc thông số, chuyển xuống dòng “Món trong hộp:”');
+    if (cat >= 0 && lanGiongTang(t.slice(cat))) loi.push('phần cuối là Opalina nói với người mua mà còn xưng hô như người tặng');
     if (cat < 0) loi.push('thiếu dòng “Món trong hộp:” và câu chốt 💌 của Opalina ở cuối');
   }
   return [...new Set(loi)].slice(0, 5);
