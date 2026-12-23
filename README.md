@@ -76,7 +76,7 @@ Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài
 ## Lệnh hay dùng
 ```bash
 node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs   # sau mỗi lần sửa code/data
-node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs scripts/test-xoay.mjs   # kiểm tra offline sau build
+node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs scripts/test-xoay.mjs scripts/test-nguoi-nhan.mjs   # kiểm tra offline sau build
 node scripts/gen-occasions.mjs ../telebot-shop > data/occasions.json   # khi telebot đổi lịch, hoặc đầu mỗi năm
 grep -rnE 'EAA[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9._-]{20,}|sk-[A-Za-z0-9]{20,}' . --exclude-dir=.git   # phải rỗng trước khi commit
 ```

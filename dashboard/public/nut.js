@@ -126,7 +126,7 @@ function hopLoi(b) {
 }
 function hopVietLai(b) {
   const g = el("select", { "aria-label": "Phong cách" }, Object.entries(GIONG).filter(([k]) => k !== "event").map(([k, t]) => el("option", { value: k, selected: k === b.giong }, t)), el("optgroup", { label: "Theo dịp" }, DIP.kieu.filter(k => k.theme !== "light").map(k => el("option", { value: "event:" + k.theme, selected: b.giong === "event" && k.theme === b.theme }, k.ten))));
-  const y = el("textarea", { rows: "3", maxlength: "600", placeholder: "Ví dụ: vui hơn, nhắc quà cho mẹ (có thể bỏ trống)", "aria-label": "Muốn đổi gì" });
+  const y = el("textarea", { rows: "3", maxlength: "600", placeholder: "Ví dụ: vui hơn, gọi má thay vì mẹ (có thể bỏ trống)", "aria-label": "Muốn đổi gì" });
   return [el("label", {}, "Phong cách", g), el("label", {}, "Muốn đổi gì", y), el("div", { class: "actions" }, el("button", { type: "button", class: "primary", onclick: () => lam(b, "r", g.value, y.value.trim()) }, "Viết lại bằng AI"), el("span", { class: "muted" }, "Bản hiện tại vẫn giữ trong Bản trước."))];
 }
 

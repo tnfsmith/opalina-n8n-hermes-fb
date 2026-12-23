@@ -33,3 +33,10 @@ Bài bị cắt giữa chừng (`finish_reason: length`) không được dùng: 
 Đề bài hiện tại (`code/30-soan-chuan-bi.js`, viết lại chiều 22/12) có 13 luật chia ba phần: đọc kỹ tư liệu, viết theo mạch thuyết phục (câu mở, cảnh đang đeo, chi tiết kèm lợi ích, gỡ băn khoăn bằng cam kết có thật, lý do chọn hôm nay, câu chốt đặt mua), và sự thật. Mỗi dịp gửi kèm phong tục, thói quen mua và điều kiêng từ `data/theme-kit.json` ([DIP-LE.md](DIP-LE.md)). Hai bài đạt để model học nhịp. Sửa đề bài xong chạy `node scripts/gen-fb-skill.mjs` để skill Hermes khớp.
 
 Đổi model: màn Cài đặt trên content.opalina.vn, hoặc `modelViet` trong node Cấu hình (web đã lưu thì web thắng). Danh sách chọn trên web là `MODEL_VIET` trong `code/cai-dat.js`; thử xong model mới thì thêm vào đó.
+
+## Bài viết bằng lời người tặng (23/12/2026)
+Ba giọng `yeu`, `me`, `dongnghiep` nằm ở `code/nguoi-nhan.js`: xưng hô, cách họ nói với nhau, điều tránh, 9–10 tình huống xoay vòng, một bài ảnh và một bài video đạt. Khi có người nhận, đề bài thay phần “BƯỚC 2” và hai bài đạt; phần sự thật, giá, JSON giữ nguyên. Khoảng ba phần tư bài là lời người tặng, cuối bài Opalina mới nói với người mua.
+
+- **Chọn người nhận:** nút trong ♻️ Viết lại; ô Phong cách trên web; hoặc ghi trong mô tả, lời nhắn (“tặng mẹ”, “viết cho người yêu”). Nêu nhiều người một lúc thì viết giọng thường. Đổi dịp hoặc gõ điều nhỏ thì giữ người nhận đang có.
+- **Soát giọng** (`code/34-soat-giong.js`, mọi giọng): tìm câu sáo, sai xưng hô, lẫn giọng shop. Có lỗi thì model sửa đúng một lượt (thêm một lần gọi 9router), không đạt nữa thì vẫn ra bài và ghi cảnh báo ở bản xem trước. Lượt sửa chỉ đổi lời văn, giá và sản phẩm lấy theo lượt đầu.
+- **Thêm người nhận mới** (bạn thân, cô giáo…): thêm khóa vào `NGUOI_NHAN` và mẫu nhận ra trong `timNguoiNhan`, một dòng `styles.js`, nút trong `build.mjs`, nhãn ở `50-xem-truoc.js`, `lenh-web.json`, `GIONG` trong `dashboard/public/app.js`. `scripts/test-nguoi-nhan.mjs` báo chỗ còn thiếu.
