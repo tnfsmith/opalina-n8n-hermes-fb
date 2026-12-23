@@ -3,7 +3,7 @@
 const cfg=$('Cấu hình').first().json, q=cfg.cq||{}, now=Date.now(), uid=String(q.from?.id||''), chat=String(q.message?.chat?.id||uid);
 const [nut,id='',tin='',trang='']=String(q.data||'').split('|'), all=$('Chọn mẫu: đọc bộ').all().map(i=>i.json).filter(r=>r.chat_id===chat && r.msg_id), bai=$input.all().map(i=>i.json).filter(r=>r.draft_id && r.chat_id===chat);
 const ds=dsBo(all,now), goc={chat_id:chat,user_id:uid,query_id:q.id||'',arg:'',brief:'',ghi:[],phaiGhi:false}, ra=o=>[{json:{...goc,...o}}];
-const menu=(dau,them={})=>{const o=menuCho({ds,bai,dau,...them})||{reply:[dau,'Chưa có mẫu nào đang chờ. Gửi ảnh hoặc clip kèm vài dòng mô tả để bắt đầu.'].filter(Boolean).join('\n')};return ra({act:'cm',draft_id:'ds',answer:'Các mẫu đang chờ',tin:o});};
+const menu=(dau,them={})=>{const o=menuCho({ds,bai,dau,tuLieu:all.some(r=>r.kind==='tulieu' && r.used_by!=='dropped'),...them})||{reply:[dau,'Chưa có mẫu nào đang chờ. Gửi ảnh hoặc clip kèm vài dòng mô tả để bắt đầu.'].filter(Boolean).join('\n')};return ra({act:'cm',draft_id:'ds',answer:'Các mẫu đang chờ',tin:o});};
 const dong=tin ? all.find(r=>r.msg_id===chat+':'+tin && !isFile(r) && r.kind!=='focus') : null;
 if (tin && !dong) return menu('Không còn thấy dòng đã gõ. Gõ lại giúp em rồi chọn mẫu.');
 if (['ds','bo','web'].includes(id) && !dong) return menu('',{chi:id==='ds'?'':id,trang});

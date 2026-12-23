@@ -21,6 +21,8 @@ let products = list.filter(p => p && p.id && p.name).map(p => {
 let chat_id, draft_id, media = [], notes = [], theme = '', old = null, rows = [];
 const b = ran('TG: đọc nút') ? $('TG: đọc nút').first().json : {chat_id:'test'};
 const stop = (reply, mixed=false, anchor='') => [{json:{empty:true,chat_id:b.chat_id,reply,mixed,anchor}}];
+const maNhap = id => { const d = new Date(now + 7 * 3600e3), p = v => String(v).padStart(2, '0'); return 'D' + String(d.getUTCFullYear()).slice(2) + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + p(d.getUTCHours()) + p(d.getUTCMinutes()) + 'i' + id; };
+const tl = b.act === 'tc' && ran('Tư liệu: xử lý') ? $('Tư liệu: xử lý').first().json.soan : null, cach = tl ? tl.cach : b.arg;
 if (ran('Bài: đọc (viết lại)')) {
   old = $('Bài: đọc (viết lại)').first().json || {};
   if (!old.draft_id || old.chat_id !== b.chat_id || old.status !== 'review' || old.fb_post_id)
@@ -32,6 +34,12 @@ if (ran('Bài: đọc (viết lại)')) {
   const giaCu = moi.some(s=>{ const d=docDongGia(s); return d && !(d.le && !d.thu); }) ? '' : dongUuDai(docUuDai(cu));
   notes = moi.length && hasBrief(b.brief) ? [giaCu,...moi].filter(Boolean) : [...cu,...moi];
   theme = old.theme || '';
+} else if (tl) {
+  // Phần còn lại của bộ ảnh + clip đã lưu riêng (18-tu-lieu.js). Khóa trên dòng tư liệu của chính phần đó, nên bấm hai lần chỉ soạn một bài.
+  chat_id = b.chat_id;
+  rows = tl.khoa.map(k => $('Soạn: tư liệu của chat').all().map(i=>i.json).find(r => r.msg_id === k && r.chat_id === chat_id)).filter(r => r && r.used_by !== 'dropped' && !dangSoan(r.used_by, now));
+  if (rows.length !== tl.khoa.length) return stop('Phần này đang được soạn hoặc đã bỏ. Gõ /tulieu để xem lại.');
+  media = tl.media.map(m => ({ ...m })); notes = tl.notes; theme = tl.theme; draft_id = maNhap(rows[0].id);
 } else {
   chat_id = b.chat_id;
   rows = selectInbox($('Soạn: tư liệu của chat').all().map(i=>i.json), chat_id, b.draft_id);
@@ -41,9 +49,7 @@ if (ran('Bài: đọc (viết lại)')) {
     else if (r.kind === 'theme') theme = r.text;
     else if (r.text) notes.push(r.text);
   }
-  const d = new Date(now + 7 * 3600e3);
-  draft_id = 'D' + String(d.getUTCFullYear()).slice(2) + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0') +
-    String(d.getUTCHours()).padStart(2, '0') + String(d.getUTCMinutes()).padStart(2, '0') + 'i' + rows[0].id;
+  draft_id = maNhap(rows[0].id);
 }
 if (chat_id === 'test' && cfg.testTheme && !theme) theme = cfg.testTheme;
 // Dòng trùng giữ lần sau cùng vì dòng sau thắng dòng trước.
@@ -55,12 +61,13 @@ const mixed = !!(allPhotos.length && clips.length);
 if (media.length && !notes.some(hasBrief)) return stop(old ? 'Bổ sung bằng /sua '+draft_id+' <mô tả sản phẩm>' : briefQuestion(anchor.id));
 const [style,requestedTheme]=old ? (b.arg || 'auto').split(':') : ['auto'];
 if (!Object.hasOwn(styles,style)) return stop('Phong cách không hợp lệ.');
-if (allPhotos.length > cfg.maxPhotos || clips.length > 1) return stop('Mỗi bộ tối đa '+cfg.maxPhotos+' ảnh và 1 video. Dùng /bo rồi gửi lại.');
+if (allPhotos.length > cfg.maxPhotos ) return stop('Mỗi bộ tối đa '+cfg.maxPhotos+' ảnh. Dùng /bo rồi gửi lại.');
 if (mixed && old) return stop('Bản nháp cũ trộn ảnh và video. Gửi lại album để tách, không đăng lại video.');
-if (mixed && !['photo','video','split'].includes(b.arg)) return stop('Có '+allPhotos.length+' ảnh và 1 video. Chọn cách soạn:',true,anchor.id);
-if (!old && !mixed && b.arg) return stop('Tư liệu đã thay đổi. Hãy dùng menu mới.');
-const split = mixed && b.arg === 'split';
-if (mixed) media = b.arg === 'video' ? clips : allPhotos;
+if (mixed && !['photo','video','split'].includes(cach)) return stop('Có '+allPhotos.length+' ảnh và '+clips.length+' video. Chọn cách soạn:',true,anchor.id);
+if (!old && !mixed && cach) return stop('Tư liệu đã thay đổi. Hãy dùng menu mới.');
+const split = mixed && cach === 'split';
+// Mỗi bài một clip: nhiều clip thì soạn clip đầu, các clip sau nằm trong tư liệu của bộ để soạn tiếp.
+if (mixed) media = cach === 'video' ? clips.slice(0,1) : allPhotos; else if (clips.length) media = clips.slice(0,1);
 const photos = media.filter(m=>m.kind==='photo'), videos = media.filter(m=>m.kind==='video');
 if (!media.length && !notes.length) {
   return [{ json: { empty: true, chat_id, reply: '📭 Chưa có tư liệu nào. Gửi ảnh/video sản phẩm và vài dòng mô tả trước, rồi bấm ✍️ Soạn bài.' } }];
@@ -195,6 +202,8 @@ const user = [
 
 return [{ json: {
   empty: false, anchor:anchor?.id, anchor_state:anchor?.used_by || '', split_video:split ? clips[0] : null,
+  // Gửi chung ảnh và clip (hoặc nhiều clip): từng phần được lưu riêng ngay lúc bắt đầu soạn, kể cả phần chưa chọn (tu-lieu.js).
+  luu_rieng: old || tl || chat_id === 'test' ? [] : dongPhan(chat_id, anchor.id, rows), nhieu_phan: !!tl || !old && dongPhan(chat_id, anchor.id, rows).length > 1, goc: tl?.goc || '', bo: tl ? tl.neo : !old && dongPhan(chat_id, anchor.id, rows).length > 1 ? String(anchor.id) : '',
   revision:old?.updated_ms, chat_id, draft_id, rewrite: !!old, notes: notes.join('\n'), media, theme: occ ? occ.theme : (theme === 'light' ? 'light' : ''),
   occasion: occ ? { theme: occ.theme, title: occ.title || occ.label || '', pitch: occ.pitch || '' } : null,
   old_meta:old ? docMeta(old) : null, old_row:old ? { updated_ms:old.updated_ms, notes:old.notes, theme:old.theme, image_mode:old.image_mode, product_ids:old.product_ids, product_json:old.product_json } : null, model: String(cfg.modelViet || ''),

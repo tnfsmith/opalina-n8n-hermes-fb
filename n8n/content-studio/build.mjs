@@ -23,8 +23,8 @@ const WEB = (() => { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/
 const LENH = (() => { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/lenh-web.json'), 'utf8')); delete d._doc; return d; })();
 const LENH_BO = JSON.parse(fs.readFileSync(path.join(root, 'data/soan-web.json'), 'utf8')).lenh;
 // Mỗi tệp dùng chung chỉ chèn một lần, đúng thứ tự phụ thuộc. Khóa → tệp cần có.
-const CAN = { uuDai: ['uu-dai'], bai: ['uu-dai', 'bai'], gio: ['gio'], web: ['uu-dai', 'web-chuan'], kieu: ['kieu'], bia: ['kieu', 'bia'], suaBai: ['uu-dai', 'gio', 'kieu', 'sua-bai'], veBia: ['uu-dai', 'bia', 've-bia', 'hoa-tiet'], styles: ['styles'], inbox: ['inbox'], boCho: ['uu-dai', 'bai', 'inbox', 'bo-cho'], don: ['uu-dai', 'bai', 'kieu', 'bia', 'don'], dash: ['dash'], luatChu: ['luat-chu'], caiDat: ['cai-dat'] };
-const THU_TU = ['cai-dat', 'dash', 'uu-dai', 'bai', 'gio', 'web-chuan', 'kieu', 'bia', 'sua-bai', 've-bia', 'hoa-tiet', 'styles', 'inbox', 'bo-cho', 'luat-chu', 'don'];
+const CAN = { uuDai: ['uu-dai'], bai: ['uu-dai', 'bai'], gio: ['gio'], web: ['uu-dai', 'web-chuan'], kieu: ['kieu'], bia: ['kieu', 'bia'], suaBai: ['uu-dai', 'gio', 'kieu', 'sua-bai'], veBia: ['uu-dai', 'bia', 've-bia', 'hoa-tiet'], styles: ['styles'], inbox: ['inbox'], boCho: ['uu-dai', 'bai', 'inbox', 'bo-cho'], don: ['uu-dai', 'bai', 'kieu', 'bia', 'don'], tuLieu: ['uu-dai', 'bai', 'gio', 'inbox', 'bo-cho', 'tu-lieu'], dash: ['dash'], luatChu: ['luat-chu'], caiDat: ['cai-dat'] };
+const THU_TU = ['cai-dat', 'dash', 'uu-dai', 'bai', 'gio', 'web-chuan', 'kieu', 'bia', 'sua-bai', 've-bia', 'hoa-tiet', 'styles', 'inbox', 'bo-cho', 'tu-lieu', 'luat-chu', 'don'];
 const SAU = { 'web-chuan': `\nconst WEB = ${WEB};`, 'hoa-tiet': `\nconst COVER_KIT = ${COVER[0]};\nconst COVER_FONT = ${COVER[1]};\nconst LOGO = ${COVER[2]};` };
 const inject = (src, what) => { const co = new Set(what.flatMap(k => CAN[k] || [])); return THU_TU.filter(f => co.has(f)).map(f => code(f + '.js') + (SAU[f] || '') + '\n').join('') + '// ==== build.mjs chèn: ' + what.join(', ') + ' (sửa data/*.json, không sửa ở đây) ====\n' +
   (what.includes('OCC') ? 'const PITCH = ' + JSON.stringify(PITCH) + ';\nconst OCC = ' + JSON.stringify(OCC_ROWS) + '.map(([key, theme, label, kind, icon, date, s, e, title]) => ({ key, theme, label, kind, icon, date, starts_ms: s * 1000, ends_ms: e * 1000, title, pitch: PITCH[theme] || \'\' }));\n' : '') +
@@ -164,7 +164,7 @@ const dropButton = ['🗑 Bỏ tư liệu', "={{ 'x0|' + ($json.anchor || '') }}
 const choose = (label,mode) => [label, `={{ 'c|' + ($json.anchor || '') + '|${mode}' }}`];
 tgSend('TG: trả lời + nút Soạn bài', [X(12), Y(-4)], CHAT, '={{ $json.reply }}', [[choose('✍️ Soạn bài',''),dropButton]]);
 tgSend('TG: chọn cách tách', [X(18), Y(-7)], CHAT,'={{ $json.reply }}',[
-  [choose('🖼 Chỉ bài ảnh','photo'),choose('🎬 Chỉ video','video')], [choose('Tách hai bài · duyệt riêng','split')], [dropButton]
+  [choose('🖼 Chỉ bài ảnh','photo'),choose('🎬 Chỉ video','video')], [choose('✂️ Tách hai bài · duyệt riêng','split')], [['💾 Lưu riêng ảnh, clip · soạn sau', "={{ 'lu|' + ($json.anchor || '') }}"]], [dropButton]
 ]);
 IF('Tư liệu hỗn hợp?', [X(17),Y(-7)], '={{ !!$json.mixed }}'); IF('Thiếu mô tả?', [X(17),Y(-8)],'={{ !!$json.needsBrief }}');C('Đủ file?','Thiếu mô tả?'); C('Thiếu mô tả?', 'Tư liệu hỗn hợp?',1);
 tgSend('TG: xin mô tả', [X(18),Y(-8.5)],CHAT,'={{ $json.reply }}',[[dropButton]]); C('Thiếu mô tả?', 'TG: xin mô tả');
@@ -200,7 +200,7 @@ N('TG: đáp nút', 'n8n-nodes-base.telegram', 1.2, [X(4), Y(1)], { resource: 'c
 C('Tin loại gì?','TG: đọc nút',4);
 IF('Cần đáp nút?',[X(3),Y(2)],'={{ !!$json.query_id }}');C('TG: đọc nút','Cần đáp nút?');C('Cần đáp nút?','TG: đáp nút');C('Cần đáp nút?','Nút gì?',1);
 N('Nút gì?', 'n8n-nodes-base.switch', 3.2, [X(5), Y(1)], { rules: { values: [
-  ['compose', ['c']], ['rewrite', ['r']], ['image', ['o', 'l', 'e', 'g', 'tt']], ['post', ['p', 'f']], ['schedule', ['s', 'x', 'sd']], ['drop', ['x0']], ['web', ['w']], ['webpost', ['wp', 'wd', 'wx']], ['sua', ['km', 'z', 'kn', 'v', 'u', 'sl']], ['kho', ['k']], ['luu', ['kl', 'kx']], ['webxem', ['wv']], ['menubo', ['mb']], ['chonmau', ['cn', 'ck', 'cm']],
+  ['compose', ['c']], ['rewrite', ['r']], ['image', ['o', 'l', 'e', 'g', 'tt']], ['post', ['p', 'f']], ['schedule', ['s', 'x', 'sd']], ['drop', ['x0']], ['web', ['w']], ['webpost', ['wp', 'wd', 'wx']], ['sua', ['km', 'z', 'kn', 'v', 'u', 'sl']], ['kho', ['k']], ['luu', ['kl', 'kx']], ['webxem', ['wv']], ['menubo', ['mb']], ['chonmau', ['cn', 'ck', 'cm']], ['tulieu', ['tl', 'lu', 'tc', 'tx']],
 ].map(([k, acts]) => ({ conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: uid('btn' + k), leftValue: `={{ ${JSON.stringify(acts)}.includes($('TG: đọc nút').first().json.act) }}`, rightValue: true, operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, renameOutput: true, outputKey: k })) }, options: {} });
 C('TG: đáp nút', 'Nút gì?');
 C('Nút gì?', 'Bỏ tư liệu: lấy tư liệu', 5);
@@ -213,9 +213,27 @@ update('Bộ: khóa menu', [X(9), Y(-9.5)], 'inbox', { id: '={{ $json.anchor }}'
 IF('Bộ: giành được?', [X(10), Y(-9.5)], '={{ !!$json.id }}'); C('Bộ: khóa menu', 'Bộ: giành được?');
 N('Bộ: nội dung menu', 'n8n-nodes-base.code', 2, [X(11), Y(-9.5)], { jsCode: "return $('Bộ: dựng menu').all();" }); C('Bộ: giành được?', 'Bộ: nội dung menu'); C('Bộ: nội dung menu', 'Thiếu mô tả?');
 
+// ===== Lane T: tư liệu ảnh và clip gửi chung (lưu riêng từng phần, nhắc phần còn lại) =====
+// Vào từ nút tl, lu, tc, tx hoặc lệnh /tulieu, và từ "Nhắc: việc gì?" sau khi soạn, đăng, hẹn giờ, hủy.
+const luuTuLieu = (name, pos) => dtWrite(name, pos, 'inbox', 'msg_id', { chat_id: CHAT, msg_id: '={{ $json.msg_id }}', kind: 'tulieu', r2_key: '', mime: '', bytes: 0, text: '={{ $json.text }}', media_group: '={{ $json.media_group }}', used_by: '={{ $json.used_by }}', created_ms: '={{ $json.created_ms }}' }, { alwaysOutputData: true, onError: 'continueRegularOutput' });
+const TL_CHAT = "={{ $('Nhắc: việc gì?').isExecuted ? $('Nhắc: việc gì?').first().json.chat_id : $('TG: đọc nút').first().json.chat_id }}";
+dtGet('Tư liệu: đọc dòng của chat', [X(6), Y(28)], 'inbox', [{ keyName: 'chat_id', keyValue: TL_CHAT }], { executeOnce: true }); C('Nút gì?', 'Tư liệu: đọc dòng của chat', 14);
+dtGet('Tư liệu: đọc bài của chat', [X(7), Y(28)], 'posts', [{ keyName: 'chat_id', keyValue: TL_CHAT }], { executeOnce: true }); C('Tư liệu: đọc dòng của chat', 'Tư liệu: đọc bài của chat');
+jsNode('Tư liệu: xử lý', [X(8), Y(28)], '18-tu-lieu.js', { inject: ['tuLieu'] }); C('Tư liệu: đọc bài của chat', 'Tư liệu: xử lý');
+const TL = "$('Tư liệu: xử lý').first().json";
+IF('Tư liệu: cần lưu?', [X(9), Y(28)], '={{ $json.luu.length > 0 }}'); C('Tư liệu: xử lý', 'Tư liệu: cần lưu?');
+N('Tư liệu: các phần', 'n8n-nodes-base.code', 2, [X(10), Y(27)], { jsCode: `return ${TL}.luu.map(json => ({ json }));` }); C('Tư liệu: cần lưu?', 'Tư liệu: các phần');
+luuTuLieu('Tư liệu: lưu từng phần', [X(11), Y(27)]); C('Tư liệu: các phần', 'Tư liệu: lưu từng phần');
+// Bộ đang chờ được cất lại: chỉ đổi dòng còn đúng trạng thái lúc đọc, nên không giành với lượt đang soạn.
+N('Tư liệu: dòng cần cất', 'n8n-nodes-base.code', 2, [X(12), Y(28)], { jsCode: `const d = ${TL}.doi; return (d.length ? d : [{ msg_id: '-', cu: '-', used_by: '' }]).map(json => ({ json }));` }); C('Tư liệu: lưu từng phần', 'Tư liệu: dòng cần cất'); C('Tư liệu: cần lưu?', 'Tư liệu: dòng cần cất', 1);
+update('Tư liệu: cất bộ', [X(13), Y(28)], 'inbox', { msg_id: '={{ $json.msg_id }}', used_by: '={{ $json.cu }}' }, { used_by: '={{ $json.used_by }}' }, { alwaysOutputData: true }); C('Tư liệu: dòng cần cất', 'Tư liệu: cất bộ');
+N('Tư liệu: tiếp theo', 'n8n-nodes-base.code', 2, [X(14), Y(28)], { jsCode: `const j = ${TL}; return [{ json: { chat_id: j.chat_id, soan: !!j.soan, ...(j.tin || {}) } }];` }); C('Tư liệu: cất bộ', 'Tư liệu: tiếp theo');
+IF('Tư liệu: soạn luôn?', [X(15), Y(28)], '={{ $json.soan }}'); C('Tư liệu: tiếp theo', 'Tư liệu: soạn luôn?'); C('Tư liệu: soạn luôn?', 'Trả lời: loại nào?', 1);
+jsNode('Nhắc: việc gì?', [X(5), Y(29.5)], '19-nhac-phan-con-lai.js'); C('Nhắc: việc gì?', 'Tư liệu: đọc dòng của chat');
+
 // ===== Lane C: soạn bài =====
 dtGet('Soạn: tư liệu của chat', [X(6), Y(0)], 'inbox', [{ keyName: 'chat_id', keyValue: anyChat }], { executeOnce: true });
-C('Nút gì?', 'Soạn: tư liệu của chat', 0); C('Thử: sang soạn bài', 'Soạn: tư liệu của chat');
+C('Nút gì?', 'Soạn: tư liệu của chat', 0); C('Tư liệu: soạn luôn?', 'Soạn: tư liệu của chat'); C('Thử: sang soạn bài', 'Soạn: tư liệu của chat');
 dtGet('Bài: đọc (viết lại)', [X(6), Y(1)], 'posts', [{ keyName: 'draft_id', keyValue: btnDraft }, { keyName: 'chat_id', keyValue: btnChat }], { executeOnce: true });
 C('Nút gì?', 'Bài: đọc (viết lại)', 1);
 N('Catalog: sản phẩm opalina.vn', 'n8n-nodes-base.httpRequest', 4.2, [X(7), Y(0.5)], { url: 'https://opalina.vn/wp-json/wc/store/v1/products', sendQuery: true, queryParameters: { parameters: [{ name: 'per_page', value: '100' }] }, options: { timeout: 30000, response: { response: { neverError: true } } } }, { executeOnce: true, onError: 'continueRegularOutput', alwaysOutputData: true });
@@ -232,11 +250,14 @@ const dates=['auto','christmas','newyear','tet','thantai','valentine','women83',
 tgSend('TG: chọn dịp',[X(10),Y(2.7)],CHAT,'={{ $json.reply }}',Array.from({length:dates.length/2},(_,i)=>dates.slice(i*2,i*2+2).map(k=>rewriteButton(KIT[k]?.name||'Theo lịch 7 ngày','event:'+k)))); C('Viết lại: bước nào?','TG: chọn dịp',1);
 N('Thư viện: bài Opalina','n8n-nodes-base.httpRequest',4.2,[X(7),Y(-0.6)],{url:'https://opalina.vn/wp-json/wp/v2/posts?per_page=10&_fields=id,title,excerpt,link',options:{timeout:12000,response:{response:{neverError:true}}}},{executeOnce:true,onError:'continueRegularOutput',alwaysOutputData:true});
 C('Soạn: tư liệu của chat','Thư viện: bài Opalina'); C('Viết lại: bước nào?','Thư viện: bài Opalina',2); C('Thư viện: bài Opalina','Catalog: sản phẩm opalina.vn');
-jsNode('Soạn: chuẩn bị', [X(8), Y(0.5)], '30-soan-chuan-bi.js', { inject: ['OCC', 'THEME_KIT+', 'inbox','styles','bia','bai'] }); C('Catalog: sản phẩm opalina.vn', 'Soạn: chuẩn bị');
+jsNode('Soạn: chuẩn bị', [X(8), Y(0.5)], '30-soan-chuan-bi.js', { inject: ['OCC', 'THEME_KIT+', 'tuLieu','styles','bia'] }); C('Catalog: sản phẩm opalina.vn', 'Soạn: chuẩn bị');
 IF('Có tư liệu?', [X(9), Y(0.5)], '={{ !$json.empty }}'); C('Soạn: chuẩn bị', 'Có tư liệu?'); IF('Cần chọn lại?', [X(10),Y(-2)], '={{ !!$json.mixed }}'); C('Có tư liệu?', 'Cần chọn lại?',1); C('Cần chọn lại?','TG: chọn cách tách'); C('Cần chọn lại?', 'TG: trả lời', 1);
 IF('Soạn mới?', [X(9),Y(-1)], '={{ !$json.rewrite }}'); C('Có tư liệu?', 'Soạn mới?');
 update('Soạn: khóa bộ tư liệu',[X(10),Y(-1)],'inbox',{id:'={{ $json.anchor }}',chat_id:CHAT,used_by:'={{ $json.anchor_state }}'},{used_by:`={{ 'busy:' + $json.draft_id }}`}); C('Soạn mới?', 'Soạn: khóa bộ tư liệu');
 N('Soạn: dữ liệu đã khóa','n8n-nodes-base.code',2,[X(11),Y(-1)],{jsCode:"return $('Soạn: chuẩn bị').all();"}); C('Soạn: khóa bộ tư liệu','Soạn: dữ liệu đã khóa');
+// Ảnh và clip gửi chung: ghi mỗi phần thành một dòng tư liệu trước khi gọi AI, nên soạn lỗi giữa chừng cũng không mất phần nào. Ghi lỗi thì vẫn soạn bài như thường.
+N('Soạn: phần cần lưu riêng','n8n-nodes-base.code',2,[X(11),Y(-1.8)],{jsCode:"return ($('Soạn: chuẩn bị').first().json.luu_rieng || []).map(json => ({ json }));"}); C('Soạn: khóa bộ tư liệu','Soạn: phần cần lưu riêng');
+luuTuLieu('Soạn: lưu riêng từng phần',[X(12),Y(-1.8)]); C('Soạn: phần cần lưu riêng','Soạn: lưu riêng từng phần');
 IF('Cần đọc ảnh?', [X(10), Y(0.5)], '={{ $json.needVision }}'); C('Soạn: dữ liệu đã khóa', 'Cần đọc ảnh?'); C('Soạn mới?', 'Cần đọc ảnh?',1);
 N('Soạn: hai góc ảnh','n8n-nodes-base.code',2,[X(11),Y(0.4)],{jsCode:'return $input.first().json.vision_keys.map(key=>({json:{key}}));'});C('Cần đọc ảnh?', 'Soạn: hai góc ảnh');
 s3Down('R2: tải ảnh bìa (nhận mẫu)', [X(12), Y(-0.6)], '={{ $json.key }}'); C('Soạn: hai góc ảnh','R2: tải ảnh bìa (nhận mẫu)');
@@ -341,7 +362,7 @@ N('TG: ảnh trong kho', 'n8n-nodes-base.telegram', 1.2, [X(11), Y(17)], { opera
 IF('Kho: tải được ảnh?', [X(10.5), Y(17)], '={{ !!$binary?.data }}'); C('Kho: gắn ảnh', 'Kho: tải được ảnh?'); C('Kho: tải được ảnh?', 'TG: ảnh trong kho');
 tgSend('TG: chữ trong kho', [X(9), Y(18)], CHAT, '={{ $json.text }}', THE_KHO); C('Kho: loại tin?', 'TG: chữ trong kho', 1); C('Kho: tải được ảnh?', 'TG: chữ trong kho', 1);
 const muc = k => [`={{ $json.n_${k} }}`, `={{ $json.c_${k} }}`];
-tgSend('TG: menu kho', [X(9), Y(19)], CHAT, '={{ $json.text }}', [[muc('luu'), muc('dang')], [muc('hen'), muc('nhap')], [['⬅️ Trước', '={{ $json.c_truoc }}'], ['Sau ➡️', '={{ $json.c_sau }}']]]); C('Kho: loại tin?', 'TG: menu kho', 2);
+tgSend('TG: menu kho', [X(9), Y(19)], CHAT, '={{ $json.text }}', [[muc('luu'), muc('dang')], [muc('hen'), muc('nhap')], [['📦 Ảnh, clip gửi chung', 'tl|ds']], [['⬅️ Trước', '={{ $json.c_truoc }}'], ['Sau ➡️', '={{ $json.c_sau }}']]]); C('Kho: loại tin?', 'TG: menu kho', 2);
 dtGet('Kho: đọc bản cần lưu', [X(6), Y(20)], 'posts', [{ keyName: 'draft_id', keyValue: btnDraft }, { keyName: 'chat_id', keyValue: btnChat }], { executeOnce: true }); C('Nút gì?', 'Kho: đọc bản cần lưu', 10);
 jsNode('Kho: chụp bản lưu', [X(7), Y(20)], '24-kho-luu.js', { inject: ['dash', 'bai'] }); C('Kho: đọc bản cần lưu', 'Kho: chụp bản lưu');
 IF('Kho: lưu được?', [X(8), Y(20)], '={{ $json._ok }}'); C('Kho: chụp bản lưu', 'Kho: lưu được?');
@@ -478,6 +499,10 @@ jsNode('Dọn: báo cáo', [X(7), Y(23.5)], '98-don-bao-cao.js', { inject: ['THE
 
 // Viết lại → nối vào soạn bài
 // (Bài: đọc (viết lại) đã nối vào Catalog ở trên.)
+
+// ===== Nhắc phần còn lại của bộ ảnh + clip =====
+// Node đặt thấp nhất nên n8n chạy nhánh này sau cùng: tin nhắc tới sau bản nháp hoặc tin đã đăng.
+for (const n of ['Bài: lưu bản xem trước', 'Đăng: tin báo', 'Lịch/hủy: trả lời']) C(n, 'Nhắc: việc gì?');
 
 // ===== Nhớ bài đang mở =====
 jsNode('Nhớ: bài đang mở?', [X(6), Y(22)], '14-nho-ban-dang-mo.js', { extra: { onError: 'continueRegularOutput' } });

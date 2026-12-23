@@ -52,13 +52,14 @@ const tenBai = r => { const w = /^web_/.test(r.status), sp = rdJson(r.product_js
 // Menu các mẫu đang chờ. tin = số tin Telegram của dòng vừa gõ (đã lưu với used_by "chon"): bấm mẫu nào thì dòng đó vào mẫu ấy, không phải gõ lại.
 // chi: 'bo' chỉ hiện bộ ảnh · 'web' chọn mẫu để soạn bài website. Nhiều hơn MAX_NUT mẫu thì có nút lật trang, không mẫu nào bị giấu.
 const MAX_NUT = 8; // khớp với số node "TG: chọn mẫu 1…8": n8n không nhận bàn phím có số nút thay đổi nên mỗi số nút là một node
-function menuCho({ ds, bai, dau = '', tin = '', chu = '', chi = '', trang = 0 }) {
+function menuCho({ ds, bai, dau = '', tin = '', chu = '', chi = '', trang = 0, tuLieu = false }) {
   const moi = (a, b) => b.updated_ms - a.updated_ms, boHien = chi === 'web' ? [] : ds, fb = chi === 'bo' ? [] : bai.filter(r => r.status === 'review' && !r.fb_post_id).sort(moi), web = chi ? [] : bai.filter(r => TT_WEB[r.status]).sort(moi);
   const duoi = tin ? '|' + tin : '', het = [
     ...boHien.map(b => [[nhanBo(b), 'cn|' + b.neo + duoi]]),
     ...fb.map(r => [['📝 Facebook · ' + tenBai(r), chi === 'web' ? 'w|' + r.draft_id + '|' + (docMeta(r).goc || r.draft_id) : tin ? 'cn|' + r.draft_id + duoi : 'v|' + r.draft_id]]),
     ...web.map(r => [['🌐 Website · ' + tenBai(r) + ' · ' + TT_WEB[r.status], tin ? 'cn|' + r.draft_id + duoi : 'wv|' + r.draft_id]]),
   ];
+  if (tuLieu && het.length && !tin && !chi) het.push([['📦 Ảnh, clip đã lưu riêng', 'tl|ds']]);
   if (!het.length) return null;
   const moiTrang = MAX_NUT - 1, soTrang = het.length > MAX_NUT ? Math.ceil(het.length / moiTrang) : 1, tr = Math.max(0, Math.floor(Number(trang) || 0)) % soTrang;
   const hang = soTrang > 1 ? [...het.slice(tr * moiTrang, (tr + 1) * moiTrang), [[tr + 1 < soTrang ? '▶️ Xem tiếp (' + (tr + 2) + '/' + soTrang + ')' : '⏮ Về đầu danh sách', 'cn|' + (chi || 'ds') + '|' + tin + '|' + (tr + 1) % soTrang]]] : het;

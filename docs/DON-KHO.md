@@ -16,6 +16,7 @@ Anh Thái duyệt cách làm ngày 22/12/2026 lúc 20:31 (giờ VN). **Bản hi�
 Đang dùng, giữ mãi:
 - Ảnh, clip gốc và ảnh bìa đang chọn của bài đang soạn, đang hẹn, đang đăng, đã đăng, đăng lỗi, đã lưu kho, bài web.
 - Ảnh trang trí trước khi in dải giá của bìa đang chọn (để đổi giá không phải gọi lại model ảnh).
+- Ảnh, clip gửi chung đã lưu riêng (dòng `tulieu`, docs/DATA.md), kể cả khi bản nháp đã hủy. Chủ shop bấm **🗑 Bỏ khỏi tư liệu** thì mới tính hạn 30 ngày (`bo`), và chỉ khi không bài nào dùng tệp đó.
 - Trạng thái lạ mà code chưa biết: coi là đang dùng.
 
 ## Hạn giữ với thứ không còn dùng
@@ -39,7 +40,7 @@ Anh Thái duyệt cách làm ngày 22/12/2026 lúc 20:31 (giờ VN). **Bản hi�
 ## Báo cáo
 - Gõ `/don`: bot trả lời ngay tại chat đó. 9:00 thứ Hai: tự gửi tới `notifyChatIds`, tuần nào không có gì cần xem thì im lặng; danh sách trống thì không gửi ai.
 - Làn node: `Dọn: đọc bài` → `Dọn: đọc tư liệu` → `Dọn: các thư mục` → `Dọn: từng thư mục` → `Dọn: đọc file R2` → `Dọn: báo cáo` → `TG: trả lời`. Luật nằm ở `code/don.js` (`raKho`), là hàm thuần nên có test.
-- **Dừng, không phân loại** khi: R2 báo lỗi, một bài có `media_json` không đọc được, hoặc bảng bài rỗng trong khi kho có ảnh. Thiếu dữ liệu mà vẫn đếm thì file còn dùng sẽ bị coi là rác.
+- **Dừng, không phân loại** khi: R2 báo lỗi, một bài có `media_json` không đọc được, một dòng `tulieu` hỏng, hoặc bảng bài rỗng trong khi kho có ảnh. Thiếu dữ liệu mà vẫn đếm thì file còn dùng sẽ bị coi là rác.
 
 ## Bẫy khi sửa
 - Node S3 của n8n luôn liệt kê với dấu phân cách `/`, tức chỉ một cấp thư mục. Vì vậy phải đọc từng thư mục tháng (`code/97-don-thu-muc.js`), từ 12/2026.

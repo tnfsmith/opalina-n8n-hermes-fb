@@ -8,6 +8,7 @@ Thiếu mô tả: chờ 1–2 dòng trước khi soạn. Gõ `Bộ #49 …`, `#4
 Album có ảnh và video: 1 menu chọn **Chỉ bài ảnh / Chỉ video / Tách hai bài**. Tách tạo hai bản nháp độc lập, mỗi bài phải duyệt riêng. Chỉ bài ảnh sửa bìa. Không đăng từ bản nháp cũ trộn định dạng. Bài đã đăng muốn đăng lại thì bấm ♻️ Dùng lại.
 
 - Tư liệu: R2 bucket **opalina-media** (credential R2 sp.opalina@gmail.com): `inbox/…` ảnh gốc, `edited/…` ảnh đã sửa.
+- 📦 Ảnh và clip gửi chung: mỗi phần lưu một dòng `tulieu` trong content_inbox, nhắc phần còn lại sau khi đăng, hẹn, hủy. `/tulieu` để mở. Luật: docs/DATA.md.
 - 🧹 Rà kho: `/don` hoặc 9h thứ Hai. **Chỉ báo cáo, không xóa.** File gửi trùng thì dùng lại file cũ (cột `ma_file`). Số ngày giữ: `giuNgay` ở **Cấu hình**. Luật: docs/DON-KHO.md.
 - Bảng: **content_inbox** (tư liệu), **content_posts** (bản nháp và bài), **fb_pages** (token Page), **fb_watch_posts** (bài mới đăng → luồng CSKH quét comment).
 - Dịp lễ: lịch Đẩy sales của telebot-shop (chèn sẵn vào code node, cập nhật bằng scripts/gen-occasions.mjs).

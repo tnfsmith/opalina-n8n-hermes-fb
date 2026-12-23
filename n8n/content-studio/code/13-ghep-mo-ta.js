@@ -8,7 +8,7 @@ const ds=dsBo(all,now), cho=ds.filter(b=>b.tt!=='loi'), loi=ds.filter(b=>b.tt===
 const tra=o=>[{json:{chat_id:m.chat_id,skip:true,...o}}], fail=reply=>tra({reply}), tin=m.msg_id.split(':').pop();
 // Menu các mẫu đang chờ; dòng có nội dung thì giữ lại để bấm là ghép.
 const hoi=(dau='',text=m.text)=>{
-  const giu=m.kind==='theme' || chu && coNghia(text), o=menuCho({ds,bai,dau,chi:m.kind==='theme'?'bo':m.chi||'',tin:giu?tin:'',chu:chu?text:''});
+  const giu=m.kind==='theme' || chu && coNghia(text), o=menuCho({ds,bai,dau,tuLieu:all.some(r=>r.kind==='tulieu' && r.used_by!=='dropped'),chi:m.kind==='theme'?'bo':m.chi||'',tin:giu?tin:'',chu:chu?text:''});
   if (!o) return fail([dau,'Chưa có mẫu nào đang chờ. Gửi ảnh hoặc clip kèm vài dòng mô tả để bắt đầu, hoặc /kho để chọn mẫu cũ.'].filter(Boolean).join('\n'));
   return giu ? [{json:{...m,text,anchor:'',media_group:'',giu:'chon',plain:true,...o}}] : tra(o);
 };
@@ -26,7 +26,9 @@ if (ro) {
     const r=all.find(r=>String(r.id)===ro), soan=daSoan(ro), nhap=soan && bai.find(x=>x.draft_id===soan[1] && x.status==='review');
     if (soan && /^busy:/.test(r.used_by)) return fail('⏳ Bộ #'+ro+' đang được soạn, chờ bot gửi bản nháp rồi gõ tiếp nhé.');
     if (nhap && coNghia(text)) { const [act,arg]=nutSua(nhap.draft_id,text,now); return [{json:{...m,text,act:'revise',nut:act,draft_id:nhap.draft_id,arg,brief:text}}]; }
-    if (soan) return tra({reply:'✅ Bộ #'+ro+' đã soạn thành bài '+soan[1]+'.',ban_phim:banPhim([[['👁 Mở bài này','v|'+soan[1]]],[['📋 Các mẫu đang chờ','cn|ds']]])});
+    const coTl=all.some(r=>r.media_group==='tl:'+ro);
+    if (r?.used_by==='luu' || !soan && coTl) return tra({reply:'📦 Bộ #'+ro+' đang được cất trong tư liệu. Mở ra để soạn.',ban_phim:banPhim([[['📦 Mở bộ #'+ro,'tl|'+ro]],[['📋 Các mẫu đang chờ','cn|ds']]])});
+    if (soan) return tra({reply:'✅ Bộ #'+ro+' đã soạn thành bài '+soan[1]+'.',ban_phim:banPhim([[['👁 Mở bài này','v|'+soan[1]]],...(coTl?[[['📦 Ảnh và clip của bộ này','tl|'+ro]]]:[]),[['📋 Các mẫu đang chờ','cn|ds']]])});
     return hoi(!r || !isFile(r) ? 'Không có bộ #'+ro+' đang chờ.' : r.used_by==='dropped' ? 'Bộ #'+ro+' đã bỏ trước đó.' : laWeb(r) ? 'Bộ #'+ro+' đang soạn trên content.opalina.vn. Bấm “Gửi sang Telegram” ở đó nếu muốn làm tiếp tại đây.' : 'Bộ #'+ro+' không còn chờ nữa.',text);
   }
   if (!text) return [{json:{chat_id:m.chat_id,skip:true,nho:b.neo,...veBo(b.coMoTa?'👉 Đang làm bộ #'+b.neo+'.':'')}}];

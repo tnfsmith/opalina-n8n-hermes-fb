@@ -33,7 +33,7 @@
 - Soạn bài từ web: `data/soan-web.json` → cổng `workflow-soan.json` → `Dash: nhận lệnh`. Cách gom bộ nằm ở `inbox.js` (bot và cổng dùng chung), đổi tệp đó thì build và đẩy lại cả bot lẫn cổng soạn. Bộ `web:…` chưa có menu ở chat thì không nhánh Telegram nào được đụng tới (`anTrenTele`).
 
 ## Sau khi làm
-1. `node n8n/content-studio/build.mjs && node n8n/content-dashboard/build.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs`, rồi `node --test scripts/test-studio.mjs`.
+1. `node n8n/content-studio/build.mjs && node n8n/content-dashboard/build.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs`, rồi `node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs`.
 2. Đẩy lên n8n (`scripts/n8n-push.js`, `csPush('DCM19IahKqTTl0sT')`), chạy thử, ghi `versionId` mới.
 3. Lệnh grep bí mật trong README phải rỗng.
 4. Cập nhật `STATUS.md` (bỏ dòng giữ việc), thêm mục `CHANGELOG.md` (giờ VN, agent, đổi gì, vì sao, đã kiểm thế nào, versionId), commit `<phần>: <việc>`, push.

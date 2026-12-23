@@ -240,3 +240,14 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 15:32.
 - Vá thẳng lên bản live `e2e653d5`: 25 node đổi mã, mã băm từng node khớp repo, đọc lại sau khi đẩy khớp hết; vị trí node anh Thái đã xếp, đường nối, credential và Cấu hình giữ nguyên.
 - Cho mã đang chạy đọc các nháp thật (không ghi, không gửi tin): nháp combo ra 2.150.000đ, nháp một món giữ nguyên số.
 - Quay lại: Publish bot `e2e653d5`, cổng đọc `55c5ef26`, cổng quản lý `3f3e09c4`.
+
+## 23/12/2026 16:45 VN — Claude · ảnh và clip gửi chung: lưu riêng, nhắc phần còn lại (chưa bật)
+**Vì sao:** anh Thái hỏi lúc 16:14: tách hai bài rồi thì clip đã lưu chưa, dùng lại thế nào. Kiểm tra bộ #49: clip còn nguyên trên R2 nhưng nháp clip đã hủy lúc 15:39, bot không báo đã lưu và /kho không hiện nháp đã hủy nên không có đường tìm lại.
+- Bấm bất kỳ cách nào ở menu tách thì ảnh và từng clip được lưu thành phần riêng (dòng `tulieu` trong `content_inbox`, không thêm bảng hay cột, không chép tệp) và bot báo 💾. Thêm nút **💾 Lưu riêng ảnh, clip · soạn sau**.
+- Soạn, đăng, hẹn, hủy xong một phần thì bot gửi thẻ của bộ: phần nào đã đăng, đã hẹn, còn trống, kèm nút mở nháp, soạn tiếp, hai giờ hẹn gợi ý. Phần khác xong hết thì im lặng.
+- `/tulieu`, `/tulieu 49`, nút trong `/cho` và `/kho`. Bộ soạn trước đó (như #49) cũng hiện ra.
+- Nhiều clip một lượt nay nhận được: mỗi clip một bài (trước đây bot từ chối).
+- `raKho` giữ tệp của tư liệu tới khi chủ shop bấm bỏ, rồi mới tính 30 ngày. Không có thao tác xóa.
+- Lỗi gặp khi chạy thử và đã sửa: gửi lại đúng ảnh cũ kèm giá mới thì phần soạn sau lấy nhầm giá lần gửi trước, vì hai bộ dùng chung tệp. Nay bài ghi số bộ trong `meta_json.bo`.
+- Kiểm: 99 bài test bot, 13 bài test tư liệu, 46 bài test dashboard; chạy cả luồng trên n8n 2.50.18 trong máy với Telegram, R2, Facebook giả: tách, chỉ bài ảnh rồi soạn clip, bấm đúp, đăng ngay, hẹn, đổi giờ, hủy, đăng theo lịch, hai clip, bỏ và lấy lại, `/don`.
+- Đổi bot, cổng soạn (chỉ lời nhắn), cổng quản lý; cổng đọc và cổng ra lệnh giữ nguyên. Chưa chạy trên n8n thật.

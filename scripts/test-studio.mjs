@@ -66,7 +66,7 @@ test('Tách hai nháp, duyệt riêng: ảnh có bìa đã sửa + ảnh gốc, 
 test('Không dùng nút cũ, khác chat, file quá nhiều, album đang bận hoặc lỗi',()=>{
  for (const state of ['dropped','busy:D1','uploading','upload_error','D1'])assert.equal(compose('split',[{...rows[0],used_by:state},...rows.slice(1)]).empty,true);
  assert.equal(compose('split',rows.map(r=>({...r,chat_id:'9'}))).empty,true);
- assert.equal(compose('split',[...rows,{...rows[2],msg_id:'7:99',id:99,r2_key:'file9'}]).empty,true);
+ const nhieu=compose('split',[...rows,{...rows[2],msg_id:'7:99',id:99,r2_key:'file9'}]);assert.equal(nhieu.split_video.key,'file2');assert.deepEqual(nhieu.luu_rieng.map(r=>r.msg_id),['7:tl6a','7:tl6v1','7:tl6v2']); // hai clip: soạn clip 1, clip 2 lưu riêng
  assert.equal(compose('split',[...rows,{...rows[2],msg_id:'7:99',id:99}]).split_video.key,'file2'); // cùng một clip gửi hai lần: chỉ dùng một
  assert.equal(notify([{...rows[0],used_by:'menu'},...rows.slice(1)]).length,0);
  assert.equal(notify([{...rows[0],used_by:'upload_error'},...rows.slice(1)])[0].bad,true);
@@ -93,7 +93,7 @@ test('Đăng, lịch, đổi ảnh, viết lại đều bị chặn khi trạng 
  assert.equal(nodes['Tư liệu: khóa menu'].operation,'update');assert.equal(nodes['Soạn: khóa bộ tư liệu'].operation,'update');
  assert.equal(nodes['TG: duyệt video hoặc chữ'].inlineKeyboard.rows.length,3);
  assert.match(JSON.stringify(nodes['TG: duyệt video hoặc chữ']),/\$json\.draft_id/);
- assert.equal(nodes['TG: chọn cách tách'].inlineKeyboard.rows.flatMap(r=>r.row.buttons).length,4);
+ assert.equal(nodes['TG: chọn cách tách'].inlineKeyboard.rows.flatMap(r=>r.row.buttons).length,5);
 });
 test('Lịch và nút dùng cùng kiểm tra; không cho mở khóa lại bài lỗi bằng nút đăng cũ',()=>{
  const r={...legacy,fb_post_id:'',status:'scheduled',media_json:'[{"kind":"photo","key":"a"}]',schedule_ms:1};

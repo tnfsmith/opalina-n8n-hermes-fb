@@ -21,7 +21,7 @@ function menuFor(rows,anchor) {
   const needsBrief=!rows.some(r=>r.kind!=='theme' && hasBrief(r.text));
   const mixed=!!(p && v);
   const count=[p && p+' ảnh',v && v+' video'].filter(Boolean).join(' và ');
-  return {anchor,needsBrief,mixed,reply:'Đã nhận '+count+'. '+(needsBrief?briefQuestion(anchor):`Bộ #${anchor} · `+(mixed?'Chọn định dạng. Nếu tách, anh duyệt từng bài riêng.':'Bấm Soạn bài để xem bản nháp.'))};
+  return {anchor,needsBrief,mixed,reply:'Đã nhận '+count+'. '+(needsBrief?briefQuestion(anchor):`Bộ #${anchor} · `+(mixed?'Chọn định dạng. Nếu tách, anh duyệt từng bài riêng. Phần chưa dùng được lưu riêng để làm sau.':'Bấm Soạn bài để xem bản nháp.')+(v>1?' Mỗi clip là một bài: em soạn clip 1 trước, các clip sau em lưu riêng và nhắc tiếp.':''))};
 }
 // Bộ tải từ content.opalina.vn mang media_group "web:…": ảnh, clip, mô tả, dịp nằm chung một nhóm. Khi chưa bấm "Gửi sang Telegram" thì chưa có menu ở chat,
 // nên chữ gõ trên Telegram, /bo và /dip không được đụng tới bộ đó.
