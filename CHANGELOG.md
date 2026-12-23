@@ -273,3 +273,10 @@ Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 16:42.
 - Nguồn tham khảo: khuyến mãi trang sức cao cấp dùng mảng vàng kim thay ngôi sao đỏ (confect.io, Beaverbrooks); Black Friday sang dùng đen, vàng champagne, ngà; ảnh trang sức nhỏ nên chiếm ít nhất khoảng một phần ba khung (adject.ai).
 - Kiểm: 104 bài test bot, 46 bài test dashboard; dựng đủ 83 cặp dịp và trang trí với ảnh thật từ opalina.vn. Chạy trên n8n 2.50.18 trong máy với Telegram và R2 giả: menu 14 nút, đổi dải bằng nút và bằng chữ, đổi trang trí giữ dải, đổi giá, về tự chọn, bài ảnh gốc, lệnh `dg` từ web (đúng và sai mã).
 - Đổi bot (292 node), cổng đọc, cổng ra lệnh, cổng quản lý; cổng soạn giữ nguyên. Skill `opalina-event-visual` 2.2.0. Chưa chạy trên n8n thật.
+
+## 23/12/2026 16:49 VN — Claude · bật 12 mẫu dải giảm giá và ảnh chính lớn hơn
+Theo lựa chọn "Bật và gộp ngay" của anh Thái lúc 16:42. Đẩy sau PR #19, dựng lại từ `main` đã gộp: 108 bài test bot, 46 bài test dashboard.
+- Publish bot `d1aa80b0` (292 node), cổng đọc `6ba7c3f6`, cổng ra lệnh `4aa1c686`, cổng quản lý `8e66ef6f`; merge PR #18. Cổng soạn không đổi.
+- Vá thẳng lên bản live `985da241`: 20 node đổi mã (bot 16, cổng đọc 1, ra lệnh 2, quản lý 1), 3 node đổi nút hoặc điều kiện, thêm 2 node menu dải. Mã băm từng node và đường nối khớp repo, đọc lại sau khi đẩy thì các node khác giữ nguyên.
+- Cho mã mới đọc 26 bài thật (không ghi, không gửi tin): danh sách ảnh sẽ đăng không đổi bài nào.
+- Quay lại: Publish bot `985da241`, cổng đọc `4236a82b`, cổng ra lệnh `1f36ecc3`, cổng quản lý `62d869de`.
