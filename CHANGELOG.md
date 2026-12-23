@@ -336,3 +336,11 @@ Theo lựa chọn "Thử rồi bật và gộp luôn" của anh Thái lúc 19:42
 - Chạy thử bằng tay trên n8n thật (exec 953969): không node đỏ, ra bản nháp `D2612231950i56` (chat `test`) đúng giọng Tặng người yêu vì ghi chú thử có “cho bạn gái”. Chưa đăng bài nào lên Facebook. Workflow tạm để thử model đã xóa.
 - Chưa thử: bấm nút thật trên Telegram và chọn giọng mới trên content.opalina.vn.
 - Quay lại: Publish bot `5a8acce8`, cổng ra lệnh `4aa1c686`.
+
+## 23/12/2026 20:30 VN — Claude · dashboard: phân trang danh sách bài
+**Vì sao:** anh Thái nhờ lúc 20:17: các menu liệt kê nhiều bài cần chọn 10/20/30 bài mỗi trang (mặc định 20), đi nhanh tới một trang, giống telebot.opalina.vn, để không quá tải Worker.
+- Bài viết, Kho mẫu, Bài website, Dọn dẹp: thay nút “Xem thêm” bằng thanh trang; ô “Mỗi trang” ở góc trên, nhớ theo trình duyệt. Đổi bộ lọc, tìm hay đổi số bài thì về trang 1; mở bài rồi đóng vẫn ở trang cũ.
+- Bớt lượt gọi Worker: thẻ không đổi thì lượt tự làm mới giữ nguyên ảnh; ảnh gốc trong `inbox/` trình duyệt giữ một ngày (trước là 5 phút).
+- Chỉ đổi `dashboard/`. Không đụng workflow n8n, bot, D1, Cloudflare. Danh sách chọn bài trong màn Đăng lại do nhánh thẻ sự kiện làm, dùng lại `phanTrang`.
+- Kiểm: bài test dashboard, thêm `dashboard/test/trang.test.js`; bấm thử trên Chromium ở máy tính và điện thoại với 67 bài, 24 bài web, 53 tệp mẫu.
+- Quay lại: revert PR này, Worker tự triển khai lại.

@@ -1,0 +1,33 @@
+// Phân trang danh sách bài: chạy đúng hàm phanTrang trong app.js với một trang web giả tối thiểu.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { mo } from "./may.js";
+const app = fs.readFileSync(new URL("../public/app.js", import.meta.url), "utf8"), html = fs.readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+const doan = app.slice(app.indexOf("const CO_TRANG"), app.indexOf("const lenDau"));
+const el = (the, tt, ...con) => ({ the, tt, con: con.flat(9).filter(x => x !== false) });
+const may = nho => new Function("giu", "el", doan + ";return { phanTrang, moiTrang }")({ doc: (k, m) => nho ?? m }, el);
+const ds = n => Array.from({ length: n }, (_, i) => i), nut = t => t.con.filter(c => c.the === "button").map(c => c.con[0]), chon = t => t.con.find(c => c.the === "select");
+
+test("Mặc định 20 bài mỗi trang, chỉ nhận 10, 20, 30, ô chọn trên trang khớp", () => {
+  assert.equal(may().moiTrang, 20); assert.equal(may("30").moiTrang, 30); assert.equal(may("10").moiTrang, 10);
+  for (const la of ["0", "1000", "abc", ""]) assert.equal(may(la).moiTrang, 20);
+  assert.deepEqual([.../id="moi-trang"[^>]*>(.*?)<\/select>/.exec(html)[1].matchAll(/value="(\d+)"/g)].map(m => +m[1]), [10, 20, 30]);
+});
+test("Mỗi trang chỉ dựng đúng số bài, có trước, sau và ô nhảy tới trang", () => {
+  let toi; const f = t => may().phanTrang(ds(45), t, x => { toi = x; });
+  assert.deepEqual(f().hien, ds(20)); assert.deepEqual(nut(f().thanh), ["Trang sau ›"]);
+  assert.deepEqual(f(1).hien, ds(40).slice(20)); assert.deepEqual(nut(f(1).thanh), ["‹ Trang trước", "Trang sau ›"]);
+  assert.deepEqual(f(2).hien, [40, 41, 42, 43, 44]); assert.deepEqual(nut(f(2).thanh), ["‹ Trang trước"]);
+  const o = chon(f(1).thanh); assert.deepEqual(o.con.map(c => c.con[0]), ["Trang 1/3", "Trang 2/3", "Trang 3/3"]); assert.equal(o.con[1].tt.selected, true);
+  o.tt.onchange({ target: { value: "2" } }); assert.equal(toi, 2);
+});
+test("Danh sách ngắn lại thì lùi về trang cuối còn bài; một trang thì không có nút; rỗng thì không có thanh", () => {
+  const { phanTrang } = may(); assert.deepEqual(phanTrang(ds(21), 9).hien, [20]);
+  const mot = phanTrang(ds(20), 0).thanh; assert.deepEqual(nut(mot), []); assert.equal(chon(mot), undefined); assert.equal(phanTrang([], 0).thanh, false);
+});
+test("Ảnh gốc giữ một ngày trong trình duyệt, bìa vẽ lại giữ 5 phút", async () => {
+  const m = await mo(), cookie = await m.vao();
+  for (const [k, s] of [["inbox/2026/12/7-10.jpg", 86400], ["edited/2026/12/bia.jpg", 300]]) assert.equal((await m.goi("/api/anh/" + k, { cookie })).headers.get("cache-control"), "private, max-age=" + s);
+  await m.mf.dispose();
+});

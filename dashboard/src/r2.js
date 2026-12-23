@@ -35,8 +35,8 @@ export async function tep(request, env, key) {
   let r; try { r = await aws.fetch(url, { method: request.method, headers: h }); } catch { throw new Loi(502, "r2_down"); }
   if (r.status === 404) throw new Loi(404, "khong_thay");
   if (![200, 206, 304, 416].includes(r.status)) throw new Loi(502, r.status === 403 ? "r2_key" : "r2_down");
-  // Loại tệp theo đuôi, không theo những gì kho báo, để không tệp nào chạy được như trang web. Bìa vẽ lại dùng cùng tên nên chỉ giữ 5 phút.
-  const ra = new Headers({ "content-type": loai, "cache-control": "private, max-age=300", "content-security-policy": "default-src 'none'", "accept-ranges": "bytes" });
+  // Loại tệp theo đuôi, không theo những gì kho báo, để không tệp nào chạy được như trang web. Bìa vẽ lại dùng cùng tên nên chỉ giữ 5 phút; ảnh gốc trong inbox/ mỗi tệp một tên, không đổi nội dung, nên trình duyệt giữ một ngày cho đỡ gọi Worker.
+  const ra = new Headers({ "content-type": loai, "cache-control": "private, max-age=" + (key.startsWith("inbox/") ? 86400 : 300), "content-security-policy": "default-src 'none'", "accept-ranges": "bytes" });
   for (const k of ["content-length", "content-range", "etag"]) { const v = r.headers.get(k); if (v) ra.set(k, v); }
   return new Response(r.body, { status: r.status, headers: ra });
 }
