@@ -8,10 +8,11 @@ Cập nhật: 23/12/2026 21:50 (giờ VN), Claude.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`ad38f472`** (348 node, `webReady: true`, `dryRunPost: false`), Publish 21:44 23/12 theo lời anh Thái. Bản trước: `c9a812d2` | Anh dùng thử trên Telegram | Anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`35870397`** (348 node, `webReady: true`, `dryRunPost: false`), Publish 21:48 23/12 theo lời anh Thái. Bản trước: `ad38f472` | Anh dùng thử trên Telegram | Anh Thái |
 | Bài viết bằng lời người tặng: người yêu, mẹ, đồng nghiệp; bước soát giọng | ✅ Live 19:51 23/12/2026, PR #22: bot `8aae7bf8`, cổng ra lệnh `932ea5e8` | Bấm ♻️ Viết lại trên một bản nháp thật, chọn người nhận | Anh Thái |
 | Lịch đăng lại, xoay vòng bài đã đăng: `/xoay` và màn Đăng lại trên web | ✅ Live 17:40 23/12/2026, PR #21: bot `5a8acce8`, cổng quản lý `eb257787`, bảng `content_xoay` (`2zarM8uUrO86yYMU`). Chưa có lịch nào, chưa bài nào tự đăng lại | Anh tạo lịch đầu tiên bằng `/xoay` hoặc màn Đăng lại rồi bấm bật; xem lượt đầu lên Page đúng giờ | Anh Thái |
 | Tự gợi ý lịch đăng lại theo dịp, thẻ sự kiện | ✅ Live 20:42 23/12/2026, PR #25: bot `c9a812d2`, cổng đọc `76fea689`, cổng quản lý `ebe30cb7`. Chưa có lịch nào đang chạy | Xem lịch nháp Christmas2026 rồi bấm bật; xem tin gợi ý đầu tiên trên Telegram | Anh Thái |
+| Đăng lại xen kẽ ảnh và clip, lưới gợi ý có hình, hashtag sự kiện trên Facebook | ✅ Live 21:48 23/12/2026, PR #27: bot `35870397`, cổng đọc `e21f2ecb`, cổng quản lý `86cbaaa5`. Chưa có lịch nào đang chạy | Chọn cách xoay rồi bấm Bật lịch; xem bài mới đầu tiên có #Christmas2026 | Anh Thái |
 | Bot hiểu số bộ, menu mẫu đang chờ | ✅ Live 13:25 23/12/2026, PR #15, cùng ba cổng dashboard đọc, soạn, quản lý. Bộ lỗi #37 từ 22/12 còn trong danh sách chờ | Gõ `/cho`, bấm bộ #37 để dùng phần đã nhận hoặc bỏ | Anh Thái |
 | Ảnh và clip gửi chung: lưu riêng từng phần, nhắc phần còn lại, `/tulieu` | ✅ Live 17:00 23/12/2026, PR #20, cùng hai cổng dashboard soạn, quản lý | Gõ `/tulieu 49` để đăng clip bộ #49 | Anh Thái |
 | Sửa bìa "COMBO 1 MÓN", gõ lại mô tả của bài đang mở | ✅ Live 16:44 23/12/2026, PR #19, cùng hai cổng dashboard đọc và quản lý | | |
@@ -30,11 +31,11 @@ Cập nhật: 23/12/2026 21:50 (giờ VN), Claude.
 | Giá, gõ thẳng vào bài đang mở, kênh mua hàng, kho mẫu, hẹn giờ | ✅ Live, luật giá số 2 (RUNBOOK §B2–B4) | | |
 | Đăng sản phẩm lên opalina.vn | ✅ Live, credential "WordPress opalina.vn" đã gắn. Đã lưu thử một nháp thật (số 3180), chưa đăng công khai sản phẩm nào | Xem nháp 3180 rồi quyết định đăng. Lắc tay ngọc trai vào danh mục Ngọc Trai; lắc tay không ngọc trai chưa đăng được vì web chưa có danh mục Lắc Tay | Anh Thái |
 | Đăng Facebook | Đã thử hai đường chọn file tới tải R2 ở bản QA cách ly, không gọi Graph | Kiểm tra thật sau khi chủ shop duyệt | Anh Thái |
-| Dashboard content.opalina.vn, giai đoạn 1 (chỉ xem) | ✅ Live từ 22/12/2026: Worker `opalina-content` tự triển khai từ `main`, workflow đọc `AZl29nIQmdXptwSB` (Publish `2028cdfd`, bản trước `76fea689`) | | |
+| Dashboard content.opalina.vn, giai đoạn 1 (chỉ xem) | ✅ Live từ 22/12/2026: Worker `opalina-content` tự triển khai từ `main`, workflow đọc `AZl29nIQmdXptwSB` (Publish `e21f2ecb`, bản trước `2028cdfd`) | | |
 | Dashboard giai đoạn 2 (sửa, hẹn giờ, đăng Facebook từ web) | ✅ Live 22:30 22/12: cổng ra lệnh `3kNg0DVbPRs2RBSh` (Publish `932ea5e8`, bản trước `4aa1c686`). Đã thử trên một bản nháp ở trang thật. Chưa hẹn giờ hay đăng bài thật từ web | Bài đầu tiên đăng từ web: mở Page xem lại | Anh Thái |
 | Dashboard giai đoạn 3 (soạn bài mới từ web) | ✅ Live 08:33 23/12/2026: cổng `FhAdHHM8xEd4qTYg` (`9662811a`, bản trước `c394ab56`), PR #9, khóa ghi R2 đã dán. Đã thử trên trang thật bằng một bản nháp | Thử Gửi sang Telegram và ảnh chụp từ iPhone | Anh Thái |
 | Dashboard giai đoạn 4 (bài website từ web), menu trái đổi độ rộng, nút làm mới dạng icon | ✅ Live 10:08 23/12/2026, PR #11. Đã lưu một nháp WordPress thật từ web (số 3180), bấm lại không trùng | Xem nháp, bấm Đăng nếu ưng; thử một mẫu nhẫn nhiều size | Anh Thái |
-| Dashboard giai đoạn 5 (Cài đặt, Dọn dẹp chỉ báo cáo) | ✅ Live 10:40 23/12/2026, PR #13: cổng `qRhQarKbq1RW53Bu` (nay `efb3b44e`, bản trước `ebe30cb7`), bảng `content_config`. Đã lưu thử một mục trên trang thật, bot nhận đúng, rồi trả về mặc định. Chưa xóa gì | Xem danh sách ở màn Dọn dẹp; đúng rồi mới quyết định làm nút xóa | Anh Thái |
+| Dashboard giai đoạn 5 (Cài đặt, Dọn dẹp chỉ báo cáo) | ✅ Live 10:40 23/12/2026, PR #13: cổng `qRhQarKbq1RW53Bu` (nay `86cbaaa5`, bản trước `efb3b44e`), bảng `content_config`. Đã lưu thử một mục trên trang thật, bot nhận đúng, rồi trả về mặc định. Chưa xóa gì | Xem danh sách ở màn Dọn dẹp; đúng rồi mới quyết định làm nút xóa | Anh Thái |
 | Số cột lưới 5, 6, 7; đồng bộ nguồn bên ngoài; model mới tự hiện từ 9router | ✅ Live 21:47 23/12/2026, PR #26: workflow `gHZTYEmTLHNa2Vze` (Publish `06deeb88`), chạy phút 23 mỗi giờ. Bốn nguồn đều trả lời, lịch Google khớp các dịp của app | Muốn đổi model thì vào Cài đặt, thử đạt rồi lưu | Anh Thái |
 | Lịch dịp | 109 dịp từ telebot (12/2026 → 12/2030) + 12 dịp âm lịch tự thêm (`data/occasions-them.json`), workflow nhúng 2 năm | Chạy lại `gen-occasions` đầu 2028 | |
 

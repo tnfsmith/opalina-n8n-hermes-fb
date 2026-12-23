@@ -370,3 +370,13 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Publish bot `ad38f472` (chỉ node `Cấu hình`), cổng đọc `2028cdfd` (`Cấu hình`), cổng quản lý `efb3b44e` (`Cấu hình`, `Xét`), workflow mới `gHZTYEmTLHNa2Vze` (`06deeb88`, 17 node). Đọc lại sau khi đẩy: mã băm khớp repo, credential giữ nguyên.
 - Chạy thật lượt đầu (exec 955002) lộ hai lỗi mà dữ liệu giả không có, đã sửa: Google ghi dấu tiếng Việt tách rời (NFD) nên tên "Ngày nghỉ…" không rút gọn được; 9router có hơn 200 model nên danh sách bị cắt giữa chừng và lẫn model ảnh, nhạc. Danh sách chọn đổi thành ô gõ để tìm.
 - Quay lại: tắt workflow `gHZTYEmTLHNa2Vze`; Publish bot `c9a812d2`, cổng đọc `76fea689`, cổng quản lý `ebe30cb7`; revert PR #26. Dòng `sync.*`, `thu:*`, `cotLuoi`, `dongBo` trong `content_config` để nguyên, bản cũ không đọc.
+
+## 23/12/2026 21:50 VN — Claude · đăng lại xen kẽ ảnh và clip, lưới gợi ý, hashtag sự kiện
+**Vì sao:** anh Thái nhờ lúc 21:25: phân biệt ảnh với clip; lịch đăng lại luân phiên theo nhiều cách, bài cũ nhất đăng lại trước, bài vừa đăng không lên đầu; gợi ý hiện dạng lưới có hình; bài Christmas2026 còn thiếu hashtag sự kiện.
+- Cách xoay (`xepVong` trong `xoay.js`): ảnh clip xen kẽ (mặc định), 2 ảnh rồi 2 clip, cũ nhất trước, ngẫu nhiên, tự xếp trên web. Mỗi vòng mỗi bài đúng một lần. Hết vòng bot xếp lại theo lần lên Page gần nhất. Lưu trong `de_xuat.xep`, không đổi cột bảng.
+- Hashtag sự kiện (`capThe`): gắn lúc xem trước và lúc đăng, cả bài mới lẫn bài đăng lại, thay hashtag dịp cũ hoặc năm cũ. `Đăng: khóa bài` ghi lại đúng chữ đã gửi lên Facebook. Thay cho quyết định trước đây "thẻ không in lên Facebook".
+- Web: nhãn Ảnh, Clip trên mọi thẻ bài, khung hình đầu của clip; lịch gợi ý, bài mới và bài trong lịch là lưới có số thứ tự, chia trang 10/20/30. Telegram: ghi "ảnh", "clip" ở mọi danh sách và nút, thêm nút 🔀 Cách xoay.
+- Kiểm: 60 lịch ngẫu nhiên, phần xem trước trùng từng lượt với lúc đăng; chạy trên n8n thử với Telegram và Facebook giả; bấm thử trên Chromium máy tính, điện thoại, nền tối.
+- Publish 21:48: bot `35870397` (9 node: Gợi ý: tính, Kho: dựng trang, TG: đọc tin, Xem trước: chuẩn bị, ba node Xoay, Đăng: chọn bài, Đăng: khóa bài), cổng đọc `e21f2ecb` (`Dựng kết quả`), cổng quản lý `86cbaaa5` (`Xoay: xét`), vá lên bản của PR #26. Đọc lại sau khi đẩy: mã băm khớp repo, credential và node Cấu hình giữ nguyên.
+- Không sửa bài đã lên Facebook, không bật lịch nào.
+- Quay lại: Publish bot `ad38f472`, cổng đọc `2028cdfd`, cổng quản lý `efb3b44e`, revert PR #27. Lịch đã lưu `de_xuat.xep` để nguyên, bản cũ không đọc.
