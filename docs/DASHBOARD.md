@@ -122,7 +122,7 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 - **Không tạo trùng.** Bot tìm sản phẩm theo SKU và theo số sản phẩm đã lưu lần trước (node `WP: nháp đã có`), nên sửa số li làm SKU đổi vẫn cập nhật đúng bản nháp cũ. Dấu nhận là `_opalina_studio` = mã bài.
 - **Telegram** nhận tin khi sản phẩm đã đăng hoặc đăng lỗi. Soạn, lưu nháp, bỏ bài từ web thì không nhắn.
 - Tệp đã lên thư viện WordPress được nhớ số (`meta_json.wpm`), kể cả khi bước sau hỏng, nên bấm lại chỉ tải phần thiếu.
-- **Ảnh, clip lên website** (`hopTep` trong `public/web.js`): cổng đọc gom mọi tệp dùng được của mẫu bằng cùng hàm với bot (`code/tu-lieu-web.js`, đọc thêm `content_inbox` khi mở một bài website). Kéo thả hoặc ‹ › để xếp, ★ đặt ảnh chính, tệp mới được chọn sẵn và có nhãn Mới. Lệnh `wm` lưu lựa chọn, `wu` lưu rồi đưa lên sản phẩm đang bán; cả hai gửi `chu` = các mã tệp theo thứ tự. Chọn dở chưa lưu thì nút Đăng và Lưu nháp nhắc lưu trước.
+- **Ảnh, clip lên website** (`hopTep` trong `public/web.js`): cổng đọc gom mọi tệp dùng được của mẫu bằng cùng hàm với bot (`code/tu-lieu-web.js`, đọc thêm `content_inbox` khi mở một bài website). Kéo thả hoặc ‹ › để xếp, ★ đặt ảnh chính, tệp mới được chọn sẵn và có nhãn Mới. Ảnh, clip gửi cho bot nhiều lần (trùng loại, trùng đúng số byte, khác lần gửi) chỉ hiện một bản (`boTrung`); tệp chỉ đoán là cùng mẫu nằm trong phần gập lại. Lệnh `wm` lưu lựa chọn, `wu` lưu rồi đưa lên sản phẩm đang bán; cả hai gửi `chu` = các mã tệp theo thứ tự. Chọn dở chưa lưu thì nút Đăng và Lưu nháp nhắc lưu trước.
 
 ### Thứ tự đẩy (đã bật 23/12/2026; làm lại như vầy khi đổi một trong ba workflow)
 1. `scripts/n8n-push.js` với workflow của bot, so credential rồi Publish. Node mới `WP: nháp đã có` phải có credential WordPress. Thử một nút trên Telegram.
@@ -158,7 +158,7 @@ Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboa
 
 ### Quay lui
 - Tắt cổng quản lý: hai màn ẩn, cài đặt đã lưu vẫn có hiệu lực. Muốn bỏ hẳn cài đặt trên web thì bấm Về mặc định ở từng mục trước khi tắt.
-- Bản đang chạy (22:08 23/12): bot `5913b501`, cổng đọc `08569b43`, cổng ra lệnh `45b354f0`, cổng soạn `9662811a`, cổng quản lý `qRhQarKbq1RW53Bu` (`86cbaaa5`), đồng bộ nguồn `gHZTYEmTLHNa2Vze` (`06deeb88`); bản ngay trước: bot `35870397`, cổng đọc `e21f2ecb`, cổng ra lệnh `932ea5e8`, các cổng kia không đổi lần này.
+- Bản đang chạy (22:15 23/12): bot `3092430a`, cổng đọc `51fd5d1b`, cổng ra lệnh `45b354f0`, cổng soạn `9662811a`, cổng quản lý `qRhQarKbq1RW53Bu` (`86cbaaa5`), đồng bộ nguồn `gHZTYEmTLHNa2Vze` (`06deeb88`); bản ngay trước: bot `35870397`, cổng đọc `e21f2ecb`, cổng ra lệnh `932ea5e8`, các cổng kia không đổi lần này.
 - Bot có gì lạ: Publish lại bản `2a117161`; bản đó không đọc bảng nên về đúng node Cấu hình. Cổng đọc bản trước `10a231a3`. Bảng `content_config` để nguyên.
 
 ### Nghiệm thu giai đoạn 5

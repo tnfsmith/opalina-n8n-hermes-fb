@@ -119,3 +119,15 @@ test('Đăng Facebook xong mà bài web chưa có ảnh, clip đó thì nhắc m
 test('Bảng ảnh trên Telegram có đủ chữ số để vẽ số trên từng ảnh',()=>{
  const f=JSON.parse(/const COVER_FONT = (\{.*?\});\n/.exec(nodes['Tệp: ghép bảng ảnh'].jsCode)[1]);for(const c of '0123456789')assert.ok(f[c]?.[0]>0&&f[c][1],c);
 });
+test('Cùng một ảnh gửi nhiều lần (trùng đúng số byte) chỉ hiện một lần; ảnh trong cùng một lần gửi thì không bao giờ gộp',()=>{
+ const tin=(k,bytes,lan,kind='photo')=>({id:1,chat_id,msg_id:'7:'+k,kind,r2_key:'inbox/'+k+(kind==='video'?'.mp4':'.jpg'),bytes,media_group:lan,used_by:'x',text:''});
+ const lai=fb('D4','posted',[p('a2'),p('b2'),v('c2')],{notes:LAC,meta:{goc:'D4'}}), inbox=[tin('a',100,'g1'),tin('b',200,'g1'),tin('a2',100,'g2'),tin('b2',200,'g2'),tin('c',900,'g3','video'),tin('c2',900,'g2','video')];
+ const ds=ten(uv([...BA,lai],{inbox}));assert.deepEqual(ds.filter(k=>/^[abc]\d?\./.test(k)).sort(),['a.jpg','b.jpg','c.mp4']);
+ // Không có số byte thì giữ nguyên, không đoán
+ assert.ok(ten(uv([...BA,lai])).includes('a2.jpg'));
+ // Tệp đang chọn được giữ thay cho tệp trùng đứng trước; tệp đã bỏ tay thì bản trùng của nó không quay lại
+ const chon=uv([...BA,lai],{inbox,row:web({}, {fb:'D1'},[p('a2'),p('b')])});assert.ok(ten(chon).includes('a2.jpg')&&!ten(chon).includes('a.jpg'));
+ const boA=web({}, {fb:'D1',tl:{bo:[h('inbox/a2.jpg')],them:[]}},[p('b')]), ra=uv([...BA,lai],{inbox,row:boA});assert.ok(!ten(H.chonTep(ra,{bo:[h('inbox/a2.jpg')]},[p('b')])).some(k=>/^a/.test(k)));
+ // Hai tệp khác nhau tình cờ cùng số byte trong một lần gửi: giữ cả hai
+ assert.deepEqual(ten(uv([BA[0]],{inbox:[tin('a',100,'g1'),tin('b',100,'g1')]})).filter(k=>/^[ab]\./.test(k)),['a.jpg','b.jpg']);
+});
