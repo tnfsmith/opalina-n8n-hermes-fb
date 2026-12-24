@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 24/12/2026 16:35 (giờ VN), Claude.
+Cập nhật: 24/12/2026 17:00 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -9,10 +9,10 @@ Cập nhật: 24/12/2026 16:35 (giờ VN), Claude.
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
 | Workflow `DCM19IahKqTTl0sT` | ✅ Live **`75b6252c`** (408 node, `webReady: true`, `dryRunPost: false`), Publish 15:38 24/12 theo lời anh Thái. Bản trước: `9e9e9468` | Anh dùng thử trên Telegram và web | Anh Thái |
-| Đồng bộ link website → bài Facebook `utO9kmdXq4IIXo8x` (docs/DONG-BO-LINK.md) | ✅ Live **`ba744f13`**, Publish 15:38 24/12, bản trước `dcf96cfd`. Lượt đầu 14:45: sửa ba bài đang trên Page, một bài hẹn 11:30 25/12, một bài đã xóa khỏi Page chỉ đổi trong kho mẫu. Mỗi bài đổi đúng một dòng | Xem lượt bot gọi thật khi đăng mẫu mới lên web | Anh Thái |
-| Màn **Gắn link** trên content.opalina.vn, bản web của `/link` | ⏳ Mã đã lên web cùng PR #42 nhưng **đang ẩn**: chờ Publish hai workflow trên n8n. Thứ tự: đồng bộ link `utO9kmdXq4IIXo8x` (nháp `fab8dba1`, đã xem trước trên dữ liệu thật), rồi cổng quản lý `qRhQarKbq1RW53Bu` (chưa đẩy nháp) | Đẩy `workflow-quan-ly.json`, Publish hai bản, mở màn Gắn link kiểm | Claude |
+| Đồng bộ link website → bài Facebook `utO9kmdXq4IIXo8x` (docs/DONG-BO-LINK.md) | ✅ Live **`8d1301f8`**, Publish 16:53 24/12 (sửa gợi ý nhầm mẫu), bản trước `fab8dba1`. Lượt đầu 14:45: sửa ba bài đang trên Page, một bài hẹn 11:30 25/12, một bài đã xóa khỏi Page chỉ đổi trong kho mẫu. Mỗi bài đổi đúng một dòng | Xem lượt bot gọi thật khi đăng mẫu mới lên web | Anh Thái |
+| Màn **Gắn link** trên content.opalina.vn, bản web của `/link` | ✅ Live 16:40 24/12, PR #42: đồng bộ link `fab8dba1`, rồi cổng quản lý **`1bd95317`** (trước `86cbaaa5`, 33 node) | Đã xem trên trang thật: 104 bài, 36 sản phẩm, đủ hình. Còn lại: đổi link một bài thật trên web | Anh Thái |
 | Bài website xem Danh sách hoặc Lưới, ảnh lớn hơn | ✅ Live cùng PR #42, 24/12. Chỉ là giao diện, không cần n8n | Anh xem trên máy anh | Anh Thái |
-| Gắn link sản phẩm vào clip trên Page: lệnh `/link`, bot tự hỏi khi vừa đăng mẫu mới | ✅ Live 15:38 24/12, PR #41. Xem trước trên dữ liệu thật đạt: đọc 100 clip, nhận ra clip xà cừ đen 21/12 trỏ nhầm mẫu | Bấm thử `/link` trên clip 21/12 và một clip đăng tay | Anh Thái |
+| Gắn link sản phẩm vào clip trên Page: lệnh `/link`, bot tự hỏi khi vừa đăng mẫu mới | ✅ Live 15:38 24/12, PR #41. Anh đã dùng thật 15:45 trên một clip do bot đăng, Facebook cho sửa. **Clip đó (`D2612241152i60V`, cỏ bốn lá xà cừ trắng) đang trỏ nhầm sang lắc tay đính bướm** vì bot gợi ý sai, đã sửa luật gợi ý | Chọn lại link cho clip xà cừ trắng và clip xà cừ đen 21/12; thử một clip đăng tay | Anh Thái |
 | Danh sách lệnh `/` của @opalinacontent_bot (docs/LENH-BOT.md) | ✅ 14 lệnh, anh Thái đã đặt ở BotFather 24/12. Bản mới có 15 lệnh, thêm `/link` | Dán lại khối mới vào BotFather | Anh Thái |
 | Bài viết bằng lời người tặng: người yêu, mẹ, đồng nghiệp; bước soát giọng | ✅ Live 19:51 23/12/2026, PR #22: bot `8aae7bf8`, cổng ra lệnh `932ea5e8` | Bấm ♻️ Viết lại trên một bản nháp thật, chọn người nhận | Anh Thái |
 | Lịch đăng lại, xoay vòng bài đã đăng: `/xoay` và màn Đăng lại trên web | ✅ Live 17:40 23/12/2026, PR #21: bot `5a8acce8`, cổng quản lý `eb257787`, bảng `content_xoay` (`2zarM8uUrO86yYMU`). Lịch đầu tiên bật 08:34 24/12, chưa bài nào tự đăng lại | Xem lượt đầu lên Page đúng 18:00 24/12 | Anh Thái |
@@ -45,7 +45,7 @@ Cập nhật: 24/12/2026 16:35 (giờ VN), Claude.
 | Dashboard giai đoạn 2 (sửa, hẹn giờ, đăng Facebook từ web) | ✅ Live 22:30 22/12: cổng ra lệnh `3kNg0DVbPRs2RBSh` (nay `4a84b680`, bản trước `12e9199b`). Đã thử trên một bản nháp ở trang thật. Chưa hẹn giờ hay đăng bài thật từ web | Bài đầu tiên đăng từ web: mở Page xem lại | Anh Thái |
 | Dashboard giai đoạn 3 (soạn bài mới từ web) | ✅ Live 08:33 23/12/2026: cổng `FhAdHHM8xEd4qTYg` (`9662811a`, bản trước `c394ab56`), PR #9, khóa ghi R2 đã dán. Đã thử trên trang thật bằng một bản nháp | Thử Gửi sang Telegram và ảnh chụp từ iPhone | Anh Thái |
 | Dashboard giai đoạn 4 (bài website từ web), menu trái đổi độ rộng, nút làm mới dạng icon | ✅ Live 10:08 23/12/2026, PR #11. Đã lưu một nháp WordPress thật từ web (số 3180), bấm lại không trùng | Xem nháp, bấm Đăng nếu ưng; thử một mẫu nhẫn nhiều size | Anh Thái |
-| Dashboard giai đoạn 5 (Cài đặt, Dọn dẹp chỉ báo cáo) | ✅ Live 10:40 23/12/2026, PR #13: cổng `qRhQarKbq1RW53Bu` (nay `86cbaaa5`, bản trước `efb3b44e`), bảng `content_config`. Đã lưu thử một mục trên trang thật, bot nhận đúng, rồi trả về mặc định. Chưa xóa gì | Xem danh sách ở màn Dọn dẹp; đúng rồi mới quyết định làm nút xóa | Anh Thái |
+| Dashboard giai đoạn 5 (Cài đặt, Dọn dẹp chỉ báo cáo) | ✅ Live 10:40 23/12/2026, PR #13: cổng `qRhQarKbq1RW53Bu` (nay `1bd95317`, bản trước `86cbaaa5`), bảng `content_config`. Đã lưu thử một mục trên trang thật, bot nhận đúng, rồi trả về mặc định. Chưa xóa gì | Xem danh sách ở màn Dọn dẹp; đúng rồi mới quyết định làm nút xóa | Anh Thái |
 | Số cột lưới 5, 6, 7; đồng bộ nguồn bên ngoài; model mới tự hiện từ 9router | ✅ Live 21:47 23/12/2026, PR #26: workflow `gHZTYEmTLHNa2Vze` (nay `586f3fd8`, bản trước `89a28817`), chạy phút 23 mỗi giờ. Bốn nguồn đều trả lời, lịch Google khớp các dịp của app | Muốn đổi model thì vào Cài đặt, thử đạt rồi lưu | Anh Thái |
 | Lịch dịp | 109 dịp từ telebot (12/2026 → 12/2030) + 12 dịp âm lịch tự thêm (`data/occasions-them.json`), workflow nhúng 2 năm | Chạy lại `gen-occasions` đầu 2028 | |
 

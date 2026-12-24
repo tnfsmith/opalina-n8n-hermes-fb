@@ -501,3 +501,13 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Kiểm: 82 test dashboard (9 test mới), 209 test bot; n8n thử `kb7` 21 mục, `kb8` 12 mục (cổng thật gọi workflow thật, Page giả); bấm thử trên trình duyệt ở máy tính và điện thoại (`kb-link.cjs`). Hai lỗi tìm ra lúc bấm thử, đã sửa trước khi gộp: mở thẳng `#/link` bị văng về ô đăng nhập, ô sản phẩm bị bẹp trên điện thoại.
 - **Chưa Publish trên n8n:** máy anh Thái mất kết nối với phiên làm việc lúc 16:25. Nháp đồng bộ link `fab8dba1` đã lưu; cổng quản lý chưa đẩy. Trong lúc chờ, cổng đang chạy trả `viec_la` và trang tự ẩn màn Gắn link; các màn khác không đổi.
 - Quay lui: Revert PR #42.
+
+## 24/12/2026 17:00 VN — Claude · bật màn Gắn link, sửa gợi ý nhầm mẫu
+**Vì sao:** làm nốt PR #42 khi máy anh Thái kết nối lại. Xem trên trang thật thì thấy gợi ý sai.
+- Publish 16:40: đồng bộ link `fab8dba1` (trước `ba744f13`), rồi cổng quản lý `1bd95317` (trước `86cbaaa5`): thêm ba node link, đổi mã `Xét`, dời node `Xoay: thêm lịch`. Lượt lịch 16:45 không lỗi.
+- **Lỗi tìm thấy:** bài lắc tay cỏ bốn lá xà cừ trắng được gợi ý dây chuyền và lắc tay đính bướm. Hai nguyên nhân: "vòng cổ tay" bị hiểu là vòng cổ; chữ "đính" được tính là đặc điểm riêng của mẫu. Lúc 15:45 anh bấm theo ⭐ nên clip `D2612241152i60V` trên Page đang trỏ nhầm sang sản phẩm 3233.
+- **Sửa:** luật gợi ý trong `clip.js` (docs/DONG-BO-LINK.md), dùng chung cho `/link` và web. Bài đã gắn mà khác hẳn ghi chú lúc soạn thì hiện "Nghi nhầm mẫu". Publish 16:53 bản `8d1301f8`, chỉ đổi mã node `Clip: soạn tin`.
+- So trên 104 bài thật: clip xà cừ trắng chuyển sang Nghi nhầm mẫu; bài ảnh cùng mẫu không còn gợi ý sai; clip xà cừ đen vẫn gợi ý đúng 3180.
+- Chưa sửa link trên hai clip trỏ nhầm: chờ anh chọn.
+- Kiểm: 210 test bot, 82 test dashboard. Test tải tệp quá nặng hay chập chờn nay tự gửi lại.
+- Quay lui: Publish lại `fab8dba1` và `86cbaaa5` (bỏ cổng về bản cũ thì màn Gắn link tự ẩn).
