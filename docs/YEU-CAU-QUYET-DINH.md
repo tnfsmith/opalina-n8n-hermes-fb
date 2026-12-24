@@ -48,6 +48,7 @@ Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài kho
 | 24/12 14:00 | Vừa đăng sản phẩm lên opalina.vn thì **tự sửa bài cùng mẫu đã đăng trên Page Opalina PEARL**: đổi link trang chủ ở dòng "Website Opalina" thành link sản phẩm. Dùng lại token và quyền Page sẵn có | DONG-BO-LINK.md |
 | 24/12 14:00 | Gõ `/` trong bot phải hiện danh sách lệnh để thao tác nhanh | LENH-BOT.md |
 | 24/12 14:40 | Cho bật đồng bộ link và bản bot mới, sửa link các bài đang trên Page, gộp PR #40. Lệnh `/` anh tự đặt ở BotFather | CHANGELOG 24/12 14:55 |
+| 24/12 15:00 | Clip trên Page cũng phải gắn được link sản phẩm từ opalina.vn, không chỉ bài ảnh | DONG-BO-LINK.md, mục `/link` |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 
@@ -60,3 +61,4 @@ Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày
 - Số cột mặc định: 5 khi menu mở, 6 khi menu đóng.
 - Đồng bộ link: đổi cả bài đang hẹn giờ; giữ chữ "Website Opalina:", chỉ thay link; lỗi thì thử lại sau 15 phút, 2 giờ, 12 giờ; bài đã xóa khỏi Page thì chỉ đổi trong kho mẫu.
 - `/bo` luôn hỏi trước khi bỏ, vì lệnh nằm trong menu `/`, chạm là gửi ngay.
+- Clip gửi riêng hoặc đăng tay: bot chỉ gợi ý mẫu, anh bấm mới sửa link; đăng mẫu mới xong bot hỏi tối đa 3 bài giống mẫu.

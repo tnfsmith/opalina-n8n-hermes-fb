@@ -13,7 +13,8 @@ function doGiong(loi, p, ds) {
 }
 const dungLa = g => g.loai && !g.nguoc && g.diem >= 0.45;
 // Tên để anh nhận ra bài: ghi chú lúc soạn, không có thì câu đầu của lời bài (bỏ các dòng giá, dòng SALE).
-const tenBai = (chu, notes) => cat([...String(notes || '').split('\n').map(s => s.replace(/https?:\/\/\S+/g, '').trim()).filter(s => tu(s).length >= 3), ...String(chu || '').split('\n').map(s => s.trim()).filter(s => tu(s).length >= 3 && !/SALE|GIẢM|giá gốc|chỉ còn|trọn bộ|\d{3}đ|https?:|hotline|zalo|OPALINA PEARL/i.test(s)), String(chu || '').trim().split('\n')[0]].find(Boolean) || 'Bài không có chữ', 38);
+// Chất liệu mẫu nào cũng giống nhau nên bỏ khỏi tên, để chỗ cho phần khác nhau (xà cừ trắng, xà cừ đen).
+const tenBai = (chu, notes) => cat([...String(notes || '').split('\n').map(s => s.replace(/https?:\/\/\S+/g, '').trim()).filter(s => tu(s).length >= 3), ...String(chu || '').split('\n').map(s => s.trim()).filter(s => tu(s).length >= 3 && !/SALE|GIẢM|giá gốc|chỉ còn|trọn bộ|\d{3}đ|https?:|hotline|zalo|OPALINA PEARL/i.test(s)), String(chu || '').trim().split('\n')[0]].find(Boolean)?.replace(/\s*(?:bạc\s*)?s?925\s*|\s*xi bạch kim\s*/giu, ' ') || 'Bài không có chữ', 44);
 // tt: chua = chưa có link sản phẩm, lech = đang trỏ sang mẫu khác loại hoặc khác màu, co = đã có link.
 function dsBai({ videos, rows, products, site }) {
   const theo = new Map(rows.filter(r => r.fb_post_id && !/W$/i.test(r.draft_id)).map(r => [r.fb_post_id, r])), link = new Map(products.map(p => [gonLink(p.permalink), p]));
@@ -23,12 +24,12 @@ function dsBai({ videos, rows, products, site }) {
   const uu = { lech: 0, chua: 1, co: 2 }; return ds.sort((a, b) => (uu[a.tt] === 2) - (uu[b.tt] === 2) || b.luc - a.luc);
 }
 const nut = (chu, du_lieu) => ({ row: { buttons: [{ text: chu, additionalFields: { callback_data: du_lieu } }] } });
-const ngay = ms => { const d = new Date(ms + 7 * 3600e3), p = v => String(v).padStart(2, '0'); return ms ? p(d.getUTCDate()) + '/' + p(d.getUTCMonth() + 1) : '?'; }, xemBai = b => 'https://www.facebook.com/' + b.fb_id;
+const ngay = ms => { const d = new Date(ms + 7 * 3600e3), p = v => String(v).padStart(2, '0'); return ms ? p(d.getUTCDate()) + '/' + p(d.getUTCMonth() + 1) + (d.getUTCFullYear() < new Date(Date.now() + 7 * 3600e3).getUTCFullYear() ? '/' + d.getUTCFullYear() : '') : '?'; }, xemBai = b => 'https://www.facebook.com/' + b.fb_id;
 // Mỗi tin tối đa 8 hàng nút, khớp với "TG: chọn mẫu 1…8" của bot.
-function menuBai(ds, trang = 0) {
+function menuBai(ds, trang = 0, now = Date.now()) {
   if (!ds.length) return { reply: 'Chưa đọc được bài nào trên Page. Thử lại sau vài phút.' };
-  const moi = 7, so = Math.ceil(ds.length / moi), tr = Math.min(Math.max(0, trang | 0), so - 1), chua = ds.filter(b => b.tt === 'chua').length, lech = ds.filter(b => b.tt === 'lech').length;
-  return { reply: '🔗 GẮN LINK SẢN PHẨM VÀO BÀI TRÊN PAGE\n' + (chua || lech ? [chua && chua + ' bài chưa có link sản phẩm', lech && lech + ' bài có vẻ trỏ nhầm mẫu (⚠️)'].filter(Boolean).join(', ') : 'Bài nào cũng đã có link sản phẩm') + '. Bài có ✅ là đã có link, vẫn đổi được.\n👇 Bấm bài cần gắn, rồi bấm sản phẩm.',
+  const moi = 7, so = Math.ceil(ds.length / moi), tr = Math.min(Math.max(0, trang | 0), so - 1), gan = b => b.luc > now - 90 * 864e5, chua = ds.filter(b => b.tt === 'chua' && gan(b)).length, cuHon = ds.filter(b => b.tt === 'chua' && !gan(b)).length, lech = ds.filter(b => b.tt === 'lech').length;
+  return { reply: '🔗 GẮN LINK SẢN PHẨM VÀO BÀI TRÊN PAGE\n' + (chua || lech ? '3 tháng qua: ' + [chua && chua + ' bài chưa có link sản phẩm', lech && lech + ' bài có vẻ trỏ nhầm mẫu (⚠️)'].filter(Boolean).join(', ') : 'Bài 3 tháng qua đều đã có link sản phẩm') + (cuHon ? '. Clip cũ hơn nằm ở các trang sau' : '') + '. Bài có ✅ là đã có link, vẫn đổi được.\n👇 Bấm bài cần gắn, rồi bấm sản phẩm.',
     ban_phim: { rows: [...ds.slice(tr * moi, (tr + 1) * moi).map(b => nut((b.tt === 'co' ? '✅ ' : b.tt === 'lech' ? '⚠️ ' : '') + (b.clip ? '🎬 ' : '🖼 ') + ngay(b.luc) + ' · ' + b.ten, 'lk|' + b.fb_id)), ...(so > 1 ? [nut(tr + 1 < so ? '▶️ Xem tiếp (' + (tr + 2) + '/' + so + ')' : '⏮ Về đầu danh sách', 'lk||' + (tr + 1) % so)] : [])] } };
 }
 function menuMau(b, products, trang = 0) {

@@ -110,7 +110,11 @@ Mở node **Cấu hình** trên n8n, mục `kenh`. Mỗi dòng một kênh: `bat
 `linkTrongBai: false` in tên kênh không kèm link. Dùng khi Facebook báo giới hạn số bài có link: từ 12/2025, mở rộng 9/2026, một số Page chưa đăng ký gói trả phí của Meta chỉ được 2 bài có link ngoài mỗi tháng ([Social Media Today](https://socialmediatoday.com/news/facebook-pages-get-charged-for-link-posts/830743)). Nhiều link trong một bài vẫn tính là một bài; link do Page viết ở bình luận cũng bị tính ([Blotato](https://www.blotato.com/blog/meta-one-link-limits)). Page chưa thấy thông báo này thì cứ để `true`.
 
 ### B4b. Link sản phẩm trong bài đã đăng
-Đăng một mẫu lên opalina.vn xong, các bài Facebook cùng mẫu đang ghi `Website Opalina: https://opalina.vn` tự đổi sang link sản phẩm, kể cả bài đã lên Page và bài đang hẹn giờ. Kết quả báo vào kênh Telegram. Bài đăng tay trên Page thì bot không sửa được. Xem bài nào sẽ đổi mà chưa sửa: mở workflow "Đồng bộ link website → bài Facebook" trên n8n, bấm Execute, xem node `So link`. Chi tiết: [DONG-BO-LINK.md](DONG-BO-LINK.md).
+Đăng một mẫu lên opalina.vn xong, các bài Facebook cùng mẫu đang ghi `Website Opalina: https://opalina.vn` tự đổi sang link sản phẩm, kể cả bài đã lên Page và bài đang hẹn giờ. Kết quả báo vào kênh Telegram.
+
+**Clip gửi riêng, clip đăng tay, bài trỏ nhầm mẫu:** gõ `/link`, bấm bài, bấm sản phẩm. Vừa đăng mẫu mới lên web mà trên Page có clip giống mẫu đó thì bot tự hỏi, bấm ✅ là xong. Facebook không cho sửa bài nào thì bot đưa link để dán tay.
+
+ Xem bài nào sẽ đổi mà chưa sửa: mở workflow "Đồng bộ link website → bài Facebook" trên n8n, bấm Execute, xem node `So link`. Chi tiết: [DONG-BO-LINK.md](DONG-BO-LINK.md).
 
 ### B5. Rà kho ảnh (/don)
 Gõ `/don`: bot đếm kho ảnh và hai bảng, chia ra **đang dùng**, **trong hạn giữ**, **hết hạn giữ**, file trùng, nháp bỏ quên và bài thiếu file. Bản này chỉ báo cáo, không xóa gì. 9:00 thứ Hai bot tự gửi báo cáo cho `notifyChatIds` nếu có thứ cần xem.
@@ -136,7 +140,7 @@ Thử đăng không lên Facebook: đặt `dryRunPost: true` trong Cấu hình.
 | Lịch không đăng | Workflow phải đang Publish (trigger 5 phút chỉ chạy khi active) | Publish |
 | Gõ giá mà bot nói "Chưa có bài nào đang mở" | Chat chưa mở bài nào từ lúc cập nhật và không có nháp trong 24 giờ | `/kho`, bấm 👁 Xem bài hoặc ♻️ Dùng lại, rồi gõ lại |
 | Bot áp chữ vừa gõ vào nhầm bài | Bài đang mở là bài bot hiện ra gần nhất | Bấm ↩️ Bản trước ở bài bị đổi; `/xem <ID>` bài cần sửa rồi gõ lại, hoặc bấm trả lời đúng tin bản nháp |
-| Đăng web rồi mà bài trên Page vẫn ghi trang chủ | Workflow `utO9kmdXq4IIXo8x` có đang Publish? Kênh báo có tin 🔗 không? Bài có phải do bot đăng? | Chờ lượt rà 5 phút; bấm Execute trên workflow đó rồi xem node `So link`. Bài đăng tay thì sửa trên Facebook |
+| Đăng web rồi mà bài trên Page vẫn ghi trang chủ | Workflow `utO9kmdXq4IIXo8x` có đang Publish? Kênh báo có tin 🔗 không? Bài có phải do bot đăng? | Chờ lượt rà 5 phút. Vẫn chưa đổi thì gõ `/link` và chọn đúng sản phẩm cho bài đó |
 | Gõ `/` không hiện danh sách | Đã dán lệnh ở BotFather chưa | [LENH-BOT.md](LENH-BOT.md), dán xong đóng hẳn Telegram rồi mở lại |
 | Execution đỏ ở `Nhớ: ghi` | Ghi dòng "bài đang mở" lỗi | Không ảnh hưởng bài; bấm trả lời tin bản nháp vẫn sửa được |
 
