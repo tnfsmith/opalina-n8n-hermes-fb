@@ -193,7 +193,7 @@ Màn **Đăng lại** (`public/xoay.js`) tạo, sửa, tạm dừng, dừng hẳ
 
 - Kết quả là các dòng `sync.<nguồn>` và `thu:<model>` trong `content_config`. Chúng không phải cài đặt, không tính vào `rev`, nên không làm người đang sửa bị báo có bản mới. Nguồn lỗi thì giữ dữ liệu lần tốt gần nhất, một giờ sau thử lại.
 - Model ngoài `MODEL_VIET` phải bấm **Thử model này** và đạt (cùng điều kiện với node `9router trả bài?`) thì mới lưu được. Bot dùng cùng luật, nên bảng bị sửa tay thành model lạ thì bot về model mặc định.
-- Khóa 9router: `scripts/n8n-push-dashboard.js` chép từ node `9router: viết bài` của bot đang chạy. Đổi khóa thì đẩy lại workflow này.
+- Khóa 9router: hai node `9router: …` dùng credential "9router Opalina (IP LAN)" chung với bot. Đổi khóa thì chỉ sửa credential.
 - **Thứ tự đẩy:** 1) bot, chỉ node `Cấu hình`; 2) cổng đọc, node `Cấu hình`; 3) cổng quản lý, node `Cấu hình` và `Xét`; 4) `workflow-dong-bo.json`; 5) merge. Trang mới gặp cổng cũ thì ẩn hai mục mới.
 - **Quay lui:** tắt workflow đồng bộ là hết tự kiểm tra, phần khác giữ nguyên. Trước khi về bản bot cũ, chọn lại một model trong danh sách "Đã thử với bot".
 

@@ -33,7 +33,7 @@ Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload mu
 | R2 sp.opalina@gmail.com | S3 | ✅ list/tạo bucket/put/get/delete đều chạy | mọi node `R2: …`, `Tư liệu: lưu R2` |
 | Cloudflare sp.opalina@gmail.com | Cloudflare API | ✅ token active nhưng `/accounts` rỗng (token không có quyền Account Read). Workflow **không cần** credential này; chỉ cần nếu sau này tự động đặt lifecycle/CORS bucket | chưa dùng |
 | Hermes Opalina CSKH (profile opalina_cskh) | Header Auth | ✅ | `Hermes: viết bài` |
-| (khóa 9router) | header trong node | ✅ chép từ node "AI Fallback CSKH (9router)" khi đẩy | `Ảnh: gọi model (9router)`, `Ảnh: gọi model dự phòng`, `9router: viết bài` |
+| **9router Opalina (IP LAN)** (`Ki4MqjBHeBaCB9M4`) | OpenAI: API Key do anh Thái dán, Base URL `http://192.168.1.201:20128/v1` | node chỉ trỏ tới credential, khóa không ghi trong node | bot: `9router: viết bài`, `9router: sửa giọng`, `Ảnh: gọi model (9router)`, `Ảnh: gọi model dự phòng`; đồng bộ nguồn: `9router: danh sách model`, `9router: gọi thử model` |
 | **Telegram Opalina Content Bot** | Telegram API | đã gắn trong n8n | trigger và các node gửi/nhận Telegram |
 | Facebook: token Page | trong `fb_pages` | ✅ user token có `pages_manage_posts` (kiểm 21/12) | `FB: …` |
 

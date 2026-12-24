@@ -57,7 +57,7 @@ Mới nhận việc: đọc [`docs/BAN-GIAO.md`](docs/BAN-GIAO.md) trước, r�
 |---|---|
 | `n8n/content-studio/code/*.js` | Code của từng Code node (sửa ở đây) |
 | `n8n/content-studio/build.mjs` | Dựng `workflow.json`: node, dây nối, credential, chèn lịch dịp + bộ trang trí |
-| `n8n/content-studio/workflow.json` | Workflow đã dựng, **không chứa khóa** (khóa 9router là chỗ giữ `__COPY_9ROUTER_AUTH__`) |
+| `n8n/content-studio/workflow.json` | Workflow đã dựng, **không chứa khóa** (khóa 9router nằm trong credential n8n) |
 | `dashboard/` | Worker Cloudflare của content.opalina.vn: soạn, sửa, hẹn giờ, đăng bài Facebook và website, lịch đăng lại, cài đặt |
 | `n8n/content-dashboard/` | Năm workflow n8n cho dashboard: cổng đọc, ra lệnh, soạn bài, quản lý, đồng bộ nguồn; dùng lại code của bot |
 | `n8n/content-studio/STICKY.md` | Ghi chú hiện trên canvas n8n |
