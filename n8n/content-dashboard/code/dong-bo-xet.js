@@ -2,7 +2,9 @@
 // Nguồn lỗi thì giữ dữ liệu của lần tốt gần nhất, chỉ ghi thêm lý do. Không nguồn nào tự đổi ngày dịp lễ, model đang dùng hay sản phẩm.
 const rows = $('Cài đặt: đọc').all().map(i => i.json).filter(r => r.khoa), nay = Date.now(), r = $input.first().json, cu = docDongBo(rows)[NGUON], ma = Number(r.statusCode) || 0;
 const docThan = r => { const b = r.body ?? r.data; if (typeof b !== 'string') return b; try { return JSON.parse(b); } catch (e) { return b; } }, than = docThan(r);
-const loiCua = (r, ma) => r.error ? (/timeout|ETIMEDOUT|ESOCKETTIMEDOUT|aborted/i.test(JSON.stringify(r.error)) ? 'Không trả lời kịp' : 'Không kết nối được') : ma === 401 || ma === 403 ? 'Từ chối khóa truy cập' : ma >= 400 ? 'Báo lỗi ' + ma : '', loiMang = () => loiCua(r, ma);
+// Lý do nguồn tự ghi trong câu trả lời lỗi (hết lượt, model bị khóa…), bỏ email và chuỗi giống khóa.
+const lyDo = r => { const t = docThan(r), m = t?.error?.message || t?.message || (typeof t?.error === 'string' ? t.error : ''); return m ? ': ' + String(m).replace(/<[^>]*>/g, ' ').replace(/\S+@\S+/g, '(email)').replace(/\b(?:sk-|Bearer )\S+/g, '***').replace(/\s+/g, ' ').trim().slice(0, 160) : ''; };
+const loiCua = (r, ma) => r.error ? (/timeout|ETIMEDOUT|ESOCKETTIMEDOUT|aborted/i.test(JSON.stringify(r.error)) ? 'Không trả lời kịp' : 'Không kết nối được') : ma === 401 || ma === 403 ? 'Từ chối khóa truy cập' : ma >= 400 ? 'Báo lỗi ' + ma + lyDo(r) : '', loiMang = () => loiCua(r, ma);
 const khongDau = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
 const ngayVN = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
 const mocNgay = s => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)), CACH = 86400e3;
