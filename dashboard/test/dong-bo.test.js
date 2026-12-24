@@ -45,6 +45,8 @@ test("Model mới: phải thử đạt mới lưu được, bot dùng đúng mod
   let [, k] = await kiem({ model: "cx/gpt-7-moi" }); assert.match(k.loiNguon, /không đúng dạng/); assert.match(k.cai.moi[0].loi, /không đúng dạng/); assert.equal((await luu(0, "cx/gpt-7-moi"))[0], 422);
   m.tt.nguon.thu = tot().thu; [, k] = await kiem({ model: "cx/gpt-7-moi" }); assert.equal(k.loiNguon, ""); assert.deepEqual(k.cai.moi, []); assert.ok(k.cai.model.some(x => x.ma === "cx/gpt-7-moi" && x.co === true));
   const [s, v] = await luu(k.cai.rev, "cx/gpt-7-moi"); assert.equal(s, 200); assert.equal(v.cai.modelViet.v, "cx/gpt-7-moi"); assert.equal(gopCfg(m.tt.caiDat).modelViet, "cx/gpt-7-moi");
+  const w = await gui("/api/cai-dat", { rev: v.rev, doi: { modelWeb: "cx/gpt-7-moi" } }), vw = await w.json(); assert.equal(w.status, 200); assert.deepEqual([vw.cai.modelWeb.v, vw.cai.modelWeb.goc, vw.cai.modelWeb.web, vw.cai.modelViet.v], ["cx/gpt-7-moi", "", true, "cx/gpt-7-moi"]); assert.equal(gopCfg(m.tt.caiDat).modelWeb, "cx/gpt-7-moi");
+  const la = await gui("/api/cai-dat", { rev: vw.rev, doi: { modelWeb: "cx/chua-thu" } }); assert.equal(la.status, 422); assert.equal((await la.json()).khoa, "modelWeb"); const ve = await gui("/api/cai-dat", { rev: vw.rev, doi: { modelWeb: null } }); assert.deepEqual((({ v, web }) => [v, web])((await ve.json()).cai.modelWeb), ["", false], "về mặc định là Hermes");
   m.tt.nguon.thu = { statusCode: 422, data: '{"error":{"message":"projectId"}}' }; await kiem({ model: "cx/gpt-7-moi" }); assert.equal(gopCfg(m.tt.caiDat).modelViet, "cx/gpt-7-moi"); assert.equal((await doc()).cai.modelViet.hong, false);
   assert.equal(gopCfg(m.tt.caiDat.filter(r => !/^thu:/.test(r.khoa))).modelViet, undefined, "không có dấu thử đạt thì về model mặc định của bot");
 });

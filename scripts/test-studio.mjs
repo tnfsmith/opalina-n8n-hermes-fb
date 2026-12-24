@@ -686,9 +686,11 @@ test('Gửi bộ web sang Telegram: đúng menu của bot, và báo về web đ�
 // ===== Cài đặt lưu trên content.opalina.vn (bảng content_config) =====
 const cauHinh=(rows,ctx={'Lịch: rà kho (9h thứ Hai)':[{}]})=>call('Cấu hình',{...ctx,...(rows?{'Cài đặt: đọc':rows}:{})})[0], dongCd=(khoa,v,updated_ms=5)=>({khoa,gia_tri:typeof v==='string'&&v.startsWith('!')?v.slice(1):JSON.stringify(v),updated_ms});
 test('Cài đặt trên web thắng node Cấu hình; bảng trống, mất hoặc hỏng thì bot vẫn chạy bằng node Cấu hình',()=>{
- const {now:_,...goc}=cauHinh([{}]);for(const r of [null,[],[{error:'Data table not found'}],[dongCd('kenh','![{'),dongCd('postSlots',['25:00','1']),dongCd('nguongGhiTien',''),dongCd('modelViet','ag/la'),{khoa:'linkTrongBai',gia_tri:'',updated_ms:9}],[dongCd('dryRunPost',true),dongCd('allowedUserIds',['9']),dongCd('route','x'),dongCd('__proto__',{a:1})]]){const {now,...c}=cauHinh(r);assert.deepEqual(c,goc,JSON.stringify(r));}
+ const {now:_,...goc}=cauHinh([{}]);for(const r of [null,[],[{error:'Data table not found'}],[dongCd('kenh','![{'),dongCd('postSlots',['25:00','1']),dongCd('nguongGhiTien',''),dongCd('modelViet','ag/la'),dongCd('modelWeb','ag/la'),{khoa:'linkTrongBai',gia_tri:'',updated_ms:9}],[dongCd('dryRunPost',true),dongCd('allowedUserIds',['9']),dongCd('route','x'),dongCd('__proto__',{a:1})]]){const {now,...c}=cauHinh(r);assert.deepEqual(c,goc,JSON.stringify(r));}
  const kenh=[{ma:'zalo',bat:true,icon:'💬',chu:'Zalo mới',link:'https://zalo.me/1'}],c=cauHinh([dongCd('kenh',kenh),dongCd('linkTrongBai',false),dongCd('modelViet',''),dongCd('postSlots',['09:00','21:30']),dongCd('occasionLeadDays',14,9),dongCd('occasionLeadDays',3,8)]);
  assert.deepEqual([c.kenh,c.linkTrongBai,c.modelViet,c.postSlots,c.occasionLeadDays,c.nguongGhiTien,c.route,c.dryRunPost],[kenh,false,'',['09:00','21:30'],14,goc.nguongGhiTien,'don',goc.dryRunPost]);
+ // Người viết bài website tách riêng bài Facebook: đổi bên này không đụng bên kia; model lạ thì về mặc định Hermes.
+ assert.equal(goc.modelWeb,'');const d=cauHinh([dongCd('modelWeb','cc/claude-opus-5-5')]);assert.deepEqual([d.modelWeb,d.modelViet],['cc/claude-opus-5-5',goc.modelViet]);const t=dongCd('modelWeb','cx/moi');assert.equal(cauHinh([t]).modelWeb,'');assert.equal(cauHinh([t,dongCd('thu:cx/moi',{dat:true})]).modelWeb,'cx/moi');
 });
 test('Mọi lối vào của bot đều đi qua bảng cài đặt rồi mới tới Cấu hình; hai nút hẹn giờ lấy giờ đang cài',()=>{
  const vao=w.nodes.filter(n=>/trigger$/i.test(n.type)).map(n=>n.name);assert.equal(vao.length,6);for(const t of vao)assert.deepEqual(w.connections[t].main,[[{node:'Cài đặt: đọc',type:'main',index:0}]],t);
@@ -696,7 +698,7 @@ test('Mọi lối vào của bot đều đi qua bảng cài đặt rồi mới t
  assert.doesNotMatch(JSON.stringify(w.nodes.filter(n=>/telegram$/.test(n.type))),/11:30|20:00/);assert.match(JSON.stringify(nodes['TG: gửi bài + nút duyệt']),/postSlots\[0\].*postSlots\[1\]/);
 });
 test('Script đẩy giữ đúng giá trị đang chạy trong node Cấu hình, không đụng phần luật chèn phía trên',()=>{
- const js=nodes['Cấu hình'].jsCode,dau=js.indexOf('const CFG'),cuoi=js.indexOf('\n};',dau),day=fs.readFileSync(new URL('n8n-push.js',import.meta.url),'utf8'),luat=[...day.matchAll(/thay\('(\w+)', (\/.*?\/)\)/g)].map(m=>[m[1],new RegExp(m[2].slice(1,-1))]);assert.equal(luat.length,7);
+ const js=nodes['Cấu hình'].jsCode,dau=js.indexOf('const CFG'),cuoi=js.indexOf('\n};',dau),day=fs.readFileSync(new URL('n8n-push.js',import.meta.url),'utf8'),luat=[...day.matchAll(/thay\('(\w+)', (\/.*?\/)\)/g)].map(m=>[m[1],new RegExp(m[2].slice(1,-1))]);assert.equal(luat.length,8);
  for(const [k,re] of [...luat,['allowedUserIds',/allowedUserIds:\s*\[[^\]]*\]/],['notifyChatIds',/notifyChatIds:\s*\[[^\]]*\]/],['dryRunPost',/dryRunPost: (true|false)/],['webReady',/webReady: (true|false)/]]){const i=js.search(re);assert.ok(i>dau&&i<cuoi,k);}
  const cat=fs.readFileSync(new URL('n8n-push-dashboard.js',import.meta.url),'utf8').match(/dau = (js\.indexOf.*?), bot = (new Function\(.*?'\))\(\)/);assert.equal(new Function('js','const dau='+cat[1]+';return '+cat[2]+'()')(js).bucket,'opalina-media');
 });
@@ -976,7 +978,7 @@ test('Khóa 9router nằm trong credential, không ghi trong node; node nào g�
  let dem=0;for(const f of ['content-studio/workflow.json','content-dashboard/workflow.json','content-dashboard/workflow-lenh.json','content-dashboard/workflow-soan.json','content-dashboard/workflow-quan-ly.json','content-dashboard/workflow-dong-bo.json']){
   for(const n of JSON.parse(fs.readFileSync(new URL('../n8n/'+f,import.meta.url))).nodes){assert.ok(!(n.parameters.headerParameters?.parameters||[]).some(p=>/authorization/i.test(p.name)),f+' '+n.name);
    if(!/:20128\//.test(n.parameters.url||''))continue;dem++;assert.ok(n.parameters.url.startsWith('http://192.168.1.201:20128/v1/'),n.name);assert.deepEqual([n.parameters.authentication,n.parameters.nodeCredentialType,n.credentials],['predefinedCredentialType','openAiApi',{openAiApi:{id:'Ki4MqjBHeBaCB9M4',name:'9router Opalina (IP LAN)'}}],n.name);}}
- assert.equal(dem,6);
+ assert.equal(dem,7);
 });
 
 test('Bố cục workflow: không node nào đè nhau, giãn chỉ đổi vị trí và giữ nguyên thứ tự chạy của các nhánh',()=>{

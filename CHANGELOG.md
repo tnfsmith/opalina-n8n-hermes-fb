@@ -517,3 +517,13 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Địa chỉ opalina.vn ở dòng **Đang ghi** và **Sẽ ghi** thành link, mở thẻ mới, hộp chọn vẫn còn nguyên. Khung Link sản phẩm trong ngăn bài Facebook cũng vậy. Chỉ nhận đúng tên miền opalina.vn.
 - Chọn lại mẫu đang gắn thì hiện "Bài đang gắn mẫu này rồi, chọn mẫu khác để đổi", thay cho "Bài đang trỏ đúng mẫu này" (câu cũ ngược với nhãn Nghi nhầm mẫu).
 - Chỉ đổi giao diện, không đụng n8n. Kiểm: 83 test dashboard, bấm thử trên trình duyệt. Quay lui: Revert PR #44.
+
+## 25/12/2026 00:00 VN — Claude · chọn người viết bài website trong Cài đặt (PR #45)
+**Vì sao:** anh Thái hỏi model nào viết bài website và chỉnh ở đâu; lúc đó Hermes được ghi cứng trong node, web và bot đều không có mục chọn. Anh đồng ý thêm mục riêng.
+- **Cài đặt → Người viết bài website** (khóa `modelWeb`, mặc định Hermes). Có luôn ô thử model khác trên 9router, thử đạt thì chọn sẵn đúng ô đang thử. Đổi ở đây không ảnh hưởng bài Facebook.
+- **Bot:** bốn node mới `Web: chọn người viết`, `9router: viết bài web`, `Web: bài 9router`, `Web: dùng bài 9router?`. Model không trả lời, bị cắt, sai khuôn thì Hermes viết thay và phần Xem lại ghi lý do. Hai bên nhận cùng đề bài, cùng ảnh.
+- **Biết ai đã viết:** bản xem trước trên Telegram có dòng ✍️ Người viết; bài web trên content.opalina.vn có mục Người viết trong Thông tin. Bài soạn trước hôm nay không có dòng này.
+- Lời nhắc "Bỏ câu Hermes viết" đổi thành "Bỏ câu AI viết"; ô "Hermes viết dự phòng" đổi tên thành "Hermes".
+- Publish 23:57: bot `90f25411` (trước `75b6252c`), cổng quản lý `a24d4208` (trước `1bd95317`), cổng đọc `3574d625` (trước `e8e4fee1`). Người dùng, kênh báo, `dryRunPost` giữ nguyên. Workflow đồng bộ nguồn không cần đẩy.
+- Kiểm: 211 test bot, 83 test dashboard; n8n thử `kb9` 7 mục (Hermes, model tốt, model 503, bị cắt, sai khuôn, model chưa thử); bấm thử màn Cài đặt ở cỡ máy tính và điện thoại. Chưa soạn bài thật bằng model 9router.
+- Quay lui: chọn lại Hermes trong Cài đặt là đủ; hoặc Publish lại ba bản trước và Revert PR #45.

@@ -153,7 +153,7 @@ node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs
 build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại.
 
 ## F. Đổi model ảnh / giọng bài
-- Model viết bài: `modelViet` (xem `docs/CONTENT-MODEL.md`).
+- Model viết bài: `modelViet` cho bài Facebook, `modelWeb` cho bài website (xem `docs/CONTENT-MODEL.md`).
 - Model ảnh: `imageModel`, `imageFallback`, `imageQuality` trong `code/00-cau-hinh.js`. Thử model mới như `docs/IMAGE-MODEL.md`.
 - Bối cảnh trang trí: `data/theme-kit.json` (chỉ mô tả bối cảnh quanh sản phẩm).
 - Giọng/luật bài: lời nhắc trong `code/30-soan-chuan-bi.js` + guardrails `code/32-kiem-bai.js`; sửa xong chạy `node scripts/gen-fb-skill.mjs` để skill `opalina-fb-content` khớp.

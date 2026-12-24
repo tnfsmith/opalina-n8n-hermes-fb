@@ -1,18 +1,18 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 17:00.
+Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 25/12/2026 00:00.
 
-## Trạng thái (24/12/2026, 17:00)
+## Trạng thái (25/12/2026, 00:00)
 Mã trên `main` là mã đang chạy, trừ một chỗ: node xét kết quả của đồng bộ nguồn trên `main` ghi thêm lý do khi nguồn báo lỗi, bản đang chạy `586f3fd8` chưa có (mục Đang chờ anh Thái).
 
 | Workflow | Đang chạy | Bản trước |
 |---|---|---|
-| Bot `DCM19IahKqTTl0sT` | `75b6252c` | `9e9e9468` |
+| Bot `DCM19IahKqTTl0sT` | `90f25411` | `75b6252c` |
 | Đồng bộ link `utO9kmdXq4IIXo8x` | `8d1301f8` | `fab8dba1` |
-| Cổng đọc `AZl29nIQmdXptwSB` | `e8e4fee1` | `308d276a` |
+| Cổng đọc `AZl29nIQmdXptwSB` | `3574d625` | `e8e4fee1` |
 | Cổng ra lệnh `3kNg0DVbPRs2RBSh` | `4a84b680` | `12e9199b` |
 | Cổng soạn `FhAdHHM8xEd4qTYg` | `9662811a` | `c394ab56` |
-| Cổng quản lý `qRhQarKbq1RW53Bu` | `1bd95317` | `86cbaaa5` |
+| Cổng quản lý `qRhQarKbq1RW53Bu` | `a24d4208` | `1bd95317` |
 | Đồng bộ nguồn `gHZTYEmTLHNa2Vze` | `586f3fd8` | `89a28817` |
 
 Việc mới nhất (bật 11:25 đến 11:35 ngày 24/12, CHANGELOG mục 24/12 11:50, PR #37): khóa 9router nằm trong credential; mọi tin báo của bot vào kênh Telegram riêng; workflow bot giãn ra, không node nào đè nhau; màn Bài website lưu được ảnh, danh mục, phân loại cùng lúc, sửa được phân loại và SKU, khung Nên xem lại nói rõ sửa ở đâu, soạn lại hiểu đúng thông tin bổ sung và báo đã đổi gì.
@@ -54,6 +54,7 @@ Không chuyển được sang tài khoản mới: lịch sử chat và thread, b
 
 ## Chưa thử thật
 Những phần dưới đã qua test và n8n thử với dịch vụ giả, nhưng chưa ai xác nhận trên thật. Lần dùng đầu nên xem kỹ.
+- Người viết bài website bằng model 9router: chưa soạn bài thật nào (mặc định vẫn là Hermes).
 - Màn Gắn link trên web: đổi link một bài thật. Hai clip đang trỏ nhầm mẫu, chờ anh chọn: xà cừ trắng 24/12 (`D2612241152i60V`, mẫu đúng chưa có trên web) và xà cừ đen 21/12 (`1808301953801662`, mẫu đúng là sản phẩm 3180).
 - `/link` trên Telegram thật, nhất là clip đăng tay (chưa biết Facebook có cho sửa không).
 - Bot tự gọi đồng bộ link ngay sau khi đăng một mẫu mới lên web (docs/DONG-BO-LINK.md). Lượt rà 5 phút đã sửa bài thật đạt lúc 14:45 24/12.
@@ -77,7 +78,7 @@ Những phần dưới đã qua test và n8n thử với dịch vụ giả, như
 - **Dọn rác:** xem `/don` hoặc https://content.opalina.vn/#/don-dep. Danh sách đúng thì mới làm nút xóa.
 - **Publish đồng bộ nguồn** `gHZTYEmTLHNa2Vze`: mã trên `main` đã có phần ghi lý do khi 9router hoặc nguồn khác báo lỗi, n8n chưa đẩy. Đẩy bằng `scripts/n8n-push-dashboard.js` với `workflow-dong-bo.json`.
 - **Thu hồi khóa 9router cũ:** CSKH đã chạy bằng credential từ 11:51 24/12. Hai node dự phòng ở đó chỉ chạy khi Hermes lỗi nên chưa thử thật.
-- **Model viết bài** `cx/gpt-6.3-astra` đang bị 9router trả 503 (từ 11:26 24/12), bot tạm dùng Hermes. Xem hạn mức trong 9router hoặc đổi model ở màn Cài đặt.
+- **Model viết bài Facebook** `cx/gpt-6.3-astra` đang bị 9router trả 503 (từ 11:26 24/12), bot tạm dùng Hermes. Xem hạn mức trong 9router hoặc đổi model ở màn Cài đặt.
 - **Model dự phòng của CSKH** `ag/gemini-3.8-flash`: nhóm `ag/*` từng báo thiếu projectId và tên này không có trong danh sách model hiện tại (có `ag/gemini-3.8-flash-tiered`). Nên đổi sang `cskh-chat` hoặc `cx/gpt-6-luna`, hai model vừa thử đạt.
 - **Giá mặt dây 1547:** 5 li 335.000đ rẻ hơn 4 li 345.000đ. **Mặt dây 1535** có một phân loại trống (số 2310, giá 0, khách không mua được).
 - **Mặt Dây Vỏ Ốc** (bài web `D2612231203i49W`): đang chọn danh mục Lắc Tay, chưa chọn Ngọc Trai. Tên gọi vỏ ốc trong khi AI thấy dáng vỏ sò.

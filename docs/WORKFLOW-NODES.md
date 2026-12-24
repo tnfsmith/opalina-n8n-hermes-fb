@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (408 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (412 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -201,7 +201,11 @@ Nguồn: `n8n/content-studio/workflow.json` (408 node). Tên node là khóa: cod
 | Web: đủ thông tin? | switch | đọc/xử lý | Web: hai ảnh (nhánh 0), Web: bài mới? (nhánh 1), Trả lời: loại nào? (nhánh 2) |
 | Web: hai ảnh | code | đọc/xử lý | R2: ảnh nhận mẫu (web) |
 | R2: ảnh nhận mẫu (web) | s3 | đọc/xử lý | Web: gắn ảnh |
-| Web: gắn ảnh | code | đọc/xử lý | Hermes: viết bài web |
+| Web: gắn ảnh | code | đọc/xử lý | Web: chọn người viết |
+| Web: chọn người viết | if | đọc/xử lý | 9router: viết bài web (nhánh 0), Hermes: viết bài web (nhánh 1) |
+| 9router: viết bài web | httpRequest | đọc/xử lý | Web: bài 9router |
+| Web: bài 9router | code | đọc/xử lý | Web: dùng bài 9router? |
+| Web: dùng bài 9router? | if | đọc/xử lý | Web: kiểm bài (nhánh 0), Hermes: viết bài web (nhánh 1) |
 | Hermes: viết bài web | httpRequest | đọc/xử lý | Web: kiểm bài |
 | Web: kiểm bài | code | đọc/xử lý | Web: bài mới? |
 | Web: bài mới? | if | đọc/xử lý | Web: thêm bài (nhánh 0), Web: cập nhật bài (nhánh 1) |

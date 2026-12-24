@@ -64,7 +64,7 @@
     // Kênh mua hàng, công tắc link và model viết: bản đang chạy trên n8n thắng repo (sửa thẳng ở node Cấu hình là giữ được qua các lần đẩy)
     const giu = [], thay = (ten, re) => { const v = curCfg.match(re)?.[0]; if (v && re.test(cfgNode.parameters.jsCode)) { cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(re, () => v); giu.push(ten); } };
     // Khóa đã lưu trên content.opalina.vn (bảng content_config) thì bot dùng bản đó, giá trị ở đây chỉ là mặc định.
-    thay('kenh', /kenh:\s*\[[^\]]*\]/); thay('linkTrongBai', /linkTrongBai: (true|false)/); thay('modelViet', /modelViet: '[^']*'/); thay('nguongGhiTien', /nguongGhiTien: \d+/); thay('giuNgay', /giuNgay: \{[^}]*\}/); thay('postSlots', /postSlots: \[[^\]]*\]/); thay('occasionLeadDays', /occasionLeadDays: \d+/);
+    thay('kenh', /kenh:\s*\[[^\]]*\]/); thay('linkTrongBai', /linkTrongBai: (true|false)/); thay('modelViet', /modelViet: '[^']*'/); thay('modelWeb', /modelWeb: '[^']*'/); thay('nguongGhiTien', /nguongGhiTien: \d+/); thay('giuNgay', /giuNgay: \{[^}]*\}/); thay('postSlots', /postSlots: \[[^\]]*\]/); thay('occasionLeadDays', /occasionLeadDays: \d+/);
     // dryRunPost là công tắc của anh Thái: luôn giữ đúng giá trị đang chạy
     const dry = (curCfg.match(/dryRunPost: (true|false)/) || [])[1]; if (dry) cfgNode.parameters.jsCode = cfgNode.parameters.jsCode.replace(/dryRunPost: (true|false)/, 'dryRunPost: ' + dry);
     const r = await fetch('/rest/workflows/' + targetId, { ...H, method: 'PATCH', body: JSON.stringify({ name: wf.name, nodes: wf.nodes, connections: wf.connections, settings: { ...cur.settings, ...wf.settings }, versionId: cur.versionId }) });

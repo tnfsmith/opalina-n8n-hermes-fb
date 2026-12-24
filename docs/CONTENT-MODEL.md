@@ -1,9 +1,22 @@
-# Chọn model viết bài Facebook (22/12/2026)
+# Chọn model viết bài (22/12/2026, thêm bài website 25/12/2026)
 
-## Đang dùng
+## Bài Facebook đang dùng
 `modelViet: 'cx/gpt-6.3-astra'` trong node **Cấu hình**, gọi thẳng 9router. Model này lỗi hoặc trả sai JSON thì bot tự chuyển sang Hermes (profile `opalina_cskh`). Để `modelViet: ''` thì quay về chỉ dùng Hermes như trước.
 
 Hermes dùng **combo model LLM trên 9router** anh Thái tự host. Combo do anh Thái tự chỉnh trên máy Hermes và 9router; repo, n8n và dashboard không quyết định và không ghi tên model bên trong. n8n chỉ gọi Hermes bằng tên `opalina_cskh`.
+
+## Bài website (từ 25/12/2026)
+Bài sản phẩm cho opalina.vn có mục riêng: **Người viết bài website** trong Cài đặt của content.opalina.vn, khóa `modelWeb`. Mặc định `''` = Hermes, như trước nay. Soạn từ bot Telegram hay từ trang web đều theo mục này.
+
+```
+Web: gắn ảnh → Web: chọn người viết ┬ modelWeb trống → Hermes: viết bài web ─────────────┐
+                                    └ có model → 9router: viết bài web → Web: bài 9router ┴→ Web: kiểm bài
+                                                 (không dùng được → Hermes: viết bài web)
+```
+- Hai bên nhận **cùng đề bài và cùng hai ảnh**. Khung bài, giá, SKU, SEO, luật lọc câu do code giữ, nên đổi người viết không đổi khung.
+- Bài 9router bị bỏ khi: không trả lời, báo lỗi, bị cắt giữa chừng, trả sai JSON, thiếu khóa đã hỏi (`code/101b-web-bai-9router.js`). Lúc đó Hermes viết thay và phần Xem lại ghi rõ lý do; không chặn đăng.
+- Ai viết thì ghi vào `product_json.nguoi_viet`: hiện ở bản xem trước trên Telegram (✍️ Người viết) và mục Thông tin của bài trên web. Rỗng nghĩa là không ai trả lời được, bài dùng câu chuẩn.
+- Chưa so các model bằng bài website. Nhận xét trong bảng dưới là từ bài Facebook.
 
 ## Cách so
 Cùng một đề bài, một mẫu thật (lắc tay bạc, xà cừ đen và ngọc trai) gửi tới các model có trên 9router của Opalina bằng workflow tạm, so bằng cách đọc. Đề bài: [`so-model/de-bai.json`](so-model/de-bai.json). Một lượt mỗi model, nên đây là đánh giá cảm quan, không phải điểm số.
@@ -27,6 +40,7 @@ Bảng xếp hạng công khai cùng thời điểm (tiếng Anh, không đo ti�
 |---|---|---|
 | `9router: viết bài` | 16.000 | Model suy nghĩ trước khi viết, phần suy nghĩ cũng tính vào giới hạn. 5 câu mở + bài + JSON chỉ khoảng 1.500, phần còn lại là chỗ để đọc kỹ tư liệu |
 | `Hermes: viết bài` | 8.192 (trước đây 4.096) | Đủ cho bài ảnh + bài video tách riêng |
+| `9router: viết bài web` | 16.000 | Như bài Facebook |
 | `Hermes: viết bài web` | 8.192 | |
 
 Bài bị cắt giữa chừng (`finish_reason: length`) không được dùng: bot tự gọi lại bằng Hermes, vẫn lỗi thì báo trong bản xem trước.

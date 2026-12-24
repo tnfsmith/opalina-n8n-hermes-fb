@@ -1,7 +1,10 @@
-// Ghép bài theo khung web, lọc câu Hermes, chấm lỗi. Lỗi thì vẫn cho xem nhưng khóa nút đăng.
-const { _facts: f, _moi: yeuCau = [], messages, vision_keys, _route, _tepNhac, ...row } = $('Web: chuẩn bị').first().json, res = $input.first().json || {}, pic = $('Web: gắn ảnh').first().json;
+// Ghép bài theo khung web, lọc câu AI viết, chấm lỗi. Lỗi thì vẫn cho xem nhưng khóa nút đăng.
+const { _facts: f, _moi: yeuCau = [], messages, vision_keys, _route, _tepNhac, _model, ...row } = $('Web: chuẩn bị').first().json, res = $input.first().json || {}, pic = $('Web: gắn ảnh').first().json;
 const catalog = $('Web: sản phẩm hiện có').all().flatMap(i => Array.isArray(i.json) ? i.json : [i.json]).filter(p => p && p.id && p.name), warn = [];
 let ai = null; try { ai = JSON.parse(String(res.choices?.[0]?.message?.content || '').match(/\{[\s\S]*\}/)[0]); } catch (e) {}
+// Ai viết bài này: ghi lại để hiện trên bản xem trước và trên trang. Rỗng = không ai trả lời được, bài dùng câu chuẩn.
+const bai9 = (() => { try { return $('Web: bài 9router').isExecuted ? $('Web: bài 9router').first().json : null; } catch (e) { return null; } })(), nguoiViet = !ai ? '' : _model && bai9?._dung ? _model : 'Hermes';
+if (_model && !bai9?._dung) warn.push('Model ' + _model + ' chưa viết được (' + (bai9?._loi9 || 'không rõ') + ')' + (ai ? ', Hermes viết thay.' : '.'));
 if (!ai) warn.push('Hermes chưa trả lời được (' + String(res.error && (res.error.message || res.error) || res.message || 'không rõ').slice(0, 100) + '), bài dùng câu chuẩn có sẵn.');
 const media = JSON.parse(row.media_json).filter(m => m.kind !== 'video'), M = (() => { try { return JSON.parse(row.meta_json); } catch (e) { return {}; } })(), P0 = wBuild(f, ai, WEB, catalog, warn), P = M.pl ? datPl(P0, M.pl) : P0, c = wCheck(P, f, WEB, catalog, media.length);
 const note = wPlain(ai?.canh_bao || '').slice(0, 200); if (note.length > 5) c.nhac.unshift('AI nhìn ảnh thấy: ' + note);
@@ -14,7 +17,7 @@ const live = catalog.filter(p => (String(p.description || '').match(/<h3>/g) || 
 const gone = live.length ? WEB.khung.filter(k => live.filter(h => h.some(x => x.startsWith(k))).length < live.length / 2) : [];
 if (gone.length) c.nhac.push('khung bài trên web đã đổi (không còn thấy: ' + gone.join(', ') + '). Báo người giữ repo cập nhật data/web-standard.json');
 c.nhac.push(...(_tepNhac || []));
-P.loi = c.loi; P.nhac = [...new Set([...warn, ...(P.nhac || []), ...c.nhac])];
+P.nguoi_viet = nguoiViet; P.loi = c.loi; P.nhac = [...new Set([...warn, ...(P.nhac || []), ...c.nhac])];
 // Danh mục anh đã chọn tay thì giữ khi soạn lại, không theo cách xếp tự động.
 const dm = M.dm || [];
 // Soạn lại thì báo đúng những gì đã đổi so với bản trước, và dòng nào không làm đổi thông tin nào.

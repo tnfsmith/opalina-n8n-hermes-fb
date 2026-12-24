@@ -13,7 +13,7 @@ Cập nhật 21/12/2026. Người quyết: anh Lê Quốc Thái. Người dựng
 | Vấn đề | Chọn | Vì sao |
 |---|---|---|
 | Ai làm ảnh theo dịp: n8n hay Hermes skill? | **n8n gọi thẳng model ảnh 9router**; Hermes giữ skill `opalina-event-visual` làm tri thức + dùng tay | Gọi thẳng: 1 request, chạy lại được, có model dự phòng, không tốn token suy nghĩ của agent. Bộ trang trí là dữ liệu (`theme-kit.json`), cả hai dùng chung |
-| Ai viết bài | **Từ 22/12: model trong `modelViet` gọi thẳng 9router, lỗi thì Hermes `opalina_cskh`** ([CONTENT-MODEL](CONTENT-MODEL.md)); trước đó chỉ Hermes. n8n kiểm lại | Hermes đã có kiến thức Opalina + đọc ảnh; n8n giữ luật cứng (giá, link, câu cấm) để không phụ thuộc model |
+| Ai viết bài | **Từ 22/12: model trong `modelViet` gọi thẳng 9router, lỗi thì Hermes `opalina_cskh`** ([CONTENT-MODEL](CONTENT-MODEL.md)); trước đó chỉ Hermes. Bài website: Hermes, từ 25/12 chọn được model khác ở `modelWeb`. n8n kiểm lại | Hermes đã có kiến thức Opalina + đọc ảnh; n8n giữ luật cứng (giá, link, câu cấm) để không phụ thuộc model |
 | Model ảnh | `cx/gpt-image-2.6-flare`, dự phòng `cx/gpt-image-2.5` | So 5 model trên ảnh thật (docs/IMAGE-MODEL.md) |
 | Lịch dịp | Lấy **1 thứ** từ telebot-shop: danh sách dịp (`holidays()`), sinh thành `data/occasions.json`, chèn vào workflow | Không phải sửa Worker, không thêm route Cloudflare (CLAUDE.md telebot yêu cầu chủ shop duyệt route mới). Lịch âm (Tết, Trung thu) tính đúng bằng chính code telebot |
 | Kênh nhận tư liệu | Bot Telegram **riêng** | 1 bot chỉ có 1 webhook; không đụng bot đang chạy |
