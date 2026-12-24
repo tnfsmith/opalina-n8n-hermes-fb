@@ -416,3 +416,13 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Lệnh test trong README, AGENTS, RUNBOOK thêm `test-tu-lieu-web.mjs`, trước đây bị sót.
 - 23:23: sản phẩm 3180 thêm vào danh mục Lắc Tay theo lựa chọn của anh Thái, giữ cả Ngọc Trai. Giá, tồn kho 10, nội dung giữ nguyên. Câu "chưa sửa danh mục" ở mục 23:00 đã cũ.
 - Không đổi mã hay workflow. Kiểm: trang danh mục Lắc Tay trên opalina.vn có hiện sản phẩm; tệp mới không có khóa hay dữ liệu khách.
+
+## 24/12/2026 08:20 VN — Claude · khung sửa rộng hơn, clip chạy đầu tiên, chọn danh mục opalina.vn (PR #33)
+**Vì sao:** anh Thái nhờ lúc 23:41 ngày 23/12: khung sửa hẹp khó đọc; chọn clip làm mặc định thì không có tác dụng và bot im lặng; muốn chọn danh mục sản phẩm trên bot và web, lấy từ opalina.vn.
+- **Khung sửa** (mọi loại bài): mặc định 907px thay cho 680px, kéo mép trái để đổi, bấm đúp về mặc định, nhớ theo trình duyệt.
+- **Clip:** WooCommerce chỉ nhận ảnh làm ảnh đại diện. Bot nói rõ khi bấm ⭐ vào clip. Thay vào đó clip được chọn chạy đầu tiên ở trang sản phẩm: nằm trên ảnh chính, tự chạy, tắt tiếng. Clip đứng đầu `media_json` là clip chạy đầu.
+- **Danh mục:** `code/danh-muc.js`, `124`, `125`, lệnh `wc`. Bài chưa đăng thì lưu vào bài và giữ khi soạn lại; sản phẩm đang bán chỉ gửi trường `categories`. Bắt buộc còn ít nhất một danh mục.
+- **Đồng bộ nguồn `web`** lấy thêm danh mục và danh mục của từng sản phẩm. opalina.vn có 5 danh mục, bot đã có đủ từ trước.
+- Kiểm: studio, tư liệu, xoay, người nhận 176/176, dashboard 73/73; n8n thử với `kb5.mjs`; Chromium. Trên thật: đồng bộ ra 5 danh mục, khung mở 907px và kéo được, lệnh `wc` với mã sai bị bot từ chối và sản phẩm 3180 giữ nguyên.
+- Publish 08:18 đến 08:20: đồng bộ nguồn `89a28817`, bot `7a1dd358` (402 node), cổng đọc `308d276a`, cổng ra lệnh `12e9199b`. Mã băm khớp repo; tham số, credential, đường nối đọc lại khớp.
+- Quay lại: revert PR này, rồi Publish cổng ra lệnh `45b354f0`, cổng đọc `d6262f39`, bot `a9d89e7a`, đồng bộ nguồn `06deeb88`. Các khóa `dm`, `dmCho`, `dmLuc` nằm trong `meta_json`, bản cũ không đọc.
