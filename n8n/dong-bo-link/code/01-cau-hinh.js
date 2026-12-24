@@ -8,5 +8,7 @@ const CFG = {
   toiDa: 20,                   // số bài sửa tối đa trong một lượt
 };
 const ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } };
-const route = ran('Web vừa đăng') ? 'web' : ran('Xem trước (không sửa)') ? 'xem' : 'lich';
+// Bấm Execute trong n8n, từ node nào cũng vậy, chỉ là xem trước: không sửa bài, không ghi bảng, không gửi tin.
+const tay = typeof $execution !== 'undefined' && $execution.mode === 'test';
+const route = tay || ran('Xem trước (không sửa)') ? 'xem' : ran('Web vừa đăng') ? 'web' : 'lich';
 return [{ json: { ...CFG, route, goi: route === 'web' ? $('Web vừa đăng').first().json || {} : {}, now: Date.now() } }];

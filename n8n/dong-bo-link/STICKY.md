@@ -5,7 +5,7 @@
 **Chạy khi nào**
 - **Web vừa đăng:** bot Content Studio gọi ngay sau khi đăng web xong.
 - **Lịch 5 phút:** bắt các trường hợp còn lại, như bấm Đăng tay trong WordPress.
-- **Xem trước (không sửa):** bấm Execute workflow ở node này để xem bài nào sẽ đổi (node `So link`), không sửa gì.
+- **Bấm Execute trong n8n:** luôn chỉ là xem trước. Mở node `So link` để xem bài nào sẽ đổi; không sửa bài, không ghi bảng, không gửi tin.
 
 **Giới hạn:** Facebook chỉ cho sửa bài do chính app này đăng. Bài đăng tay trên Page thì phải sửa tay.
 

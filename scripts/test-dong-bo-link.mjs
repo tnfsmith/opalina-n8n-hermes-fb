@@ -73,6 +73,10 @@ test('Cả luồng: chữ anh sửa tay trên Page được giữ, chỉ link đ
 test('Cả luồng: xem trước không sửa, không ghi, không báo',()=>{
  const x=luong(kho,{tu:'Xem trước (không sửa)'});assert.equal(x.cfg.route,'xem');assert.deepEqual([x.sua,x.ghi,x.tin],[[],[],[]]);
 });
+test('Bấm Execute trong n8n luôn là xem trước, dù bấm từ lịch hay từ node bot gọi',()=>{
+ const cau=(tu,mode)=>new Function('$','$input','$execution',P['Cấu hình'].jsCode)(k=>({isExecuted:k===tu,...items([{}])}),items([]),{mode})[0].json.route;
+ for(const t of ['Lịch: rà lại (5 phút)','Web vừa đăng','Xem trước (không sửa)'])assert.equal(cau(t,'test'),'xem',t);assert.equal(cau('Lịch: rà lại (5 phút)','production'),'lich');assert.equal(cau('Web vừa đăng','production'),'web');
+});
 test('Cả luồng: sản phẩm còn nháp thì chờ; đã có link đúng trên Page thì chỉ ghi bảng, không báo',()=>{
  const mot=[web(),r('D1','D1')];for(const wp of [{id:3233,status:'draft',permalink:buom},{code:'woocommerce_rest_product_invalid_id',message:'ID không hợp lệ'},{id:3233,status:'publish',permalink:site+'/?post_type=product&p=3233'}]){const x=luong(mot,{wp});assert.deepEqual([x.sua,x.ghi],[[],[]]);}
  const du=luong(mot,{fb:{'585_2':{chu:chu(buom)}}});assert.equal(du.sua.length,0);assert.equal(du.ghi[0].caption,chu(buom));assert.equal(du.tin.length,0);
