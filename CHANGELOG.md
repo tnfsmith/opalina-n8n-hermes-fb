@@ -435,7 +435,7 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Tạo credential trống "9router Opalina (IP LAN)" trên n8n theo lời anh, chưa workflow nào dùng.
 - Kiểm: sáu workflow đang chạy khớp mã bản và mã băm với `main`; chỉ đổi tài liệu, không đổi mã, không đẩy n8n.
 
-## 24/12/2026 12:00 VN — Claude · khóa 9router qua credential, tin báo vào kênh, giãn node, sửa màn Bài website, sửa nội dung opalina.vn
+## 24/12/2026 11:50 VN — Claude · khóa 9router qua credential, tin báo vào kênh, giãn node, sửa màn Bài website, sửa nội dung opalina.vn
 **Vì sao:** anh Thái dán khóa và nhờ 8 việc sáng 24/12 (docs/YEU-CAU-QUYET-DINH.md), trong đó có yêu cầu còn dở ở tài khoản Claude cũ về màn Bài website. Tài khoản cũ chưa để lại mã nào cho yêu cầu đó, phần này viết mới.
 - **Khóa 9router** (PR #36): 4 node của bot và 2 node đồng bộ nguồn dùng credential, script đẩy không còn đọc khóa. Thử thật: lấy danh sách model và gọi thử 5 model đạt.
 - **Lỗi lưu ảnh và danh mục cùng lúc:** mỗi nút lưu bắt phải lưu phần kia trước, nên đổi cả hai thì không lưu được phần nào. Nay mỗi phần tự lưu, phần chưa lưu vẫn giữ, có nút Lưu cả.
@@ -450,4 +450,5 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - **CSKH** `AdVljr01b4n7vC8U`: hai node `AI Fallback … (9router)` dùng credential ở bản nháp `adc01058`, chưa Publish. Đang chạy: `1d385622`.
 - Kiểm: 183/183 test bot, 73/73 test dashboard; n8n thử chạy kb1 đến kb6; Chromium bấm đủ các nút lưu, lỗi giữa chừng, màn điện thoại. So bản đang chạy trước và sau khi đẩy: chỉ khác đúng các node đã sửa, credential và cài đặt trên n8n giữ nguyên.
 - Publish 11:25 đến 11:35: bot `380c8743` (404 node), cổng đọc `e8e4fee1`, cổng ra lệnh `4a84b680`, đồng bộ nguồn `586f3fd8`.
+- Gộp PR #37 lúc 11:42, Worker triển khai đạt. Lệnh `wk` thử trên trang thật bằng SKU sai: bot từ chối, bài giữ nguyên.
 - Quay lại: revert PR, rồi Publish cổng ra lệnh `12e9199b`, cổng đọc `308d276a`, bot `7a1dd358`, đồng bộ nguồn `89a28817` (các bản này còn khóa 9router cũ ghi trong node, chỉ chạy được khi khóa cũ chưa bị thu hồi). `meta_json.pl` bản cũ không đọc.

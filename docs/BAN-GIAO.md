@@ -1,8 +1,8 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 12:00.
+Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 11:50.
 
-## Trạng thái (24/12/2026, 12:00)
+## Trạng thái (24/12/2026, 11:50)
 Mã trên `main` là mã đang chạy: đã so mã bản và mã băm từng node của sáu workflow với n8n. Còn dở một việc: bản nháp workflow CSKH chờ lời anh để Publish (mục Đang chờ anh Thái).
 
 | Workflow | Đang chạy | Bản trước |
@@ -14,7 +14,7 @@ Mã trên `main` là mã đang chạy: đã so mã bản và mã băm từng nod
 | Cổng quản lý `qRhQarKbq1RW53Bu` | `86cbaaa5` | `efb3b44e` |
 | Đồng bộ nguồn `gHZTYEmTLHNa2Vze` | `586f3fd8` | `89a28817` |
 
-Việc mới nhất (bật 11:25 đến 11:35 ngày 24/12, CHANGELOG mục 24/12 12:00): khóa 9router nằm trong credential; mọi tin báo của bot vào kênh Telegram riêng; workflow bot giãn ra, không node nào đè nhau; màn Bài website lưu được ảnh, danh mục, phân loại cùng lúc, sửa được phân loại và SKU, khung Nên xem lại nói rõ sửa ở đâu, soạn lại hiểu đúng thông tin bổ sung và báo đã đổi gì.
+Việc mới nhất (bật 11:25 đến 11:35 ngày 24/12, CHANGELOG mục 24/12 11:50, PR #37): khóa 9router nằm trong credential; mọi tin báo của bot vào kênh Telegram riêng; workflow bot giãn ra, không node nào đè nhau; màn Bài website lưu được ảnh, danh mục, phân loại cùng lúc, sửa được phân loại và SKU, khung Nên xem lại nói rõ sửa ở đâu, soạn lại hiểu đúng thông tin bổ sung và báo đã đổi gì.
 
 Sáng 24/12 (PR #33): khung chỉnh sửa trên content.opalina.vn rộng thêm 1/3 và kéo được; clip có thể chạy đầu tiên ở trang sản phẩm (WordPress không nhận clip làm ảnh đại diện, bot nói rõ điều này); chọn danh mục sản phẩm trên bot (📂) và trên web, danh sách đồng bộ từ opalina.vn. Chi tiết: docs/DASHBOARD.md giai đoạn 4, docs/DATA.md, docs/RUNBOOK.md.
 
@@ -72,7 +72,7 @@ Những phần dưới đã qua test và n8n thử với dịch vụ giả, như
 - **Model viết bài** `cx/gpt-6.3-astra` đang bị 9router trả 503 (từ 11:26 24/12), bot tạm dùng Hermes. Xem hạn mức trong 9router hoặc đổi model ở màn Cài đặt.
 - **Model dự phòng của CSKH** `ag/gemini-3.8-flash`: nhóm `ag/*` từng báo thiếu projectId và tên này không có trong danh sách model hiện tại (có `ag/gemini-3.8-flash-tiered`). Nên đổi sang `cskh-chat` hoặc `cx/gpt-6-luna`, hai model vừa thử đạt.
 - **Giá mặt dây 1547:** 5 li 335.000đ rẻ hơn 4 li 345.000đ. **Mặt dây 1535** có một phân loại trống (số 2310, giá 0, khách không mua được).
-- **Mặt Dây Vỏ Ốc** (bài web `D2612231203i49W`): đang chọn danh mục Lắc Tay, chưa chọn Ngọc Trai; ảnh chính in 2.150.000đ trong khi giá mặt dây 1.600.000đ.
+- **Mặt Dây Vỏ Ốc** (bài web `D2612231203i49W`): đang chọn danh mục Lắc Tay, chưa chọn Ngọc Trai. Tên gọi vỏ ốc trong khi AI thấy dáng vỏ sò.
 - **Repo để public hay private:** đang public, khuyến nghị private (repo có IP mạng trong nhà, email, mã workflow).
 - **Hai việc nhỏ đã viết hoặc đề xuất, chưa bật:** nhánh `claude/ly-do-loi-nguon` ghi luôn lý do khi 9router báo lỗi ở màn Cài đặt; workflow báo lỗi n8n gửi vào kênh.
 - **Dữ liệu chạy thử** còn lại: khoảng 9 dòng chat `test` trong `content_posts`, các ảnh thử trên R2, workflow lưu trữ `EX3xnNtK1ksEWNZJ`. Chưa có lời cho xóa.
