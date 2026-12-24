@@ -33,7 +33,8 @@
    - **Viết lại** / đổi ảnh chỉ dành cho `review`. Muốn đăng lại bài đã đăng: ♻️ Dùng lại (mục B3). Nháp cũ lẫn ảnh và video: hủy rồi gửi lại album.
 4. Đăng xong bot gửi link bài. Comment dưới bài được luồng CSKH trả lời (bài tự vào `fb_watch_posts`).
 - Theo dịp: gửi `/dip christmas` (mã: tet, thantai, valentine, women83, reunify, mother, thattich, vulan, national, midautumn, women2010, teacher, culture, double, blackfriday, thanksgiving, thanks, christmas, newyear) **trước** khi gửi ảnh. `/dip tat` để bỏ. `/dip` không mã = dịp gần nhất.
-- `/bo` hỏi bỏ bộ nào nếu đang có nhiều bộ; `/bo #23` hoặc nút Bỏ chỉ bỏ đúng bộ đó. Ghi chú gửi trước chỉ ghép với bộ kế tiếp trong 30 phút.
+- Gõ `/` để hiện danh sách lệnh. Danh sách đặt ở BotFather, cách dán: [LENH-BOT.md](LENH-BOT.md).
+- `/bo` luôn hỏi trước khi bỏ, kể cả khi chỉ còn một bộ; `/bo #23` hoặc nút Bỏ chỉ bỏ đúng bộ đó. Ghi chú gửi trước chỉ ghép với bộ kế tiếp trong 30 phút.
 - Chữ gõ vào chat thuộc mẫu nào, theo thứ tự: số bộ trong câu → tin hoặc ảnh được bấm trả lời → bản nháp đang mở → bộ vừa chọn → bộ duy nhất đang chờ (hoặc duy nhất còn thiếu mô tả) → menu để bấm. Bộ vừa chọn đã đủ mô tả mà còn bộ khác chưa có thì một mô tả mới cũng ra menu, không đoán.
 - `/cho` (hoặc gõ “danh sách chờ”, `/mota` trống, `/xem` trống) mở menu: bộ ảnh, bài Facebook chờ duyệt, bài website còn dở. Quá 8 mẫu có nút Xem tiếp.
 - **Viết lại** mở menu: Tự chọn theo mẫu, Tạp chí, ❤️ Tặng người yêu, 🌷 Tặng mẹ, ☕ Tặng đồng nghiệp, 🎁 Quà tặng chung, Gợi ý phối đồ, Bán hàng, Đời thường (bỏ lễ), Chọn dịp cho bài và bìa. **Theo lịch 7 ngày** chỉ chọn dịp lớn; không có thì dùng bài thường. Không tự áp lễ cho mọi mẫu. Có thể yêu cầu trong mô tả như “quà Noel”, “không ghép”, “giữ nguyên ảnh gốc”.
@@ -108,6 +109,9 @@ Bấm **🎀 Trang trí** dưới bản nháp để chọn 1 trong 6 kiểu, ho�
 Mở node **Cấu hình** trên n8n, mục `kenh`. Mỗi dòng một kênh: `bat: false` để tắt, chép dòng để thêm, đổi thứ tự dòng để đổi thứ tự in. Lưu rồi Publish. Bài soạn hoặc sửa sau đó dùng danh sách mới; lần đẩy code sau vẫn giữ danh sách trên n8n.
 `linkTrongBai: false` in tên kênh không kèm link. Dùng khi Facebook báo giới hạn số bài có link: từ 12/2025, mở rộng 9/2026, một số Page chưa đăng ký gói trả phí của Meta chỉ được 2 bài có link ngoài mỗi tháng ([Social Media Today](https://socialmediatoday.com/news/facebook-pages-get-charged-for-link-posts/830743)). Nhiều link trong một bài vẫn tính là một bài; link do Page viết ở bình luận cũng bị tính ([Blotato](https://www.blotato.com/blog/meta-one-link-limits)). Page chưa thấy thông báo này thì cứ để `true`.
 
+### B4b. Link sản phẩm trong bài đã đăng
+Đăng một mẫu lên opalina.vn xong, các bài Facebook cùng mẫu đang ghi `Website Opalina: https://opalina.vn` tự đổi sang link sản phẩm, kể cả bài đã lên Page và bài đang hẹn giờ. Kết quả báo vào kênh Telegram. Bài đăng tay trên Page thì bot không sửa được. Xem bài nào sẽ đổi mà chưa sửa: mở workflow "Đồng bộ link website → bài Facebook" trên n8n, bấm Execute, xem node `So link`. Chi tiết: [DONG-BO-LINK.md](DONG-BO-LINK.md).
+
 ### B5. Rà kho ảnh (/don)
 Gõ `/don`: bot đếm kho ảnh và hai bảng, chia ra **đang dùng**, **trong hạn giữ**, **hết hạn giữ**, file trùng, nháp bỏ quên và bài thiếu file. Bản này chỉ báo cáo, không xóa gì. 9:00 thứ Hai bot tự gửi báo cáo cho `notifyChatIds` nếu có thứ cần xem.
 Gửi lại đúng ảnh hoặc clip cũ: bot dùng file đã có và chỉ ID thiết kế cũ, bấm `/xem <ID>` để mở lại thay vì soạn từ đầu.
@@ -132,6 +136,8 @@ Thử đăng không lên Facebook: đặt `dryRunPost: true` trong Cấu hình.
 | Lịch không đăng | Workflow phải đang Publish (trigger 5 phút chỉ chạy khi active) | Publish |
 | Gõ giá mà bot nói "Chưa có bài nào đang mở" | Chat chưa mở bài nào từ lúc cập nhật và không có nháp trong 24 giờ | `/kho`, bấm 👁 Xem bài hoặc ♻️ Dùng lại, rồi gõ lại |
 | Bot áp chữ vừa gõ vào nhầm bài | Bài đang mở là bài bot hiện ra gần nhất | Bấm ↩️ Bản trước ở bài bị đổi; `/xem <ID>` bài cần sửa rồi gõ lại, hoặc bấm trả lời đúng tin bản nháp |
+| Đăng web rồi mà bài trên Page vẫn ghi trang chủ | Workflow `utO9kmdXq4IIXo8x` có đang Publish? Kênh báo có tin 🔗 không? Bài có phải do bot đăng? | Chờ lượt rà 5 phút; bấm Execute trên workflow đó rồi xem node `So link`. Bài đăng tay thì sửa trên Facebook |
+| Gõ `/` không hiện danh sách | Đã dán lệnh ở BotFather chưa | [LENH-BOT.md](LENH-BOT.md), dán xong đóng hẳn Telegram rồi mở lại |
 | Execution đỏ ở `Nhớ: ghi` | Ghi dòng "bài đang mở" lỗi | Không ảnh hưởng bài; bấm trả lời tin bản nháp vẫn sửa được |
 
 ## E. Cập nhật lịch dịp (mỗi năm hoặc khi telebot đổi)

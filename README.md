@@ -51,6 +51,8 @@ Mới nhận việc: đọc [`docs/BAN-GIAO.md`](docs/BAN-GIAO.md) trước, r�
 10. [`docs/KINH-NGHIEM.md`](docs/KINH-NGHIEM.md) – đẩy n8n an toàn, dựng máy thử, các bẫy đã gặp.
 11. [`docs/ke-hoach/`](docs/ke-hoach/) – bản lưu hai kế hoạch anh Thái đã duyệt: dashboard và dọn rác.
 12. [`docs/WORKFLOW-NODES.md`](docs/WORKFLOW-NODES.md) – danh sách node (sinh tự động).
+13. [`docs/DONG-BO-LINK.md`](docs/DONG-BO-LINK.md) – workflow gắn link sản phẩm vào bài đã đăng trên Page.
+14. [`docs/LENH-BOT.md`](docs/LENH-BOT.md) – danh sách lệnh hiện khi gõ `/`, khối dán vào BotFather.
 
 ## Cấu trúc
 | Đường dẫn | Nội dung |
@@ -60,6 +62,9 @@ Mới nhận việc: đọc [`docs/BAN-GIAO.md`](docs/BAN-GIAO.md) trước, r�
 | `n8n/content-studio/workflow.json` | Workflow đã dựng, **không chứa khóa** (khóa 9router nằm trong credential n8n) |
 | `dashboard/` | Worker Cloudflare của content.opalina.vn: soạn, sửa, hẹn giờ, đăng bài Facebook và website, lịch đăng lại, cài đặt |
 | `n8n/content-dashboard/` | Năm workflow n8n cho dashboard: cổng đọc, ra lệnh, soạn bài, quản lý, đồng bộ nguồn; dùng lại code của bot |
+| `n8n/dong-bo-link/` | Workflow đồng bộ link: sản phẩm vừa lên opalina.vn thì sửa link ở các bài Facebook cùng mẫu |
+| `data/lenh-bot.json` | Danh sách lệnh `/` của bot, sinh ra `docs/LENH-BOT.md` bằng `scripts/gen-lenh-bot.mjs` |
+| `scripts/n8n-push-link.js` | Đẩy workflow đồng bộ link (bản nháp) |
 | `n8n/content-studio/STICKY.md` | Ghi chú hiện trên canvas n8n |
 | `hermes/skills/opalina-fb-content/` | Skill Hermes viết bài (giọng thương hiệu, luật, ví dụ) |
 | `hermes/skills/opalina-event-visual/` | Skill Hermes làm ảnh theo dịp (prompt, bộ trang trí, lịch dịp) |
@@ -79,8 +84,8 @@ Mới nhận việc: đọc [`docs/BAN-GIAO.md`](docs/BAN-GIAO.md) trước, r�
 
 ## Lệnh hay dùng
 ```bash
-node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs   # sau mỗi lần sửa code/data
-node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs scripts/test-tu-lieu-web.mjs scripts/test-xoay.mjs scripts/test-nguoi-nhan.mjs   # kiểm tra offline sau build
+node n8n/content-studio/build.mjs && node n8n/dong-bo-link/build.mjs && node scripts/gen-lenh-bot.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs   # sau mỗi lần sửa code/data
+node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs scripts/test-tu-lieu-web.mjs scripts/test-xoay.mjs scripts/test-nguoi-nhan.mjs scripts/test-dong-bo-link.mjs   # kiểm tra offline sau build
 node scripts/gen-occasions.mjs ../telebot-shop > data/occasions.json   # khi telebot đổi lịch, hoặc đầu mỗi năm
 grep -rnE 'EAA[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9._-]{20,}|sk-[A-Za-z0-9]{20,}' . --exclude-dir=.git   # phải rỗng trước khi commit
 ```

@@ -45,6 +45,9 @@ Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài kho
 | 24/12 11:00 | Màn Bài website: sửa ảnh và danh mục cùng lúc được, sửa được Phân loại và SKU, Nên xem lại phải nói rõ sửa ở đâu, soạn lại phải hiểu thông tin bổ sung | DASHBOARD.md giai đoạn 4 |
 | 24/12 11:00 | Mục còn chờ anh thì ghi lại để anh xem sau; làm xong việc gì cũng cập nhật repo | BAN-GIAO.md |
 | 24/12 11:51 | "Merge toàn bộ, bật workflow CSKH ngay": Publish bản `adc01058`, gộp nốt nhánh ghi lý do nguồn báo lỗi | CHANGELOG 24/12 |
+| 24/12 14:00 | Vừa đăng sản phẩm lên opalina.vn thì **tự sửa bài cùng mẫu đã đăng trên Page Opalina PEARL**: đổi link trang chủ ở dòng "Website Opalina" thành link sản phẩm. Dùng lại token và quyền Page sẵn có | DONG-BO-LINK.md |
+| 24/12 14:00 | Gõ `/` trong bot phải hiện danh sách lệnh để thao tác nhanh | LENH-BOT.md |
+| 24/12 14:40 | Cho bật đồng bộ link và bản bot mới, sửa link các bài đang trên Page, gộp PR #40. Lệnh `/` anh tự đặt ở BotFather | CHANGELOG 24/12 14:55 |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 
@@ -55,3 +58,5 @@ Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày
 - Bài không trang trí đăng trong một dịp lớn thì tính vào dịp đó.
 - Ba giọng người nhận và 12 mẫu dải giá: anh đã cho bật nhưng chưa nhận xét về giọng hay mẫu.
 - Số cột mặc định: 5 khi menu mở, 6 khi menu đóng.
+- Đồng bộ link: đổi cả bài đang hẹn giờ; giữ chữ "Website Opalina:", chỉ thay link; lỗi thì thử lại sau 15 phút, 2 giờ, 12 giờ; bài đã xóa khỏi Page thì chỉ đổi trong kho mẫu.
+- `/bo` luôn hỏi trước khi bỏ, vì lệnh nằm trong menu `/`, chạm là gửi ngay.

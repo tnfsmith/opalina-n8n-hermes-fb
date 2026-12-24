@@ -1,0 +1,1102 @@
+{
+ "name": "▶️ Opalina: Đồng bộ link website → bài Facebook",
+ "nodes": [
+  {
+   "id": "6262ef5f-275d-5a71-efc9-76fcf1d8aadd",
+   "name": "Web vừa đăng",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "inputSource": "passthrough"
+   }
+  },
+  {
+   "id": "4c080ada-45f3-c060-cf06-5c4ba93c856c",
+   "name": "Lịch: rà lại (5 phút)",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    208
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "7c444730-aeef-4fd3-33f0-769489a2f7ca",
+   "name": "Xem trước (không sửa)",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    416
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "79199238-b02c-881f-6fac-4e1e35852324",
+   "name": "Cấu hình",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    288,
+    208
+   ],
+   "parameters": {
+    "jsCode": "// Cấu hình của luồng đồng bộ link. Token Page lấy từ bảng fb_pages, tài khoản WordPress và bot Telegram nằm trong credential, không ghi ở đây.\nconst CFG = {\n  pageId: '585501644649938',   // Opalina PEARL, cùng Page với bot Content Studio\n  graphVersion: 'v27.0',\n  site: 'https://opalina.vn',\n  notifyChatIds: [],           // kênh nhận tin báo; script đẩy chép từ node Cấu hình của bot. Rỗng = báo vào chat của người soạn bài\n  choWebMs: 180000,            // lượt rà 5 phút bỏ qua bài web vừa đăng chưa tới 3 phút, vì bot đã gọi thẳng luồng này\n  toiDa: 20,                   // số bài sửa tối đa trong một lượt\n};\nconst ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } };\n// Bấm Execute trong n8n, từ node nào cũng vậy, chỉ là xem trước: không sửa bài, không ghi bảng, không gửi tin.\nconst tay = typeof $execution !== 'undefined' && $execution.mode === 'test';\nconst route = tay || ran('Xem trước (không sửa)') ? 'xem' : ran('Web vừa đăng') ? 'web' : 'lich';\nreturn [{ json: { ...CFG, route, goi: route === 'web' ? $('Web vừa đăng').first().json || {} : {}, now: Date.now() } }];\n"
+   }
+  },
+  {
+   "id": "8387805e-f053-6903-20f6-1dab4465d3b2",
+   "name": "Bài: đọc",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    576,
+    208
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "QM4qP8onotrKcV9j",
+     "cachedResultName": "content_posts"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": []
+    },
+    "returnAll": true
+   },
+   "executeOnce": true,
+   "alwaysOutputData": true
+  },
+  {
+   "id": "b2381380-8f58-3414-1439-99a3a9135dce",
+   "name": "Tìm bài cần gắn link",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    864,
+    208
+   ],
+   "parameters": {
+    "jsCode": "// ==== link.js: đổi link trang chủ ở dòng kênh \"Website Opalina\" của một bài Facebook thành link sản phẩm ====\n// Chỉ đụng đúng chỗ link. Chữ khác, kể cả phần sửa tay trên Page, giữ nguyên từng ký tự.\nconst docJson = (s, d) => { try { return JSON.parse(s || '') ?? d; } catch (e) { return d; } };\nconst gonLink = u => String(u || '').trim().replace(/^http:/i, 'https:').replace(/^(https:\\/\\/)www\\./i, '$1').replace(/\\/+$/, '').toLowerCase();\n// Trả { kq, chu, truoc, sau }. kq: sua (đã đổi trong chu), du (đã đúng link), khac (đang dẫn tới sản phẩm khác, không đụng), khong (bài không in link website).\n// cu: link cũ của chính sản phẩm này; dòng đang dùng link đó thì đổi theo khi link sản phẩm đổi.\nfunction doiLink(chu, { site, moi, cu = '' }) {\n  const h = String(site).replace(/^https?:\\/\\/(?:www\\.)?/i, '').replace(/\\/.*$/, '').replace(/\\./g, '\\\\.');\n  const trangChu = new RegExp('(?<![\\\\w@./-])(?:https?:\\\\/\\\\/)?(?:www\\\\.)?' + h + '\\\\/?(?![\\\\w\\\\-./@?#%])', 'i'), sanPham = new RegExp('https?:\\\\/\\\\/(?:www\\\\.)?' + h + '\\\\/san-pham\\\\/[\\\\w\\\\-./%]+', 'i'), cuoiDong = new RegExp('(?:^|[:\\\\s])https?:\\\\/\\\\/(?:www\\\\.)?' + h + '\\\\/?\\\\s*$', 'i');\n  const dong = String(chu || '').split('\\n'), kenh = dong.map((l, i) => i).filter(i => /🛍|website|xem mẫu/i.test(dong[i]) || cuoiDong.test(dong[i])), link = i => dong[i].match(sanPham)?.[0] || '';\n  if (moi && kenh.some(i => link(i) && gonLink(link(i)) === gonLink(moi))) return { kq: 'du', chu: String(chu || ''), truoc: '', sau: '' };\n  let i = kenh.find(k => trangChu.test(dong[k])), re = trangChu;\n  if (i === undefined) { i = kenh.find(k => link(k)); re = sanPham; if (i === undefined) return { kq: 'khong', chu: String(chu || ''), truoc: '', sau: '' }; if (!cu || gonLink(link(i)) !== gonLink(cu)) return { kq: 'khac', chu: String(chu || ''), truoc: dong[i], sau: dong[i] }; }\n  const truoc = dong[i]; dong[i] = truoc.replace(re, () => moi || site); return { kq: 'sua', chu: dong.join('\\n'), truoc, sau: dong[i] };\n}\n// Mã mẫu gốc: bài Facebook, bài clip (đuôi V), bản dùng lại và bài website (đuôi W) của một mẫu có chung mã này.\nconst gocCua = r => String(docJson(r.meta_json, {})?.goc || String(r.draft_id || '').replace(/[VW]$/i, ''));\nconst linkCu = r => docJson(r.meta_json, {})?.lk?.url || (r.product_ids ? docJson(r.product_json, [])?.[0]?.link || '' : '');\n// Sửa hỏng thì thử lại sau 15 phút, 2 giờ, 12 giờ, rồi thôi.\nconst HOAN = [15 * 60e3, 2 * 3600e3, 12 * 3600e3], LAN_CUOI = HOAN.length + 1;\n// Ghép bài website đã có sản phẩm với các bài Facebook cùng mẫu còn in link trang chủ.\n// truong: bài ảnh (mã có gạch dưới) để chữ ở message, bài clip đăng qua /videos để chữ ở description.\n// route: web = vừa đăng web xong (chỉ mẫu đó, bỏ qua hẹn thử lại), lich = rà mỗi 5 phút, xem = chỉ liệt kê.\nfunction timBai(rows, { site, route, goi = {}, now, choWebMs = 180000, toiDa = 20 }) {\n  const web = new Map(), ra = [];\n  for (const r of rows) if (/W$/i.test(r.draft_id) && Number(r.product_ids) > 0 && ['web_posted', 'web_draft', 'web_review', 'web_failed'].includes(r.status) && !/^DRYRUN/.test(r.permalink || '')) {\n    if (route === 'web' && goi.draft_id && goi.draft_id !== r.draft_id) continue;\n    if (route === 'lich' && now - Number(r.updated_ms) < choWebMs) continue; // bot vừa đăng xong đã gọi thẳng, để lượt đó làm\n    web.set(r.chat_id + '|' + gocCua(r), r);\n  }\n  for (const r of rows) {\n    if (/W$/i.test(r.draft_id) || !(r.status === 'scheduled' || r.status === 'posted' && r.fb_post_id && !/^DRYRUN/.test(r.fb_post_id))) continue;\n    const w = web.get(r.chat_id + '|' + gocCua(r)), lk = docJson(r.meta_json, {})?.lk || {}; if (!w) continue;\n    if (route === 'lich' && (Number(lk.lan) >= LAN_CUOI || Number(lk.sau) > now)) continue;\n    const moi = /^https?:/.test(w.permalink || '') ? w.permalink : ''; if (doiLink(r.caption, { site, moi, cu: linkCu(r) }).kq !== 'sua') continue;\n    ra.push({ draft_id: r.draft_id, chat_id: r.chat_id, status: r.status, rev: r.updated_ms, fb_id: r.fb_post_id || '', clip: (docJson(r.media_json, []) || []).some(m => m?.kind === 'video'), truong: /_/.test(r.fb_post_id || '') ? 'message' : 'description', cu: linkCu(r), web_id: w.draft_id, product_id: Number(w.product_ids), ten: docJson(w.product_json, {})?.name || w.caption || '', t: r.status === 'scheduled' ? -Infinity : -Number(r.updated_ms) });\n  }\n  return ra.sort((a, b) => a.t - b.t).slice(0, toiDa).map(({ t, ...x }) => x);\n}\n// ==== hết link.js ====\n// Bài Facebook nào cần đổi link. Không có bài nào thì dừng ở đây, không gọi WordPress hay Facebook.\nreturn timBai($input.all().map(i => i.json).filter(r => r.draft_id && r.chat_id !== 'test'), $('Cấu hình').first().json).map(json => ({ json }));\n"
+   }
+  },
+  {
+   "id": "e276e34b-c38c-0996-5602-ebfc2ba99835",
+   "name": "WP: xem sản phẩm",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1152,
+    208
+   ],
+   "parameters": {
+    "method": "GET",
+    "url": "={{ 'https://opalina.vn/wp-json/wc/v3/products/' + $json.product_id }}",
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "wordpressApi",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "_fields",
+       "value": "id,name,status,permalink"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 60000,
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "9c3e51c7-90c0-8a80-f6f7-c3e932d99c99",
+   "name": "Kiểm sản phẩm",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1440,
+    208
+   ],
+   "parameters": {
+    "jsCode": "// Chỉ đi tiếp khi WordPress xác nhận sản phẩm đang công khai. Bản nháp thì chờ; đăng tay trong WordPress thì lượt rà sau tự thấy.\nconst cfg = $('Cấu hình').first().json, ds = $('Tìm bài cần gắn link').all().map(i => i.json);\nreturn $input.all().flatMap(({ json: p }, i) => {\n  const b = ds[i], loi = p?.error || p?.code;\n  if (loi && p?.code !== 'woocommerce_rest_product_invalid_id') return [{ json: { ...b, viec: 'loi', url: '', loi: 'WordPress: ' + String(p.message || p.error?.message || p.error || p.code).slice(0, 160) } }];\n  return p?.id === b.product_id && p.status === 'publish' && String(p.permalink || '').startsWith(cfg.site + '/') && !/[?&]/.test(p.permalink) ? [{ json: { ...b, viec: b.status === 'scheduled' ? 'hen' : 'page', url: p.permalink, ten: p.name || b.ten } }] : [];\n});\n"
+   }
+  },
+  {
+   "id": "50f525e8-1a64-5712-df41-f5ebe9347f67",
+   "name": "Bài đang ở đâu?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    1728,
+    208
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "dbe48061-f607-90d6-2cc3-f900a525df98",
+          "leftValue": "={{ $json.viec }}",
+          "rightValue": "page",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "page"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "2292c185-18e9-98e0-b2f3-f43b5bcd6026",
+          "leftValue": "={{ $json.viec }}",
+          "rightValue": "hen",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "hen"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "7ca2883f-e8a4-5e38-678c-a23c014c18b7",
+          "leftValue": "={{ $json.viec }}",
+          "rightValue": "loi",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "loi"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "8e008d5c-6d5a-60a9-b009-b06c697db568",
+   "name": "Page: lấy token",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    2016,
+    0
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "q4nyA0Hw0I5zHTXI",
+     "cachedResultName": "fb_pages"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "page_id",
+       "condition": "eq",
+       "keyValue": "={{ $('Cấu hình').first().json.pageId }}"
+      }
+     ]
+    },
+    "returnAll": true
+   },
+   "executeOnce": true,
+   "alwaysOutputData": true
+  },
+  {
+   "id": "d75e9ae7-4dda-4eb4-e2bb-e63a8eb9ed6e",
+   "name": "Bài trên Page",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2304,
+    0
+   ],
+   "parameters": {
+    "jsCode": "// Token vừa đọc xong, trả lại danh sách bài trên Page. Token không đi theo dữ liệu.\nreturn $('Kiểm sản phẩm').all().map(i => i.json).filter(b => b.viec === 'page').map(json => ({ json }));\n"
+   }
+  },
+  {
+   "id": "0dc41987-00db-8e3b-cfd2-2def30836922",
+   "name": "FB: đọc bài",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2592,
+    0
+   ],
+   "parameters": {
+    "method": "GET",
+    "url": "={{ 'https://graph.facebook.com/' + $('Cấu hình').first().json.graphVersion + '/' + $json.fb_id }}",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "access_token",
+       "value": "={{ $('Page: lấy token').first().json.access_token }}"
+      },
+      {
+       "name": "fields",
+       "value": "={{ 'id,' + $json.truong }}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 60000,
+     "batching": {
+      "batch": {
+       "batchSize": 1,
+       "batchInterval": 400
+      }
+     },
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "7d5783d7-42cd-0a15-8c6c-e8ac50466b2f",
+   "name": "So link",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2880,
+    0
+   ],
+   "parameters": {
+    "jsCode": "// ==== link.js: đổi link trang chủ ở dòng kênh \"Website Opalina\" của một bài Facebook thành link sản phẩm ====\n// Chỉ đụng đúng chỗ link. Chữ khác, kể cả phần sửa tay trên Page, giữ nguyên từng ký tự.\nconst docJson = (s, d) => { try { return JSON.parse(s || '') ?? d; } catch (e) { return d; } };\nconst gonLink = u => String(u || '').trim().replace(/^http:/i, 'https:').replace(/^(https:\\/\\/)www\\./i, '$1').replace(/\\/+$/, '').toLowerCase();\n// Trả { kq, chu, truoc, sau }. kq: sua (đã đổi trong chu), du (đã đúng link), khac (đang dẫn tới sản phẩm khác, không đụng), khong (bài không in link website).\n// cu: link cũ của chính sản phẩm này; dòng đang dùng link đó thì đổi theo khi link sản phẩm đổi.\nfunction doiLink(chu, { site, moi, cu = '' }) {\n  const h = String(site).replace(/^https?:\\/\\/(?:www\\.)?/i, '').replace(/\\/.*$/, '').replace(/\\./g, '\\\\.');\n  const trangChu = new RegExp('(?<![\\\\w@./-])(?:https?:\\\\/\\\\/)?(?:www\\\\.)?' + h + '\\\\/?(?![\\\\w\\\\-./@?#%])', 'i'), sanPham = new RegExp('https?:\\\\/\\\\/(?:www\\\\.)?' + h + '\\\\/san-pham\\\\/[\\\\w\\\\-./%]+', 'i'), cuoiDong = new RegExp('(?:^|[:\\\\s])https?:\\\\/\\\\/(?:www\\\\.)?' + h + '\\\\/?\\\\s*$', 'i');\n  const dong = String(chu || '').split('\\n'), kenh = dong.map((l, i) => i).filter(i => /🛍|website|xem mẫu/i.test(dong[i]) || cuoiDong.test(dong[i])), link = i => dong[i].match(sanPham)?.[0] || '';\n  if (moi && kenh.some(i => link(i) && gonLink(link(i)) === gonLink(moi))) return { kq: 'du', chu: String(chu || ''), truoc: '', sau: '' };\n  let i = kenh.find(k => trangChu.test(dong[k])), re = trangChu;\n  if (i === undefined) { i = kenh.find(k => link(k)); re = sanPham; if (i === undefined) return { kq: 'khong', chu: String(chu || ''), truoc: '', sau: '' }; if (!cu || gonLink(link(i)) !== gonLink(cu)) return { kq: 'khac', chu: String(chu || ''), truoc: dong[i], sau: dong[i] }; }\n  const truoc = dong[i]; dong[i] = truoc.replace(re, () => moi || site); return { kq: 'sua', chu: dong.join('\\n'), truoc, sau: dong[i] };\n}\n// Mã mẫu gốc: bài Facebook, bài clip (đuôi V), bản dùng lại và bài website (đuôi W) của một mẫu có chung mã này.\nconst gocCua = r => String(docJson(r.meta_json, {})?.goc || String(r.draft_id || '').replace(/[VW]$/i, ''));\nconst linkCu = r => docJson(r.meta_json, {})?.lk?.url || (r.product_ids ? docJson(r.product_json, [])?.[0]?.link || '' : '');\n// Sửa hỏng thì thử lại sau 15 phút, 2 giờ, 12 giờ, rồi thôi.\nconst HOAN = [15 * 60e3, 2 * 3600e3, 12 * 3600e3], LAN_CUOI = HOAN.length + 1;\n// Ghép bài website đã có sản phẩm với các bài Facebook cùng mẫu còn in link trang chủ.\n// truong: bài ảnh (mã có gạch dưới) để chữ ở message, bài clip đăng qua /videos để chữ ở description.\n// route: web = vừa đăng web xong (chỉ mẫu đó, bỏ qua hẹn thử lại), lich = rà mỗi 5 phút, xem = chỉ liệt kê.\nfunction timBai(rows, { site, route, goi = {}, now, choWebMs = 180000, toiDa = 20 }) {\n  const web = new Map(), ra = [];\n  for (const r of rows) if (/W$/i.test(r.draft_id) && Number(r.product_ids) > 0 && ['web_posted', 'web_draft', 'web_review', 'web_failed'].includes(r.status) && !/^DRYRUN/.test(r.permalink || '')) {\n    if (route === 'web' && goi.draft_id && goi.draft_id !== r.draft_id) continue;\n    if (route === 'lich' && now - Number(r.updated_ms) < choWebMs) continue; // bot vừa đăng xong đã gọi thẳng, để lượt đó làm\n    web.set(r.chat_id + '|' + gocCua(r), r);\n  }\n  for (const r of rows) {\n    if (/W$/i.test(r.draft_id) || !(r.status === 'scheduled' || r.status === 'posted' && r.fb_post_id && !/^DRYRUN/.test(r.fb_post_id))) continue;\n    const w = web.get(r.chat_id + '|' + gocCua(r)), lk = docJson(r.meta_json, {})?.lk || {}; if (!w) continue;\n    if (route === 'lich' && (Number(lk.lan) >= LAN_CUOI || Number(lk.sau) > now)) continue;\n    const moi = /^https?:/.test(w.permalink || '') ? w.permalink : ''; if (doiLink(r.caption, { site, moi, cu: linkCu(r) }).kq !== 'sua') continue;\n    ra.push({ draft_id: r.draft_id, chat_id: r.chat_id, status: r.status, rev: r.updated_ms, fb_id: r.fb_post_id || '', clip: (docJson(r.media_json, []) || []).some(m => m?.kind === 'video'), truong: /_/.test(r.fb_post_id || '') ? 'message' : 'description', cu: linkCu(r), web_id: w.draft_id, product_id: Number(w.product_ids), ten: docJson(w.product_json, {})?.name || w.caption || '', t: r.status === 'scheduled' ? -Infinity : -Number(r.updated_ms) });\n  }\n  return ra.sort((a, b) => a.t - b.t).slice(0, toiDa).map(({ t, ...x }) => x);\n}\n// ==== hết link.js ====\n// So với chữ đang hiện trên Page chứ không dùng chữ lưu trong bảng, vì anh có thể đã sửa tay trên Facebook.\nconst cfg = $('Cấu hình').first().json, ds = $('Bài trên Page').all().map(i => i.json);\n// Bài đã xóa hoặc ẩn khỏi Page: Facebook báo \"does not exist\". Từ hai bài trở lên mà bài nào cũng vậy thì nhiều khả năng token mất quyền, coi là lỗi để thử lại.\nconst khongThay = j => Number(j?.error?.code) !== 190 && /does not exist/i.test(String(j?.error?.message || j?.error || '')), vao = $input.all().map(i => i.json), matQuyen = vao.length > 1 && vao.every(khongThay);\nreturn $input.all().map(({ json: j }, i) => {\n  const b = ds[i]; if (khongThay(j) && !matQuyen) return { json: { ...b, viec: 'mat' } }; if (j?.error) return { json: { ...b, viec: 'loi', loi: 'Facebook: ' + String(j.error.message || j.error).slice(0, 200) } };\n  const chu = String(j[b.truong] ?? ''), k = doiLink(chu, { site: cfg.site, moi: b.url, cu: b.cu });\n  if (k.kq === 'sua') return { json: { ...b, viec: cfg.route === 'xem' ? 'xem' : 'sua', chu: k.chu, truoc: k.truoc, sau: k.sau } };\n  if (k.kq === 'du') return { json: { ...b, viec: 'du' } };\n  return { json: { ...b, viec: 'bo', loi: k.kq === 'khac' ? 'bài trên Page đang dẫn tới sản phẩm khác: ' + k.truoc.slice(0, 160) : 'bài trên Page không có dòng link website' } };\n});\n"
+   }
+  },
+  {
+   "id": "681dc199-1dc5-94de-2863-4414334a3256",
+   "name": "Cần sửa trên Page?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    3168,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "d7010677-5fe3-cfa9-76cb-466cb5cf2350",
+       "leftValue": "={{ $json.viec }}",
+       "rightValue": "sua",
+       "operator": {
+        "type": "string",
+        "operation": "equals"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "d4593f92-71cf-c9de-1d12-3c9188133077",
+   "name": "FB: sửa bài",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3456,
+    -96
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ 'https://graph.facebook.com/' + $('Cấu hình').first().json.graphVersion + '/' + $json.fb_id }}",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "access_token",
+       "value": "={{ $('Page: lấy token').first().json.access_token }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ [$json.truong]: $json.chu }) }}",
+    "options": {
+     "timeout": 60000,
+     "batching": {
+      "batch": {
+       "batchSize": 1,
+       "batchInterval": 400
+      }
+     },
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "8d7035c2-d9a0-299d-d4f0-cab9f7cccd50",
+   "name": "Chờ Facebook lưu",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    3744,
+    -96
+   ],
+   "parameters": {
+    "resume": "timeInterval",
+    "amount": 5,
+    "unit": "seconds"
+   },
+   "webhookId": "498c9cb0-2ecb-efb5-b1a4-0ee361ed55d0"
+  },
+  {
+   "id": "c7828f08-2c34-d871-4efe-31c0ad18ae7d",
+   "name": "Bài vừa sửa",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    4032,
+    -96
+   ],
+   "parameters": {
+    "jsCode": "// Danh sách bài vừa gửi lệnh sửa, để đọc lại từng bài.\nreturn $('So link').all().map(i => i.json).filter(b => b.viec === 'sua').map(({ fb_id, truong }) => ({ json: { fb_id, truong } }));\n"
+   }
+  },
+  {
+   "id": "11485a53-8f17-2263-70a1-1de14598ce22",
+   "name": "FB: đọc lại",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    4320,
+    -96
+   ],
+   "parameters": {
+    "method": "GET",
+    "url": "={{ 'https://graph.facebook.com/' + $('Cấu hình').first().json.graphVersion + '/' + $json.fb_id }}",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "access_token",
+       "value": "={{ $('Page: lấy token').first().json.access_token }}"
+      },
+      {
+       "name": "fields",
+       "value": "={{ 'id,' + $json.truong }}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 60000,
+     "batching": {
+      "batch": {
+       "batchSize": 1,
+       "batchInterval": 400
+      }
+     },
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     }
+    }
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "32a4d1ac-dc9d-1c1f-ae26-6c389358eba5",
+   "name": "Kiểm bài đã sửa",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    4608,
+    -96
+   ],
+   "parameters": {
+    "jsCode": "// ==== link.js: đổi link trang chủ ở dòng kênh \"Website Opalina\" của một bài Facebook thành link sản phẩm ====\n// Chỉ đụng đúng chỗ link. Chữ khác, kể cả phần sửa tay trên Page, giữ nguyên từng ký tự.\nconst docJson = (s, d) => { try { return JSON.parse(s || '') ?? d; } catch (e) { return d; } };\nconst gonLink = u => String(u || '').trim().replace(/^http:/i, 'https:').replace(/^(https:\\/\\/)www\\./i, '$1').replace(/\\/+$/, '').toLowerCase();\n// Trả { kq, chu, truoc, sau }. kq: sua (đã đổi trong chu), du (đã đúng link), khac (đang dẫn tới sản phẩm khác, không đụng), khong (bài không in link website).\n// cu: link cũ của chính sản phẩm này; dòng đang dùng link đó thì đổi theo khi link sản phẩm đổi.\nfunction doiLink(chu, { site, moi, cu = '' }) {\n  const h = String(site).replace(/^https?:\\/\\/(?:www\\.)?/i, '').replace(/\\/.*$/, '').replace(/\\./g, '\\\\.');\n  const trangChu = new RegExp('(?<![\\\\w@./-])(?:https?:\\\\/\\\\/)?(?:www\\\\.)?' + h + '\\\\/?(?![\\\\w\\\\-./@?#%])', 'i'), sanPham = new RegExp('https?:\\\\/\\\\/(?:www\\\\.)?' + h + '\\\\/san-pham\\\\/[\\\\w\\\\-./%]+', 'i'), cuoiDong = new RegExp('(?:^|[:\\\\s])https?:\\\\/\\\\/(?:www\\\\.)?' + h + '\\\\/?\\\\s*$', 'i');\n  const dong = String(chu || '').split('\\n'), kenh = dong.map((l, i) => i).filter(i => /🛍|website|xem mẫu/i.test(dong[i]) || cuoiDong.test(dong[i])), link = i => dong[i].match(sanPham)?.[0] || '';\n  if (moi && kenh.some(i => link(i) && gonLink(link(i)) === gonLink(moi))) return { kq: 'du', chu: String(chu || ''), truoc: '', sau: '' };\n  let i = kenh.find(k => trangChu.test(dong[k])), re = trangChu;\n  if (i === undefined) { i = kenh.find(k => link(k)); re = sanPham; if (i === undefined) return { kq: 'khong', chu: String(chu || ''), truoc: '', sau: '' }; if (!cu || gonLink(link(i)) !== gonLink(cu)) return { kq: 'khac', chu: String(chu || ''), truoc: dong[i], sau: dong[i] }; }\n  const truoc = dong[i]; dong[i] = truoc.replace(re, () => moi || site); return { kq: 'sua', chu: dong.join('\\n'), truoc, sau: dong[i] };\n}\n// Mã mẫu gốc: bài Facebook, bài clip (đuôi V), bản dùng lại và bài website (đuôi W) của một mẫu có chung mã này.\nconst gocCua = r => String(docJson(r.meta_json, {})?.goc || String(r.draft_id || '').replace(/[VW]$/i, ''));\nconst linkCu = r => docJson(r.meta_json, {})?.lk?.url || (r.product_ids ? docJson(r.product_json, [])?.[0]?.link || '' : '');\n// Sửa hỏng thì thử lại sau 15 phút, 2 giờ, 12 giờ, rồi thôi.\nconst HOAN = [15 * 60e3, 2 * 3600e3, 12 * 3600e3], LAN_CUOI = HOAN.length + 1;\n// Ghép bài website đã có sản phẩm với các bài Facebook cùng mẫu còn in link trang chủ.\n// truong: bài ảnh (mã có gạch dưới) để chữ ở message, bài clip đăng qua /videos để chữ ở description.\n// route: web = vừa đăng web xong (chỉ mẫu đó, bỏ qua hẹn thử lại), lich = rà mỗi 5 phút, xem = chỉ liệt kê.\nfunction timBai(rows, { site, route, goi = {}, now, choWebMs = 180000, toiDa = 20 }) {\n  const web = new Map(), ra = [];\n  for (const r of rows) if (/W$/i.test(r.draft_id) && Number(r.product_ids) > 0 && ['web_posted', 'web_draft', 'web_review', 'web_failed'].includes(r.status) && !/^DRYRUN/.test(r.permalink || '')) {\n    if (route === 'web' && goi.draft_id && goi.draft_id !== r.draft_id) continue;\n    if (route === 'lich' && now - Number(r.updated_ms) < choWebMs) continue; // bot vừa đăng xong đã gọi thẳng, để lượt đó làm\n    web.set(r.chat_id + '|' + gocCua(r), r);\n  }\n  for (const r of rows) {\n    if (/W$/i.test(r.draft_id) || !(r.status === 'scheduled' || r.status === 'posted' && r.fb_post_id && !/^DRYRUN/.test(r.fb_post_id))) continue;\n    const w = web.get(r.chat_id + '|' + gocCua(r)), lk = docJson(r.meta_json, {})?.lk || {}; if (!w) continue;\n    if (route === 'lich' && (Number(lk.lan) >= LAN_CUOI || Number(lk.sau) > now)) continue;\n    const moi = /^https?:/.test(w.permalink || '') ? w.permalink : ''; if (doiLink(r.caption, { site, moi, cu: linkCu(r) }).kq !== 'sua') continue;\n    ra.push({ draft_id: r.draft_id, chat_id: r.chat_id, status: r.status, rev: r.updated_ms, fb_id: r.fb_post_id || '', clip: (docJson(r.media_json, []) || []).some(m => m?.kind === 'video'), truong: /_/.test(r.fb_post_id || '') ? 'message' : 'description', cu: linkCu(r), web_id: w.draft_id, product_id: Number(w.product_ids), ten: docJson(w.product_json, {})?.name || w.caption || '', t: r.status === 'scheduled' ? -Infinity : -Number(r.updated_ms) });\n  }\n  return ra.sort((a, b) => a.t - b.t).slice(0, toiDa).map(({ t, ...x }) => x);\n}\n// ==== hết link.js ====\n// Đọc lại bài trên Page sau khi sửa: thấy đúng link mới thì mới tính là xong.\nconst cfg = $('Cấu hình').first().json, ds = $('So link').all().map(i => i.json).filter(b => b.viec === 'sua'), gui = $('FB: sửa bài').all().map(i => i.json);\nreturn $input.all().map(({ json: j }, i) => {\n  const { chu, ...b } = ds[i], p = gui[i] || {};\n  if (p.error || !(p.success || p.id)) return { json: { ...b, viec: 'loi', loi: 'Facebook: ' + String(p.error?.message || p.error || 'không nhận lệnh sửa').slice(0, 200) } };\n  const co = doiLink(j?.[b.truong] ?? '', { site: cfg.site, moi: b.url }).kq === 'du';\n  return { json: { ...b, viec: co ? 'xong' : 'cho' } }; // cho: Facebook đã nhận nhưng chưa hiện chữ mới, lượt rà sau xem lại\n});\n"
+   }
+  },
+  {
+   "id": "9f591077-bd96-a28c-49d9-4d4f5852d1eb",
+   "name": "Gom kết quả",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3.1,
+   "position": [
+    4896,
+    208
+   ],
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 3
+   }
+  },
+  {
+   "id": "ea5bc7dc-752c-c038-c189-09ee5bfe049a",
+   "name": "Ghi gì?",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    5184,
+    208
+   ],
+   "parameters": {
+    "jsCode": "// ==== sp-web.js: thông tin sản phẩm của một bài website (product_json của dòng …W) theo đúng dạng bài Facebook đang dùng ====\n// Mặt dây: báo giá của mặt dây, không lấy giá sợi dây rời làm giá thấp nhất.\nfunction spTuBaiWeb(P, id, link) {\n  const pl = P.variations || [], mat = pl.find(v => v.ten === 'Mặt dây'), ds = mat ? [mat] : pl, cost = v => Number(v.sale_price || v.regular_price);\n  const gia = Math.min(...(ds.length ? ds.map(cost) : [P.sale || P.regular])), range = ds.some(v => cost(v) !== gia);\n  return { id: Number(id), name: P.name, price: gia, regular: !range && P.sale ? P.regular : 0, range, ...(mat ? { ghi: 'mặt dây' } : {}), link };\n}\n// ==== hết sp-web.js ====\n// ==== link.js: đổi link trang chủ ở dòng kênh \"Website Opalina\" của một bài Facebook thành link sản phẩm ====\n// Chỉ đụng đúng chỗ link. Chữ khác, kể cả phần sửa tay trên Page, giữ nguyên từng ký tự.\nconst docJson = (s, d) => { try { return JSON.parse(s || '') ?? d; } catch (e) { return d; } };\nconst gonLink = u => String(u || '').trim().replace(/^http:/i, 'https:').replace(/^(https:\\/\\/)www\\./i, '$1').replace(/\\/+$/, '').toLowerCase();\n// Trả { kq, chu, truoc, sau }. kq: sua (đã đổi trong chu), du (đã đúng link), khac (đang dẫn tới sản phẩm khác, không đụng), khong (bài không in link website).\n// cu: link cũ của chính sản phẩm này; dòng đang dùng link đó thì đổi theo khi link sản phẩm đổi.\nfunction doiLink(chu, { site, moi, cu = '' }) {\n  const h = String(site).replace(/^https?:\\/\\/(?:www\\.)?/i, '').replace(/\\/.*$/, '').replace(/\\./g, '\\\\.');\n  const trangChu = new RegExp('(?<![\\\\w@./-])(?:https?:\\\\/\\\\/)?(?:www\\\\.)?' + h + '\\\\/?(?![\\\\w\\\\-./@?#%])', 'i'), sanPham = new RegExp('https?:\\\\/\\\\/(?:www\\\\.)?' + h + '\\\\/san-pham\\\\/[\\\\w\\\\-./%]+', 'i'), cuoiDong = new RegExp('(?:^|[:\\\\s])https?:\\\\/\\\\/(?:www\\\\.)?' + h + '\\\\/?\\\\s*$', 'i');\n  const dong = String(chu || '').split('\\n'), kenh = dong.map((l, i) => i).filter(i => /🛍|website|xem mẫu/i.test(dong[i]) || cuoiDong.test(dong[i])), link = i => dong[i].match(sanPham)?.[0] || '';\n  if (moi && kenh.some(i => link(i) && gonLink(link(i)) === gonLink(moi))) return { kq: 'du', chu: String(chu || ''), truoc: '', sau: '' };\n  let i = kenh.find(k => trangChu.test(dong[k])), re = trangChu;\n  if (i === undefined) { i = kenh.find(k => link(k)); re = sanPham; if (i === undefined) return { kq: 'khong', chu: String(chu || ''), truoc: '', sau: '' }; if (!cu || gonLink(link(i)) !== gonLink(cu)) return { kq: 'khac', chu: String(chu || ''), truoc: dong[i], sau: dong[i] }; }\n  const truoc = dong[i]; dong[i] = truoc.replace(re, () => moi || site); return { kq: 'sua', chu: dong.join('\\n'), truoc, sau: dong[i] };\n}\n// Mã mẫu gốc: bài Facebook, bài clip (đuôi V), bản dùng lại và bài website (đuôi W) của một mẫu có chung mã này.\nconst gocCua = r => String(docJson(r.meta_json, {})?.goc || String(r.draft_id || '').replace(/[VW]$/i, ''));\nconst linkCu = r => docJson(r.meta_json, {})?.lk?.url || (r.product_ids ? docJson(r.product_json, [])?.[0]?.link || '' : '');\n// Sửa hỏng thì thử lại sau 15 phút, 2 giờ, 12 giờ, rồi thôi.\nconst HOAN = [15 * 60e3, 2 * 3600e3, 12 * 3600e3], LAN_CUOI = HOAN.length + 1;\n// Ghép bài website đã có sản phẩm với các bài Facebook cùng mẫu còn in link trang chủ.\n// truong: bài ảnh (mã có gạch dưới) để chữ ở message, bài clip đăng qua /videos để chữ ở description.\n// route: web = vừa đăng web xong (chỉ mẫu đó, bỏ qua hẹn thử lại), lich = rà mỗi 5 phút, xem = chỉ liệt kê.\nfunction timBai(rows, { site, route, goi = {}, now, choWebMs = 180000, toiDa = 20 }) {\n  const web = new Map(), ra = [];\n  for (const r of rows) if (/W$/i.test(r.draft_id) && Number(r.product_ids) > 0 && ['web_posted', 'web_draft', 'web_review', 'web_failed'].includes(r.status) && !/^DRYRUN/.test(r.permalink || '')) {\n    if (route === 'web' && goi.draft_id && goi.draft_id !== r.draft_id) continue;\n    if (route === 'lich' && now - Number(r.updated_ms) < choWebMs) continue; // bot vừa đăng xong đã gọi thẳng, để lượt đó làm\n    web.set(r.chat_id + '|' + gocCua(r), r);\n  }\n  for (const r of rows) {\n    if (/W$/i.test(r.draft_id) || !(r.status === 'scheduled' || r.status === 'posted' && r.fb_post_id && !/^DRYRUN/.test(r.fb_post_id))) continue;\n    const w = web.get(r.chat_id + '|' + gocCua(r)), lk = docJson(r.meta_json, {})?.lk || {}; if (!w) continue;\n    if (route === 'lich' && (Number(lk.lan) >= LAN_CUOI || Number(lk.sau) > now)) continue;\n    const moi = /^https?:/.test(w.permalink || '') ? w.permalink : ''; if (doiLink(r.caption, { site, moi, cu: linkCu(r) }).kq !== 'sua') continue;\n    ra.push({ draft_id: r.draft_id, chat_id: r.chat_id, status: r.status, rev: r.updated_ms, fb_id: r.fb_post_id || '', clip: (docJson(r.media_json, []) || []).some(m => m?.kind === 'video'), truong: /_/.test(r.fb_post_id || '') ? 'message' : 'description', cu: linkCu(r), web_id: w.draft_id, product_id: Number(w.product_ids), ten: docJson(w.product_json, {})?.name || w.caption || '', t: r.status === 'scheduled' ? -Infinity : -Number(r.updated_ms) });\n  }\n  return ra.sort((a, b) => a.t - b.t).slice(0, toiDa).map(({ t, ...x }) => x);\n}\n// ==== hết link.js ====\n// Ghi lại vào content_posts để kho mẫu, trang content.opalina.vn và lịch đăng lại dùng đúng link mới.\n// Bài đã xóa khỏi Page (mat): vẫn đổi link trong bảng, vì kho mẫu và lịch đăng lại chép chữ từ đây.\n// Bài đã đăng: giữ nguyên updated_ms vì đó là giờ bài lên Page. Bài hẹn giờ: đổi updated_ms để trang web biết có bản mới.\nconst cfg = $('Cấu hình').first().json; if (cfg.route === 'xem') return [];\nconst rows = new Map($('Bài: đọc').all().map(i => [i.json.chat_id + '|' + i.json.draft_id, i.json]));\nreturn $input.all().map(i => i.json).flatMap(b => {\n  const r = rows.get(b.chat_id + '|' + b.draft_id); if (!r) return [];\n  const M = docJson(r.meta_json, {}) || {}, lan = (Number(M.lk?.lan) || 0) + 1, nen = { draft_id: r.draft_id, chat_id: r.chat_id, status: r.status, rev: r.updated_ms, updated_ms: r.updated_ms, caption: r.caption, product_ids: r.product_ids, product_json: r.product_json, viec: b.viec, loi: b.loi || '', url: b.url, ten: b.ten, clip: b.clip, fb: r.permalink || '', luc: r.schedule_ms, lan };\n  if (['loi', 'bo', 'cho'].includes(b.viec)) return [{ json: { ...nen, meta_json: JSON.stringify({ ...M, lk: { ...(M.lk?.url ? { url: M.lk.url } : {}), luc: cfg.now, lan: b.viec === 'bo' ? LAN_CUOI : lan, sau: b.viec === 'cho' ? cfg.now + 4 * 60e3 : cfg.now + (HOAN[lan - 1] || 0), loi: b.loi || '' } }) } }];\n  const w = rows.get(b.chat_id + '|' + b.web_id), P = docJson(w?.product_json, null), sp = !r.product_ids && P?.name ? { product_ids: String(b.product_id), product_json: JSON.stringify([spTuBaiWeb(P, b.product_id, b.url)]) } : {};\n  return [{ json: { ...nen, ...sp, caption: doiLink(r.caption, { site: cfg.site, moi: b.url, cu: b.cu }).chu, updated_ms: b.viec === 'hen' ? cfg.now : r.updated_ms, meta_json: JSON.stringify({ ...M, lk: { url: b.url, luc: cfg.now, ...(b.viec === 'mat' ? { mat: 1 } : {}) } }) } }];\n});\n"
+   }
+  },
+  {
+   "id": "467c4319-b9a3-cbc7-4b21-49770a010eea",
+   "name": "Bài: ghi link",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1,
+   "position": [
+    5472,
+    208
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "QM4qP8onotrKcV9j",
+     "cachedResultName": "content_posts"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "draft_id",
+       "condition": "eq",
+       "keyValue": "={{ $json.draft_id }}"
+      },
+      {
+       "keyName": "chat_id",
+       "condition": "eq",
+       "keyValue": "={{ $json.chat_id }}"
+      },
+      {
+       "keyName": "status",
+       "condition": "eq",
+       "keyValue": "={{ $json.status }}"
+      },
+      {
+       "keyName": "updated_ms",
+       "condition": "eq",
+       "keyValue": "={{ $json.rev }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "caption": "={{ $json.caption }}",
+      "product_ids": "={{ $json.product_ids }}",
+      "product_json": "={{ $json.product_json }}",
+      "meta_json": "={{ $json.meta_json }}",
+      "updated_ms": "={{ $json.updated_ms }}"
+     },
+     "matchingColumns": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false,
+     "schema": [
+      {
+       "id": "draft_id",
+       "displayName": "draft_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "chat_id",
+       "displayName": "chat_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "theme",
+       "displayName": "theme",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "image_mode",
+       "displayName": "image_mode",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "product_ids",
+       "displayName": "product_ids",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "product_json",
+       "displayName": "product_json",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "caption",
+       "displayName": "caption",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "media_json",
+       "displayName": "media_json",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "notes",
+       "displayName": "notes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "schedule_ms",
+       "displayName": "schedule_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "fb_post_id",
+       "displayName": "fb_post_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "permalink",
+       "displayName": "permalink",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "error",
+       "displayName": "error",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "attempts",
+       "displayName": "attempts",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "created_ms",
+       "displayName": "created_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": true
+      },
+      {
+       "id": "updated_ms",
+       "displayName": "updated_ms",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "readOnly": false,
+       "removed": false
+      },
+      {
+       "id": "meta_json",
+       "displayName": "meta_json",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "readOnly": false,
+       "removed": false
+      }
+     ]
+    },
+    "options": {}
+   },
+   "onError": "continueRegularOutput",
+   "alwaysOutputData": true
+  },
+  {
+   "id": "c5a0d23b-8092-8349-857c-1449eee40b28",
+   "name": "Tin báo",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    5760,
+    208
+   ],
+   "parameters": {
+    "jsCode": "// ==== link.js: đổi link trang chủ ở dòng kênh \"Website Opalina\" của một bài Facebook thành link sản phẩm ====\n// Chỉ đụng đúng chỗ link. Chữ khác, kể cả phần sửa tay trên Page, giữ nguyên từng ký tự.\nconst docJson = (s, d) => { try { return JSON.parse(s || '') ?? d; } catch (e) { return d; } };\nconst gonLink = u => String(u || '').trim().replace(/^http:/i, 'https:').replace(/^(https:\\/\\/)www\\./i, '$1').replace(/\\/+$/, '').toLowerCase();\n// Trả { kq, chu, truoc, sau }. kq: sua (đã đổi trong chu), du (đã đúng link), khac (đang dẫn tới sản phẩm khác, không đụng), khong (bài không in link website).\n// cu: link cũ của chính sản phẩm này; dòng đang dùng link đó thì đổi theo khi link sản phẩm đổi.\nfunction doiLink(chu, { site, moi, cu = '' }) {\n  const h = String(site).replace(/^https?:\\/\\/(?:www\\.)?/i, '').replace(/\\/.*$/, '').replace(/\\./g, '\\\\.');\n  const trangChu = new RegExp('(?<![\\\\w@./-])(?:https?:\\\\/\\\\/)?(?:www\\\\.)?' + h + '\\\\/?(?![\\\\w\\\\-./@?#%])', 'i'), sanPham = new RegExp('https?:\\\\/\\\\/(?:www\\\\.)?' + h + '\\\\/san-pham\\\\/[\\\\w\\\\-./%]+', 'i'), cuoiDong = new RegExp('(?:^|[:\\\\s])https?:\\\\/\\\\/(?:www\\\\.)?' + h + '\\\\/?\\\\s*$', 'i');\n  const dong = String(chu || '').split('\\n'), kenh = dong.map((l, i) => i).filter(i => /🛍|website|xem mẫu/i.test(dong[i]) || cuoiDong.test(dong[i])), link = i => dong[i].match(sanPham)?.[0] || '';\n  if (moi && kenh.some(i => link(i) && gonLink(link(i)) === gonLink(moi))) return { kq: 'du', chu: String(chu || ''), truoc: '', sau: '' };\n  let i = kenh.find(k => trangChu.test(dong[k])), re = trangChu;\n  if (i === undefined) { i = kenh.find(k => link(k)); re = sanPham; if (i === undefined) return { kq: 'khong', chu: String(chu || ''), truoc: '', sau: '' }; if (!cu || gonLink(link(i)) !== gonLink(cu)) return { kq: 'khac', chu: String(chu || ''), truoc: dong[i], sau: dong[i] }; }\n  const truoc = dong[i]; dong[i] = truoc.replace(re, () => moi || site); return { kq: 'sua', chu: dong.join('\\n'), truoc, sau: dong[i] };\n}\n// Mã mẫu gốc: bài Facebook, bài clip (đuôi V), bản dùng lại và bài website (đuôi W) của một mẫu có chung mã này.\nconst gocCua = r => String(docJson(r.meta_json, {})?.goc || String(r.draft_id || '').replace(/[VW]$/i, ''));\nconst linkCu = r => docJson(r.meta_json, {})?.lk?.url || (r.product_ids ? docJson(r.product_json, [])?.[0]?.link || '' : '');\n// Sửa hỏng thì thử lại sau 15 phút, 2 giờ, 12 giờ, rồi thôi.\nconst HOAN = [15 * 60e3, 2 * 3600e3, 12 * 3600e3], LAN_CUOI = HOAN.length + 1;\n// Ghép bài website đã có sản phẩm với các bài Facebook cùng mẫu còn in link trang chủ.\n// truong: bài ảnh (mã có gạch dưới) để chữ ở message, bài clip đăng qua /videos để chữ ở description.\n// route: web = vừa đăng web xong (chỉ mẫu đó, bỏ qua hẹn thử lại), lich = rà mỗi 5 phút, xem = chỉ liệt kê.\nfunction timBai(rows, { site, route, goi = {}, now, choWebMs = 180000, toiDa = 20 }) {\n  const web = new Map(), ra = [];\n  for (const r of rows) if (/W$/i.test(r.draft_id) && Number(r.product_ids) > 0 && ['web_posted', 'web_draft', 'web_review', 'web_failed'].includes(r.status) && !/^DRYRUN/.test(r.permalink || '')) {\n    if (route === 'web' && goi.draft_id && goi.draft_id !== r.draft_id) continue;\n    if (route === 'lich' && now - Number(r.updated_ms) < choWebMs) continue; // bot vừa đăng xong đã gọi thẳng, để lượt đó làm\n    web.set(r.chat_id + '|' + gocCua(r), r);\n  }\n  for (const r of rows) {\n    if (/W$/i.test(r.draft_id) || !(r.status === 'scheduled' || r.status === 'posted' && r.fb_post_id && !/^DRYRUN/.test(r.fb_post_id))) continue;\n    const w = web.get(r.chat_id + '|' + gocCua(r)), lk = docJson(r.meta_json, {})?.lk || {}; if (!w) continue;\n    if (route === 'lich' && (Number(lk.lan) >= LAN_CUOI || Number(lk.sau) > now)) continue;\n    const moi = /^https?:/.test(w.permalink || '') ? w.permalink : ''; if (doiLink(r.caption, { site, moi, cu: linkCu(r) }).kq !== 'sua') continue;\n    ra.push({ draft_id: r.draft_id, chat_id: r.chat_id, status: r.status, rev: r.updated_ms, fb_id: r.fb_post_id || '', clip: (docJson(r.media_json, []) || []).some(m => m?.kind === 'video'), truong: /_/.test(r.fb_post_id || '') ? 'message' : 'description', cu: linkCu(r), web_id: w.draft_id, product_id: Number(w.product_ids), ten: docJson(w.product_json, {})?.name || w.caption || '', t: r.status === 'scheduled' ? -Infinity : -Number(r.updated_ms) });\n  }\n  return ra.sort((a, b) => a.t - b.t).slice(0, toiDa).map(({ t, ...x }) => x);\n}\n// ==== hết link.js ====\n// Một tin cho mỗi sản phẩm. Lỗi chỉ báo lần đầu và lần cuối, không nhắc mỗi 5 phút.\nconst cfg = $('Cấu hình').first().json, ghi = new Set($input.all().map(i => i.json.draft_id).filter(Boolean)), nhom = new Map(), gio = ms => { const d = new Date(Number(ms) + 7 * 3600e3), p = v => String(v).padStart(2, '0'); return p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ' ' + p(d.getUTCDate()) + '/' + p(d.getUTCMonth() + 1); };\nfor (const b of $('Ghi gì?').all().map(i => i.json)) {\n  const loai = b.clip ? 'Bài clip ' : 'Bài ảnh ', cuoi = b.viec === 'bo' || b.lan >= LAN_CUOI, x = b.viec === 'xong' ? '• ' + loai + b.draft_id + ': ' + b.fb\n    : b.viec === 'hen' && ghi.has(b.draft_id) ? '• ' + loai + b.draft_id + ', hẹn ' + gio(b.luc) + ': sẽ lên Page với link mới'\n    : b.viec === 'mat' && ghi.has(b.draft_id) ? '• ' + loai + b.draft_id + ' không còn trên Page (đã xóa hoặc ẩn): chỉ đổi link trong kho mẫu'\n    : ['loi', 'bo'].includes(b.viec) && (b.lan === 1 || cuoi) ? '⚠️ ' + loai + b.draft_id + ' chưa đổi được link: ' + b.loi + (cuoi ? '\\n   Bot không thử nữa, anh sửa tay: ' : '\\n   Bot sẽ tự thử lại. Bài: ') + (b.fb || 'chưa lên Page') : '';\n  if (x) { const k = b.chat_id + '|' + b.ten; nhom.has(k) || nhom.set(k, { ...b, dong: [], duoc: false }); const n = nhom.get(k); n.dong.push(x); n.duoc ||= ['xong', 'hen'].includes(b.viec); n.url ||= b.url; }\n}\nconst kenh = (cfg.notifyChatIds || []).map(String);\nreturn [...nhom.values()].flatMap(n => (kenh.length ? kenh : [n.chat_id]).map(chat_id => ({ json: { chat_id, reply: ((n.duoc ? '🔗 Đã gắn link sản phẩm vào bài Facebook\\n' : '🔗 Đồng bộ link website sang Facebook\\n') + n.ten + '\\n' + (n.url ? n.url + '\\n' : '') + n.dong.join('\\n')).slice(0, 3900) } })));\n"
+   }
+  },
+  {
+   "id": "eff81825-b658-e99e-add6-cc66a416b4f1",
+   "name": "TG: kênh báo",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    6048,
+    208
+   ],
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ String($json.reply).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
+    "additionalFields": {
+     "appendAttribution": false,
+     "disable_web_page_preview": true,
+     "parse_mode": "HTML"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "61d53084-5fcc-f694-e10e-a611a0307f93",
+   "name": "Ghi chú: Đồng bộ link",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -608,
+    -96
+   ],
+   "parameters": {
+    "width": 544,
+    "height": 560,
+    "content": "## Đồng bộ link website → bài Facebook\n\n**Làm gì:** sản phẩm vừa công khai trên opalina.vn thì các bài cùng mẫu trên Page Opalina PEARL đổi dòng `🛍 Website Opalina: https://opalina.vn` thành link sản phẩm. Bài đang hẹn giờ cũng được đổi trước khi lên Page.\n\n**Chạy khi nào**\n- **Web vừa đăng:** bot Content Studio gọi ngay sau khi đăng web xong.\n- **Lịch 5 phút:** bắt các trường hợp còn lại, như bấm Đăng tay trong WordPress.\n- **Bấm Execute trong n8n:** luôn chỉ là xem trước. Mở node `So link` để xem bài nào sẽ đổi; không sửa bài, không ghi bảng, không gửi tin.\n\n**Giới hạn:** Facebook chỉ cho sửa bài do chính app này đăng. Bài đăng tay trên Page thì phải sửa tay.\n\n**Dùng lại, không tạo khóa mới:** bảng `content_posts`, token Page trong `fb_pages`, credential WordPress và bot Telegram.\n\nMã nguồn: repo `opalina-n8n-hermes-fb`, thư mục `n8n/dong-bo-link`, tài liệu `docs/DONG-BO-LINK.md`. Sửa ở repo rồi đẩy lên.\n"
+   }
+  }
+ ],
+ "connections": {
+  "Web vừa đăng": {
+   "main": [
+    [
+     {
+      "node": "Cấu hình",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lịch: rà lại (5 phút)": {
+   "main": [
+    [
+     {
+      "node": "Cấu hình",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Xem trước (không sửa)": {
+   "main": [
+    [
+     {
+      "node": "Cấu hình",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cấu hình": {
+   "main": [
+    [
+     {
+      "node": "Bài: đọc",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài: đọc": {
+   "main": [
+    [
+     {
+      "node": "Tìm bài cần gắn link",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Tìm bài cần gắn link": {
+   "main": [
+    [
+     {
+      "node": "WP: xem sản phẩm",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "WP: xem sản phẩm": {
+   "main": [
+    [
+     {
+      "node": "Kiểm sản phẩm",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Kiểm sản phẩm": {
+   "main": [
+    [
+     {
+      "node": "Bài đang ở đâu?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài đang ở đâu?": {
+   "main": [
+    [
+     {
+      "node": "Page: lấy token",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Gom kết quả",
+      "type": "main",
+      "index": 2
+     }
+    ],
+    [
+     {
+      "node": "Gom kết quả",
+      "type": "main",
+      "index": 2
+     }
+    ]
+   ]
+  },
+  "Page: lấy token": {
+   "main": [
+    [
+     {
+      "node": "Bài trên Page",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài trên Page": {
+   "main": [
+    [
+     {
+      "node": "FB: đọc bài",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FB: đọc bài": {
+   "main": [
+    [
+     {
+      "node": "So link",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "So link": {
+   "main": [
+    [
+     {
+      "node": "Cần sửa trên Page?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cần sửa trên Page?": {
+   "main": [
+    [
+     {
+      "node": "FB: sửa bài",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Gom kết quả",
+      "type": "main",
+      "index": 1
+     }
+    ]
+   ]
+  },
+  "FB: sửa bài": {
+   "main": [
+    [
+     {
+      "node": "Chờ Facebook lưu",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Chờ Facebook lưu": {
+   "main": [
+    [
+     {
+      "node": "Bài vừa sửa",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài vừa sửa": {
+   "main": [
+    [
+     {
+      "node": "FB: đọc lại",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FB: đọc lại": {
+   "main": [
+    [
+     {
+      "node": "Kiểm bài đã sửa",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Kiểm bài đã sửa": {
+   "main": [
+    [
+     {
+      "node": "Gom kết quả",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gom kết quả": {
+   "main": [
+    [
+     {
+      "node": "Ghi gì?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ghi gì?": {
+   "main": [
+    [
+     {
+      "node": "Bài: ghi link",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài: ghi link": {
+   "main": [
+    [
+     {
+      "node": "Tin báo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Tin báo": {
+   "main": [
+    [
+     {
+      "node": "TG: kênh báo",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "binaryMode": "separate",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "callerPolicy": "workflowsFromSameOwner",
+  "saveManualExecutions": true,
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "all"
+ },
+ "pinData": {}
+}

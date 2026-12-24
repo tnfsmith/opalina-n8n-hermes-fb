@@ -11,6 +11,7 @@ if (!cfg.allowedUserIds.map(String).includes(uid)) {
 if (/^\/(start|help|huongdan)\b/i.test(text)) {
   return [{ json: { ...base, act: 'reply', reply:
     '👋 Content Studio Opalina\n' +
+    'Gõ dấu / để hiện danh sách lệnh, chạm vào là chạy.\n' +
     '1) Gửi ảnh/video sản phẩm (gửi nhiều ảnh cùng lúc được), kèm tên mẫu, link opalina.vn hoặc vài dòng mô tả.\n' +
     '2) Nếu thiếu mô tả, gõ thẳng 1–2 dòng tên mẫu, chất liệu, giá. Nhiều bộ cùng chờ thì bot hiện nút để bấm chọn, hoặc gõ kèm số bộ: Bộ #49 mặt dây bạc S925 1tr6 30%. Sau đó bấm Soạn bài. Có cả ảnh và clip: chọn Bài ảnh, Video hoặc Tách hai bài, rồi duyệt riêng từng bài.\n' +
     '3) Xem bản nháp rồi bấm ✅ Đăng ngay / 🕚 / 🕗 / 📅 Chọn giờ, hoặc đổi ảnh, đổi trang trí, đổi ưu đãi, viết lại, hủy.\n' +
@@ -23,7 +24,7 @@ if (/^\/(start|help|huongdan)\b/i.test(text)) {
     '📦 Tư liệu: gửi ảnh và clip chung một lần thì bot lưu riêng từng phần. Đăng, hẹn giờ hoặc hủy một bài xong, bot nhắc phần còn lại kèm nút. /tulieu xem lại mọi bộ, phần nào đã đăng, phần nào chưa. Mỗi clip là một bài.\n' +
     '🔁 Đăng lại xoay vòng: /xoay để chọn bài đã đăng, giờ đăng và thời gian bằng nút, hoặc gõ: Đăng ngày 2 lần 8h sáng 18h chiều. Bot tự bỏ bài hết ưu đãi, hết hàng hay hết dịp, tạm dừng lúc nào cũng được. Dịp lễ có từ 2 bài đã đăng thì bot tự gom thành lịch nháp và gợi ý; anh bấm bật mới chạy.\n' +
     '🗂 Thẻ sự kiện: mỗi bài tự có thẻ như Christmas2026, Tet2027, 2-2-2027. /the xem bài theo sự kiện, /kho Tet2027 để lọc.\n' +
-    'Lệnh khác: /dip <mã dịp> (vd /dip christmas) để soạn theo dịp lễ, /dip tat để bỏ; /bo 49 để bỏ bộ #49, /bo để bỏ tư liệu chưa dùng; /don để rà kho: ảnh và bài nào còn dùng, cái nào dọn được.\n' +
+    'Lệnh khác: /dip <mã dịp> (vd /dip christmas) để soạn theo dịp lễ, /dip tat để bỏ; /bo 49 để bỏ bộ #49, /bo để chọn bộ cần bỏ; /don để rà kho: ảnh và bài nào còn dùng, cái nào dọn được.\n' +
     'Viết lại: chọn giọng hoặc dịp, hoặc trả lời bản nháp điều muốn đổi. /sua <ID nháp> <mô tả mới> để thay thông tin. Video tối đa 20 MB.\n' +
     'Bìa ghép: ghi “ghép làm bìa” (thêm “kiểu tạp chí” hoặc “kiểu lễ hội” nếu muốn). Bìa là ảnh mới, ảnh gốc vẫn đăng đủ.\n' +
     'Mẫu chưa có trên web: bấm 🌐 Soạn bài website, hoặc /web <ID nháp> <loại, đá thiên nhiên hay nhân tạo, mấy li, bạc S925 xi gì, giá>. Gửi ảnh dạng Tệp để ảnh web sắc nét.' } }];

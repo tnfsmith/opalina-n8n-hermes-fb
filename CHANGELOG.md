@@ -459,3 +459,21 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Đồng bộ nguồn: khi nguồn trả lỗi, màn Cài đặt ghi luôn lý do nguồn đưa ra, đã bỏ email và chuỗi giống khóa (`lyDo` trong `code/dong-bo-xet.js`). Chỉ gộp mã, **chưa đẩy lên n8n**; đang chạy vẫn là `586f3fd8`.
 - Kiểm: dashboard 73/73.
 - Quay lại CSKH: Publish `1d385622` (bản này còn khóa cũ ghi trong node).
+
+## 24/12/2026 14:25 VN — Claude · workflow đồng bộ link website → bài Facebook, danh sách lệnh / của bot
+**Vì sao:** anh Thái nhờ khi vừa đăng sản phẩm lên opalina.vn thì các bài cùng mẫu trên Page tự đổi `https://opalina.vn` thành link sản phẩm, và gõ `/` trong bot thì hiện các lệnh. Trước đó bot chỉ gắn link cho bản nháp, bỏ qua bài đã đăng và bài hẹn giờ.
+- **Workflow mới** `utO9kmdXq4IIXo8x` (`n8n/dong-bo-link/`, docs/DONG-BO-LINK.md): bot gọi ngay sau khi đăng web, thêm lượt rà mỗi 5 phút. Sửa đúng link ở dòng website trên bài ảnh, bài clip, bài hẹn giờ; đọc lại bài để kiểm; ghi bảng; báo vào kênh. Dùng token Page trong `fb_pages` và credential của bot, không tạo khóa mới. Bấm chạy tay trong n8n luôn chỉ là xem trước.
+- **Bot:** thêm node `Gọi: đồng bộ link bài Facebook` sau `Web: xong hẳn?`. Phần dựng thông tin sản phẩm tách ra `code/sp-web.js` để hai workflow dùng chung. Sáu node khởi động giữ đúng chỗ anh kéo lúc 12:23.
+- **Lệnh /:** `data/lenh-bot.json` → `docs/LENH-BOT.md` (khối dán vào BotFather, vì n8n không đặt được danh sách lệnh). `/bo` trống nay luôn hỏi trước, kể cả khi còn một bộ: lệnh trong menu chạm là gửi ngay.
+- **Xem trước trên dữ liệu thật** (chỉ đọc): sẽ sửa trên Page `D2612221601c4426` (sản phẩm 3180), `D2612231541c2275` và clip `D2612231748c5914` (3223); bài hẹn giờ 11:30 25/12 `D2612241248c3207` (3233). `D2612241220i65` không còn trên Page nên chỉ đổi trong kho mẫu. Cỏ bốn lá xà cừ trắng `D2612241152i60`, `…V` chưa có bài website nên chưa đổi được.
+- Kiểm: 183/183 test bot, 18/18 test mới; n8n thử chạy kb1 đến kb7, kb7 đủ 15 mục (hai workflow gọi nhau thật, Page giả). So bản nháp với bản đang chạy của bot: khác đúng bốn node mã, một node thêm, một dây; credential và Cấu hình giữ nguyên.
+- **Chưa Publish** cả hai, chờ lời anh. Bản nháp: đồng bộ link `dcf96cfd`, bot `9e9e9468`. Bật đồng bộ link trước, bot sau.
+- Quay lại: bỏ Publish `utO9kmdXq4IIXo8x`; bot Publish lại `45657d5a`. Bài đã đổi link giữ link mới, vẫn đúng.
+
+## 24/12/2026 14:55 VN — Claude · bật đồng bộ link và bot, gộp PR #40
+**Vì sao:** anh Thái báo đã đặt lệnh ở BotFather và nhắn "Giúp anh làm việc 1, 3 … Gộp hết các PR đang chờ".
+- Publish 14:40: đồng bộ link `dcf96cfd`, rồi bot `9e9e9468` (trước đó `45657d5a`). Trước khi bật đã so lại: hai bản nháp khớp mã trong PR.
+- Lượt đầu 14:45:44: `D2612221601c4426`, `D2612231541c2275`, `D2612231748c5914` đã sửa trên Page và workflow đọc lại thấy link mới; bài hẹn giờ `D2612241248c3207` đổi trong bảng; `D2612241220i65` không còn trên Page nên chỉ đổi trong kho mẫu.
+- Đối chiếu bảng trước và sau: năm dòng đổi, mỗi bài đúng một dòng chữ, `meta_json` cũ còn nguyên, giờ lên Page của bài đã đăng giữ nguyên, 30 dòng còn lại không đổi.
+- Các bài này nay có sản phẩm gắn kèm, nên lịch đăng lại kiểm được tồn kho trên web trước khi đăng.
+- Chưa thử thật: lượt bot tự gọi ngay sau khi đăng một mẫu mới.
