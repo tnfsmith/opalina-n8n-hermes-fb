@@ -208,7 +208,7 @@ N('TG: đáp nút', 'n8n-nodes-base.telegram', 1.2, [X(4), Y(1)], { resource: 'c
 C('Tin loại gì?','TG: đọc nút',4);
 IF('Cần đáp nút?',[X(3),Y(2)],'={{ !!$json.query_id }}');C('TG: đọc nút','Cần đáp nút?');C('Cần đáp nút?','TG: đáp nút');C('Cần đáp nút?','Nút gì?',1);
 N('Nút gì?', 'n8n-nodes-base.switch', 3.2, [X(5), Y(1)], { rules: { values: [
-  ['compose', ['c']], ['rewrite', ['r']], ['image', ['o', 'l', 'e', 'g', 'tt', 'dg']], ['post', ['p', 'f']], ['schedule', ['s', 'x', 'sd']], ['drop', ['x0']], ['web', ['w']], ['webpost', ['wp', 'wd', 'wx']], ['sua', ['km', 'z', 'kn', 'v', 'u', 'sl']], ['kho', ['k']], ['luu', ['kl', 'kx']], ['webxem', ['wv']], ['menubo', ['mb']], ['chonmau', ['cn', 'ck', 'cm']], ['tulieu', ['tl', 'lu', 'tc', 'tx']], ['xoay', ['xv']], ['webtep', ['wm', 'wu']], ['webdm', ['wc', 'wk']],
+  ['compose', ['c']], ['rewrite', ['r']], ['image', ['o', 'l', 'e', 'g', 'tt', 'dg']], ['post', ['p', 'f']], ['schedule', ['s', 'x', 'sd']], ['drop', ['x0']], ['web', ['w']], ['webpost', ['wp', 'wd', 'wx']], ['sua', ['km', 'z', 'kn', 'v', 'u', 'sl']], ['kho', ['k']], ['luu', ['kl', 'kx']], ['webxem', ['wv']], ['menubo', ['mb']], ['chonmau', ['cn', 'ck', 'cm']], ['tulieu', ['tl', 'lu', 'tc', 'tx']], ['xoay', ['xv']], ['webtep', ['wm', 'wu']], ['webdm', ['wc', 'wk']], ['link', ['lk']],
 ].map(([k, acts]) => ({ conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: uid('btn' + k), leftValue: `={{ ${JSON.stringify(acts)}.includes($('TG: đọc nút').first().json.act) }}`, rightValue: true, operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, renameOutput: true, outputKey: k })) }, options: {} });
 C('TG: đáp nút', 'Nút gì?');
 C('Nút gì?', 'Bỏ tư liệu: lấy tư liệu', 5);
@@ -601,6 +601,13 @@ N('Gợi ý: tin', 'n8n-nodes-base.code', 2, [X(10), Y(39)], { jsCode: "const lu
 
 // Viết lại → nối vào soạn bài
 // (Bài: đọc (viết lại) đã nối vào Catalog ở trên.)
+
+// ===== Gắn link sản phẩm vào bài đã đăng (/link, nút lk) =====
+// Bot chỉ chuyển lời. Đọc clip trên Page, xếp gợi ý sản phẩm và sửa bài đều nằm ở workflow đồng bộ link (n8n/dong-bo-link), bot chờ kết quả rồi hiện menu hoặc tin trả lời.
+jsNode('Link: đọc nút', [X(6), Y(26.5)], '130-link-doc-nut.js'); C('Nút gì?', 'Link: đọc nút', 18);
+const GOI_CLIP = [['viec', 'string'], ['chat_id', 'string'], ['fb_id', 'string'], ['product_id', 'string'], ['trang', 'number']];
+N('Link: gọi workflow', 'n8n-nodes-base.executeWorkflow', 1.3, [X(7), Y(26.5)], { source: 'database', workflowId: { __rl: true, mode: 'id', value: '__WF_DONG_BO_LINK__' }, workflowInputs: { mappingMode: 'defineBelow', value: Object.fromEntries(GOI_CLIP.map(([k]) => [k, `={{ $json.${k} }}`])), matchingColumns: [], attemptToConvertTypes: false, convertFieldsToString: false, schema: GOI_CLIP.map(([id, type]) => ({ id, displayName: id, required: false, defaultMatch: false, display: true, canBeUsedToMatch: true, type, removed: false })) }, mode: 'once', options: { waitForSubWorkflow: true } }, { onError: 'continueRegularOutput', alwaysOutputData: true }); C('Link: đọc nút', 'Link: gọi workflow');
+jsNode('Link: tin', [X(8), Y(26.5)], '131-link-tin.js'); C('Link: gọi workflow', 'Link: tin'); C('Link: tin', 'Trả lời: loại nào?');
 
 // ===== Lane W3: danh mục của bài website (code/danh-muc.js) =====
 // Danh mục đọc thẳng từ opalina.vn mỗi lần mở. Sản phẩm đang bán chỉ được gửi đúng trường categories, không đụng ảnh, giá, chữ, tồn kho.

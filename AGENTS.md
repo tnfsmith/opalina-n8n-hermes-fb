@@ -30,7 +30,7 @@
 - Vị trí node do `n8n/content-studio/sap-xep.mjs` giãn ra lúc build. n8n chạy các nhánh theo vị trí trên dưới, nên chỉ đặt `X()`, `Y()` đúng thứ tự muốn chạy, không kéo node trong n8n (lần đẩy sau ghi đè). Test "Bố cục workflow" phải đạt.
 - Tin báo mới (không phải câu trả lời cho người vừa bấm nút) thì nối thêm vào `Kênh báo: tin`.
 - Sáu node khởi động của bot nằm ở chỗ anh Thái tự kéo ngày 24/12/2026, ghi ở cuối `build.mjs`. Anh kéo thêm node nào trên n8n thì đọc vị trí đang chạy, chép vào đó trước khi đẩy.
-- Link sản phẩm trong bài đã lên Page hoặc đang hẹn giờ do workflow `utO9kmdXq4IIXo8x` sửa (`n8n/dong-bo-link/`, docs/DONG-BO-LINK.md); bot chỉ gắn cho bản nháp. Đây là chỗ duy nhất được sửa bài đã đăng, và chỉ được đổi link ở dòng kênh website. Không thêm đường sửa bài Page nào khác khi chưa có lời anh Thái.
+- Link sản phẩm trong bài đã lên Page hoặc đang hẹn giờ do workflow `utO9kmdXq4IIXo8x` sửa (`n8n/dong-bo-link/`, docs/DONG-BO-LINK.md); bot chỉ gắn cho bản nháp và chuyển lời lệnh `/link`. Chỉ tự gắn khi bài và bài web có chung `goc`; mọi trường hợp đoán theo chữ thì chỉ gợi ý, anh Thái bấm mới sửa. Đây là chỗ duy nhất được sửa bài đã đăng, và chỉ được đổi link ở dòng kênh website. Không thêm đường sửa bài Page nào khác khi chưa có lời anh Thái.
 - Thêm hay đổi lệnh `/` của bot thì sửa `data/lenh-bot.json`, chạy `gen-lenh-bot.mjs`, nhắc anh dán lại vào BotFather. Lệnh trong danh sách phải chạy được khi đứng một mình và không được xóa gì ngay (chạm là gửi).
 - Dọn kho: đọc docs/DON-KHO.md trước khi đụng tới. **Không xóa file R2 hay dòng bảng, không thêm node xóa khi chưa có lời anh Thái.** File dùng chung giữa nhiều bài, chỉ được đếm theo file bằng `raKho` (`code/don.js`). Chỗ nào mới lưu khóa R2 thì phải khai vào `raKho` trong cùng commit.
 - Bài viết: đề bài trong `code/30-soan-chuan-bi.js` chép sang skill bằng `node scripts/gen-fb-skill.mjs` (cùng lệnh này sinh bảng giá mẫu, `dip-le.md`, `kieu-trang-tri.md`, `occasions.md`); luật trong `hermes/skills/opalina-fb-content/SKILL.md` và guardrails trong `code/32-kiem-bai.js` phải khớp nhau. Sửa một bên thì sửa bên kia.
@@ -49,6 +49,6 @@
 ## Chỉ anh Thái làm hoặc phải có lời anh
 - Tạo bot Telegram, tạo/sửa credential (Telegram, 9router, R2, Cloudflare, Facebook, WordPress), tạo mật khẩu ứng dụng WordPress.
 - Bấm ✅ Đăng lên web cho sản phẩm thật.
-- Publish/tắt workflow; đổi `dryRunPost`; thêm người vào `allowedUserIds`.
+- Tắt workflow; Publish hay gộp PR cho việc anh chưa nhờ (việc anh đã nhờ, kiểm đạt thì tự Publish và gộp, anh dặn 24/12/2026); đổi `dryRunPost`; thêm người vào `allowedUserIds`.
 - Xóa bất cứ thứ gì trên R2 hoặc trong Data Table, kể cả đồ chạy thử; đặt lifecycle R2.
 - Cài skill lên máy Hermes; đổi quy tắc Cloudflare; đổi gì trong telebot-shop.

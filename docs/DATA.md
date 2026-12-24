@@ -19,7 +19,7 @@
 - `ud` giá và ưu đãi đã đọc: `ma` nhãn, `thu` giá khách trả, `goc` giá gốc, `giam` phần trăm in ra (0 = không in), `pct` phần trăm chủ shop gõ, `bot` số tiền giảm đã gõ, `tiet_kiem`, `to` con số in to (`tien` hoặc `pct`), `den` hạn, `luat` phiên bản cách tính (`LUAT_GIA` trong `code/uu-dai.js`, hiện là 3 từ khi có combo; "luật giá số 2" trong AGENTS.md là tên luật anh Thái chốt 22/12, vẫn đang áp dụng). Dòng thiếu hoặc khác `luat` là bài tính theo luật cũ: `docMeta` tính lại khi đọc, trừ bài đã đăng. `uk` khóa ưu đãi dùng trong tên ảnh bìa.
 - `ls` tối đa 5 bản trước (thân bài, ghi chú, dịp, kiểu bìa). `an` = thời điểm bỏ khỏi kho (mili giây; dòng trước 22/12/2026 tối ghi `true`). `tu` = tạo từ bản nào.
 Bài web dùng `{v, goc, fb, fbn}`: `fb` bài Facebook đã mở, `fbn` ghi chú lúc soạn, khác ghi chú hiện tại thì nút đổi thành "Cập nhật bài web".
-- `lk` (từ 24/12/2026) = dấu của workflow đồng bộ link: `{url, luc}` đã gắn link sản phẩm; `{luc, lan, sau, loi}` lỗi, chờ thử lại; `mat: 1` bài không còn trên Page (docs/DONG-BO-LINK.md).
+- `lk` (từ 24/12/2026) = dấu của workflow đồng bộ link: `{url, luc}` đã gắn link sản phẩm, thêm `tay: 1` nếu anh tự chọn bằng `/link` (lượt tự động không đổi lại); `{luc, lan, sau, loi}` lỗi, chờ thử lại; `mat: 1` bài không còn trên Page (docs/DONG-BO-LINK.md).
 
 Dòng cũ không có `meta_json` vẫn dùng được: `docMeta` tự tách từ `caption` và `notes`.
 

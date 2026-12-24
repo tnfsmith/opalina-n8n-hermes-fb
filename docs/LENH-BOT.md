@@ -19,6 +19,7 @@ xoay - Lịch đăng lại bài cũ theo vòng
 tulieu - Bộ ảnh, clip: phần nào đã đăng, phần nào chưa
 the - Bài theo sự kiện: Noel, Tết, ngày đôi
 web - Soạn bài website cho một mẫu
+link - Gắn link sản phẩm vào clip, bài đã đăng trên Page
 mota - Ghi mô tả, giá cho một bộ ảnh đang chờ
 sua - Sửa thông tin một bài nháp
 xem - Mở lại một bài kèm đủ nút
