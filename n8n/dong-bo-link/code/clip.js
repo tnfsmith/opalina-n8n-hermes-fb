@@ -13,7 +13,7 @@ function doGiong(loi, p, ds) {
 }
 const dungLa = g => g.loai && !g.nguoc && g.diem >= 0.45;
 // Tên để anh nhận ra bài: ghi chú lúc soạn, không có thì câu đầu của lời bài (bỏ các dòng giá, dòng SALE).
-const tenBai = (chu, notes) => cat([...String(notes || '').split('\n').map(s => s.replace(/https?:\/\/\S+/g, '').trim()).filter(s => tu(s).length >= 3), ...String(chu || '').split('\n').map(s => s.trim()).filter(s => tu(s).length >= 3 && !/SALE|GIẢM|giá gốc|chỉ còn|trọn bộ|\d{3}đ/i.test(s)), String(chu || '').trim()].find(Boolean) || 'Bài không có chữ', 38);
+const tenBai = (chu, notes) => cat([...String(notes || '').split('\n').map(s => s.replace(/https?:\/\/\S+/g, '').trim()).filter(s => tu(s).length >= 3), ...String(chu || '').split('\n').map(s => s.trim()).filter(s => tu(s).length >= 3 && !/SALE|GIẢM|giá gốc|chỉ còn|trọn bộ|\d{3}đ|https?:|hotline|zalo|OPALINA PEARL/i.test(s)), String(chu || '').trim().split('\n')[0]].find(Boolean) || 'Bài không có chữ', 38);
 // tt: chua = chưa có link sản phẩm, lech = đang trỏ sang mẫu khác loại hoặc khác màu, co = đã có link.
 function dsBai({ videos, rows, products, site }) {
   const theo = new Map(rows.filter(r => r.fb_post_id && !/W$/i.test(r.draft_id)).map(r => [r.fb_post_id, r])), link = new Map(products.map(p => [gonLink(p.permalink), p]));
