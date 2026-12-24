@@ -984,4 +984,5 @@ test('Bố cục workflow: không node nào đè nhau, giãn chỉ đổi vị t
  // Bản dựng chen chúc: hai hàng sát nhau, một node cùng chỗ khác cột
  const n=(name,x,y)=>({name,type:'n8n-nodes-base.code',parameters:{jsCode:name},position:[x,y]}), ds=[n('a',0,0),n('b',240,-40),n('c',240,40),n('d',150,-70),n('e',240,40.5)], cao=l=>[...l].sort((p,q)=>p.position[1]-q.position[1]||p.position[0]-q.position[0]).map(x=>x.name).join();
  const truoc=cao(ds), ruot=JSON.stringify(ds.map(({position,...x})=>x));assert.ok(deNhau(ds).length>3);gianNode(ds);assert.deepEqual(deNhau(ds),[]);assert.equal(cao(ds),truoc);assert.equal(JSON.stringify(ds.map(({position,...x})=>x)),ruot);assert.ok(ds.every(x=>x.position.every(v=>Number.isInteger(v)&&v%16===0)));assert.ok(O_RONG>=240);
+ const nut=w.nodes.find(n=>n.name==='Nút gì?'), duoi=w.nodes.filter(n=>n!==nut&&Math.abs(n.position[0]-nut.position[0])<O_RONG&&n.position[1]>nut.position[1]);assert.ok(duoi.every(n=>n.position[1]-nut.position[1]>=96+32*(nut.parameters.rules.values.length-2)+96),'node nhiều ngả cao hơn node thường, tên bên dưới không bị che');
 });
