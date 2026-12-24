@@ -68,7 +68,7 @@ Web hỏi GET /api/lenh/<mã bài> vài giây một lần tới khi có kết qu
 - **Sổ lệnh:** D1 `lenh` (tên, email, lệnh, bài, giờ, cổng có nhận không) và `content_lenh` (kết quả từng lệnh). Chưa có việc tự xóa sổ.
 - Bài website: xem Giai đoạn 4.
 
-### Bật (đã làm 22/12/2026; đẩy bản mới sau này cũng theo thứ tự này, cần lời anh Thái)
+### Bật (đã làm 22/12/2026; đẩy bản mới sau này cũng theo thứ tự này)
 Không cần khóa hay biến mới trên Cloudflare. Đúng thứ tự:
 1. `scripts/n8n-push.js` với workflow của bot: tạo bảng `content_lenh`, đẩy bản mới. Publish bot. Thử một nút trên Telegram.
 2. `scripts/n8n-push-dashboard.js` với `n8n/content-dashboard/workflow.json`, Publish.
@@ -98,7 +98,7 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 - **Không lẫn với Telegram.** Bộ từ web mang `media_group` = `web:<mã>`. Chưa bấm Gửi sang Telegram thì chữ gõ ở chat, `/dip`, `/bo` không đụng tới bộ đó. Bài thuộc tài khoản Telegram chọn trên màn (chỉ hiện khi có hơn một người, máy nhớ lựa chọn); chỉ người đã dùng bot mới chọn được.
 - Thiếu khóa ghi thì không tải lên được, vẫn soạn được bộ gửi từ Telegram.
 
-### Bật (đã làm 23/12/2026; đẩy bản mới sau này cũng theo thứ tự này, cần lời anh Thái)
+### Bật (đã làm 23/12/2026; đẩy bản mới sau này cũng theo thứ tự này)
 1. **Khóa ghi kho ảnh, anh Thái tạo:** tài khoản Cloudflare giữ bucket → R2 → API Tokens, Manage → Create Account API token → Object Read & Write, chỉ bucket `opalina-media`. Ở tài khoản giữ opalina.vn, Worker `opalina-content` → Settings → Variables and Secrets, thêm hai **Secret**: `R2_GHI_ACCESS_KEY_ID`, `R2_GHI_SECRET_ACCESS_KEY`. Khóa đọc cũ giữ nguyên.
 2. `scripts/n8n-push.js` với workflow của bot, Publish. Thử một nút trên Telegram.
 3. Merge PR: Worker tự triển khai. Màn mới chưa hiện vì cổng còn tắt.
@@ -179,7 +179,7 @@ Màn **Đăng lại** (`public/xoay.js`) tạo, sửa, tạm dừng, dừng hẳ
 - Chống ghi đè: mỗi lịch có `rev` = `updated_ms`, cổng chỉ ghi khi còn khớp; D1 giữ chỗ theo `ma` + `rev`. Bấm hai lần vẫn một lịch.
 - **Gợi ý theo dịp và thẻ sự kiện:** Tổng quan và Đăng lại hiện lịch nháp bot gom, dịp chưa có lịch, bài mới chưa vào lịch. Bài viết và Kho mẫu lọc theo thẻ. Đổi thẻ chỉ ghi `meta_json.nhan` khi `updated_ms` còn khớp, không đổi `updated_ms`. Lần này đổi **ba** workflow: bot, cổng đọc, cổng quản lý; bảng `content_xoay` thêm cột `de_xuat` trước khi đẩy.
 - **Ảnh, clip và lưới gợi ý:** mọi thẻ bài có nhãn Ảnh hoặc Clip (`nhanLoai`, `loaiBai` trong `app.js`). Thẻ clip hiện khung hình đầu, trình duyệt chỉ tải phần đầu tệp khi thẻ sắp hiện ra (`hinhClip`; khóa `clip` do cổng đọc trả). Lịch nháp, dịp chưa có lịch, bài mới và bài trong lịch dùng chung `luoiBai`: lớp `gridp`, chia trang bằng `phanTrang`. Cách xoay gửi trong `lich.xep`; cổng trả `bai` theo thứ tự đã xếp, trang bản cũ không gửi `xep` vẫn dùng được.
-- **Thứ tự bật (cần lời anh Thái):** 1) bot bằng `scripts/n8n-push.js` (tạo bảng `content_xoay` nếu chưa có), Publish; 2) `workflow-quan-ly.json` bằng `scripts/n8n-push-dashboard.js`, Publish; 3) merge PR để Worker triển khai. Trang mới gặp cổng cũ thì tự ẩn màn này. Cổng đọc, ra lệnh, soạn không đổi. Không cần khóa hay quy tắc Cloudflare mới.
+- **Thứ tự bật:** 1) bot bằng `scripts/n8n-push.js` (tạo bảng `content_xoay` nếu chưa có), Publish; 2) `workflow-quan-ly.json` bằng `scripts/n8n-push-dashboard.js`, Publish; 3) merge PR để Worker triển khai. Trang mới gặp cổng cũ thì tự ẩn màn này. Cổng đọc, ra lệnh, soạn không đổi. Không cần khóa hay quy tắc Cloudflare mới.
 - **Quay lui:** tạm dừng các lịch đang chạy, rồi Publish lại bot `717f20d0` và cổng quản lý `ba74451b`. Bản cũ không đọc bảng `content_xoay` nên không lịch nào chạy nữa; dòng đã xếp sẵn thì hủy ở màn Lịch đăng. Bảng để nguyên.
 - **Nghiệm thu:** tạo lịch một giờ gần nhất với một bài, xem lượt lên Page đúng giờ và tin 🔁 trên Telegram; tạm dừng thì các lượt dự kiến ở màn Lịch đăng biến mất.
 
@@ -201,8 +201,26 @@ Màn **Đăng lại** (`public/xoay.js`) tạo, sửa, tạm dừng, dừng hẳ
 - **Thứ tự đẩy:** 1) bot, chỉ node `Cấu hình`; 2) cổng đọc, node `Cấu hình`; 3) cổng quản lý, node `Cấu hình` và `Xét`; 4) `workflow-dong-bo.json`; 5) merge. Trang mới gặp cổng cũ thì ẩn hai mục mới.
 - **Quay lui:** tắt workflow đồng bộ là hết tự kiểm tra, phần khác giữ nguyên. Trước khi về bản bot cũ, chọn lại một model trong danh sách "Đã thử với bot".
 
+## Gắn link sản phẩm (màn Gắn link)
+Bản trên web của lệnh `/link` (docs/DONG-BO-LINK.md). Cùng danh sách, cùng gợi ý và cùng workflow sửa bài với bot.
+```
+GET  /api/link → cổng quản lý, viec link-ds  ┐ Gắn link? → Link: gọi workflow (Execute Workflow, có chờ)
+POST /api/link → cổng quản lý, viec link-gan ┘ → "▶️ Opalina: Đồng bộ link website → bài Facebook" → Link: trả lời
+```
+- **Danh sách:** 100 clip mới nhất trên Page và bài ảnh bot đã đăng. Mục Cần gắn, Nghi nhầm mẫu, Có gợi ý, Đã có link, Tất cả; mặc định chỉ hiện 3 tháng gần đây. Số trên menu là bài nghi nhầm mẫu cộng bài chưa có link mà bot nhận ra mẫu.
+- **Đổi link:** bấm bài → chọn sản phẩm (⭐ là gợi ý) → xem dòng Đang ghi, Sẽ ghi → **Đổi link trên Page**. Trang chờ tới khi workflow đọc lại bài và thấy link mới, khoảng 10 giây. Facebook từ chối thì hiện lý do, nút chép link và nút mở bài.
+- Bài Facebook đã đăng, mở trong ngăn xem bài, cũng có khung Link sản phẩm trong bài.
+- **Đọc Facebook tiết chế:** lúc mở trang, lúc vào màn này nếu bản đọc cũ hơn 5 phút, và khi bấm nút làm mới. Không hỏi lại mỗi phút.
+- **An toàn:** Worker không giữ token Facebook. Đường ghi cần đủ lớp như `POST /api/lenh`, tối đa 30 lượt một phút, mỗi lần bấm một mã; sổ D1 `lenh` ghi `act = link`, `bai` là mã bài Facebook, `arg` là số sản phẩm. Sửa hai lần cùng một mẫu cho kết quả như một lần. Cổng gửi sang workflow kia đúng năm trường, không kèm header có khóa.
+- **Ảnh từ bên ngoài:** hình clip lấy từ `*.fbcdn.net`, hình sản phẩm từ `opalina.vn`; CSP `img-src` chỉ mở thêm hai chỗ này. Địa chỉ hình của Facebook hết hạn sau vài ngày nên không lưu lại.
+- **Tắt:** bỏ Publish workflow đồng bộ link hoặc cổng quản lý thì màn này tự ẩn. n8n chỉ cho Publish cổng quản lý khi workflow đồng bộ link đang bật, nên bật workflow đó trước.
+- Kiểm: `dashboard/test/link.test.js`; cổng thật gọi workflow thật với Page giả: `scripts/may-thu/kb8.mjs`; bấm thử trên trình duyệt: `scripts/may-thu/xem-link.mjs` cùng `kb-link.cjs`.
+
+## Hai cách xem danh sách
+Màn Bài website và Gắn link có nút **Danh sách** / **Lưới**. Danh sách: mỗi hàng một bài, ảnh 168×210, kèm giá, SKU, danh mục, số ảnh và clip. Lưới: số cột theo mục Số bài mỗi hàng trong Cài đặt. Mỗi màn nhớ lựa chọn riêng trên từng trình duyệt (`content.kieu.web`, `content.kieu.link`); mặc định là Danh sách.
+
 ## Phân trang
-Bài viết, Kho mẫu, Bài website và Dọn dẹp chia trang như telebot.opalina.vn: ô **Mỗi trang** 10/20/30 ở góc trên (mặc định 20, nhớ theo trình duyệt), dưới danh sách có ‹ Trang trước, ô chọn trang và Trang sau ›. Màn danh sách mới dùng lại `phanTrang(ds, trang, sang, donVi)` hoặc `luoi(…)` trong `public/app.js` và khai `trang: () => true` trong `MAN` để hiện ô Mỗi trang; danh sách giữ trong `loc["<khóa>.t"]` (số trang, từ 0), đổi bộ lọc thì đặt lại 0.
+Bài viết, Kho mẫu, Bài website, Gắn link và Dọn dẹp chia trang như telebot.opalina.vn: ô **Mỗi trang** 10/20/30 ở góc trên (mặc định 20, nhớ theo trình duyệt), dưới danh sách có ‹ Trang trước, ô chọn trang và Trang sau ›. Màn danh sách mới dùng lại `phanTrang(ds, trang, sang, donVi)` hoặc `luoi(…)` trong `public/app.js` và khai `trang: () => true` trong `MAN` để hiện ô Mỗi trang; danh sách giữ trong `loc["<khóa>.t"]` (số trang, từ 0), đổi bộ lọc thì đặt lại 0.
 - Tải cho Worker nằm ở ảnh: mỗi ảnh là một lượt gọi. Chỉ ảnh của trang đang xem được tải; thẻ không đổi thì lượt tự làm mới giữ nguyên, không gọi lại ảnh. Ảnh gốc `inbox/` trình duyệt giữ một ngày, bìa vẽ lại giữ 5 phút.
 - Danh sách chữ vẫn về một lần (`/api/ds`, khoảng 0,5 KB mỗi bài) để đếm số, tìm, lọc và vẽ lịch; sang trang không gọi Worker. Khi kho lên vài nghìn bài thì tính tới việc chia ở cổng đọc trên n8n.
 

@@ -36,3 +36,9 @@ test("Các tệp script của trang nạp chung một trang, không trùng tên 
   const ten = [...html.matchAll(/<script[^>]*src="\/?([^"]+)"/g)].map(m => m[1]); assert.ok(ten.length >= 5);
   assert.doesNotThrow(() => new vm.Script(ten.map(t => fs.readFileSync(new URL("../public/" + t, import.meta.url), "utf8")).join("\n;\n")));
 });
+// Các tệp nạp lần lượt, app.js sau cùng: mã chạy ngay lúc nạp ở tệp trước không được dùng tên app.js mới khai. Nạp gộp như test trên không thấy lỗi này.
+test("Nạp từng tệp theo đúng thứ tự trong trang thì không tệp nào lỗi", () => {
+  const ten = [...html.matchAll(/<script[^>]*src="\/?([^"]+)"/g)].map(m => m[1]), vo = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => "" : k === Symbol.iterator ? function* () {} : vo, set: () => true, apply: () => vo, construct: () => vo });
+  assert.equal(ten.at(-1), "app.js"); const ctx = vm.createContext({ document: vo, localStorage: vo, matchMedia: vo, location: { hash: "" }, addEventListener() {}, setTimeout() {}, setInterval() {}, clearTimeout() {}, console });
+  for (const t of ten.slice(0, -1)) assert.doesNotThrow(() => vm.runInContext(fs.readFileSync(new URL("../public/" + t, import.meta.url), "utf8"), ctx, { filename: t }), t);
+});

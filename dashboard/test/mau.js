@@ -34,6 +34,7 @@ export function chayQuanLy(body, tt) {
   const ra = { "Cổng quản lý": [{ body }], "Cấu hình của bot": [cfgQL], "Cài đặt: đọc": tt.caiDat.length ? tt.caiDat : [{}], "Dọn: đọc bài": tt.rows.length ? tt.rows : [{}], "Dọn: đọc tư liệu": tt.tuLieu.length ? tt.tuLieu : [{}] };
   const $ = k => ({ isExecuted: k in ra, first: () => ({ json: ra[k][0] }), all: () => ra[k].map(json => ({ json })) }); ra["Cấu hình"] = [new Function("$", codeQL("Cấu hình"))($)[0].json];
   const x = new Function("$", codeQL("Xét"))($)[0].json;
+  if (x._link) { const j = tt.linkTat ? {} : chayLink(x._link, tt); return new Function("$input", codeQL("Link: trả lời"))({ first: () => ({ json: j }) })[0].json; }
   if (x._xoay) { // như chuỗi node "Xoay: …": thêm mới, hoặc sửa có điều kiện theo mốc, rồi gỡ bài đã hẹn của lịch vừa dừng
     ra["Xoay: đọc lịch"] = tt.lich.length ? tt.lich : [{}]; ra["Xoay: đọc bài"] = tt.rows.length ? tt.rows : [{}]; const k = new Function("$", codeQL("Xoay: xét"))($)[0].json; if (k._the) { const r = tt.rows.find(r => r.draft_id === k._the.draft_id && r.updated_ms === k._the.rev); if (!r) return { ok: false, luc: Date.now(), loi: "ban_moi" }; r.meta_json = k._the.meta_json; return k.tra; } if (!k._luu) return k.tra;
     const i = tt.lich.findIndex(r => r.ma === k.ghi.ma && (k._moi || r.updated_ms === k.rev)); if (tt.chenXoay) { tt.chenXoay = false; return { ok: false, luc: Date.now(), loi: "lich_moi" }; } if (k._moi && i < 0) tt.lich.push({ ...k.ghi }); else if (i < 0) return { ok: false, luc: Date.now(), loi: "lich_moi" }; else tt.lich[i] = { ...tt.lich[i], ...k.ghi };
@@ -72,3 +73,18 @@ export const rowsMau = [
   bai("D1k00001", "saved"), bai("D5", "posted", { meta: { an: true } }), bai("D6", "cancelled"), bai("D7", "review", { chat_id: "test" }), bai("D8", "review", { chat_id: "222" }),
   baiWeb("D1", "web_review", SP), baiWeb("D3", "web_need", null),
 ];
+
+// Workflow Đồng bộ link: chạy đúng mã các node, theo đúng thứ tự, với Page giả ở tt.clip (bài có cam thì Facebook từ chối sửa) và sản phẩm giả ở tt.spWeb.
+const wfLink = JSON.parse(fs.readFileSync(new URL("../../n8n/dong-bo-link/workflow.json", import.meta.url))), codeLink = t => wfLink.nodes.find(n => n.name === t).parameters.jsCode;
+export function chayLink(goi, tt) {
+  const ra = { "Bot gọi": [goi], "Bài: đọc": tt.rows }, items = a => ({ all: () => a.map(json => ({ json })), first: () => ({ json: a[0] }) }), $ = k => ({ isExecuted: k in ra, ...items(ra[k] || []) }), chay = (t, vao = []) => (ra[t] = new Function("$", "$input", codeLink(t))($, items(vao)).map(i => i.json));
+  if (!chay("Cấu hình").length) return {}; const dang = tt.rows.find(r => r.fb_post_id && r.fb_post_id === goi.fb_id), v = tt.clip.find(x => x.id === goi.fb_id) || dang && { id: dang.fb_post_id, description: dang.caption }, doc = b => v ? { id: v.id, [b.truong]: v.description } : { error: { message: "(#100) Object does not exist", code: 100 } };
+  if (ra["Cấu hình"][0].route !== "gan") { chay("Clip: cần xem?", tt.rows); ra["FB: clip trên Page"] = [tt.fbLoi ? { error: { message: tt.fbLoi } } : { data: tt.clip }]; chay("Clip: soạn tin", tt.spWeb); return chay("Trả lời bot")[0]; }
+  chay("Tìm bài cần gắn link", tt.rows); chay("Kiểm sản phẩm", ra["Tìm bài cần gắn link"].map(b => { const p = tt.spWeb.find(x => x.id === b.product_id); return p ? { ...p, status: "publish", price: "1000000", regular_price: "" } : { code: "woocommerce_rest_product_invalid_id" }; }));
+  let kq = ra["Kiểm sản phẩm"]; if (kq[0].viec !== "loi") {
+    chay("Bài trên Page", [{}]); kq = chay("So link", ra["Bài trên Page"].map(doc));
+    if (kq[0].viec === "sua") { ra["FB: sửa bài"] = [v.cam ? { error: { message: v.cam } } : { success: true }]; if (!v.cam) v.description = kq[0].chu; chay("Bài vừa sửa", [{}]); kq = chay("Kiểm bài đã sửa", ra["Bài vừa sửa"].map(doc)); }
+  }
+  for (const g of chay("Ghi gì?", kq)) { const r = tt.rows.find(r => r.draft_id === g.draft_id && r.status === g.status && r.updated_ms === g.rev); if (r) Object.assign(r, { caption: g.caption, product_ids: g.product_ids, product_json: g.product_json, meta_json: g.meta_json }); }
+  return chay("Trả lời bot", [{}])[0];
+}

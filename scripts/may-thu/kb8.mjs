@@ -1,0 +1,29 @@
+// Màn Gắn link trên content.opalina.vn: gọi cổng quản lý thật trong n8n thử, cổng gọi workflow Đồng bộ link và chờ kết quả. Chạy sau chay.mjs (cần tt.json).
+import fs from 'node:fs';import {them,doc,xoa,S} from './thu.mjs';
+const T=JSON.parse(fs.readFileSync(import.meta.dirname+'/tt.json')),B='http://127.0.0.1:5700',fb=async bai=>(await fetch('http://127.0.0.1:9100/_fb',{method:'POST',body:JSON.stringify({bai})})).json();let sai=0;
+const kiem=(ten,ok,x='')=>{if(!ok)sai++;console.log((ok?'  ĐẠT ':'  HỎNG ')+ten,ok?'':x);};
+const r=async(m,p,b)=>{const x=await fetch(B+p,{method:m,headers:{'content-type':'application/json',cookie:T.ck,'browser-id':'x'},body:b&&JSON.stringify(b)});const t=await x.text();if(!x.ok)throw Error(p+' '+x.status+' '+t.slice(0,300));return JSON.parse(t).data;};
+const c=await r('POST','/rest/credentials',{name:'cong ql',type:'httpHeaderAuth',data:{name:'x-opalina-key',value:'k'},projectId:T.prj}),s3=await r('POST','/rest/credentials',{name:'s3 ql',type:'s3',data:{endpoint:'http://127.0.0.1:9100/s3',region:'auto',accessKeyId:'a',secretAccessKey:'b',forcePathStyle:true,ignoreSSLIssues:false},projectId:T.prj});
+const nap=async ten=>{ // n8n chỉ cho bật cổng khi workflow link đã bật
+ const w=JSON.parse(fs.readFileSync((process.env.REPO||'/home/user/opalina-n8n-hermes-fb')+'/n8n/content-dashboard/workflow-quan-ly.json')),path=ten+Date.now();
+ for(const n of w.nodes){const t=n.parameters.dataTableId;if(t)t.value=T.id[t.cachedResultName];if(n.type.endsWith('.s3'))n.credentials={s3:{id:s3.id,name:'s3 ql'}};if(n.type.endsWith('webhook')){n.credentials={httpHeaderAuth:{id:c.id,name:'cong ql'}};n.parameters.path=path;}if(n.parameters.workflowId)n.parameters.workflowId.value=T.lk;}
+ const l=await r('POST','/rest/workflows',{name:ten,nodes:w.nodes,connections:w.connections,settings:w.settings,projectId:T.prj});await r('POST',`/rest/workflows/${l.id}/activate`,{versionId:l.versionId});await new Promise(x=>setTimeout(x,2500));
+ return async(b,khoa='k')=>{const x=await fetch(B+'/webhook/'+path,{method:'POST',headers:{'content-type':'application/json','x-opalina-key':khoa},body:JSON.stringify(b)});const t=await x.text();let j;try{j=JSON.parse(t)}catch{j=t}return {ma:x.status,j};};};
+for(const b of ['content_posts','fb_pages'])await xoa(b);await S();const N=Date.now(),luc=new Date(N-864e5).toISOString().replace(/\.\d+Z/,'+0000'),sp=await(await fetch('http://127.0.0.1:9100/wp/wc/v3/products',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'Lắc Tay Thử Ngọc Trai – Bạc S925',slug:'lac-tay-thu',status:'publish',type:'simple',regular_price:'2000000'})})).json();
+await them('fb_pages',[{page_id:'585501644649938',name:'x',access_token:'thu',enabled:true,note:''}]);
+const chu='Lời clip thử.\nWebsite: https://opalina.vn/\n\n#Opalina',chuAnh='Bài ảnh thử\n\n🛍 Website Opalina: https://opalina.vn\n\n#O';
+await them('content_posts',[{draft_id:'DK1',chat_id:'7',status:'posted',theme:'',image_mode:'light',product_ids:'',product_json:'[]',caption:chuAnh,media_json:'[{"key":"inbox/2026/12/a.jpg","kind":"photo"}]',notes:'bài ảnh thử',schedule_ms:0,fb_post_id:'585501644649938_122186893',permalink:'',error:'',attempts:0,meta_json:'{"v":1,"goc":"DK1"}',created_ms:N-9e6,updated_ms:N-8e6}]);
+await fb({'29522475227406752':{chu,luc},'1111111111':{chu,luc,cam:'(#200) App không được sửa clip này'},'585501644649938_122186893':{chu:chuAnh}});
+const ql=await nap('ql');let x=await ql({viec:'link-ds'},'sai');kiem('sai khóa thì cổng từ chối',x.ma===403,x.ma);
+x=await ql({viec:'link-ds'});const v=x.j;kiem('danh sách: đủ hai clip và bài ảnh, có sản phẩm',x.ma===200&&v.ok===true&&v.bai?.length===3&&v.sp?.some(p=>p.id===sp.id&&p.link===sp.permalink),JSON.stringify(x).slice(0,900));kiem('danh sách: không có token, mã chat',!/access_token|"thu"|chat_id/.test(JSON.stringify(v)));
+await S();x=await ql({viec:'link-gan',bai:'29522475227406752',sp:sp.id});let p=await fb(),s=await S();kiem('gắn link cho clip: cổng chờ tới khi sửa xong, đổi đúng một chỗ',x.j.ok===true&&x.j.viec==='xong'&&p['29522475227406752'].chu===chu.replace('https://opalina.vn/',sp.permalink),JSON.stringify([x,p['29522475227406752']]));
+kiem('tin vào kênh, không gửi tin vào chat rỗng',s.tg.length===1&&String(s.tg[0].chat_id)==='-100999',JSON.stringify(s.tg));
+x=await ql({viec:'link-gan',bai:'29522475227406752',sp:sp.id});kiem('bấm lại: báo đã đúng từ trước',x.j.viec==='du',JSON.stringify(x));
+x=await ql({viec:'link-gan',bai:'1111111111',sp:sp.id});p=await fb();kiem('Facebook từ chối: có lý do và link, chữ giữ nguyên',x.j.viec==='loi'&&/không được sửa clip này/.test(x.j.loi)&&x.j.url===sp.permalink&&p['1111111111'].chu===chu,JSON.stringify(x));
+x=await ql({viec:'link-gan',bai:'585501644649938_122186893',sp:sp.id});const b=(await doc('content_posts'))[0];kiem('bài ảnh của bot: đổi trên Page và trong bảng, giờ lên Page giữ nguyên',x.j.viec==='xong'&&b.caption.includes(sp.permalink)&&b.updated_ms===N-8e6&&JSON.parse(b.meta_json).lk.tay===1,JSON.stringify([x,b]));
+x=await ql({viec:'link-gan',bai:'29522475227406752',sp:999999});kiem('sản phẩm không có: báo lỗi',x.j.viec==='loi'&&/chưa công khai|Invalid ID/.test(x.j.loi),JSON.stringify(x));
+x=await ql({viec:'link-gan',bai:'../me',sp:1});kiem('mã bài sai: cổng từ chối',x.j.ok===false&&x.j.loi==='lenh_la',JSON.stringify(x));
+x=await ql({viec:'cai'});kiem('việc cũ của cổng vẫn chạy',x.ma===200&&typeof x.j==='object',JSON.stringify(x).slice(0,300));
+await r('POST',`/rest/workflows/${T.lk}/deactivate`,{});await new Promise(x=>setTimeout(x,1500));x=await ql({viec:'link-ds'});kiem('workflow link đang tắt: trả link_tat, cổng không vỡ',x.ma===200&&x.j.ok===false&&x.j.loi==='link_tat',JSON.stringify(x));
+await r('POST',`/rest/workflows/${T.lk}/activate`,{versionId:(await r('GET','/rest/workflows/'+T.lk)).versionId});
+console.log('\nKB8 hỏng:',sai);process.exit(sai?1:0);
