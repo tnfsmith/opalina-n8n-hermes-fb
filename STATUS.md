@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 24/12/2026 11:50 (giờ VN), Claude.
+Cập nhật: 24/12/2026 11:55 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -48,7 +48,7 @@ Cập nhật: 24/12/2026 11:50 (giờ VN), Claude.
 0. Skill trên máy Hermes: anh Thái đã cài và khởi động lại gateway tối 23/12. Bản `opalina-web-product` 1.4.2 ra sau đó, chạy lại lệnh cài khi tiện.
 1. Trên Telegram thật: gửi một album không caption; trả lời 1–2 dòng khi được hỏi, kiểm menu và chọn Tách hai bài. Thử Viết lại, chọn giọng hoặc dịp, kiểm từng nháp trước khi bấm đăng. Nháp cũ thiếu thông tin: Reply tin nháp hoặc dùng `/sua`. Không đăng nháp chữ tạo nhầm.
 2. Đối chiếu `activeVersionId` với CHANGELOG trước lần triển khai sau. Xem RUNBOOK §G.
-3. Khóa 9router: bot và đồng bộ nguồn đã dùng credential "9router Opalina (IP LAN)" (`Ki4MqjBHeBaCB9M4`). Workflow CSKH `AdVljr01b4n7vC8U` đã sửa hai node ở **bản nháp `adc01058`**, đang chạy vẫn là `1d385622`, chờ lời anh để Publish. Publish xong và chạy ổn thì anh thu hồi khóa cũ trong 9router, vì khóa đó còn nằm trong các bản cũ của n8n.
+3. Khóa 9router: bot, đồng bộ nguồn và CSKH `AdVljr01b4n7vC8U` (Publish 11:51 24/12, `adc01058`, bản trước `1d385622`) đều dùng credential "9router Opalina (IP LAN)" (`Ki4MqjBHeBaCB9M4`). Hai node dự phòng của CSKH chỉ chạy khi Hermes lỗi, chưa có lượt nào từ lúc chuyển. Khóa cũ còn nằm trong các bản cũ của n8n: anh thu hồi trong 9router khi thấy ổn. Thu hồi rồi thì không quay lui về bản trước 24/12 được nếu chưa gắn credential.
 4. Giai đoạn 2 trong PLAN.
 
 ## Cần anh Thái quyết

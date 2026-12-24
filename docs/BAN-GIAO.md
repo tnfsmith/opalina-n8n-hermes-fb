@@ -1,9 +1,9 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 11:50.
+Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 11:55.
 
-## Trạng thái (24/12/2026, 11:50)
-Mã trên `main` là mã đang chạy: đã so mã bản và mã băm từng node của sáu workflow với n8n. Còn dở một việc: bản nháp workflow CSKH chờ lời anh để Publish (mục Đang chờ anh Thái).
+## Trạng thái (24/12/2026, 11:55)
+Mã trên `main` là mã đang chạy, trừ một chỗ: node xét kết quả của đồng bộ nguồn trên `main` ghi thêm lý do khi nguồn báo lỗi, bản đang chạy `586f3fd8` chưa có (mục Đang chờ anh Thái).
 
 | Workflow | Đang chạy | Bản trước |
 |---|---|---|
@@ -67,14 +67,14 @@ Những phần dưới đã qua test và n8n thử với dịch vụ giả, như
 - **Lịch đăng lại Giáng sinh** đã bật lúc 08:34 ngày 24/12. Xem ba lượt lên Page: 18:00 24/12, 08:00 và 18:00 25/12.
 - **Tư liệu chưa đăng:** các bộ cũ hơn bộ #49 còn phần chưa đăng, xem bằng `/tulieu`. Clip bộ #49 đã đăng 20:02 ngày 23/12.
 - **Dọn rác:** xem `/don` hoặc https://content.opalina.vn/#/don-dep. Danh sách đúng thì mới làm nút xóa.
-- **Publish workflow CSKH** `AdVljr01b4n7vC8U`: bản nháp `adc01058` chỉ khác bản đang chạy `1d385622` ở hai node `AI Fallback … (9router)`, chuyển khóa sang credential.
-- **Thu hồi khóa 9router cũ** sau khi CSKH chạy ổn với credential.
+- **Publish đồng bộ nguồn** `gHZTYEmTLHNa2Vze`: mã trên `main` đã có phần ghi lý do khi 9router hoặc nguồn khác báo lỗi, n8n chưa đẩy. Đẩy bằng `scripts/n8n-push-dashboard.js` với `workflow-dong-bo.json`.
+- **Thu hồi khóa 9router cũ:** CSKH đã chạy bằng credential từ 11:51 24/12. Hai node dự phòng ở đó chỉ chạy khi Hermes lỗi nên chưa thử thật.
 - **Model viết bài** `cx/gpt-6.3-astra` đang bị 9router trả 503 (từ 11:26 24/12), bot tạm dùng Hermes. Xem hạn mức trong 9router hoặc đổi model ở màn Cài đặt.
 - **Model dự phòng của CSKH** `ag/gemini-3.8-flash`: nhóm `ag/*` từng báo thiếu projectId và tên này không có trong danh sách model hiện tại (có `ag/gemini-3.8-flash-tiered`). Nên đổi sang `cskh-chat` hoặc `cx/gpt-6-luna`, hai model vừa thử đạt.
 - **Giá mặt dây 1547:** 5 li 335.000đ rẻ hơn 4 li 345.000đ. **Mặt dây 1535** có một phân loại trống (số 2310, giá 0, khách không mua được).
 - **Mặt Dây Vỏ Ốc** (bài web `D2612231203i49W`): đang chọn danh mục Lắc Tay, chưa chọn Ngọc Trai. Tên gọi vỏ ốc trong khi AI thấy dáng vỏ sò.
 - **Repo để public hay private:** đang public, khuyến nghị private (repo có IP mạng trong nhà, email, mã workflow).
-- **Hai việc nhỏ đã viết hoặc đề xuất, chưa bật:** nhánh `claude/ly-do-loi-nguon` ghi luôn lý do khi 9router báo lỗi ở màn Cài đặt; workflow báo lỗi n8n gửi vào kênh.
+- **Workflow báo lỗi n8n** gửi vào kênh Telegram: mới đề xuất, chưa làm. Cả bảy workflow đều chưa có error workflow.
 - **Dữ liệu chạy thử** còn lại: khoảng 9 dòng chat `test` trong `content_posts`, các ảnh thử trên R2, workflow lưu trữ `EX3xnNtK1ksEWNZJ`. Chưa có lời cho xóa.
 - **Hai bảng Zalo v7.1 cũ:** khuyến nghị xuất bảng "acceptance ledger" ra tệp rồi xóa, giữ bảng "turn ledger". Chưa hỏi riêng.
 - **Tùy chọn:** hiện các bộ tư liệu trên dashboard; đăng nhập lại Antigravity trong 9router nếu muốn dùng model `ag/*`; tắt link trong bài nếu Facebook báo giới hạn bài có link.

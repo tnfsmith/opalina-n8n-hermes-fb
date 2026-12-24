@@ -34,7 +34,7 @@ test("Đúng cách Google đang ghi (đọc 23/12/2026): nhận ra từng dịp,
   assert.deepEqual(d.them.map(x => x.ten), ["Chủ nhật phục sinh", "Giỗ tổ Hùng Vương", "Ngày Quốc tế Lao động", "Nghỉ bù Ngày Quốc tế Lao động", "Ngày Thương binh Liệt sĩ"]);
 });
 test("Nguồn lỗi: giữ kết quả tốt gần nhất, nói rõ lý do", async () => {
-  for (const [tl, re] of [[{ error: { message: "connect ECONNREFUSED" } }, /Không kết nối/], [{ error: { message: "timeout of 30000ms exceeded" } }, /Không trả lời kịp/], [{ statusCode: 401, data: "{}" }, /Từ chối khóa/], [{ statusCode: 502, data: "x" }, /Báo lỗi 502/], [{ statusCode: 200, data: "<html>" }, /không đọc được/], [{ statusCode: 200, data: '{"data":[]}' }, /không đọc được/], [{}, /không đọc được/]]) {
+  for (const [tl, re] of [[{ error: { message: "connect ECONNREFUSED" } }, /Không kết nối/], [{ error: { message: "timeout of 30000ms exceeded" } }, /Không trả lời kịp/], [{ statusCode: 401, data: "{}" }, /Từ chối khóa/], [{ statusCode: 502, data: "x" }, /Báo lỗi 502$/], [{ statusCode: 503, data: '{"error":{"message":"[cx] hết lượt\\n của a@b.vn, khóa sk-abc123"}}' }, /^Báo lỗi 503: \[cx\] hết lượt của \(email\) khóa \*\*\*$/], [{ statusCode: 200, data: "<html>" }, /không đọc được/], [{ statusCode: 200, data: '{"data":[]}' }, /không đọc được/], [{}, /không đọc được/]]) {
     m.tt.nguon.model = tl; const [s, k] = await kiem({ nguon: "model" }); assert.equal(s, 200); assert.match(k.loiNguon, re); assert.equal(k.cai.dongBo.model.du.ds.length, 2); assert.ok(k.cai.dongBo.model.luc < k.cai.dongBo.model.thuLuc || k.cai.dongBo.model.luc > 0);
   }
   m.tt.nguon.model = tot().model; await kiem({ nguon: "model" }); assert.equal(gia("sync.model").loi, "");

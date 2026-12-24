@@ -44,6 +44,7 @@ Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài kho
 | 24/12 11:00 | Sửa nội dung opalina.vn theo đề xuất: bỏ câu combo rẻ hơn 10% (không giảm giá), bông tai chỉ đổi trả khi lỗi kỹ thuật, ngọc trai ghi nuôi cấy | CHANGELOG 24/12 |
 | 24/12 11:00 | Màn Bài website: sửa ảnh và danh mục cùng lúc được, sửa được Phân loại và SKU, Nên xem lại phải nói rõ sửa ở đâu, soạn lại phải hiểu thông tin bổ sung | DASHBOARD.md giai đoạn 4 |
 | 24/12 11:00 | Mục còn chờ anh thì ghi lại để anh xem sau; làm xong việc gì cũng cập nhật repo | BAN-GIAO.md |
+| 24/12 11:51 | "Merge toàn bộ, bật workflow CSKH ngay": Publish bản `adc01058`, gộp nốt nhánh ghi lý do nguồn báo lỗi | CHANGELOG 24/12 |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 
