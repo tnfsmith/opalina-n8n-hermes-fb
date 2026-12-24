@@ -24,6 +24,7 @@ if (/^\/(start|help|huongdan)\b/i.test(text)) {
     '📦 Tư liệu: gửi ảnh và clip chung một lần thì bot lưu riêng từng phần. Đăng, hẹn giờ hoặc hủy một bài xong, bot nhắc phần còn lại kèm nút. /tulieu xem lại mọi bộ, phần nào đã đăng, phần nào chưa. Mỗi clip là một bài.\n' +
     '🔁 Đăng lại xoay vòng: /xoay để chọn bài đã đăng, giờ đăng và thời gian bằng nút, hoặc gõ: Đăng ngày 2 lần 8h sáng 18h chiều. Bot tự bỏ bài hết ưu đãi, hết hàng hay hết dịp, tạm dừng lúc nào cũng được. Dịp lễ có từ 2 bài đã đăng thì bot tự gom thành lịch nháp và gợi ý; anh bấm bật mới chạy.\n' +
     '🗂 Thẻ sự kiện: mỗi bài tự có thẻ như Christmas2026, Tet2027, 2-2-2027. /the xem bài theo sự kiện, /kho Tet2027 để lọc.\n' +
+    '🔗 Link sản phẩm: đăng mẫu lên web xong, bài cùng mẫu trên Page tự đổi sang link sản phẩm. Clip gửi riêng hoặc bài đăng tay thì gõ /link, bấm bài rồi bấm sản phẩm.\n' +
     'Lệnh khác: /dip <mã dịp> (vd /dip christmas) để soạn theo dịp lễ, /dip tat để bỏ; /bo 49 để bỏ bộ #49, /bo để chọn bộ cần bỏ; /don để rà kho: ảnh và bài nào còn dùng, cái nào dọn được.\n' +
     'Viết lại: chọn giọng hoặc dịp, hoặc trả lời bản nháp điều muốn đổi. /sua <ID nháp> <mô tả mới> để thay thông tin. Video tối đa 20 MB.\n' +
     'Bìa ghép: ghi “ghép làm bìa” (thêm “kiểu tạp chí” hoặc “kiểu lễ hội” nếu muốn). Bìa là ảnh mới, ảnh gốc vẫn đăng đủ.\n' +
@@ -48,6 +49,7 @@ if (tuLieu) return nut('tl', soTl || 'ds');
 if (/^\/(?:the|sukien|tag)(?:@\w+)?\s*$/i.test(text)) return nut('xv', '', 'n');
 const theGo = text.match(/^\/(?:the|sukien|tag)(?:@\w+)?\s+#?([\w-]{3,24})\s*$/i) || text.match(/^#([A-Za-z]{3,20}20\d\d|\d{1,2}-\d{1,2}-20\d\d)$/); if (theGo) return nut('k', '', 'dang:0:' + theGo[1].toLowerCase());
 if (/^\/lich\b/i.test(text)) return nut('k', '', 'hen:0');
+if (/^\/(?:link|ganlink)(?:@\w+)?\s*$/i.test(text) || /^(?:gắn|sửa|thêm|đổi) link(?: sản phẩm| web)?(?: (?:cho|vào) (?:clip|video|bài(?: đã đăng)?))?\s*[.?!]*$/iu.test(text)) return nut('lk', '');
 const xem = text.match(/^(?:\/(?:xem|sua|mota)\s+(D[A-Za-z0-9]{2,35})|(D\d{10}[A-Za-z0-9]{1,24}))\s*$/i), maXem = xem && (xem[1] || xem[2]);
 if (maXem) return nut(/W$/i.test(maXem) ? 'wv' : 'v', maXem);
 // Chữ cho một mẫu: ghi vào bộ nào, sửa bài nào do "Ghi chú: ghép đúng bộ" quyết, vì ở đó mới biết những mẫu nào đang chờ.

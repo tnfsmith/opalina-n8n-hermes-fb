@@ -47,9 +47,9 @@
     const LENH = window.csBangLenh = BANG.__BANG_CONTENT_LENH__; if (Object.values(BANG).some(v => !v)) return { err: 'Chưa tạo được bảng content_lenh, content_config hoặc content_xoay, chưa đẩy gì.', bang: BANG };
     for (const n of wf.nodes) if (BANG[n.parameters.dataTableId?.value]) n.parameters.dataTableId.value = BANG[n.parameters.dataTableId.value];
     // Workflow "Đồng bộ link website → bài Facebook" tìm theo tên. Chưa có thì tắt node gọi nó để bot vẫn chạy; đẩy workflow đó (scripts/n8n-push-link.js) rồi chạy lại script này.
-    const goiLink = wf.nodes.find(n => n.name === 'Gọi: đồng bộ link bài Facebook'); let dongBoLink = '';
-    if (goiLink) { const ds = (await (await fetch('/rest/workflows?filter=' + encodeURIComponent(JSON.stringify({ name: '▶️ Opalina: Đồng bộ link website → bài Facebook' })), H)).json()).data || [], x = ds.find(w => w.name === '▶️ Opalina: Đồng bộ link website → bài Facebook' && !w.isArchived);
-      if (x) goiLink.parameters.workflowId.value = x.id; else goiLink.disabled = true; dongBoLink = x ? 'gọi ' + x.id : 'CHƯA có workflow đồng bộ link, node gọi đang tắt'; }
+    const goiLink = wf.nodes.filter(n => n.parameters.workflowId?.value === '__WF_DONG_BO_LINK__'); let dongBoLink = '';
+    if (goiLink.length) { const ds = (await (await fetch('/rest/workflows?filter=' + encodeURIComponent(JSON.stringify({ name: '▶️ Opalina: Đồng bộ link website → bài Facebook' })), H)).json()).data || [], x = ds.find(w => w.name === '▶️ Opalina: Đồng bộ link website → bài Facebook' && !w.isArchived);
+      for (const n of goiLink) if (x) n.parameters.workflowId.value = x.id; else n.disabled = true; dongBoLink = x ? 'gọi ' + x.id : 'CHƯA có workflow đồng bộ link, node gọi đang tắt'; }
     if (!targetId) {
       const r = await fetch('/rest/workflows', { ...H, method: 'POST', body: JSON.stringify({ ...wf, projectId: 'Bhz8ZQLKTvHMuLek' }) });
       const j = await r.json(); return { created: r.status, id: j.data?.id, err: j.message, node9router: node9.length, nodes: wf.nodes.length, website };

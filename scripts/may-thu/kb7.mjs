@@ -30,4 +30,14 @@ s=await ra();p=await fb();r=await bang();kiem('hết giờ chờ, Facebook cho s
 // Bài đã xóa trên Page: chỉ đổi chữ trong bảng
 await them('content_posts',[ho({draft_id:'DM3',fb_post_id:'585_99',meta_json:JSON.stringify({v:1,goc:'DM1'})})]);const s2=s;s=await ra();r=await bang();kiem('bài đã xóa trên Page: đổi chữ trong kho mẫu, báo một dòng',r.DM3.caption.includes(link)&&s.tg.length===1&&/DM3 không còn trên Page/.test(s.tg[0].text),JSON.stringify(s.tg));s.s3.push(...s2.s3);
 kiem('không lượt nào gọi Facebook thiếu token',!/THIEU TOKEN/.test(JSON.stringify(s.s3)));
+// Clip gửi riêng, không nằm trong bảng: /link → chọn clip → chọn sản phẩm → sửa thật trên Page giả
+const nutCua=x=>x.tg.filter(t=>t.reply_markup).flatMap(t=>(typeof t.reply_markup==='string'?JSON.parse(t.reply_markup):t.reply_markup).inline_keyboard.flat().map(b=>[b.text,b.callback_data]));
+const den='Lắc tay cỏ bốn lá xà cừ đen, ngọc biển 8 li.\nWebsite: https://opalina.vn/\n\n#Opalina';await fb({'29522475227406752':{chu:den},'1111111111':{chu:'Clip khoá\nWebsite: https://opalina.vn/',cam:'(#200) App không được sửa clip này'}});
+s=await bam('lk|');let n=nutCua(s);kiem('/link hiện danh sách clip kèm nút',n.some(x=>x[1]==='lk|29522475227406752')&&n.length<=8&&s.tg.some(t=>/GẮN LINK SẢN PHẨM/.test(t.text||'')),JSON.stringify(s.tg));
+s=await bam('lk|29522475227406752');n=nutCua(s);kiem('chọn clip: mẫu giống nhất đứng đầu có ⭐',/^⭐/.test(n[0]?.[0])&&n[0][1]==='lk|29522475227406752|'+P.id,JSON.stringify(n));
+s=await bam('lk|29522475227406752|'+P.id);await doi(1500);p=await fb();kiem('gắn link: clip đổi đúng một chỗ, trả lời trong chat và báo kênh',p['29522475227406752'].chu===den.replace('https://opalina.vn/',link)&&s.tg.some(t=>/✅ Đã gắn link vào clip/.test(t.text||'')&&String(t.chat_id)==='7')&&s.tg.some(t=>/ngoài bot/.test(t.text||'')&&String(t.chat_id)==='-100999'),JSON.stringify([p['29522475227406752'],s.tg]));
+s=await bam('lk|1111111111|'+P.id);kiem('Facebook không cho sửa: đưa link để dán tay',s.tg.some(t=>/không được sửa clip này/.test(t.text||'')&&t.text.includes(link)),JSON.stringify(s.tg));
+s=await bam('lk|29522475227406752|99999');kiem('sản phẩm không có: báo rõ, không im lặng',s.tg.some(t=>/Chưa sửa được clip/.test(t.text||'')),JSON.stringify(s.tg));
+// Đăng lại mẫu lên web: hỏi về clip giống mẫu mà chưa có link
+await fb({'33333333333':{chu:den}});await S();await dash({act:'wu',id:'DL1W'}).then(async k=>{await doi(5000);s={tg:[...k.tg,...(await S()).tg]};});const h=s.tg.filter(t=>/có phải mẫu vừa lên web/.test(t.text||''));kiem('cập nhật mẫu lên web: hỏi về clip giống mẫu, kèm hai nút, gửi vào chat của anh',h.length===1&&String(h[0].chat_id)==='7'&&nutCua({tg:h}).map(x=>x[1]).join()==='lk|33333333333|'+P.id+',lk|33333333333',JSON.stringify(s.tg));
 console.log('\nKB7:',dung,'đạt,',sai,'hỏng');process.exit(sai?1:0);
