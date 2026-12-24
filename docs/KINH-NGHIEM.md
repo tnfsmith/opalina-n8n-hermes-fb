@@ -47,7 +47,7 @@ Thử sửa giá: so chuỗi sửa ngẫu nhiên với một phép tính độc 
 **n8n**
 - Node Telegram bỏ trắng, không báo lỗi, khi cả bàn phím viết bằng một biểu thức. Vì vậy có tám node `TG: chọn mẫu 1…8`.
 - Tắt (Deactivate) một node thì dữ liệu vẫn đi xuyên qua. Muốn dừng tin gợi ý lịch thì tắt `Gợi ý: tính`, không tắt node đọc bảng.
-- Khóa 9router của workflow đồng bộ chép từ node `9router: viết bài`. Đổi khóa thì đẩy lại workflow đó.
+- Đổi khóa 9router: chỉ dán khóa mới vào credential "9router Opalina (IP LAN)" rồi Save, không phải đẩy lại workflow nào. Bản cũ trong lịch sử n8n (trước khi chuyển sang credential) còn khóa cũ ghi trong node.
 
 **Dữ liệu**
 - Không đổi `updated_ms` của bài đã đăng: đó là giờ bài lên Page.

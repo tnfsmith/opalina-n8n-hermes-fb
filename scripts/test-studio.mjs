@@ -969,3 +969,9 @@ test('Dải ưu đãi: nút trên bot, menu 12 mẫu, lệnh từ web và ghi ch
  const LENH=JSON.parse(fs.readFileSync(new URL('../data/lenh-web.json',import.meta.url)));for(const d of [...DG.DAI_GIA.map(x=>x.ma),'auto'])assert.match(d,new RegExp(LENH.dg.arg));
  const soan=chu=>compose('photo',rows.map((r,i)=>i?r:{...r,text:chu}));assert.match(soan('Lắc tay bạc S925 đính xà cừ, giá 3tr6 giảm 30%\ndải trong suốt').image_mode,/\.khung$/);assert.doesNotMatch(soan('Lắc tay bạc S925 đính xà cừ, giá 3tr6').image_mode,/khung|kinh/);
 });
+test('Khóa 9router nằm trong credential, không ghi trong node; node nào gọi 9router cũng đi IP LAN',()=>{
+ let dem=0;for(const f of ['content-studio/workflow.json','content-dashboard/workflow.json','content-dashboard/workflow-lenh.json','content-dashboard/workflow-soan.json','content-dashboard/workflow-quan-ly.json','content-dashboard/workflow-dong-bo.json']){
+  for(const n of JSON.parse(fs.readFileSync(new URL('../n8n/'+f,import.meta.url))).nodes){assert.ok(!(n.parameters.headerParameters?.parameters||[]).some(p=>/authorization/i.test(p.name)),f+' '+n.name);
+   if(!/:20128\//.test(n.parameters.url||''))continue;dem++;assert.ok(n.parameters.url.startsWith('http://192.168.1.201:20128/v1/'),n.name);assert.deepEqual([n.parameters.authentication,n.parameters.nodeCredentialType,n.credentials],['predefinedCredentialType','openAiApi',{openAiApi:{id:'Ki4MqjBHeBaCB9M4',name:'9router Opalina (IP LAN)'}}],n.name);}}
+ assert.equal(dem,6);
+});

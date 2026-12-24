@@ -14,7 +14,7 @@
 - Tên node là khóa (code gọi `$('Cấu hình')`, `$('TG: đọc nút')`…). Đổi tên phải sửa mọi chỗ gọi trong code/*.js và build.mjs.
 - Mỗi thay đổi hành vi phải chạy **Chạy thử bằng tay** (giả lập tin Telegram, chạy tới bản nháp, không đăng) và xem execution không có node đỏ ngoài 2 node Telegram gửi (chat "test" không tồn tại).
 - Không bấm nút đăng thật, không đặt `dryRunPost: false → true` hay ngược lại khi chưa có lời anh Thái. Muốn thử đăng: `dryRunPost: true`.
-- Không ghi token, khóa API, cookie, mật khẩu vào code, ghi chú n8n, repo, issue, tin nhắn. Token Page nằm trong Data Table `fb_pages`; khóa 9router nằm trong node của n8n (repo chỉ có `__COPY_9ROUTER_AUTH__`).
+- Không ghi token, khóa API, cookie, mật khẩu vào code, ghi chú n8n, repo, issue, tin nhắn. Token Page nằm trong Data Table `fb_pages`; khóa 9router nằm trong credential "9router Opalina (IP LAN)" (loại OpenAI, Base URL là IP LAN). Node gọi 9router chỉ gắn credential này, không ghi header Authorization (test kiểm).
 - Ảnh: không bao giờ đổi prompt theo hướng cho phép model sửa sản phẩm (đổi màu, thêm đá, đổi kim loại). Giữ luật "keep the jewelry EXACTLY identical".
 - Bài website: khung, SKU, SEO nằm ở `data/web-standard.json` + `code/web-chuan.js`. Sửa xong chạy `node scripts/gen-web-skill.mjs` để skill `opalina-web-product` khớp. Sản phẩm luôn tạo ở nháp, chỉ công khai khi đủ ảnh, phân loại, SEO; không xóa sản phẩm trên web.
 - Bìa: mọi ảnh bìa phải có logo Opalina (`data/logo.json`, sinh bằng `scripts/gen-logo.mjs`). Bìa ghép/dịp lễ là ảnh thêm, ảnh gốc vẫn đăng đủ. Prompt ảnh trong `code/41-anh-chuan-bi.js` và skill `opalina-event-visual` phải giống nhau (test kiểm).

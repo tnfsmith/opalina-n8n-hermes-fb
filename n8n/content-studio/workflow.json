@@ -6339,15 +6339,8 @@
    "parameters": {
     "method": "POST",
     "url": "http://192.168.1.201:20128/v1/chat/completions",
-    "sendHeaders": true,
-    "headerParameters": {
-     "parameters": [
-      {
-       "name": "Authorization",
-       "value": "__COPY_9ROUTER_AUTH__"
-      }
-     ]
-    },
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "openAiApi",
     "sendBody": true,
     "specifyBody": "json",
     "jsonBody": "={{ JSON.stringify({ model: $('Soạn: chuẩn bị').first().json.model, messages: ($('Soạn: gắn ảnh').isExecuted ? $('Soạn: gắn ảnh').first().json.messages : $('Soạn: chuẩn bị').first().json.messages), max_tokens: 16000, stream: false }) }}",
@@ -6361,7 +6354,13 @@
     }
    },
    "onError": "continueRegularOutput",
-   "alwaysOutputData": true
+   "alwaysOutputData": true,
+   "credentials": {
+    "openAiApi": {
+     "id": "Ki4MqjBHeBaCB9M4",
+     "name": "9router Opalina (IP LAN)"
+    }
+   }
   },
   {
    "id": "ceb214c5-341f-2282-94d9-0692ead1e7bb",
@@ -6491,15 +6490,8 @@
    "parameters": {
     "method": "POST",
     "url": "http://192.168.1.201:20128/v1/chat/completions",
-    "sendHeaders": true,
-    "headerParameters": {
-     "parameters": [
-      {
-       "name": "Authorization",
-       "value": "__COPY_9ROUTER_AUTH__"
-      }
-     ]
-    },
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "openAiApi",
     "sendBody": true,
     "specifyBody": "json",
     "jsonBody": "={{ JSON.stringify({ model: $('Soạn: chuẩn bị').first().json.model, messages: $json.messages, max_tokens: 16000, stream: false }) }}",
@@ -6513,7 +6505,13 @@
     }
    },
    "onError": "continueRegularOutput",
-   "alwaysOutputData": true
+   "alwaysOutputData": true,
+   "credentials": {
+    "openAiApi": {
+     "id": "Ki4MqjBHeBaCB9M4",
+     "name": "9router Opalina (IP LAN)"
+    }
+   }
   },
   {
    "id": "45a26539-c440-d5b2-d229-00167bd7f7aa",
@@ -7219,15 +7217,8 @@
    "parameters": {
     "method": "POST",
     "url": "http://192.168.1.201:20128/v1/images/generations?response_format=b64_json",
-    "sendHeaders": true,
-    "headerParameters": {
-     "parameters": [
-      {
-       "name": "Authorization",
-       "value": "__COPY_9ROUTER_AUTH__"
-      }
-     ]
-    },
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "openAiApi",
     "sendBody": true,
     "specifyBody": "json",
     "jsonBody": "={{ JSON.stringify({ model: $('Ảnh: data URL').first().json.model, prompt: $('Ảnh: data URL').first().json.prompt, image: $('Ảnh: data URL').first().json.image, size: $('Ảnh: data URL').first().json.size, quality: $('Ảnh: data URL').first().json.quality, output_format: \"jpeg\", response_format: \"b64_json\" }) }}",
@@ -7241,7 +7232,13 @@
     }
    },
    "onError": "continueRegularOutput",
-   "alwaysOutputData": true
+   "alwaysOutputData": true,
+   "credentials": {
+    "openAiApi": {
+     "id": "Ki4MqjBHeBaCB9M4",
+     "name": "9router Opalina (IP LAN)"
+    }
+   }
   },
   {
    "id": "48737cc6-f323-5007-bb03-5d91e4dd2881",
@@ -7323,15 +7320,8 @@
    "parameters": {
     "method": "POST",
     "url": "http://192.168.1.201:20128/v1/images/generations?response_format=b64_json",
-    "sendHeaders": true,
-    "headerParameters": {
-     "parameters": [
-      {
-       "name": "Authorization",
-       "value": "__COPY_9ROUTER_AUTH__"
-      }
-     ]
-    },
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "openAiApi",
     "sendBody": true,
     "specifyBody": "json",
     "jsonBody": "={{ JSON.stringify({ model: $('Ảnh: data URL').first().json.fallback, prompt: $('Ảnh: data URL').first().json.prompt, image: $('Ảnh: data URL').first().json.image, size: $('Ảnh: data URL').first().json.size, quality: $('Ảnh: data URL').first().json.quality, output_format: \"jpeg\", response_format: \"b64_json\" }) }}",
@@ -7345,7 +7335,13 @@
     }
    },
    "onError": "continueRegularOutput",
-   "alwaysOutputData": true
+   "alwaysOutputData": true,
+   "credentials": {
+    "openAiApi": {
+     "id": "Ki4MqjBHeBaCB9M4",
+     "name": "9router Opalina (IP LAN)"
+    }
+   }
   },
   {
    "id": "b76b000d-adeb-86c4-3e42-bf23fea608f7",

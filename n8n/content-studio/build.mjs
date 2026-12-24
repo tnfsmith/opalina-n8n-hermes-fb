@@ -41,12 +41,14 @@ const T = { // Data Tables
 const CRED = {
   r2: { s3: { id: 'oT7wtrygM578Xfhn', name: 'R2 sp.opalina@gmail.com' } },
   hermes: { httpHeaderAuth: { id: 'tuJpNj3yx6R2ApM3', name: 'Hermes Opalina CSKH (profile opalina_cskh)' } },
+  router: { openAiApi: { id: 'Ki4MqjBHeBaCB9M4', name: '9router Opalina (IP LAN)' } }, // loại OpenAI: API Key + Base URL http://192.168.1.201:20128/v1; n8n tự thêm "Bearer"
   wordpress: null, // credential loại "WordPress API" do anh Thái tạo trong n8n (tên gợi ý: WordPress opalina.vn); scripts/n8n-push.js tự gắn
   telegram: null,  // bot riêng cho Content Studio: anh tạo bot + credential, rồi chạy scripts/n8n-set-telegram.js (xem RUNBOOK)
 };
 const HERMES_URL = 'http://192.168.1.7:8642/p/opalina_cskh/v1/chat/completions';
 const ROUTER_CHAT = 'http://192.168.1.201:20128/v1/chat/completions';
 const ROUTER_IMG = 'http://192.168.1.201:20128/v1/images/generations?response_format=b64_json';
+const KHOA_9ROUTER = { authentication: 'predefinedCredentialType', nodeCredentialType: 'openAiApi' }; // khóa nằm trong credential CRED.router, không ghi trong node
 const BUCKET = 'opalina-media';
 
 // Bảng ảnh đánh số chỉ cần chữ số trong bộ chữ của bìa.
@@ -271,8 +273,8 @@ jsNode('Soạn: gắn ảnh', [X(12), Y(0)], '31-soan-gan-anh.js'); C('R2: tải
 // Người viết: model trong cfg.modelViet gọi thẳng 9router; để trống hoặc model lỗi thì Hermes viết. Cùng một đề bài.
 const DE_BAI = "($('Soạn: gắn ảnh').isExecuted ? $('Soạn: gắn ảnh').first().json.messages : $('Soạn: chuẩn bị').first().json.messages)";
 IF('Viết bằng model riêng?', [X(12.6), Y(0.9)], "={{ !!$('Soạn: chuẩn bị').first().json.model }}");
-N('9router: viết bài', 'n8n-nodes-base.httpRequest', 4.2, [X(13.2), Y(0)], { method: 'POST', url: ROUTER_CHAT, sendHeaders: true, headerParameters: { parameters: [{ name: 'Authorization', value: '__COPY_9ROUTER_AUTH__' }] }, sendBody: true, specifyBody: 'json',
-  jsonBody: `={{ JSON.stringify({ model: $('Soạn: chuẩn bị').first().json.model, messages: ${DE_BAI}, max_tokens: 16000, stream: false }) }}`, options: { timeout: 240000, response: { response: { neverError: true } } } }, { onError: 'continueRegularOutput', alwaysOutputData: true }); C('Viết bằng model riêng?', '9router: viết bài');
+N('9router: viết bài', 'n8n-nodes-base.httpRequest', 4.2, [X(13.2), Y(0)], { method: 'POST', url: ROUTER_CHAT, ...KHOA_9ROUTER, sendBody: true, specifyBody: 'json',
+  jsonBody: `={{ JSON.stringify({ model: $('Soạn: chuẩn bị').first().json.model, messages: ${DE_BAI}, max_tokens: 16000, stream: false }) }}`, options: { timeout: 240000, response: { response: { neverError: true } } } }, { onError: 'continueRegularOutput', alwaysOutputData: true, credentials: CRED.router }); C('Viết bằng model riêng?', '9router: viết bài');
 IF('9router trả bài?', [X(13.6), Y(0)], "={{ $json.choices?.[0]?.finish_reason !== 'length' && /\"caption\"/.test(String($json.choices?.[0]?.message?.content || '')) }}"); C('9router: viết bài', '9router trả bài?');
 N('Hermes: viết bài', 'n8n-nodes-base.httpRequest', 4.2, [X(13), Y(0.5)], { method: 'POST', url: HERMES_URL, authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth', sendBody: true, specifyBody: 'json',
   jsonBody: `={{ JSON.stringify({ model: "opalina_cskh", messages: ${DE_BAI}, temperature: 0.7, max_tokens: 8192 }) }}`, options: { timeout: 240000, response: { response: { neverError: true } } } },
@@ -281,8 +283,8 @@ C('Soạn: gắn ảnh', 'Viết bằng model riêng?'); C('Cần đọc ảnh?'
 // Đọc lại bài vừa viết; còn câu sáo hoặc sai tiếng nói người tặng thì model sửa một lượt, đạt rồi thì đi thẳng.
 jsNode('Soát giọng', [X(13.6), Y(1.2)], '34-soat-giong.js', { inject: ['nguoiNhan'] }); C('Hermes: viết bài', 'Soát giọng'); C('9router trả bài?', 'Soát giọng');
 IF('Cần sửa giọng?', [X(14), Y(1.2)], '={{ $json.sua }}'); C('Soát giọng', 'Cần sửa giọng?');
-N('9router: sửa giọng', 'n8n-nodes-base.httpRequest', 4.2, [X(14.4), Y(1.1)], { method: 'POST', url: ROUTER_CHAT, sendHeaders: true, headerParameters: { parameters: [{ name: 'Authorization', value: '__COPY_9ROUTER_AUTH__' }] }, sendBody: true, specifyBody: 'json',
-  jsonBody: "={{ JSON.stringify({ model: $('Soạn: chuẩn bị').first().json.model, messages: $json.messages, max_tokens: 16000, stream: false }) }}", options: { timeout: 180000, response: { response: { neverError: true } } } }, { onError: 'continueRegularOutput', alwaysOutputData: true }); C('Cần sửa giọng?', '9router: sửa giọng');
+N('9router: sửa giọng', 'n8n-nodes-base.httpRequest', 4.2, [X(14.4), Y(1.1)], { method: 'POST', url: ROUTER_CHAT, ...KHOA_9ROUTER, sendBody: true, specifyBody: 'json',
+  jsonBody: "={{ JSON.stringify({ model: $('Soạn: chuẩn bị').first().json.model, messages: $json.messages, max_tokens: 16000, stream: false }) }}", options: { timeout: 180000, response: { response: { neverError: true } } } }, { onError: 'continueRegularOutput', alwaysOutputData: true, credentials: CRED.router }); C('Cần sửa giọng?', '9router: sửa giọng');
 jsNode('Kiểm bài', [X(14), Y(0.5)], '32-kiem-bai.js', { inject: ['THEME_KIT', 'kieu', 'bai', 'luatChu', 'nguoiNhan'] }); C('9router: sửa giọng', 'Kiểm bài'); C('Cần sửa giọng?', 'Kiểm bài', 1);
 jsNode('Soạn: tư liệu đã dùng', [X(15), Y(-0.5)], '33-danh-dau-da-dung.js'); C('Bài: lưu bản xem trước', 'Soạn: tư liệu đã dùng'); C('Soạn: tư liệu đã dùng', 'Tư liệu: đánh dấu đã dùng');
 
@@ -310,9 +312,8 @@ jsNode('Bìa: kiểm JPEG',[X(26),Y(3)],'46-kiem-bia.js'); C('Bìa: xuất JPEG'
 
 jsNode('Ảnh: data URL', [X(18), Y(1)], '42-anh-data-url.js'); C('R2: tải ảnh bìa', 'Ảnh: data URL');
 const imgBody = model => `={{ JSON.stringify({ model: ${model}, prompt: $('Ảnh: data URL').first().json.prompt, image: $('Ảnh: data URL').first().json.image, size: $('Ảnh: data URL').first().json.size, quality: $('Ảnh: data URL').first().json.quality, output_format: "jpeg", response_format: "b64_json" }) }}`;
-// Khóa 9router: hiện workflow CSKH để khóa trong header node (chưa có credential). Repo chỉ giữ chỗ __COPY_9ROUTER_AUTH__;
-// script đẩy lên n8n (scripts/n8n-push.js) chép header Authorization từ node "AI Fallback CSKH (9router)" vào đây.
-const imgNode = (name, pos, model) => N(name, 'n8n-nodes-base.httpRequest', 4.2, pos, { method: 'POST', url: ROUTER_IMG, sendHeaders: true, headerParameters: { parameters: [{ name: 'Authorization', value: '__COPY_9ROUTER_AUTH__' }] }, sendBody: true, specifyBody: 'json', jsonBody: imgBody(model), options: { timeout: model.endsWith(".model") ? 600000 : 240000, response: { response: { neverError: true } } } }, { onError: 'continueRegularOutput', alwaysOutputData: true });
+// Khóa 9router nằm trong credential CRED.router (anh Thái dán trên n8n). Node chỉ trỏ tới credential, địa chỉ gọi là IP LAN.
+const imgNode = (name, pos, model) => N(name, 'n8n-nodes-base.httpRequest', 4.2, pos, { method: 'POST', url: ROUTER_IMG, ...KHOA_9ROUTER, sendBody: true, specifyBody: 'json', jsonBody: imgBody(model), options: { timeout: model.endsWith(".model") ? 600000 : 240000, response: { response: { neverError: true } } } }, { onError: 'continueRegularOutput', alwaysOutputData: true, credentials: CRED.router });
 imgNode('Ảnh: gọi model (9router)', [X(19), Y(1)], "$('Ảnh: data URL').first().json.model"); IF('Đọc được ảnh gốc?', [X(18.5), Y(1.8)], '={{ !!$json.image }}'); C('Ảnh: data URL', 'Đọc được ảnh gốc?'); C('Đọc được ảnh gốc?', 'Ảnh: gọi model (9router)');
 IF('Model trả ảnh?', [X(20), Y(1)], '={{ !!($json.data && $json.data[0] && $json.data[0].b64_json) }}'); C('Ảnh: gọi model (9router)', 'Model trả ảnh?');
 imgNode('Ảnh: gọi model dự phòng', [X(21), Y(1.6)], "$('Ảnh: data URL').first().json.fallback"); C('Model trả ảnh?', 'Ảnh: gọi model dự phòng', 1);

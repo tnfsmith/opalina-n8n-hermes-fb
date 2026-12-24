@@ -20,11 +20,11 @@
       const d = await goi('projects/' + projectId + '/data-tables?take=250&filter=' + encodeURIComponent(JSON.stringify({ name: ten }))), t = (d.data || d).find(x => x.name === ten);
       if (!t) return { err: 'Chưa có bảng ' + ten + '. Đẩy workflow của bot bằng scripts/n8n-push.js trước.' }; for (const n of canBang) n.parameters.dataTableId.value = t.id;
     }
-    // Khóa 9router: chép từ node của bot đang chạy, không nằm trong repo.
-    const canKhoa = wf.nodes.flatMap(n => n.parameters.headerParameters?.parameters || []).filter(p => p.value === '__COPY_9ROUTER_AUTH__');
-    if (canKhoa.length) {
-      const k = (await goi('workflows/' + botId)).nodes.find(n => n.name === '9router: viết bài')?.parameters.headerParameters?.parameters.find(p => p.name === 'Authorization')?.value;
-      if (!k || /__COPY/.test(k)) return { err: 'Không đọc được khóa 9router từ node "9router: viết bài" của bot, chưa đẩy gì.' }; for (const p of canKhoa) p.value = k;
+    // Khóa 9router nằm trong credential loại OpenAI, script chỉ gắn credential, không đọc khóa.
+    const node9 = wf.nodes.filter(n => n.parameters.nodeCredentialType === 'openAiApi');
+    if (node9.length) {
+      const c = (await goi('credentials')).find(c => c.type === 'openAiApi' && c.name === '9router Opalina (IP LAN)');
+      if (!c) return { err: 'Chưa có credential loại OpenAI tên "9router Opalina (IP LAN)" (docs/DATA.md), chưa đẩy gì.' }; for (const n of node9) n.credentials = { openAiApi: { id: c.id, name: c.name } };
     }
     if (nut('Gọi bot')) nut('Gọi bot').parameters.workflowId.value = botId;
     let moi; if (nut('Cấu hình của bot')) {
