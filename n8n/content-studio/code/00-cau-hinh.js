@@ -1,5 +1,5 @@
 // Cấu hình Content Studio. Sửa ở đây, không sửa rải rác trong node khác.
-// Các khóa kenh, linkTrongBai, postSlots, nguongGhiTien, modelViet, occasionLeadDays chỉnh được trên content.opalina.vn, mục Cài đặt. Khóa nào đã lưu trên web thì giá trị ở đây chỉ là mặc định.
+// Các khóa kenh, linkTrongBai, postSlots, nguongGhiTien, modelViet, modelWeb, occasionLeadDays chỉnh được trên content.opalina.vn, mục Cài đặt. Khóa nào đã lưu trên web thì giá trị ở đây chỉ là mặc định.
 // Không ghi token/khóa vào đây: token Page lấy từ Data Table fb_pages, khóa model nằm trong credential/node HTTP.
 const CFG = {
   pageId: '585501644649938',            // Opalina PEARL
@@ -32,6 +32,8 @@ const CFG = {
   linkTrongBai: true,                   // false: chỉ in tên kênh, không in link (dùng khi Facebook giới hạn số bài có link của Page)
   // Model viết bài Facebook, gọi thẳng 9router. Để '' thì dùng Hermes như cũ. Model này lỗi thì bot tự chuyển sang Hermes. So sánh: docs/CONTENT-MODEL.md
   modelViet: 'cx/gpt-6.3-astra',
+  // Model viết bài sản phẩm trên website, gọi thẳng 9router. '' = Hermes (profile opalina_cskh) viết. Model này lỗi thì Hermes viết thay.
+  modelWeb: '',
   occasionLeadDays: 7,                  // dịp bắt đầu trong N ngày tới thì nút 🎨 dùng dịp đó
   dryRunPost: false,                    // true: nút Đăng chỉ giả lập (không gọi Facebook, không ghi WordPress), để thử
   webReady: false,                      // true khi đã gắn credential WordPress; scripts/n8n-push.js tự bật khi tìm thấy credential

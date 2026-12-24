@@ -147,7 +147,7 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 ## Giai đoạn 5: Cài đặt và Dọn dẹp
 Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboard (cài đặt, dọn dẹp)", đường `opalina-dashboard-quan-ly`), dùng chung khóa với các cổng kia. Cổng tắt thì hai màn tự ẩn, bot vẫn dùng cài đặt đã lưu.
 
-**Cài đặt** sửa sáu mục của node Cấu hình: `kenh`, `linkTrongBai`, `postSlots`, `nguongGhiTien`, `modelViet`, `occasionLeadDays`.
+**Cài đặt** sửa bảy mục của node Cấu hình: `kenh`, `linkTrongBai`, `postSlots`, `nguongGhiTien`, `modelViet` (Người viết bài Facebook), `modelWeb` (Người viết bài website), `occasionLeadDays`.
 - Lưu vào bảng `content_config`, mỗi khóa một dòng. Bot, cổng đọc và cổng quản lý cùng gộp bằng `code/cai-dat.js`, nên web và Telegram luôn dùng một bộ.
 - **Đã lưu trên web thì web thắng node Cấu hình.** Sửa khóa đó trong node sẽ không thấy tác dụng cho tới khi bấm Về mặc định trên web.
 - Dòng sai luật, bảng trống, bảng mất: bot bỏ qua và dùng node Cấu hình. Riêng màn Cài đặt thì báo lỗi, không hiện mặc định giả làm cài đặt đang dùng.

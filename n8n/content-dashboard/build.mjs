@@ -108,7 +108,7 @@ fs.writeFileSync(path.join(here, 'workflow-soan.json'), JSON.stringify({ name: '
 console.log('OK', soan.length, 'node → n8n/content-dashboard/workflow-soan.json');
 
 // ===== Cổng quản lý: Cài đặt và Dọn dẹp =====
-export const KHOA_QL = [...new Set([...KHOA_CFG, 'modelViet', 'occasionLeadDays', 'giuNgay'])];
+export const KHOA_QL = [...new Set([...KHOA_CFG, 'modelViet', 'modelWeb', 'occasionLeadDays', 'giuNgay'])];
 const CONFIG = ['__BANG_CONTENT_CONFIG__', 'content_config'], COT_CONFIG = ['khoa:string', 'gia_tri:string', 'ten:string', 'updated_ms:number'];
 const BUCKET = 'opalina-media', chenDon = ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'don'].map(studio).join('\n') + '\nconst THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n';
 const POSTS = ['QM4qP8onotrKcV9j', 'content_posts'], XOAY = ['__BANG_CONTENT_XOAY__', 'content_xoay'], COT_XOAY = ['ma:string', 'chat_id:string', 'ten:string', 'trang_thai:string', 'gio:string', 'theme:string', 'keo:string', 'bai:string', 'tiep:string', 'nhat_ky:string', 'nguoi:string', 'tu_ms:number', 'den_ms:number', 'luot_cuoi:number', 'cho_ms:number', 'created_ms:number', 'updated_ms:number', 'de_xuat:string'];

@@ -1,5 +1,5 @@
 // ==== web-chuan.js: chuẩn bài sản phẩm opalina.vn (dùng chung cho node Web:… và skill). Dữ liệu: data/web-standard.json ====
-// Khung, thứ tự mục và câu cố định do code dựng; Hermes chỉ góp vài câu riêng của mẫu và phải qua lọc.
+// Khung, thứ tự mục và câu cố định do code dựng; AI chỉ góp vài câu riêng của mẫu và phải qua lọc.
 const wFold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 const wEsc = s => String(s || '').replace(/&(?!amp;|#?\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const wPlain = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&#0?38;|&amp;/g, '&').replace(/&#8211;|&ndash;/g, '–').replace(/&#?\w+;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -90,12 +90,12 @@ function wFacts(notes, S) {
   if (f.kim_loai === 'vang') f.khong_ho_tro = 'Chuẩn bài hiện chỉ có cho trang sức bạc S925. Mẫu vàng cần anh đăng tay hoặc bổ sung chuẩn trước.';
   return f;
 }
-// ---- Lọc câu Hermes ----
+// ---- Lọc câu AI viết ----
 const W_BAN = /chữa|trị bệnh|khỏi bệnh|đảm bảo|cam kết 100|chắc chắn (?:giàu|phát)|rẻ nhất|số 1|tốt nhất|đẹp nhất|độc quyền|duy nhất|kim cương|khuyến mãi|giảm giá|freeship|bảo hành|hotline|zalo|không chỉ .* mà còn|nâng tầm/i;
 function wClean(raw, f, S, { min = 8, max = 400, name = '' } = {}, warn = []) {
   let t = wPlain(String(raw ?? '')).replace(/\p{Extended_Pictographic}|[\u200d\ufe0f*_#`]/gu, '').replace(/\s+/g, ' ').trim();
   if (!t) return '';
-  const drop = why => { warn.push('Bỏ câu Hermes viết' + (name ? ' ở ' + name : '') + ': ' + why + '.'); return ''; };
+  const drop = why => { warn.push('Bỏ câu AI viết' + (name ? ' ở ' + name : '') + ': ' + why + '.'); return ''; };
   if (t.length < min) return ''; if (t.length > max) return drop('quá dài');
   if (/https?:|www\.|\.vn\b/i.test(t)) return drop('có đường dẫn');
   const ok = new Set([...(f.text.match(/\d+/g) || []), '925']); const bad = (t.match(/\d+/g) || []).find(n => !ok.has(n)); if (bad) return drop('có số ' + bad + ' chủ shop không nêu');
@@ -105,12 +105,12 @@ function wClean(raw, f, S, { min = 8, max = 400, name = '' } = {}, warn = []) {
   if (alien) return drop('nhắc tới ' + alien[1].ten + ' không có trong thông tin');
   return t;
 }
-// Ghép dữ kiện + câu Hermes (đã lọc) thành bài hoàn chỉnh theo khung web.
+// Ghép dữ kiện + câu AI viết (đã lọc) thành bài hoàn chỉnh theo khung web.
 function wBuild(f, ai, S, catalog = [], warn = []) {
   const L = S.loai[f.loai], K = f.kieu === null ? null : S.kieu[f.kieu], C = K || L.chung; ai = ai && typeof ai === 'object' ? ai : {};
   const cl = (k, o) => wClean(ai[k], f, S, { name: k, ...o }, warn);
   let D = S.da[f.da];
-  if (!D) { // đá chưa có sẵn lời: lấy từ Hermes, thiếu là chặn đăng
+  if (!D) { // đá chưa có sẵn lời: lấy từ AI, thiếu là chặn đăng
     const a = ai.da && typeof ai.da === 'object' ? ai.da : {}, c = (k, o) => wClean(a[k], f, S, { name: 'đá.' + k, ...o }, warn);
     let pt = c('phong_thuy', { min: 60, max: 500 }); if (pt && !/theo quan niệm/i.test(pt)) pt = 'Theo quan niệm phong thủy, ' + wLow(pt);
     D = { ten: f.da_ten, loai: f.nguon, mau: c('mau', { max: 60 }), tagline: c('tagline', { max: 120 }), y_nghia: c('y_nghia', { min: 60, max: 500 }), phong_thuy: pt, nang_luong: c('nang_luong', { min: 3, max: 40 }), menh: String(a.menh || '').split(/[^\p{L}]+/u).filter(x => ['Kim', 'Mộc', 'Thủy', 'Hỏa', 'Thổ'].includes(x)).join(' · '), menh_ly_do: wLow(c('menh_ly_do', { max: 160 })).replace(/\.$/, ''),
@@ -118,7 +118,7 @@ function wBuild(f, ai, S, catalog = [], warn = []) {
   }
   const lab = f.nguon === 'lab', gem = ['tunhien', 'lab'].includes(f.nguon), pearl = f.nguon === 'ngoctrai', msn = /^MS/.test(f.da), none = f.da === 'BAC';
   // Tên
-  const kieu = K ? K.kieu : f.kieu_tay ? f.kieu_tay : (() => { const bad = new RegExp('^(?:' + Object.values(S.loai).map(x => x.tim).join('|') + '|bạc|đá)', 'i'); let k = cl('kieu', { min: 2, max: 32 }).replace(/["“”.,:;]/g, '').trim(); if (k && (k.split(/\s+/).length > 5 || bad.test(k) || (f.da_ten && wFold(k).includes(wFold(f.da_ten))))) { warn.push('Bỏ tên kiểu Hermes đề xuất: “' + k + '”.'); k = ''; } return wTitle(k); })();
+  const kieu = K ? K.kieu : f.kieu_tay ? f.kieu_tay : (() => { const bad = new RegExp('^(?:' + Object.values(S.loai).map(x => x.tim).join('|') + '|bạc|đá)', 'i'); let k = cl('kieu', { min: 2, max: 32 }).replace(/["“”.,:;]/g, '').trim(); if (k && (k.split(/\s+/).length > 5 || bad.test(k) || (f.da_ten && wFold(k).includes(wFold(f.da_ten))))) { warn.push('Bỏ tên kiểu AI đề xuất: “' + k + '”.'); k = ''; } return wTitle(k); })();
   const viaPhoto = !K && !f.kieu_tay && kieu && wFind(f.text, kieu.toLowerCase()) < 0;
   if (viaPhoto) warn.push('Tên kiểu “' + kieu + '” do AI nhìn ảnh đặt. Kiểm giúp trước khi đăng.');
   const phu = f.phu.join(' '), stone = none ? '' : D.ten === S.da[f.da]?.ten ? f.da_ten : D.ten, stoneShort = none ? '' : D.ngan || stone, hong = f.xi && f.xi !== 'Xi Bạch Kim' ? ' ' + f.xi : '';

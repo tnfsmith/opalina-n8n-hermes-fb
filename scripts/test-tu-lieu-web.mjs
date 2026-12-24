@@ -182,8 +182,8 @@ test('Danh mục từ web: bài chưa đăng thì lưu, đang bán thì gọi Wo
 
 // ===== Phân loại, SKU sửa tay và soạn lại =====
 // Chạy đúng hai node thật: chuẩn bị → kiểm bài. Trả dòng bài web như lúc lưu, kèm _nhac (lời nhắc cho AI) để xem đề bài.
-function soan(old,brief,ai={}){
- const nen={'TG: đọc nút':[{chat_id,act:'w',draft_id:'D1W',arg:'',brief}],'Web: tìm bài FB':[{goc:'D1'}],'Web: đọc bài FB':[{draft_id:'D1',chat_id,status:'review',notes:'',media_json:JSON.stringify([p('a'),p('b')]),meta_json:'{}'}],'Web: đọc bài web':[old],'Web: sản phẩm hiện có':[{id:9,name:'Lắc tay khác',slug:'lac-khac',sku:'OPL-BR-SIL-1',description:''}],'Web: đọc mọi bài':[],'Web: đọc tư liệu':[]};
+function soan(old,brief,ai={},them={}){
+ const nen={'TG: đọc nút':[{chat_id,act:'w',draft_id:'D1W',arg:'',brief}],'Web: tìm bài FB':[{goc:'D1'}],'Web: đọc bài FB':[{draft_id:'D1',chat_id,status:'review',notes:'',media_json:JSON.stringify([p('a'),p('b')]),meta_json:'{}'}],'Web: đọc bài web':[old],'Web: sản phẩm hiện có':[{id:9,name:'Lắc tay khác',slug:'lac-khac',sku:'OPL-BR-SIL-1',description:''}],'Web: đọc mọi bài':[],'Web: đọc tư liệu':[],...them};
  const cb=call('Web: chuẩn bị',nen)[0];if(cb._route!=='go')return cb;
  const r=call('Web: kiểm bài',{...nen,'Web: chuẩn bị':[cb],'Web: gắn ảnh':[{small:0}]},[{choices:[{message:{content:JSON.stringify(ai)}}]}])[0];
  return {...r,de:cb.messages.map(m=>typeof m.content==='string'?m.content:JSON.stringify(m.content)).join('\n'),P:JSON.parse(r.product_json),M:JSON.parse(r.meta_json)};
@@ -191,6 +191,22 @@ function soan(old,brief,ai={}){
 const bai=(notes,them={})=>({draft_id:'D1W',chat_id,status:'web_review',product_ids:'',meta_json:'{}',media_json:JSON.stringify([p('a'),p('b')]),product_json:'',updated_ms:123,...them,notes});
 const OC='Mặt dây kiểu vỏ ốc bạc S925 xi bạch kim, ngọc trai biển 8 li\nmặt dây 1tr6 30% + dây 550k 30%', NH='nhẫn garnet thiên nhiên 7 li bạc S925 xi bạch kim viền đá CZ, sale 20% 1tr2';
 const nen0=(notes,ai)=>{const a=soan({},notes,ai);return {...bai(a.notes),product_json:a.product_json,meta_json:a.meta_json};}, cacPl=P=>P.variations.map(v=>[v.ten,v.sku,Number(v.sale_price||v.regular_price)]);
+test('Người viết bài website: mặc định Hermes; chọn model thì gọi 9router, model hỏng thì Hermes viết thay và nói rõ; bản xem trước ghi ai viết',()=>{
+ const tra=(noi,o={})=>({choices:[{finish_reason:'stop',message:{content:noi},...o}]}), doc9=r=>call('Web: bài 9router',{},[r])[0], AI={ly_do:[],mau:'',canh_bao:''};
+ // Bài 9router có dùng được không
+ let r9=doc9({...tra('```json\n'+JSON.stringify(AI)+'\n```'),model:'cx/m'});assert.deepEqual([r9._dung,r9._loi9,r9.model],[true,'','cx/m']);
+ for(const [r,re] of [[{error:{message:'Service unavailable'}},/Service unavailable/],[{message:'hết lượt'},/hết lượt/],[{},/không trả lời/],[tra(JSON.stringify(AI),{finish_reason:'length'}),/bị cắt/],[tra('Xin lỗi, tôi không giúp được'),/không đúng khuôn/],[tra('{"ly_do":['),/không đúng khuôn/],[tra('{"caption":"bài Facebook"}'),/không đúng khuôn/],[tra(''),/không đúng khuôn/]]){r9=doc9(r);assert.equal(r9._dung,false,JSON.stringify(r));assert.match(r9._loi9,re);}
+ // Ai viết, và lời nhắc
+ const viet=(modelWeb,b9)=>soan({},NH,AI,{'Cấu hình':[{...cfg,modelWeb}],...(b9?{'Web: bài 9router':[b9]}:{})}),nhac=r=>r.P.nhac.filter(t=>/viết được|viết thay|trả lời/.test(t));
+ let r=viet('');assert.equal(r.P.nguoi_viet,'Hermes');assert.deepEqual(nhac(r),[]);r=soan({},NH,AI);assert.equal(r.P.nguoi_viet,'Hermes','cấu hình cũ chưa có khóa này vẫn chạy');
+ r=viet('cx/m',{_dung:true,_loi9:''});assert.equal(r.P.nguoi_viet,'cx/m');assert.deepEqual(nhac(r),[]);assert.ok(!('_model' in r));
+ r=viet('cx/m',{_dung:false,_loi9:'Báo lỗi 503'});assert.equal(r.P.nguoi_viet,'Hermes');assert.deepEqual(nhac(r),['Model cx/m chưa viết được (Báo lỗi 503), Hermes viết thay.']);assert.deepEqual(r.P.loi,viet('').P.loi,'chỉ nhắc, không chặn đăng');
+ // Bản xem trước trên Telegram
+ const xt=nodes['Web: xem trước'].jsCode;assert.match(xt,/✍️ Người viết: ' \+ P\.nguoi_viet/);
+ // Dây nối: cùng đề bài, đúng một lượt viết đi tới Kiểm bài
+ const di=n=>(w.connections[n]?.main||[]).map(m=>(m||[]).map(c=>c.node));assert.deepEqual(di('Web: gắn ảnh'),[['Web: chọn người viết']]);assert.deepEqual(di('Web: chọn người viết'),[['9router: viết bài web'],['Hermes: viết bài web']]);assert.deepEqual(di('9router: viết bài web'),[['Web: bài 9router']]);assert.deepEqual(di('Web: bài 9router'),[['Web: dùng bài 9router?']]);assert.deepEqual(di('Web: dùng bài 9router?'),[['Web: kiểm bài'],['Hermes: viết bài web']]);assert.deepEqual(di('Hermes: viết bài web'),[['Web: kiểm bài']]);
+ const DE=/\$\(["']Web: gắn ảnh["']\)\.first\(\)\.json\.messages/;for(const n of ['9router: viết bài web','Hermes: viết bài web']){assert.match(nodes[n].jsonBody,DE,n);assert.equal(w.nodes.find(x=>x.name===n).onError,'continueRegularOutput',n);}assert.match(nodes['Hermes: viết bài web'].jsonBody,/"opalina_cskh"/);assert.match(nodes['9router: viết bài web'].jsonBody,/_model/);
+});
 test('Soạn lại: mỗi ý bổ sung được hiểu đúng, đổi đúng chỗ đó và báo lại',()=>{
  const nh=nen0(NH), oc=nen0(OC), doi=(nen,b,ai)=>soan(nen,b,ai);
  let r=doi(nh,'bỏ đá CZ');assert.match(r.P.name,/^Nhẫn Garnet Thiên Nhiên 7 Li/);assert.doesNotMatch(r.P.name,/CZ/);assert.match(r._bao,/^Đã đổi:\n• Tên: /);

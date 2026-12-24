@@ -1,4 +1,4 @@
-// Đính tối đa hai ảnh gốc cho Hermes nhìn dáng, đo luôn độ nét để nhắc gửi dạng Tệp.
+// Đính tối đa hai ảnh gốc cho AI nhìn dáng, đo luôn độ nét để nhắc gửi dạng Tệp.
 const j = $('Web: chuẩn bị').first().json, content = [{ type: 'text', text: j.messages[1].content }]; let total = 0, small = 0;
 function dims(b) {
   if (b.length > 24 && b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)];

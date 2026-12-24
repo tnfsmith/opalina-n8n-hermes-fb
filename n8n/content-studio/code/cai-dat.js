@@ -7,6 +7,8 @@ const MODEL_VIET = [
   ['cx/gpt-6.2-sol', 'GPT 6.2 Sol', 'Rõ ràng, cụ thể, hơi hiền.'], ['cx/gpt-6.1-sol', 'GPT 6.1 Sol', 'Đúng ý nhưng khô.'], ['cx/gpt-6.1-terra', 'GPT 6.1 Terra', 'Đúng ý nhưng khô.'],
   ['cx/gpt-5.6-terra', 'GPT 5.6 Terra', 'Bản trước đây: đủ ý, phẳng, hay dùng câu mẫu.'], ['', 'Hermes', 'Không gọi 9router, Hermes viết trực tiếp.'],
 ];
+// Dùng chung cho modelViet (bài Facebook) và modelWeb (bài sản phẩm trên website): model đã so, hoặc model khác trên 9router đã thử đạt. '' = Hermes viết.
+const luatModel = (v, rows) => MODEL_VIET.some(m => m[0] === v) || typeof v === 'string' && Object.hasOwn(docThu(rows), v) && docThu(rows)[v].dat === true ? '' : 'Model này chưa được thử với bot.';
 // Mục chỉ trang web dùng, không có trong node Cấu hình. cotLuoi: số bài mỗi hàng khi menu trái mở và đóng. dongBo: bao nhiêu giờ kiểm tra từng nguồn bên ngoài một lần, 0 = chỉ khi bấm.
 const NGUON_NGOAI = ['dip', 'model', 'hermes', 'web'], CHU_KY = [0, 6, 12, 24, 168, 720], MAC_DINH_WEB = { cotLuoi: { mo: 5, dong: 6 }, dongBo: { dip: 168, model: 24, hermes: 24, web: 24 } };
 // Bảng còn hai loại dòng do workflow "đồng bộ nguồn" ghi, không phải cài đặt: 'sync.<nguồn>' = kết quả kiểm tra gần nhất, 'thu:<model>' = kết quả thử một model của 9router.
@@ -33,7 +35,7 @@ const LUAT_CAI_DAT = {
   linkTrongBai: v => typeof v === 'boolean' ? '' : 'Chọn có hoặc không in link.',
   postSlots: v => !Array.isArray(v) || v.length < 2 || v.length > 6 ? 'Cần từ 2 đến 6 giờ đăng.' : !v.every(s => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s)) ? 'Có giờ đăng chưa đúng dạng, ví dụ 20:00.' : new Set(v).size < v.length ? 'Có hai giờ đăng trùng nhau.' : '',
   nguongGhiTien: v => nguyen(v, 5e4, 1e8) ? '' : 'Mức tiền từ 50.000đ đến 100.000.000đ.',
-  modelViet: (v, rows) => MODEL_VIET.some(m => m[0] === v) || typeof v === 'string' && Object.hasOwn(docThu(rows), v) && docThu(rows)[v].dat === true ? '' : 'Model này chưa được thử với bot.',
+  modelViet: luatModel, modelWeb: luatModel,
   occasionLeadDays: v => nguyen(v, 0, 60) ? '' : 'Số ngày từ 0 đến 60.',
   cotLuoi: v => du(v, ['mo', 'dong']) && nguyen(v.mo, 5, 7) && nguyen(v.dong, 5, 7) ? '' : 'Mỗi hàng 5, 6 hoặc 7 bài.',
   dongBo: v => du(v, NGUON_NGOAI) && NGUON_NGOAI.every(k => CHU_KY.includes(v[k])) ? '' : 'Chọn bao lâu kiểm tra một lần cho từng nguồn.',

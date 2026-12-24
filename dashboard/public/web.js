@@ -212,7 +212,8 @@ const NHAC = [
   [/^gần giống mẫu đang bán: /, "Nếu là cùng một món thì bấm Bỏ bài website để khỏi đăng trùng. Nếu khác, đặt Kiểu dáng riêng để khách phân biệt.", "kieu"],
   [/Moissanite Trắng/, "Viên đá màu khác thì chọn lại ở ô Đá, ngọc rồi Soạn lại.", "da"],
   [/^mô tả SEO hơi ngắn|^tên sản phẩm dài /, "Không ảnh hưởng việc bán. Muốn chỉnh thì lưu nháp rồi sửa trong WordPress.", ""],
-  [/^Bỏ (?:câu|tên kiểu) Hermes/, "Bot đã tự bỏ và dùng câu chuẩn thay vào, không cần làm gì.", ""],
+  [/^Model .+ chưa viết được/, "Bài vẫn soạn xong. Lặp lại nhiều lần thì chọn model khác ở Cài đặt, mục Người viết bài website.", ""],
+  [/^Bỏ (?:câu|tên kiểu) (?:Hermes|AI)/, "Bot đã tự bỏ và dùng câu chuẩn thay vào, không cần làm gì.", ""],
   [/^Hermes chưa trả lời được/, "Bài đang dùng câu chuẩn có sẵn. Bấm Soạn lại để AI viết thử lần nữa.", "them"],
   [/^khung bài trên web đã đổi/, "Việc của người giữ mã nguồn, không ảnh hưởng bài này.", ""] ];
 const timNhac = t => NHAC.find(([re]) => re.test(t)) || [null, "", ""], TEN_DICH = { "hop-tep": "Tới Ảnh, clip", "hop-pl": "Tới Phân loại, SKU", kieu: "Tới ô Kiểu dáng", da: "Tới ô Đá, ngọc", them: "Tới ô Ghi thêm" };

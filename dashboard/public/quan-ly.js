@@ -3,7 +3,7 @@
 "use strict";
 const QL = { biet: false, mo: false, rev: 0, cai: {}, model: [], moi: [], dongBo: {}, giuNgay: {}, loi: "" }, KHO = { dl: null, loi: "", dang: false };
 let SUA = {}, VE_GOC = new Set(), manCai = null, manKho = null, dangLuu = false, banMoi = null; // SUA: giá trị đang hiện trên biểu mẫu; VE_GOC: khóa sẽ trả về mặc định; banMoi: bản người khác vừa lưu, chờ bấm mở
-const TEN_CAI = { cotLuoi: "Số cột", kenh: "Kênh mua hàng", linkTrongBai: "In link", postSlots: "Giờ đăng", nguongGhiTien: "Mức in số tiền", modelViet: "Người viết", occasionLeadDays: "Dịp lễ", dongBo: "Đồng bộ" };
+const TEN_CAI = { cotLuoi: "Số cột", kenh: "Kênh mua hàng", linkTrongBai: "In link", postSlots: "Giờ đăng", nguongGhiTien: "Mức in số tiền", modelViet: "Người viết bài Facebook", modelWeb: "Người viết bài website", occasionLeadDays: "Dịp lễ", dongBo: "Đồng bộ" };
 const banSao = v => JSON.parse(JSON.stringify(v ?? null)), giong = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const caiDoi = () => Object.keys(TEN_CAI).filter(k => QL.cai[k] && (VE_GOC.has(k) ? QL.cai[k].web || QL.cai[k].hong : !giong(SUA[k], QL.cai[k].v)));
 const datCai = v => { Object.assign(QL, v, { biet: true, loi: "" }); if (v.cai) { SUA = Object.fromEntries(Object.entries(v.cai).map(([k, x]) => [k, banSao(x.v)])); VE_GOC = new Set(); banMoi = null; manCai = null; if (v.cai.cotLuoi) datCot(v.cai.cotLuoi.v); } };
@@ -51,14 +51,15 @@ function dungKenh(doi, veLai) {
     ds.length < 8 && el("button", { type: "button", onclick: them }, "Thêm kênh"), el("h3", { class: "nho" }, "Cuối mỗi bài sẽ in"), mau];
 }
 function dungCai() {
-  const S = SUA, md = () => QL.model.find(m => m.ma === S.modelViet);
+  const S = SUA;
   return el("div", { class: "cai" },
     S.cotLuoi && khoiCai("cotLuoi", "Số bài mỗi hàng", "Áp dụng cho mọi danh sách dạng lưới: Bài viết, Đăng lại, Kho mẫu, Dọn dẹp, và Bài website, Gắn link khi chọn xem dạng lưới. Màn hình hẹp quá thì trang tự bớt cột cho dễ nhìn; điện thoại luôn hiện 2 cột.", doi => el("div", { class: "hai-o" }, [["dong", "Khi menu trái đang đóng"], ["mo", "Khi menu trái đang mở"]].map(([k, ten]) => el("label", {}, ten, el("select", { "data-cot": k, onchange: ev => { S.cotLuoi[k] = Number(ev.target.value); doi(); } }, [5, 6, 7].map(n => el("option", { value: n, selected: n === S.cotLuoi[k] }, n + " cột"))))))),
     khoiCai("kenh", "Kênh mua hàng", "In ở cuối mỗi bài Facebook, đúng thứ tự này. Áp dụng cho bài soạn mới và bài sửa lại sau khi lưu; nháp đã soạn giữ kênh cũ tới khi được sửa.", dungKenh),
     khoiCai("linkTrongBai", "Link trong bài", "Tắt khi Facebook giới hạn bài có link của Page. Lúc đó bài chỉ in tên kênh.", doi => el("label", { class: "check" }, el("input", { type: "checkbox", checked: S.linkTrongBai, onchange: ev => { S.linkTrongBai = ev.target.checked; $("cai-mau").textContent = chanBai(); doi(); } }), "In link sau tên kênh")),
     khoiCai("postSlots", "Giờ đăng gợi ý", "Hai giờ đầu là hai nút hẹn nhanh trên Telegram. Trang web gợi ý tất cả. Bài đã hẹn giữ giờ cũ.", (doi, veLai) => el("div", { class: "hang gio" }, S.postSlots.map((g, i) => el("span", {}, el("input", { type: "time", value: g, "aria-label": "Giờ đăng " + (i + 1), onchange: ev => { S.postSlots[i] = ev.target.value; doi(); } }), S.postSlots.length > 2 && nutNho("Bỏ", "Bỏ giờ " + g, () => { S.postSlots.splice(i, 1); veLai(); }))), S.postSlots.length < 6 && el("button", { type: "button", onclick: () => { S.postSlots.push(["09:00", "15:00", "18:00", "21:00", "11:30", "20:00", "12:00"].find(g => !S.postSlots.includes(g))); veLai(); } }, "Thêm giờ"))),
     khoiCai("nguongGhiTien", "Khi nào in to số tiền giảm", "Giảm từ mức này trở lên thì bìa và dòng đầu bài in to số tiền; ít hơn thì in to phần trăm. Con số còn lại vẫn in nhỏ bên cạnh.", doi => { const g = el("small", { class: "muted" }, "Gõ như 500k hoặc 1tr"); return el("label", {}, "Mức tiền", el("input", { id: "cai-nguong", value: tien(S.nguongGhiTien), inputmode: "text", oninput: ev => { S.nguongGhiTien = docGia(ev.target.value); g.textContent = S.nguongGhiTien ? tien(S.nguongGhiTien) : "Chưa hiểu, gõ như 500k hoặc 1tr"; doi(); } }), g); }),
-    khoiCai("modelViet", "Người viết bài Facebook", "Bot Telegram và trang này dùng chung model chọn ở đây, gọi qua 9router, có hiệu lực từ bài soạn kế tiếp. Model lỗi thì Hermes (profile opalina_cskh) viết thay.", dungModel),
+    khoiCai("modelViet", "Người viết bài Facebook", "Bot Telegram và trang này dùng chung model chọn ở đây, gọi qua 9router, có hiệu lực từ bài soạn kế tiếp. Model lỗi thì Hermes (profile opalina_cskh) viết thay.", dungModel("modelViet")),
+    S.modelWeb !== undefined && khoiCai("modelWeb", "Người viết bài website", "Viết bài sản phẩm cho opalina.vn, soạn từ bot Telegram hay từ trang này đều theo mục này, có hiệu lực từ lần soạn kế tiếp. Mặc định là Hermes (profile opalina_cskh). Chọn model khác thì bot gọi qua 9router, model lỗi thì Hermes viết thay. Bản xem trước ghi rõ ai đã viết.", dungModel("modelWeb")),
     khoiCai("occasionLeadDays", "Dịp lễ gần nhất", "Dịp bắt đầu bán trong số ngày này thì nút Ảnh dịp lễ và bài soạn không ghi dịp sẽ theo dịp đó.", doi => el("label", {}, "Số ngày trước khi vào dịp", el("input", { type: "number", min: "0", max: "60", step: "1", value: String(S.occasionLeadDays), oninput: ev => { S.occasionLeadDays = ev.target.value === "" ? null : Number(ev.target.value); doi(); } }))),
     S.dongBo && khoiCai("dongBo", "Đồng bộ nguồn bên ngoài", "n8n tự kiểm tra các nguồn dưới đây theo chu kỳ anh chọn. Nguồn lỗi thì giữ dữ liệu lần trước và thử lại sau một giờ.", doi => el("div", { class: "ds-nguon" }, Object.keys(NGUON).map(k => el("div", { class: "nguon", id: "nguon-" + k, "data-nguon": k }, el("div", { class: "nguon-than" }), el("div", { class: "hang" }, el("label", {}, "Tự kiểm tra", el("select", { "aria-label": "Bao lâu kiểm tra " + NGUON[k].ten, onchange: ev => { S.dongBo[k] = Number(ev.target.value); doi(); } }, CHU_KY.map(([g, t]) => el("option", { value: g, selected: g === S.dongBo[k] }, t)))), el("button", { type: "button", class: "small kiem", onclick: () => kiemNguon({ nguon: k }) }, "Kiểm tra ngay")))))),
     el("div", { class: "thanh-luu", id: "cai-luu" }));
@@ -69,8 +70,8 @@ const CHU_KY = [[6, "6 giờ một lần"], [12, "12 giờ một lần"], [24, "
 const NGUON = {
   dip: { ten: "Dịp lễ", tu: () => "Ngày các dịp do app tính sẵn" + (DIP.den ? " tới năm " + ngayVN(DIP.den).y : "") + ", cùng quy tắc với bot bán hàng Telegram, kèm vài dịp âm lịch thêm riêng. Mỗi lần đồng bộ, app so với lịch lễ Việt Nam của Google để phát hiện ngày lệch và hiện thêm ngày lễ khác ở màn Dịp lễ.",
     kq: d => ["Khớp " + d.khop.length + " dịp" + (d.lech.length ? ", lệch " + d.lech.length + " dịp" : ", không có dịp nào lệch") + (d.them.length ? ". Có thêm " + d.them.length + " ngày lễ khác" : "") + ".", d.lech.length > 0 && el("ul", { class: "xau" }, d.lech.map(x => el("li", {}, x.ten + ": app ghi " + ngaySo(x.app) + ", Google ghi " + ngaySo(x.google))))] },
-  model: { ten: "Model viết bài", tu: () => "Danh sách model đang có trên 9router của shop. Model mới tìm được ở mục Người viết bài Facebook, thử đạt mới chọn được. App không tự đổi model đang dùng.", kq: d => ["9router đang có " + d.ds.length + " model viết chữ" + (QL.moi.length ? ", " + QL.moi.length + " model chưa thử với bot" : "") + "."] },
-  hermes: { ten: "Hermes viết dự phòng", tu: () => "Profile opalina_cskh trên máy Hermes: viết thay khi model lỗi, và viết bài website. Model bên trong Hermes chỉnh trên máy Hermes; ở đây chỉ kiểm tra Hermes có trả lời không.", kq: () => ["Hermes đang trả lời."] },
+  model: { ten: "Model viết bài", tu: () => "Danh sách model đang có trên 9router của shop. Model mới tìm được ở mục Người viết bài Facebook hoặc Người viết bài website, thử đạt mới chọn được. App không tự đổi model đang dùng.", kq: d => ["9router đang có " + d.ds.length + " model viết chữ" + (QL.moi.length ? ", " + QL.moi.length + " model chưa thử với bot" : "") + "."] },
+  hermes: { ten: "Hermes", tu: () => "Profile opalina_cskh trên máy Hermes: viết bài ở mục nào đang chọn Hermes, và viết thay khi model khác lỗi. Model bên trong Hermes chỉnh trên máy Hermes; ở đây chỉ kiểm tra Hermes có trả lời không.", kq: () => ["Hermes đang trả lời."] },
   web: { ten: "Sản phẩm opalina.vn", tu: () => "Bot đọc thẳng giá, link và tồn kho từ website mỗi lần soạn hoặc đăng lại, nên luôn mới. Mỗi lần kiểm tra còn lấy danh mục đang có trên website để chọn cho bài sản phẩm, trên bot và ở trang này.", kq: d => ["Website đang trả lời, có " + d.so + " sản phẩm.", d.dm && el("p", {}, d.dm.length + " danh mục: " + d.dm.map(x => x.ten + " (" + x.so + ")").join(", ") + "."), d.dm && !d.la.length && !d.mat.length && el("p", { class: "note" }, "Bot đã có đủ các danh mục này."),
     d.la?.length > 0 && el("p", {}, "Danh mục mới, chọn tay được ngay, bot chưa tự xếp vào: " + d.la.join(", ") + "."), d.mat?.length > 0 && el("p", { class: "xau" }, "Website không còn danh mục bot hay dùng: " + d.mat.join(", ") + ".")] },
 };
@@ -78,8 +79,8 @@ const ngaySo = s => s.slice(6, 8) + "/" + s.slice(4, 6) + "/" + s.slice(0, 4);
 let dangKiem = ""; // nguồn hoặc "thu" đang chạy
 // Việc cần anh xem: nguồn lỗi, dịp lệch ngày, model đang dùng không còn trên 9router. Số này hiện cạnh mục Cài đặt ở menu.
 function canhBaoNguon() {
-  if (!QL.mo) return []; const ds = Object.keys(NGUON).filter(k => QL.dongBo[k]?.loi || k === "dip" && QL.dongBo.dip?.du?.lech.length), dung = QL.cai.modelViet?.v;
-  if (QL.model.some(m => m.ma === dung && m.co === false)) ds.push("mat-model"); return ds;
+  if (!QL.mo) return []; const ds = Object.keys(NGUON).filter(k => QL.dongBo[k]?.loi || k === "dip" && QL.dongBo.dip?.du?.lech.length), dung = MUC_MODEL.map(k => QL.cai[k]?.v);
+  if (QL.model.some(m => dung.includes(m.ma) && m.co === false)) ds.push("mat-model"); return ds;
 }
 function veNguon() {
   for (const o of document.querySelectorAll("[data-nguon]")) {
@@ -88,25 +89,26 @@ function veNguon() {
     o.querySelector(".nguon-than").replaceChildren(el("b", {}, n.ten), el("p", { class: "note" }, n.tu()), x.loi ? el("p", { class: "xau" }, x.loi + " lúc " + luc(x.thuLuc) + "." + (x.du ? " Đang giữ kết quả lúc " + luc(x.luc) + "." : "")) : "", x.du && !x.loi ? el("div", {}, n.kq(x.du)) : "",
       el("p", { class: "note" }, !x.thuLuc ? "Chưa kiểm tra lần nào." : (x.loi ? "" : "Kiểm tra lúc " + luc(x.thuLuc) + ". ") + (gio ? "Lần tới khoảng " + luc(Math.max(Date.now(), x.thuLuc + (x.loi ? 1 : gio) * 3600e3)) + "." : "")));
   }
-  const m = $("ds-model"); if (m) m.replaceWith(oModel());
+  for (const k of MUC_MODEL) $("ds-" + k)?.replaceWith(oModel(k));
 }
-async function kiemNguon(viec) {
-  if (dangKiem) return; dangKiem = viec.model ? "thu" : viec.nguon; veNguon(); let v;
-  try { v = await gui("dong-bo", viec); dangKiem = ""; datNguon(v.cai); if (viec.model && !v.loiNguon) { thuMa = ""; if (SUA && $("ds-model")) { SUA.modelViet = viec.model; doiModel(); } } bao(v.loiNguon ? (viec.model || NGUON[viec.nguon].ten) + ": " + v.loiNguon + "." : viec.model ? viec.model + " dùng được. Bấm Lưu để bot viết bằng model này." : "Đã kiểm tra " + NGUON[viec.nguon].ten + ".", Boolean(v.loiNguon)); }
+// muc: ô "Người viết" nào đang nhờ thử model, thử đạt thì chọn sẵn ở đúng ô đó.
+async function kiemNguon(viec, muc) {
+  if (dangKiem) return; dangKiem = viec.model ? "thu" : viec.nguon; mucThu = muc || ""; veNguon(); let v;
+  try { v = await gui("dong-bo", viec); dangKiem = ""; datNguon(v.cai); if (viec.model && !v.loiNguon) { thuMa[muc] = ""; if ($("ds-" + muc)) { SUA[muc] = viec.model; doiModel[muc]?.(); } } bao(v.loiNguon ? (viec.model || NGUON[viec.nguon].ten) + ": " + v.loiNguon + "." : viec.model ? viec.model + " dùng được. Bấm Lưu để bot viết bằng model này." : "Đã kiểm tra " + NGUON[viec.nguon].ten + ".", Boolean(v.loiNguon)); }
   catch (e) { bao(loiChu(e), true); }
   finally { dangKiem = ""; veNguon(); veLuu(); }
 }
-let doiModel = () => {};
-function dungModel(doi) { doiModel = doi; return oModel(); }
-let thuMa = "";
+const MUC_MODEL = ["modelViet", "modelWeb"], doiModel = {}, thuMa = { modelViet: "", modelWeb: "" }; let mucThu = "";
+const dungModel = k => doi => { doiModel[k] = doi; return oModel(k); };
+const MO_FB = /^(?!Đã thử gọi được)/; // nhận xét trong MODEL_VIET viết từ lần so bài Facebook, model tự thử thì không có nhận xét
 // Chọn trong các model đã thử. Model khác trên 9router (có thể vài trăm) thì gõ để tìm, thử đạt mới vào danh sách chọn.
-function oModel() {
-  const S = SUA, md = QL.model.find(m => m.ma === S.modelViet), x = QL.dongBo.model, cu = QL.moi.find(m => m.ma === thuMa), ban = dangKiem === "thu", muc = m => el("option", { value: m.ma, selected: m.ma === S.modelViet }, (m.ten || m.ma) + (m.co === false ? " (9router không còn)" : ""));
-  const thu = () => { if (!QL.moi.some(m => m.ma === thuMa)) return bao("Chọn một tên có trong danh sách 9router.", true); kiemNguon({ model: thuMa }); };
-  return el("div", { id: "ds-model" }, el("label", {}, "Model", el("select", { onchange: ev => { S.modelViet = ev.target.value; doiModel(); $("ds-model").replaceWith(oModel()); } }, !md && el("option", { value: S.modelViet, selected: true }, S.modelViet + " (đang dùng)"), QL.model.map(muc)), el("small", { class: "muted" }, md?.mo || "")),
+function oModel(k) {
+  const S = SUA, md = QL.model.find(m => m.ma === S[k]), x = QL.dongBo.model, cu = QL.moi.find(m => m.ma === thuMa[k]), ban = dangKiem === "thu" && mucThu === k, muc = m => el("option", { value: m.ma, selected: m.ma === S[k] }, (m.ten || m.ma) + (m.co === false ? " (9router không còn)" : ""));
+  const thu = () => { if (!QL.moi.some(m => m.ma === thuMa[k])) return bao("Chọn một tên có trong danh sách 9router.", true); kiemNguon({ model: thuMa[k] }, k); };
+  return el("div", { id: "ds-" + k }, el("label", {}, "Model", el("select", { onchange: ev => { S[k] = ev.target.value; doiModel[k]?.(); $("ds-" + k).replaceWith(oModel(k)); } }, !md && el("option", { value: S[k], selected: true }, S[k] + " (đang dùng)"), QL.model.map(muc)), el("small", { class: "muted" }, (k === "modelWeb" && md?.ma && MO_FB.test(md.mo) ? "Khi so bằng bài Facebook: " : "") + (md?.mo || ""))),
     md?.co === false && el("p", { class: "xau" }, "9router không còn model này nên Hermes đang viết thay. Chọn model khác rồi lưu."),
-    QL.moi.length > 0 && el("div", {}, el("label", {}, "Thử model khác trên 9router", el("input", { id: "thu-ma", list: "ds-9router", value: thuMa, autocomplete: "off", spellcheck: "false", placeholder: "Gõ để tìm, ví dụ: gpt, claude, gemini", disabled: ban, oninput: ev => { thuMa = ev.target.value.trim(); }, onkeydown: ev => { if (ev.key === "Enter") { ev.preventDefault(); thu(); } } })),
-      el("datalist", { id: "ds-9router" }, QL.moi.map(m => el("option", { value: m.ma }))),
+    QL.moi.length > 0 && el("div", {}, el("label", {}, "Thử model khác trên 9router", el("input", { id: "thu-" + k, list: "ds-9router-" + k, value: thuMa[k], autocomplete: "off", spellcheck: "false", placeholder: "Gõ để tìm, ví dụ: gpt, claude, gemini", disabled: ban, oninput: ev => { thuMa[k] = ev.target.value.trim(); }, onkeydown: ev => { if (ev.key === "Enter") { ev.preventDefault(); thu(); } } })),
+      el("datalist", { id: "ds-9router-" + k }, QL.moi.map(m => el("option", { value: m.ma }))),
       el("div", { class: "thu-model" }, el("button", { type: "button", disabled: Boolean(dangKiem), onclick: thu }, ban ? "Đang thử, tối đa hơn một phút…" : "Thử model này"), el("span", { class: cu?.loi ? "xau" : "muted" }, cu?.loi ? "Lần thử trước: " + cu.loi + "." : "Thử đạt thì model vào danh sách chọn ở trên. Thử không đổi model đang dùng."))),
     x?.luc ? el("p", { class: "note" }, "Danh sách 9router cập nhật lúc " + luc(x.luc) + ". Đổi chu kỳ ở mục Đồng bộ nguồn bên ngoài.") : false);
 }
