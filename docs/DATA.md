@@ -19,6 +19,8 @@
 - `ud` giá và ưu đãi đã đọc: `ma` nhãn, `thu` giá khách trả, `goc` giá gốc, `giam` phần trăm in ra (0 = không in), `pct` phần trăm chủ shop gõ, `bot` số tiền giảm đã gõ, `tiet_kiem`, `to` con số in to (`tien` hoặc `pct`), `den` hạn, `luat` phiên bản cách tính (`LUAT_GIA` trong `code/uu-dai.js`, hiện là 3 từ khi có combo; "luật giá số 2" trong AGENTS.md là tên luật anh Thái chốt 22/12, vẫn đang áp dụng). Dòng thiếu hoặc khác `luat` là bài tính theo luật cũ: `docMeta` tính lại khi đọc, trừ bài đã đăng. `uk` khóa ưu đãi dùng trong tên ảnh bìa.
 - `ls` tối đa 5 bản trước (thân bài, ghi chú, dịp, kiểu bìa). `an` = thời điểm bỏ khỏi kho (mili giây; dòng trước 22/12/2026 tối ghi `true`). `tu` = tạo từ bản nào.
 Bài web dùng `{v, goc, fb, fbn}`: `fb` bài Facebook đã mở, `fbn` ghi chú lúc soạn, khác ghi chú hiện tại thì nút đổi thành "Cập nhật bài web".
+- `lk` (từ 24/12/2026) = dấu của workflow đồng bộ link: `{url, luc}` đã gắn link sản phẩm; `{luc, lan, sau, loi}` lỗi, chờ thử lại; `mat: 1` bài không còn trên Page (docs/DONG-BO-LINK.md).
+
 Dòng cũ không có `meta_json` vẫn dùng được: `docMeta` tự tách từ `caption` và `notes`.
 
 ## R2 (tài khoản Cloudflare sp.opalina@gmail.com)
@@ -36,10 +38,11 @@ Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload mu
 | **9router Opalina (IP LAN)** (`Ki4MqjBHeBaCB9M4`) | OpenAI: API Key do anh Thái dán, Base URL `http://192.168.1.201:20128/v1` | node chỉ trỏ tới credential, khóa không ghi trong node | bot: `9router: viết bài`, `9router: sửa giọng`, `Ảnh: gọi model (9router)`, `Ảnh: gọi model dự phòng`; đồng bộ nguồn: `9router: danh sách model`, `9router: gọi thử model`; CSKH (`AdVljr01b4n7vC8U`): `AI Fallback Chat (9router)`, `AI Fallback CSKH (9router)` |
 | **Telegram Opalina Content Bot** | Telegram API | đã gắn trong n8n | trigger và các node gửi/nhận Telegram |
 | Facebook: token Page | trong `fb_pages` | ✅ user token có `pages_manage_posts` (kiểm 21/12) | `FB: …` |
-| WordPress opalina.vn | WordPress API | ✅ đã gắn, `webReady: true` | mọi node `WP: …` |
+| WordPress opalina.vn | WordPress API | ✅ đã gắn, `webReady: true` | mọi node `WP: …` của bot, `WP: xem sản phẩm` của workflow đồng bộ link |
 | Opalina Dashboard (đọc) | Header Auth | ✅ | node cổng của năm workflow dashboard |
 
 ## ID khác
+- Workflow đồng bộ link website → bài Facebook: `utO9kmdXq4IIXo8x`. Đọc `content_posts`, `fb_pages`; ghi `content_posts` (caption, product_ids, product_json, meta_json, updated_ms).
 - Page Opalina PEARL `585501644649938`, Graph API `v27.0`.
 - Hermes `http://192.168.1.7:8642/p/opalina_cskh/v1/chat/completions`, model `opalina_cskh`.
 - 9router `http://192.168.1.201:20128`.

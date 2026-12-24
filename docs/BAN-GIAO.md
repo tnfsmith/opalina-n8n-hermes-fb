@@ -1,13 +1,16 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 11:55.
+Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 14:45.
 
-## Trạng thái (24/12/2026, 11:55)
-Mã trên `main` là mã đang chạy, trừ một chỗ: node xét kết quả của đồng bộ nguồn trên `main` ghi thêm lý do khi nguồn báo lỗi, bản đang chạy `586f3fd8` chưa có (mục Đang chờ anh Thái).
+## Trạng thái (24/12/2026, 14:45)
+Đang chờ lời anh Thái: bật workflow đồng bộ link và bản bot đi kèm (hai bản nháp trong bảng dưới, bật theo thứ tự đồng bộ link rồi bot), cho sửa các bài đã đăng. Chi tiết: docs/DONG-BO-LINK.md, CHANGELOG 24/12 14:45.
+
+Phần còn lại trên `main` là mã đang chạy, trừ một chỗ: node xét kết quả của đồng bộ nguồn trên `main` ghi thêm lý do khi nguồn báo lỗi, bản đang chạy `586f3fd8` chưa có (mục Đang chờ anh Thái).
 
 | Workflow | Đang chạy | Bản trước |
 |---|---|---|
-| Bot `DCM19IahKqTTl0sT` | `380c8743` | `7a1dd358` |
+| Bot `DCM19IahKqTTl0sT` | `45657d5a` (anh Thái lưu, mã giống `380c8743`); nháp `9e9e9468` | `380c8743` |
+| Đồng bộ link `utO9kmdXq4IIXo8x` | chưa bật; nháp `dcf96cfd` | |
 | Cổng đọc `AZl29nIQmdXptwSB` | `e8e4fee1` | `308d276a` |
 | Cổng ra lệnh `3kNg0DVbPRs2RBSh` | `4a84b680` | `12e9199b` |
 | Cổng soạn `FhAdHHM8xEd4qTYg` | `9662811a` | `c394ab56` |
@@ -25,6 +28,7 @@ Trước đó: bot đã dùng danh mục Lắc Tay (số 21) trên opalina.vn. L
 |---|---|
 | Bot Telegram soạn và đăng bài lên Page Opalina PEARL, đăng sản phẩm lên opalina.vn | n8n `DCM19IahKqTTl0sT`, mã ở `n8n/content-studio/` |
 | Dashboard https://content.opalina.vn | Worker `opalina-content`, mã ở `dashboard/`, tự triển khai từ `main` |
+| Workflow gắn link sản phẩm vào bài đã đăng trên Page | n8n `utO9kmdXq4IIXo8x`, mã ở `n8n/dong-bo-link/`, tài liệu docs/DONG-BO-LINK.md |
 | Năm workflow n8n phục vụ dashboard: đọc, ra lệnh, soạn bài, quản lý, đồng bộ nguồn | mã ở `n8n/content-dashboard/` |
 | Ba skill Hermes, profile `opalina_cskh` (model bên trong do anh Thái tự quản) | `hermes/skills/`, cài bằng `hermes/install.sh` |
 | Dữ liệu bài | Data Table trong n8n, ảnh và clip trong R2 `opalina-media` (docs/DATA.md) |
@@ -46,12 +50,13 @@ Bot, dashboard và n8n không phụ thuộc tài khoản Claude, nên vẫn ch�
 **Tin đầu tiên để dán:**
 > Đọc CLAUDE.md và docs/BAN-GIAO.md trong repo tnfsmith/opalina-n8n-hermes-fb, rồi các tệp mà hai tệp đó chỉ tới. Đối chiếu mã bản trong STATUS.md với n8n đang chạy, chỉ xem, chưa sửa gì. Sau đó báo ngắn cho anh: đang ở đâu, việc nào đang chờ anh, việc nào nên làm tiếp.
 
-**Claude mới làm ngay sau đó:** lưu vào bộ nhớ của project rằng repo này là nguồn sự thật và bốn tệp cần đọc đầu tiên; so `activeVersionId` của sáu workflow với `STATUS.md`; chạy bộ test trong README. Chỉ nên để **một** tài khoản đẩy lên n8n tại một thời điểm.
+**Claude mới làm ngay sau đó:** lưu vào bộ nhớ của project rằng repo này là nguồn sự thật và bốn tệp cần đọc đầu tiên; so `activeVersionId` của bảy workflow với `STATUS.md`; chạy bộ test trong README. Chỉ nên để **một** tài khoản đẩy lên n8n tại một thời điểm.
 
 Không chuyển được sang tài khoản mới: lịch sử chat và thread, bộ nhớ project, ảnh minh họa trong Library. Phần nội dung cần dùng đã chép vào `docs/`; ảnh mẫu dựng lại được bằng mã trong repo.
 
 ## Chưa thử thật
 Những phần dưới đã qua test và n8n thử với dịch vụ giả, nhưng chưa ai xác nhận trên thật. Lần dùng đầu nên xem kỹ.
+- Sửa link trên bài thật của Page (docs/DONG-BO-LINK.md): đọc bài thật đã đạt, lệnh sửa mới thử với Page giả. Lượt đầu xem lại từng bài trên Page.
 - Bấm nút trên Telegram thật cho các tính năng ngày 23/12: menu chọn mẫu, `/tulieu`, `/xoay`, 🏷 dải giá, ba giọng người nhận, bảng 🗂 Ảnh, clip.
 - Hẹn giờ và đăng Facebook từ web. Bài đầu tiên đăng từ web thì mở Page xem lại.
 - Một lượt đăng lại theo lịch lên Page; tin bot tự gợi ý lịch.
@@ -64,6 +69,9 @@ Những phần dưới đã qua test và n8n thử với dịch vụ giả, như
 - Đổi kênh, giờ đăng hoặc model ở màn Cài đặt rồi soạn bài thật (mới thử một mục, số ngày trước dịp lễ).
 
 ## Đang chờ anh Thái
+- **Bật đồng bộ link** `utO9kmdXq4IIXo8x` rồi bot bản `9e9e9468`; cho phép sửa ba bài đang trên Page và một bài hẹn giờ.
+- **Dán danh sách lệnh** vào BotFather: docs/LENH-BOT.md.
+- **Cỏ bốn lá xà cừ trắng** (`D2612241152i60` và clip) chưa có trên opalina.vn; đăng web xong thì hai bài đó tự đổi link.
 - **Lịch đăng lại Giáng sinh** đã bật lúc 08:34 ngày 24/12. Xem ba lượt lên Page: 18:00 24/12, 08:00 và 18:00 25/12.
 - **Tư liệu chưa đăng:** các bộ cũ hơn bộ #49 còn phần chưa đăng, xem bằng `/tulieu`. Clip bộ #49 đã đăng 20:02 ngày 23/12.
 - **Dọn rác:** xem `/don` hoặc https://content.opalina.vn/#/don-dep. Danh sách đúng thì mới làm nút xóa.

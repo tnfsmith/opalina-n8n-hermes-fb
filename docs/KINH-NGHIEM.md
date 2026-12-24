@@ -61,6 +61,13 @@ Thử sửa giá: so chuỗi sửa ngẫu nhiên với một phép tính độc 
 - Dòng `sync.*`, `thu:*` trong `content_config` là kết quả, không phải cài đặt.
 - Google trả chữ Việt dấu tách rời (NFD): chuẩn hóa trước khi so.
 
+**Facebook và n8n (đồng bộ link)**
+- Bài ảnh đăng qua `/feed` có mã `<page>_<bài>`, sửa chữ ở `message`. Clip đăng qua `/videos` có mã không gạch dưới, sửa ở `description`. Bài do app khác hoặc người đăng tay thì API không sửa được.
+- Bài đã xóa thì Facebook trả lỗi `(#10) Object does not exist … missing permission`, dễ tưởng là thiếu quyền.
+- Nút Execute trên n8n tự chọn một node khởi động, có thể là node lịch. Workflow nào sửa dữ liệu thật thì nên chặn bằng `$execution.mode === 'test'`.
+- Node Execute Workflow chỉ gọi được workflow đã Publish.
+- n8n không có thao tác đặt danh sách lệnh `/` cho bot Telegram (`setMyCommands`), phải làm ở BotFather.
+
 **Bìa và dashboard**
 - Font chữ thường trên bìa thiếu một số dấu tiếng Việt và bỏ qua không báo. Chữ mới trên bìa thì viết HOA. Chữ số vẽ trên canvas dùng font `COVER.sans`.
 - Các tệp trong `dashboard/public` dùng chung một không gian tên: trùng tên hàm ở ngoài cùng là hỏng cả trang (`trang.test.js` kiểm). Tên lớp CSS cũng dùng chung.

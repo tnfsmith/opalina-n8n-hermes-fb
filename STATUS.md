@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 24/12/2026 11:55 (giờ VN), Claude.
+Cập nhật: 24/12/2026 14:45 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -8,7 +8,9 @@ Cập nhật: 24/12/2026 11:55 (giờ VN), Claude.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`380c8743`** (404 node, `webReady: true`, `dryRunPost: false`), Publish 11:35 24/12 theo lời anh Thái. Bản trước: `7a1dd358` | Anh dùng thử trên Telegram và web | Anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`45657d5a`** (404 node, `webReady: true`, `dryRunPost: false`), anh Thái lưu trong n8n 12:23 24/12: mã giống hệt `380c8743`, chỉ kéo sáu node khởi động lại gần node Cấu hình. Bản nháp chờ bật: **`9e9e9468`** (405 node: gọi đồng bộ link, `/bo` hỏi trước) | Publish bản nháp, **sau** khi đã Publish workflow đồng bộ link | Anh Thái |
+| Đồng bộ link website → bài Facebook `utO9kmdXq4IIXo8x` (docs/DONG-BO-LINK.md) | 🕓 Đã tạo trên n8n, **đang tắt**, bản nháp `dcf96cfd`. Xem trước trên dữ liệu thật đạt: ba bài trên Page và một bài hẹn giờ sẽ đổi link, một bài đã xóa khỏi Page | Anh cho lời: Publish, và sửa các bài đó | Anh Thái |
+| Danh sách lệnh `/` của @opalinacontent_bot (docs/LENH-BOT.md) | Khối 14 lệnh đã soạn, test đạt | Anh dán vào BotFather (`/setcommands`) | Anh Thái |
 | Bài viết bằng lời người tặng: người yêu, mẹ, đồng nghiệp; bước soát giọng | ✅ Live 19:51 23/12/2026, PR #22: bot `8aae7bf8`, cổng ra lệnh `932ea5e8` | Bấm ♻️ Viết lại trên một bản nháp thật, chọn người nhận | Anh Thái |
 | Lịch đăng lại, xoay vòng bài đã đăng: `/xoay` và màn Đăng lại trên web | ✅ Live 17:40 23/12/2026, PR #21: bot `5a8acce8`, cổng quản lý `eb257787`, bảng `content_xoay` (`2zarM8uUrO86yYMU`). Lịch đầu tiên bật 08:34 24/12, chưa bài nào tự đăng lại | Xem lượt đầu lên Page đúng 18:00 24/12 | Anh Thái |
 | Tự gợi ý lịch đăng lại theo dịp, thẻ sự kiện | ✅ Live 20:42 23/12/2026, PR #25: bot `c9a812d2`, cổng đọc `76fea689`, cổng quản lý `ebe30cb7`. **Lịch Giáng sinh đã bật lúc 08:34 24/12**: 08:00 và 18:00, 3 bài, đến hết 25/12 | Xem ba lượt đầu tiên lên Page: 18:00 24/12, 08:00 và 18:00 25/12 | Anh Thái |
