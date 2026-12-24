@@ -1,0 +1,58 @@
+// Dựng workflow "Opalina: Đồng bộ link website → bài Facebook" (docs/DONG-BO-LINK.md).
+//   node n8n/dong-bo-link/build.mjs
+// Sản phẩm vừa đăng trên opalina.vn → tìm bài Facebook cùng mẫu → sửa link trang chủ thành link sản phẩm ngay trên Page → đọc lại để kiểm → ghi bảng → báo kênh.
+// Dùng lại: bảng content_posts của bot Content Studio, token Page trong fb_pages (workflow CSKH làm mới), credential WordPress và bot Telegram. Không có khóa nào trong tệp này.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { gianNode } from '../content-studio/sap-xep.mjs';
+const here = path.dirname(new URL(import.meta.url).pathname), root = path.resolve(here, '../..');
+const code = f => fs.readFileSync(path.join(here, 'code', f + '.js'), 'utf8'), LINK = code('link'), SP = fs.readFileSync(path.join(root, 'n8n/content-studio/code/sp-web.js'), 'utf8');
+const uid = name => crypto.createHash('md5').update('dbl:' + name).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5');
+export const TEN = '▶️ Opalina: Đồng bộ link website → bài Facebook';
+const nodes = [], conns = {}, X = c => 240 * c, Y = r => 160 * r;
+const N = (name, type, typeVersion, c, r, parameters, extra = {}) => { nodes.push({ id: uid(name), name, type: 'n8n-nodes-base.' + type, typeVersion, position: [X(c), Y(r)], parameters, ...extra }); return name; };
+const C = (from, to, out = 0, vao = 0) => { const m = (conns[from] ??= { main: [] }).main; while (m.length <= out) m.push([]); m[out].push({ node: to, type: 'main', index: vao }); };
+const js = (name, c, r, f, chen = '') => N(name, 'code', 2, c, r, { jsCode: chen + code(f) });
+const bang = (id, ten) => ({ __rl: true, mode: 'id', value: id, cachedResultName: ten }), POSTS = bang('QM4qP8onotrKcV9j', 'content_posts');
+const CFG = "$('Cấu hình').first().json", TOKEN = "={{ $('Page: lấy token').first().json.access_token }}";
+const DI_TIEP = { onError: 'continueRegularOutput', alwaysOutputData: true };
+const fb = (name, c, r, method, url, them = {}) => N(name, 'httpRequest', 4.2, c, r, { method, url, sendQuery: true, queryParameters: { parameters: [{ name: 'access_token', value: TOKEN }, ...(them.q || [])] }, ...(them.body || {}), options: { timeout: 60000, batching: { batch: { batchSize: 1, batchInterval: 400 } }, response: { response: { neverError: true } } } }, DI_TIEP);
+const DOC = [{ name: 'fields', value: "={{ 'id,' + $json.truong }}" }];
+
+N('Web vừa đăng', 'executeWorkflowTrigger', 1.1, 0, 0, { inputSource: 'passthrough' });
+N('Lịch: rà lại (5 phút)', 'scheduleTrigger', 1.2, 0, 1, { rule: { interval: [{ field: 'minutes', minutesInterval: 5 }] } });
+N('Xem trước (không sửa)', 'manualTrigger', 1, 0, 2, {});
+js('Cấu hình', 1, 1, '01-cau-hinh'); for (const t of ['Web vừa đăng', 'Lịch: rà lại (5 phút)', 'Xem trước (không sửa)']) C(t, 'Cấu hình');
+N('Bài: đọc', 'dataTable', 1, 2, 1, { operation: 'get', dataTableId: POSTS, matchType: 'allConditions', filters: { conditions: [] }, returnAll: true }, { executeOnce: true, alwaysOutputData: true }); C('Cấu hình', 'Bài: đọc');
+js('Tìm bài cần gắn link', 3, 1, '02-tim-bai', LINK); C('Bài: đọc', 'Tìm bài cần gắn link');
+N('WP: xem sản phẩm', 'httpRequest', 4.2, 4, 1, { method: 'GET', url: "={{ 'https://opalina.vn/wp-json/wc/v3/products/' + $json.product_id }}", authentication: 'predefinedCredentialType', nodeCredentialType: 'wordpressApi', sendQuery: true, queryParameters: { parameters: [{ name: '_fields', value: 'id,name,status,permalink' }] }, options: { timeout: 60000, response: { response: { neverError: true } } } }, DI_TIEP); C('Tìm bài cần gắn link', 'WP: xem sản phẩm');
+js('Kiểm sản phẩm', 5, 1, '03-kiem-san-pham'); C('WP: xem sản phẩm', 'Kiểm sản phẩm');
+const dk = (name, l, r) => ({ conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'strict', version: 2 }, conditions: [{ id: uid(name + r), leftValue: l, rightValue: r, operator: { type: 'string', operation: 'equals' } }], combinator: 'and' } });
+N('Bài đang ở đâu?', 'switch', 3.2, 6, 1, { rules: { values: ['page', 'hen', 'loi'].map(k => ({ ...dk('Bài đang ở đâu?', '={{ $json.viec }}', k), renameOutput: true, outputKey: k })) }, options: {} }); C('Kiểm sản phẩm', 'Bài đang ở đâu?');
+N('Page: lấy token', 'dataTable', 1, 7, 0, { operation: 'get', dataTableId: bang('q4nyA0Hw0I5zHTXI', 'fb_pages'), matchType: 'allConditions', filters: { conditions: [{ keyName: 'page_id', condition: 'eq', keyValue: `={{ ${CFG}.pageId }}` }] }, returnAll: true }, { executeOnce: true, alwaysOutputData: true }); C('Bài đang ở đâu?', 'Page: lấy token', 0);
+js('Bài trên Page', 8, 0, '04-danh-sach-page'); C('Page: lấy token', 'Bài trên Page');
+fb('FB: đọc bài', 9, 0, 'GET', `={{ 'https://graph.facebook.com/' + ${CFG}.graphVersion + '/' + $json.fb_id }}`, { q: DOC }); C('Bài trên Page', 'FB: đọc bài');
+js('So link', 10, 0, '05-so-link', LINK); C('FB: đọc bài', 'So link');
+N('Cần sửa trên Page?', 'if', 2.2, 11, 0, { ...dk('Cần sửa trên Page?', '={{ $json.viec }}', 'sua'), options: {} }); C('So link', 'Cần sửa trên Page?');
+fb('FB: sửa bài', 12, -0.5, 'POST', `={{ 'https://graph.facebook.com/' + ${CFG}.graphVersion + '/' + $json.fb_id }}`, { body: { sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify({ [$json.truong]: $json.chu }) }}' } }); C('Cần sửa trên Page?', 'FB: sửa bài', 0);
+N('Chờ Facebook lưu', 'wait', 1.1, 13, -0.5, { resume: 'timeInterval', amount: 5, unit: 'seconds' }, { webhookId: uid('cho') }); C('FB: sửa bài', 'Chờ Facebook lưu');
+js('Bài vừa sửa', 14, -0.5, '05b-bai-vua-sua'); C('Chờ Facebook lưu', 'Bài vừa sửa');
+fb('FB: đọc lại', 15, -0.5, 'GET', `={{ 'https://graph.facebook.com/' + ${CFG}.graphVersion + '/' + $json.fb_id }}`, { q: DOC }); C('Bài vừa sửa', 'FB: đọc lại');
+js('Kiểm bài đã sửa', 16, -0.5, '06-kiem-da-sua', LINK); C('FB: đọc lại', 'Kiểm bài đã sửa');
+N('Gom kết quả', 'merge', 3.1, 17, 1, { mode: 'append', numberInputs: 3 }); C('Kiểm bài đã sửa', 'Gom kết quả', 0, 0); C('Cần sửa trên Page?', 'Gom kết quả', 1, 1); C('Bài đang ở đâu?', 'Gom kết quả', 1, 2); C('Bài đang ở đâu?', 'Gom kết quả', 2, 2);
+js('Ghi gì?', 18, 1, '07-ghi-gi', SP + LINK); C('Gom kết quả', 'Ghi gì?');
+const COT = ['draft_id:string', 'chat_id:string', 'status:string', 'theme:string', 'image_mode:string', 'product_ids:string', 'product_json:string', 'caption:string', 'media_json:string', 'notes:string', 'schedule_ms:number', 'fb_post_id:string', 'permalink:string', 'error:string', 'attempts:number', 'created_ms:number', 'updated_ms:number', 'meta_json:string'], GHI = ['caption', 'product_ids', 'product_json', 'meta_json', 'updated_ms'];
+N('Bài: ghi link', 'dataTable', 1, 19, 1, { operation: 'update', dataTableId: POSTS, matchType: 'allConditions', filters: { conditions: [['draft_id', 'draft_id'], ['chat_id', 'chat_id'], ['status', 'status'], ['updated_ms', 'rev']].map(([keyName, k]) => ({ keyName, condition: 'eq', keyValue: `={{ $json.${k} }}` })) },
+  columns: { mappingMode: 'defineBelow', value: Object.fromEntries(GHI.map(k => [k, `={{ $json.${k} }}`])), matchingColumns: [], attemptToConvertTypes: false, convertFieldsToString: false, schema: COT.map(s => { const [id, type] = s.split(':'); return { id, displayName: id, required: false, defaultMatch: false, display: true, type, readOnly: false, removed: !GHI.includes(id) }; }) }, options: {} }, DI_TIEP); C('Ghi gì?', 'Bài: ghi link');
+js('Tin báo', 20, 1, '08-tin-bao', LINK); C('Bài: ghi link', 'Tin báo');
+N('TG: kênh báo', 'telegram', 1.2, 21, 1, { chatId: '={{ $json.chat_id }}', text: "={{ String($json.reply).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}", additionalFields: { appendAttribution: false, disable_web_page_preview: true, parse_mode: 'HTML' } }, { onError: 'continueRegularOutput' }); C('Tin báo', 'TG: kênh báo');
+gianNode(nodes);
+const tren = Math.min(...nodes.map(n => n.position[1])), trai = Math.min(...nodes.map(n => n.position[0]));
+nodes.push({ id: uid('ghi chu'), name: 'Ghi chú: Đồng bộ link', type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [trai - 608, tren], parameters: { width: 544, height: 560, content: fs.readFileSync(path.join(here, 'STICKY.md'), 'utf8') } });
+
+const names = new Set(nodes.map(n => n.name)); if (names.size !== nodes.length) throw new Error('Trùng tên node');
+for (const [f, o] of Object.entries(conns)) { if (!names.has(f)) throw new Error('Thiếu node nguồn ' + f); for (const c of o.main.flat()) if (!names.has(c.node)) throw new Error('Thiếu node đích ' + c.node); }
+const wf = { name: TEN, nodes, connections: conns, settings: { executionOrder: 'v1', binaryMode: 'separate', timezone: 'Asia/Ho_Chi_Minh', callerPolicy: 'workflowsFromSameOwner', saveManualExecutions: true, saveDataSuccessExecution: 'none', saveDataErrorExecution: 'all' }, pinData: {} };
+fs.writeFileSync(path.join(here, 'workflow.json'), JSON.stringify(wf, null, 1) + '\n');
+console.log('OK', nodes.length, 'node → n8n/dong-bo-link/workflow.json');

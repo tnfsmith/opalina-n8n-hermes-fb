@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (404 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (405 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -246,8 +246,9 @@ Nguồn: `n8n/content-studio/workflow.json` (404 node). Tên node là khóa: cod
 | Web: bài FB cần link? | if | đọc/xử lý | Bài: gắn link sản phẩm (nhánh 0), Web: tin báo (nhánh 1) |
 | Bài: gắn link sản phẩm | dataTable | ghi | Web: tin báo |
 | Web: tin báo | code | đọc/xử lý | Web: xong hẳn?, Nhớ: bài đang mở?, Kênh báo: tin |
-| Web: xong hẳn? | if | đọc/xử lý | Dash? TG: trả lời + hai nút (nhánh 0), Dash? TG: bài web còn bước (nhánh 1) |
+| Web: xong hẳn? | if | đọc/xử lý | Dash? TG: trả lời + hai nút (nhánh 0), Gọi: đồng bộ link bài Facebook (nhánh 0), Dash? TG: bài web còn bước (nhánh 1) |
 | TG: bài web còn bước | telegram | đọc/xử lý | Dash: kết quả |
+| Gọi: đồng bộ link bài Facebook | executeWorkflow | đọc/xử lý |  |
 | Tệp: đọc bài | dataTable | đọc/xử lý | Tệp: đọc tư liệu |
 | Tệp: đọc tư liệu | dataTable | đọc/xử lý | Tệp: xử lý |
 | Tệp: xử lý | code | đọc/xử lý | Tệp: cần ghi? |
@@ -406,4 +407,35 @@ Nguồn: `n8n/content-studio/workflow.json` (404 node). Tên node là khóa: cod
 | Dash? Xoay: mấy nút? | if | đọc/xử lý | Dash: kết quả (nhánh 0), Xoay: mấy nút? (nhánh 1) |
 | Dash? Danh mục: đi đâu? | if | đọc/xử lý | Dash: kết quả (nhánh 0), Danh mục: đi đâu? (nhánh 1) |
 | Kênh báo: tin | code | đọc/xử lý | TG: kênh báo |
-| TG: kênh báo | telegram | đọc/xử lý |  |
+| TG: kênh báo | telegram | ghi |  |
+
+# Node của workflow Đồng bộ link website → bài Facebook
+
+Nguồn: `n8n/dong-bo-link/workflow.json` (25 node). Cách chạy: docs/DONG-BO-LINK.md.
+
+| Node | Loại | Tác động | Nối tới |
+|---|---|---|---|
+| Web vừa đăng | executeWorkflowTrigger | đọc/xử lý | Cấu hình |
+| Lịch: rà lại (5 phút) | scheduleTrigger | đọc/xử lý | Cấu hình |
+| Xem trước (không sửa) | manualTrigger | đọc/xử lý | Cấu hình |
+| Cấu hình | code | đọc/xử lý | Bài: đọc |
+| Bài: đọc | dataTable | đọc/xử lý | Tìm bài cần gắn link |
+| Tìm bài cần gắn link | code | đọc/xử lý | WP: xem sản phẩm |
+| WP: xem sản phẩm | httpRequest | đọc/xử lý | Kiểm sản phẩm |
+| Kiểm sản phẩm | code | đọc/xử lý | Bài đang ở đâu? |
+| Bài đang ở đâu? | switch | đọc/xử lý | Page: lấy token (nhánh 0), Gom kết quả (nhánh 1), Gom kết quả (nhánh 2) |
+| Page: lấy token | dataTable | đọc/xử lý | Bài trên Page |
+| Bài trên Page | code | đọc/xử lý | FB: đọc bài |
+| FB: đọc bài | httpRequest | đọc/xử lý | So link |
+| So link | code | đọc/xử lý | Cần sửa trên Page? |
+| Cần sửa trên Page? | if | đọc/xử lý | FB: sửa bài (nhánh 0), Gom kết quả (nhánh 1) |
+| FB: sửa bài | httpRequest | **SỬA bài Facebook** | Chờ Facebook lưu |
+| Chờ Facebook lưu | wait | đọc/xử lý | Bài vừa sửa |
+| Bài vừa sửa | code | đọc/xử lý | FB: đọc lại |
+| FB: đọc lại | httpRequest | đọc/xử lý | Kiểm bài đã sửa |
+| Kiểm bài đã sửa | code | đọc/xử lý | Gom kết quả |
+| Gom kết quả | merge | đọc/xử lý | Ghi gì? |
+| Ghi gì? | code | đọc/xử lý | Bài: ghi link |
+| Bài: ghi link | dataTable | ghi | Tin báo |
+| Tin báo | code | đọc/xử lý | TG: kênh báo |
+| TG: kênh báo | telegram | ghi |  |

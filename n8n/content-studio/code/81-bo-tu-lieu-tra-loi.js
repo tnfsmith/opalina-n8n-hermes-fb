@@ -1,4 +1,4 @@
 const nut = $('TG: đọc nút').isExecuted, b = nut ? $('TG: đọc nút').first().json : $('TG: đọc tin').first().json, so = nut ? b.draft_id !== 'het' && b.draft_id || '' : b.so || '';
 const n = $input.all().filter(i=>i.json.msg_id).length, all = $('Bỏ tư liệu: lấy tư liệu').all().map(i=>i.json).filter(r=>r.chat_id===b.chat_id && r.msg_id), ds = dsBo(all, Date.now());
-if (!n && !nut && !so && ds.length > 1) return [{json:{chat_id:b.chat_id,reply:'🗑 Đang có '+ds.length+' bộ ảnh. Bỏ bộ nào?',ban_phim:banPhim([...ds.slice(0,MAX_NUT-1).map(x=>[[nhanBo(x),'x0|'+x.neo]]),[['🗑 Bỏ tất cả '+ds.length+' bộ','x0|het']]])}}];
+if (!n && !nut && !so && ds.length) return [{json:{chat_id:b.chat_id,reply:ds.length>1?'🗑 Đang có '+ds.length+' bộ ảnh. Bỏ bộ nào?':'🗑 Bỏ bộ ảnh này? Bấm nút để bỏ, không bấm thì giữ nguyên.',ban_phim:banPhim([...ds.slice(0,MAX_NUT-1).map(x=>[[nhanBo(x),'x0|'+x.neo]]),...(ds.length>1?[[['🗑 Bỏ tất cả '+ds.length+' bộ','x0|het']]]:[])])}}];
 return [{json:{chat_id:b.chat_id,reply:n?(so?'Đã bỏ bộ #'+so+' ('+n+' dòng tư liệu).':'Đã bỏ '+n+' tư liệu.'):so?'Bộ #'+so+' không còn trong danh sách chờ.':'Không có tư liệu trống để bỏ.'}}];

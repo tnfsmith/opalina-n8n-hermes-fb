@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { gianNode, deNhau, O_RONG } from '../n8n/content-studio/sap-xep.mjs';
+import { gianNode, deNhau, O_RONG, O_CAO } from '../n8n/content-studio/sap-xep.mjs';
 const w = JSON.parse(fs.readFileSync(new URL('../n8n/content-studio/workflow.json',import.meta.url)));
 const nodes = Object.fromEntries(w.nodes.map(n => [n.name,n.parameters]));
 const KENH=[{ma:'web',bat:true,icon:'🛍',chu:'Website Opalina',link:'https://opalina.vn'},{ma:'zalo',bat:true,icon:'💬',chu:'Zalo',link:'https://zalo.me/0935231818'},{ma:'tat',bat:false,icon:'x',chu:'Kênh tắt',link:'https://tat.vn'}];
@@ -670,7 +670,7 @@ test('Chữ gõ trên Telegram không lọt vào bộ web chưa gửi sang chat;
 });
 test('/bo không bỏ bộ web chưa gửi sang Telegram; nút Bỏ của bộ web bỏ cả chữ của bộ',()=>{
  const bo=(b,all)=>call('Bỏ tư liệu: đánh dấu',b,all).map(r=>r.msg_id);
- assert.deepEqual(bo({'TG: đọc tin':[{chat_id:'7'}]},[...boWeb(),...boTg]),['7:300']);assert.equal(bo({'TG: đọc tin':[{chat_id:'7'}]},[...boWeb({},'menu'),...boTg]).length,0,'hai bộ thì hỏi bỏ bộ nào');assert.equal(bo({[btn]:[{chat_id:'7',act:'x0',draft_id:'het'}]},[...boWeb({},'menu'),...boTg]).length,6);assert.deepEqual(bo({'TG: đọc tin':[{chat_id:'7',so:'20'}]},[...boWeb({},'menu'),...boTg]),['7:300']);
+ assert.equal(bo({'TG: đọc tin':[{chat_id:'7'}]},[...boWeb(),...boTg]).length,0,'một bộ cũng hỏi, vì /bo nằm trong menu lệnh');assert.equal(bo({'TG: đọc tin':[{chat_id:'7'}]},[...boWeb({},'menu'),...boTg]).length,0,'hai bộ thì hỏi bỏ bộ nào');assert.equal(bo({[btn]:[{chat_id:'7',act:'x0',draft_id:'het'}]},[...boWeb({},'menu'),...boTg]).length,6);assert.deepEqual(bo({'TG: đọc tin':[{chat_id:'7',so:'20'}]},[...boWeb({},'menu'),...boTg]),['7:300']);
  assert.equal(bo({[btn]:[{chat_id:'7',act:'x0',draft_id:'50'}]},[...boWeb(),...boTg]).length,5);
 });
 test('Gửi bộ web sang Telegram: đúng menu của bot, và báo về web đúng kết quả',()=>{
@@ -980,7 +980,7 @@ test('Khóa 9router nằm trong credential, không ghi trong node; node nào g�
 });
 
 test('Bố cục workflow: không node nào đè nhau, giãn chỉ đổi vị trí và giữ nguyên thứ tự chạy của các nhánh',()=>{
- assert.deepEqual(deNhau(w.nodes),[]);const ghi=w.nodes.find(n=>/stickyNote/.test(n.type)), trai=Math.min(...w.nodes.filter(n=>n!==ghi).map(n=>n.position[0]));assert.ok(ghi.position[0]+ghi.parameters.width<trai,'ghi chú đứng riêng bên trái');
+ assert.deepEqual(deNhau(w.nodes),[]);const ghi=w.nodes.find(n=>/stickyNote/.test(n.type)),[gx,gy]=ghi.position;assert.ok(w.nodes.every(n=>n===ghi||n.position[0]>=gx+ghi.parameters.width||n.position[0]+O_RONG<=gx||n.position[1]>=gy+ghi.parameters.height||n.position[1]+O_CAO<=gy),'ghi chú không đè node nào');
  // Bản dựng chen chúc: hai hàng sát nhau, một node cùng chỗ khác cột
  const n=(name,x,y)=>({name,type:'n8n-nodes-base.code',parameters:{jsCode:name},position:[x,y]}), ds=[n('a',0,0),n('b',240,-40),n('c',240,40),n('d',150,-70),n('e',240,40.5)], cao=l=>[...l].sort((p,q)=>p.position[1]-q.position[1]||p.position[0]-q.position[0]).map(x=>x.name).join();
  const truoc=cao(ds), ruot=JSON.stringify(ds.map(({position,...x})=>x));assert.ok(deNhau(ds).length>3);gianNode(ds);assert.deepEqual(deNhau(ds),[]);assert.equal(cao(ds),truoc);assert.equal(JSON.stringify(ds.map(({position,...x})=>x)),ruot);assert.ok(ds.every(x=>x.position.every(v=>Number.isInteger(v)&&v%16===0)));assert.ok(O_RONG>=240);
