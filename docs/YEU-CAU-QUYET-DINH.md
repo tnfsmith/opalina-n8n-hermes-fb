@@ -47,6 +47,7 @@ Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài kho
 | 24/12 11:51 | "Merge toàn bộ, bật workflow CSKH ngay": Publish bản `adc01058`, gộp nốt nhánh ghi lý do nguồn báo lỗi | CHANGELOG 24/12 |
 | 24/12 14:00 | Vừa đăng sản phẩm lên opalina.vn thì **tự sửa bài cùng mẫu đã đăng trên Page Opalina PEARL**: đổi link trang chủ ở dòng "Website Opalina" thành link sản phẩm. Dùng lại token và quyền Page sẵn có | DONG-BO-LINK.md |
 | 24/12 14:00 | Gõ `/` trong bot phải hiện danh sách lệnh để thao tác nhanh | LENH-BOT.md |
+| 24/12 14:40 | Cho bật đồng bộ link và bản bot mới, sửa link các bài đang trên Page, gộp PR #40. Lệnh `/` anh tự đặt ở BotFather | CHANGELOG 24/12 14:55 |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 
