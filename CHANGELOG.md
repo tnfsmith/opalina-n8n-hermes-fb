@@ -511,3 +511,9 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Chưa sửa link trên hai clip trỏ nhầm: chờ anh chọn.
 - Kiểm: 210 test bot, 82 test dashboard. Test tải tệp quá nặng hay chập chờn nay tự gửi lại.
 - Quay lui: Publish lại `fab8dba1` và `86cbaaa5` (bỏ cổng về bản cũ thì màn Gắn link tự ẩn).
+
+## 24/12/2026 21:09 VN — Claude · link opalina.vn trong hộp Gắn link bấm được (PR #44)
+**Vì sao:** anh Thái cần mở trang sản phẩm để đối chiếu với bài trên Page trước khi đổi link.
+- Địa chỉ opalina.vn ở dòng **Đang ghi** và **Sẽ ghi** thành link, mở thẻ mới, hộp chọn vẫn còn nguyên. Khung Link sản phẩm trong ngăn bài Facebook cũng vậy. Chỉ nhận đúng tên miền opalina.vn.
+- Chọn lại mẫu đang gắn thì hiện "Bài đang gắn mẫu này rồi, chọn mẫu khác để đổi", thay cho "Bài đang trỏ đúng mẫu này" (câu cũ ngược với nhãn Nghi nhầm mẫu).
+- Chỉ đổi giao diện, không đụng n8n. Kiểm: 83 test dashboard, bấm thử trên trình duyệt. Quay lui: Revert PR #44.

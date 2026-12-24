@@ -208,7 +208,7 @@ GET  /api/link → cổng quản lý, viec link-ds  ┐ Gắn link? → Link: g�
 POST /api/link → cổng quản lý, viec link-gan ┘ → "▶️ Opalina: Đồng bộ link website → bài Facebook" → Link: trả lời
 ```
 - **Danh sách:** 100 clip mới nhất trên Page và bài ảnh bot đã đăng. Mục Cần gắn, Nghi nhầm mẫu, Có gợi ý, Đã có link, Tất cả; mặc định chỉ hiện 3 tháng gần đây. Số trên menu là bài nghi nhầm mẫu cộng bài chưa có link mà bot nhận ra mẫu.
-- **Đổi link:** bấm bài → chọn sản phẩm (⭐ là gợi ý) → xem dòng Đang ghi, Sẽ ghi → **Đổi link trên Page**. Trang chờ tới khi workflow đọc lại bài và thấy link mới, khoảng 10 giây. Facebook từ chối thì hiện lý do, nút chép link và nút mở bài.
+- **Đổi link:** bấm bài → chọn sản phẩm (⭐ là gợi ý) → xem dòng Đang ghi, Sẽ ghi (địa chỉ opalina.vn trong hai dòng này bấm được, mở thẻ mới để đối chiếu với bài trên Page) → **Đổi link trên Page**. Trang chờ tới khi workflow đọc lại bài và thấy link mới, khoảng 10 giây. Facebook từ chối thì hiện lý do, nút chép link và nút mở bài.
 - Bài Facebook đã đăng, mở trong ngăn xem bài, cũng có khung Link sản phẩm trong bài.
 - **Đọc Facebook tiết chế:** lúc mở trang, lúc vào màn này nếu bản đọc cũ hơn 5 phút, và khi bấm nút làm mới. Không hỏi lại mỗi phút.
 - **An toàn:** Worker không giữ token Facebook. Đường ghi cần đủ lớp như `POST /api/lenh`, tối đa 30 lượt một phút, mỗi lần bấm một mã; sổ D1 `lenh` ghi `act = link`, `bai` là mã bài Facebook, `arg` là số sản phẩm. Sửa hai lần cùng một mẫu cho kết quả như một lần. Cổng gửi sang workflow kia đúng năm trường, không kèm header có khóa.
