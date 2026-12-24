@@ -1,22 +1,24 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 10:40.
+Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 12:00.
 
-## Trạng thái (24/12/2026, 10:40)
-Mã trên `main` là mã đang chạy: đã so mã bản và mã băm từng node của sáu workflow với n8n. Đang làm dở một việc: chuyển khóa 9router sang credential, chờ anh Thái dán khóa (mục Việc kỹ thuật).
+## Trạng thái (24/12/2026, 12:00)
+Mã trên `main` là mã đang chạy: đã so mã bản và mã băm từng node của sáu workflow với n8n. Còn dở một việc: bản nháp workflow CSKH chờ lời anh để Publish (mục Đang chờ anh Thái).
 
 | Workflow | Đang chạy | Bản trước |
 |---|---|---|
-| Bot `DCM19IahKqTTl0sT` | `7a1dd358` | `a9d89e7a` |
-| Cổng đọc `AZl29nIQmdXptwSB` | `308d276a` | `d6262f39` |
-| Cổng ra lệnh `3kNg0DVbPRs2RBSh` | `12e9199b` | `45b354f0` |
+| Bot `DCM19IahKqTTl0sT` | `380c8743` | `7a1dd358` |
+| Cổng đọc `AZl29nIQmdXptwSB` | `e8e4fee1` | `308d276a` |
+| Cổng ra lệnh `3kNg0DVbPRs2RBSh` | `4a84b680` | `12e9199b` |
 | Cổng soạn `FhAdHHM8xEd4qTYg` | `9662811a` | `c394ab56` |
 | Cổng quản lý `qRhQarKbq1RW53Bu` | `86cbaaa5` | `efb3b44e` |
-| Đồng bộ nguồn `gHZTYEmTLHNa2Vze` | `89a28817` | `06deeb88` |
+| Đồng bộ nguồn `gHZTYEmTLHNa2Vze` | `586f3fd8` | `89a28817` |
 
-Việc mới nhất (PR #33, bật sáng 24/12): khung chỉnh sửa trên content.opalina.vn rộng thêm 1/3 và kéo được; clip có thể chạy đầu tiên ở trang sản phẩm (WordPress không nhận clip làm ảnh đại diện, bot nói rõ điều này); chọn danh mục sản phẩm trên bot (📂) và trên web, danh sách đồng bộ từ opalina.vn. Chi tiết: docs/DASHBOARD.md giai đoạn 4, docs/DATA.md, docs/RUNBOOK.md.
+Việc mới nhất (bật 11:25 đến 11:35 ngày 24/12, CHANGELOG mục 24/12 12:00): khóa 9router nằm trong credential; mọi tin báo của bot vào kênh Telegram riêng; workflow bot giãn ra, không node nào đè nhau; màn Bài website lưu được ảnh, danh mục, phân loại cùng lúc, sửa được phân loại và SKU, khung Nên xem lại nói rõ sửa ở đâu, soạn lại hiểu đúng thông tin bổ sung và báo đã đổi gì.
 
-Trước đó: bot đã dùng danh mục Lắc Tay (số 21) trên opalina.vn. Lắc tay cỏ bốn lá xà cừ đen (sản phẩm 3180) anh Thái đã đăng công khai, đang nằm ở cả Lắc Tay và Ngọc Trai. Skill Hermes anh đã cài và khởi động lại gateway tối 23/12; `opalina-web-product` 1.4.1 ra sau đó, chỉ đổi bảng danh mục, cài lại lúc nào tiện.
+Sáng 24/12 (PR #33): khung chỉnh sửa trên content.opalina.vn rộng thêm 1/3 và kéo được; clip có thể chạy đầu tiên ở trang sản phẩm (WordPress không nhận clip làm ảnh đại diện, bot nói rõ điều này); chọn danh mục sản phẩm trên bot (📂) và trên web, danh sách đồng bộ từ opalina.vn. Chi tiết: docs/DASHBOARD.md giai đoạn 4, docs/DATA.md, docs/RUNBOOK.md.
+
+Trước đó: bot đã dùng danh mục Lắc Tay (số 21) trên opalina.vn. Lắc tay cỏ bốn lá xà cừ đen (sản phẩm 3180) anh Thái đã đăng công khai, đang nằm ở cả Lắc Tay và Ngọc Trai. Skill Hermes anh đã cài và khởi động lại gateway tối 23/12; `opalina-web-product` 1.4.2 ra sau đó, cài lại lúc nào tiện.
 
 ## Dự án có gì
 | Phần | Ở đâu |
@@ -57,6 +59,7 @@ Những phần dưới đã qua test và n8n thử với dịch vụ giả, như
 - Tạo một lắc tay mới trên web qua danh mục Lắc Tay (đã thử trên n8n thử).
 - Nút 📂 Danh mục trên Telegram; đổi danh mục một sản phẩm đang bán (đã thử trên n8n thử; trên thật mới thử bằng mã sai, bot từ chối đúng).
 - Clip chạy đầu tiên trên trang sản phẩm thật: xem trên điện thoại có tự chạy không, vài máy bắt khách bấm ▶.
+- Sửa phân loại, SKU trên web rồi lưu nháp WordPress; nút Lưu cả nhiều phần; soạn lại bằng ô Bổ sung thông tin với model thật.
 - Sản phẩm website có nhiều size; nút Cập nhật lên opalina.vn với sản phẩm đang bán.
 - Đổi kênh, giờ đăng hoặc model ở màn Cài đặt rồi soạn bài thật (mới thử một mục, số ngày trước dịp lễ).
 
@@ -64,14 +67,20 @@ Những phần dưới đã qua test và n8n thử với dịch vụ giả, như
 - **Lịch đăng lại Giáng sinh** đã bật lúc 08:34 ngày 24/12. Xem ba lượt lên Page: 18:00 24/12, 08:00 và 18:00 25/12.
 - **Tư liệu chưa đăng:** các bộ cũ hơn bộ #49 còn phần chưa đăng, xem bằng `/tulieu`. Clip bộ #49 đã đăng 20:02 ngày 23/12.
 - **Dọn rác:** xem `/don` hoặc https://content.opalina.vn/#/don-dep. Danh sách đúng thì mới làm nút xóa.
-- **Báo cáo thứ Hai và nhắc dịp lễ** chưa gửi cho ai vì `notifyChatIds` trống. Cần anh chọn chat nhận.
+- **Publish workflow CSKH** `AdVljr01b4n7vC8U`: bản nháp `adc01058` chỉ khác bản đang chạy `1d385622` ở hai node `AI Fallback … (9router)`, chuyển khóa sang credential.
+- **Thu hồi khóa 9router cũ** sau khi CSKH chạy ổn với credential.
+- **Model viết bài** `cx/gpt-6.3-astra` đang bị 9router trả 503 (từ 11:26 24/12), bot tạm dùng Hermes. Xem hạn mức trong 9router hoặc đổi model ở màn Cài đặt.
+- **Model dự phòng của CSKH** `ag/gemini-3.8-flash`: nhóm `ag/*` từng báo thiếu projectId và tên này không có trong danh sách model hiện tại (có `ag/gemini-3.8-flash-tiered`). Nên đổi sang `cskh-chat` hoặc `cx/gpt-6-luna`, hai model vừa thử đạt.
+- **Giá mặt dây 1547:** 5 li 335.000đ rẻ hơn 4 li 345.000đ. **Mặt dây 1535** có một phân loại trống (số 2310, giá 0, khách không mua được).
+- **Mặt Dây Vỏ Ốc** (bài web `D2612231203i49W`): đang chọn danh mục Lắc Tay, chưa chọn Ngọc Trai; ảnh chính in 2.150.000đ trong khi giá mặt dây 1.600.000đ.
+- **Repo để public hay private:** đang public, khuyến nghị private (repo có IP mạng trong nhà, email, mã workflow).
+- **Hai việc nhỏ đã viết hoặc đề xuất, chưa bật:** nhánh `claude/ly-do-loi-nguon` ghi luôn lý do khi 9router báo lỗi ở màn Cài đặt; workflow báo lỗi n8n gửi vào kênh.
 - **Dữ liệu chạy thử** còn lại: khoảng 9 dòng chat `test` trong `content_posts`, các ảnh thử trên R2, workflow lưu trữ `EX3xnNtK1ksEWNZJ`. Chưa có lời cho xóa.
 - **Hai bảng Zalo v7.1 cũ:** khuyến nghị xuất bảng "acceptance ledger" ra tệp rồi xóa, giữ bảng "turn ledger". Chưa hỏi riêng.
-- **Nội dung website tự mâu thuẫn:** FAQ bông tai ghi đổi trả 7 ngày nhưng chính sách loại trừ bông tai (bài bot soạn vẫn ghi 7 ngày); combo ghi "rẻ hơn 10%" nhưng giá là cộng thẳng; một FAQ ghi ngọc trai tự nhiên trong khi là nuôi cấy.
 - **Tùy chọn:** hiện các bộ tư liệu trên dashboard; đăng nhập lại Antigravity trong 9router nếu muốn dùng model `ag/*`; tắt link trong bài nếu Facebook báo giới hạn bài có link.
 
 ## Việc kỹ thuật nên làm tiếp
-1. Khóa 9router sang credential (anh đồng ý 24/12). Credential "9router Opalina (IP LAN)" đã tạo sẵn, loại OpenAI, Base URL `http://192.168.1.201:20128/v1`, ô API Key để trống chờ anh dán. Dán xong: đẩy bot và đồng bộ nguồn từ nhánh `claude/khoa-9router-credential`, xin lời anh rồi Publish và gộp. Workflow CSKH còn hai node ghi khóa thẳng (`AI Fallback Chat (9router)`, `AI Fallback CSKH (9router)`), chỉ sửa khi anh nhờ.
+1. Đọc lại workflow CSKH: repo `opalina-fb-cskh` dừng ở bản 18/12 (70 node), n8n đang có 95 node. Cần xuất lại và cập nhật tài liệu bên đó.
 2. Workflow báo lỗi chung gửi về Telegram, báo cáo tuần, gợi ý bài mỗi sáng: `docs/PLAN.md`, giai đoạn 2.
 3. Reels, Instagram, Zalo OA: `docs/PLAN.md`, giai đoạn 3.
 4. Chạy lại `gen-occasions` mỗi đầu năm (RUNBOOK §E).

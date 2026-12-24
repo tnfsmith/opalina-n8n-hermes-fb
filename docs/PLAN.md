@@ -42,7 +42,7 @@ Một `chat_id + media_group` có một menu. Không mặc định ưu tiên vid
 - [x] Workflow Content Studio: nhận tư liệu, soạn bài (Hermes + guardrails), sửa ảnh bìa (light/event/original, cache), bản nháp có nút, lên lịch, đăng ảnh/video/chữ, thêm `fb_watch_posts`, báo kết quả, nhắc dịp.
 - [x] Skill Hermes `opalina-fb-content`, `opalina-event-visual` + `install.sh`.
 - [x] Chạy thử bằng tay 2 lần (dây chuyền bướm ngọc trai: ảnh nhẹ; nhẫn Garnet: Giáng sinh) — xem CHANGELOG.
-- [x] **Anh:** tạo bot + credential Telegram, điền `allowedUserIds`, cài skill, Publish. Riêng `notifyChatIds` còn trống.
+- [x] **Anh:** tạo bot + credential Telegram, điền `allowedUserIds`, cài skill, Publish. `notifyChatIds` là kênh báo từ 24/12.
 - [x] Đăng thật: năm bài lên Page từ 21 đến 23/12/2026.
 - [ ] Xem comment dưới bài mới có được CSKH nhận không.
 

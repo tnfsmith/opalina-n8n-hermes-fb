@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 24/12/2026 10:40 (giờ VN), Claude.
+Cập nhật: 24/12/2026 12:00 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -8,12 +8,15 @@ Cập nhật: 24/12/2026 10:40 (giờ VN), Claude.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`7a1dd358`** (402 node, `webReady: true`, `dryRunPost: false`), Publish 08:20 24/12 theo lời anh Thái. Bản trước: `a9d89e7a` | Anh dùng thử trên Telegram | Anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`380c8743`** (404 node, `webReady: true`, `dryRunPost: false`), Publish 11:35 24/12 theo lời anh Thái. Bản trước: `7a1dd358` | Anh dùng thử trên Telegram và web | Anh Thái |
 | Bài viết bằng lời người tặng: người yêu, mẹ, đồng nghiệp; bước soát giọng | ✅ Live 19:51 23/12/2026, PR #22: bot `8aae7bf8`, cổng ra lệnh `932ea5e8` | Bấm ♻️ Viết lại trên một bản nháp thật, chọn người nhận | Anh Thái |
 | Lịch đăng lại, xoay vòng bài đã đăng: `/xoay` và màn Đăng lại trên web | ✅ Live 17:40 23/12/2026, PR #21: bot `5a8acce8`, cổng quản lý `eb257787`, bảng `content_xoay` (`2zarM8uUrO86yYMU`). Lịch đầu tiên bật 08:34 24/12, chưa bài nào tự đăng lại | Xem lượt đầu lên Page đúng 18:00 24/12 | Anh Thái |
 | Tự gợi ý lịch đăng lại theo dịp, thẻ sự kiện | ✅ Live 20:42 23/12/2026, PR #25: bot `c9a812d2`, cổng đọc `76fea689`, cổng quản lý `ebe30cb7`. **Lịch Giáng sinh đã bật lúc 08:34 24/12**: 08:00 và 18:00, 3 bài, đến hết 25/12 | Xem ba lượt đầu tiên lên Page: 18:00 24/12, 08:00 và 18:00 25/12 | Anh Thái |
 | Đăng lại xen kẽ ảnh và clip, lưới gợi ý có hình, hashtag sự kiện trên Facebook | ✅ Live 21:48 23/12/2026, PR #27: bot `35870397`, cổng đọc `e21f2ecb`, cổng quản lý `86cbaaa5`. Lịch Giáng sinh đang chạy theo cách ảnh, clip xen kẽ | Xem bài đăng lại đầu tiên có #Christmas2026 | Anh Thái |
 | Bài website gom đủ ảnh gốc, ảnh trang trí, clip; tồn kho mặc định 10 | ✅ Live 22:15 23/12/2026: bot `3092430a`, cổng đọc `51fd5d1b`, cổng ra lệnh `45b354f0`. Sản phẩm 3180 anh Thái đã đăng công khai tối 23/12 | Chưa thử thật: nút Cập nhật lên opalina.vn trên sản phẩm đang bán, bấm bảng 🗂 trên Telegram | Anh Thái |
+| Khóa 9router qua credential, tin báo vào kênh, giãn node, màn Bài website lưu nhiều phần, sửa phân loại và SKU, Nên xem lại có hướng dẫn, soạn lại báo đã đổi gì | ✅ Live 11:25 đến 11:35 24/12/2026: bot `380c8743`, cổng đọc `e8e4fee1`, cổng ra lệnh `4a84b680`, đồng bộ nguồn `586f3fd8`. Đã thử thật: bot gửi được tin vào kênh, khóa 9router gọi được model | Sửa phân loại, soạn lại một bài thật rồi lưu nháp WordPress | Anh Thái |
+| Model `cx/gpt-6.3-astra`, `cx/gpt-6.2-astra`, `cx/gpt-6.1-sol` | ⚠️ 11:26 đến 11:45 24/12 9router trả **503** cho ba model này; `cx/gpt-6-luna`, `cx/gpt-5.6-luna`, `cc/claude-sonnet-5-6`, `cskh-chat`, `Hermes-models` vẫn đạt với cùng khóa. Tối 23/12 Astra còn chạy. Bot tự chuyển sang Hermes khi model viết lỗi nên vẫn ra bài | Xem hạn mức tài khoản Codex trong 9router, hoặc đổi tạm model ở màn Cài đặt | Anh Thái |
+| Nội dung opalina.vn | ✅ 11:45 24/12: bỏ câu combo "rẻ hơn mua lẻ 10%" (12 mặt dây), sửa câu đổi trả của 12 bông tai theo chính sách, FAQ hai dây chuyền ngọc trai ghi nuôi cấy. Giá, SKU, tồn kho không đổi | Giá mặt dây 1547, phân loại trống 2310 của mặt dây 1535 | Anh Thái |
 | Khung sửa rộng và kéo được, clip chạy đầu tiên, chọn danh mục opalina.vn | ✅ Live 08:21 24/12/2026, PR #33: bot `7a1dd358`, cổng đọc `308d276a`, cổng ra lệnh `12e9199b`, đồng bộ nguồn `89a28817`. Đồng bộ thật đã lấy 5 danh mục, bot đã có đủ. Lệnh đổi danh mục đã đi hết đường thật bằng một mã sai (bot từ chối, sản phẩm giữ nguyên) | Chưa thử thật: đổi danh mục một sản phẩm đang bán, clip chạy đầu trên trang sản phẩm, bấm 📂 trên Telegram | Anh Thái |
 | Bot hiểu số bộ, menu mẫu đang chờ | ✅ Live 13:25 23/12/2026, PR #15, cùng ba cổng dashboard đọc, soạn, quản lý. Sáng 24/12 không còn bộ nào đang chờ | | |
 | Ảnh và clip gửi chung: lưu riêng từng phần, nhắc phần còn lại, `/tulieu` | ✅ Live 17:00 23/12/2026, PR #20, cùng hai cổng dashboard soạn, quản lý. Clip bộ #49 đã đăng 20:02 23/12 | | |
@@ -21,31 +24,31 @@ Cập nhật: 24/12/2026 10:40 (giờ VN), Claude.
 | Đọc giá combo: thêm các cách gõ tắt, sửa giá từng món | ✅ Live 15:34 23/12/2026, PR #17, cùng hai cổng dashboard đọc và quản lý | | |
 | Phân biệt giá combo và giá lẻ | ✅ Live 14:05 23/12/2026, PR #16, cùng hai cổng dashboard đọc và quản lý | Bản nháp combo soạn trước đó: gõ `/xem` kèm mã bài để tính lại chữ và dựng lại bìa | Anh Thái |
 | Bot Telegram Content | Credential giữ nguyên, gắn đủ 26 node trên bản mới | | |
-| `allowedUserIds`, `notifyChatIds` | Đã có người dùng, chưa bật nhắc dịp; không đổi | Tùy nhu cầu | Anh Thái |
+| `allowedUserIds`, `notifyChatIds` | Đã có người dùng. `notifyChatIds` = kênh Telegram "Opalina Content FB-Website" (đặt 24/12, ID chỉ ghi trên n8n): nhận kết quả đăng Facebook, website, lịch đăng lại, gợi ý lịch, nhắc dịp lễ, báo cáo thứ Hai | | |
 | R2 `opalina-media` | ✅ tạo 21/12, credential đọc/ghi/xóa được. Không đặt lifecycle theo tuổi file (docs/DON-KHO.md) | | |
-| Dọn kho | ✅ Live bản chỉ báo cáo (`/don`, 9h thứ Hai) và chặn lưu trùng (docs/DON-KHO.md). `notifyChatIds` đang trống nên báo cáo thứ Hai chưa gửi cho ai | Anh gõ `/don` đối chiếu danh sách; đúng rồi mới làm nút Dọn (chưa được xóa gì) | Claude, anh Thái |
+| Dọn kho | ✅ Live bản chỉ báo cáo (`/don`, 9h thứ Hai) và chặn lưu trùng (docs/DON-KHO.md). Báo cáo thứ Hai gửi vào kênh báo | Anh gõ `/don` đối chiếu danh sách; đúng rồi mới làm nút Dọn (chưa được xóa gì) | Claude, anh Thái |
 | Credential Cloudflare sp.opalina | Token sống, không thấy account (thiếu Account Read) | Không cần cho MVP; sửa nếu muốn tự động hóa bucket | Anh Thái (tùy) |
 | Model ảnh | `cx/gpt-image-2.6-flare`, dự phòng `cx/gpt-image-2.5` | | |
 | Model viết bài | `cx/gpt-6.3-astra` (node Cấu hình của bot, web chưa lưu đè) gọi thẳng 9router, lỗi thì Hermes. Hermes dùng combo model trên 9router do anh Thái tự quản (docs/CONTENT-MODEL.md) | Tài khoản Antigravity (`ag/*`) trong 9router báo thiếu projectId, đăng nhập lại nếu muốn dùng | Anh Thái (tùy) |
-| Skill Hermes | Anh Thái báo đã cài và khởi động lại gateway của `opalina_cskh` tối 23/12 (bộ `opalina-fb-content` 3.2.0, `opalina-event-visual` 2.2.0, `opalina-web-product` 1.4.0). Repo: `opalina-web-product` **1.4.1**, chỉ đổi bảng danh mục. Bot chạy đúng dù chưa cài 1.4.1 vì đề bài gửi kèm đủ luật | Chạy lại lệnh ở RUNBOOK §A mục 3 khi tiện | Anh Thái |
+| Skill Hermes | Anh Thái báo đã cài và khởi động lại gateway của `opalina_cskh` tối 23/12 (bộ `opalina-fb-content` 3.2.0, `opalina-event-visual` 2.2.0, `opalina-web-product` 1.4.0). Repo: `opalina-web-product` **1.4.2** (thêm danh mục, câu đổi trả bông tai, hai trường `kieu_dung`, `chua_lam`). Bot chạy đúng dù chưa cài 1.4.2 vì đề bài gửi kèm đủ luật | Chạy lại lệnh ở RUNBOOK §A mục 3 khi tiện | Anh Thái |
 | 12 mẫu dải giảm giá (🏷), hai mẫu trong suốt; ảnh chính bìa ghép lớn hơn | ✅ Live 16:49 23/12/2026, PR #18. Nháp cũ giữ bìa cũ tới khi bấm 🧩 | Xem bìa đầu tiên trên Telegram | Anh Thái |
 | Bìa ghép, logo, dải ưu đãi | 3 bố cục × 20 dịp × 82 lựa chọn trang trí (🎀), bìa mới + đủ ảnh gốc, logo và dải giá vẽ bằng code, không đè sản phẩm | | |
 | Giá, gõ thẳng vào bài đang mở, kênh mua hàng, kho mẫu, hẹn giờ | ✅ Live, luật giá số 2 (RUNBOOK §B2–B4) | | |
 | Đăng sản phẩm lên opalina.vn | ✅ Live, credential "WordPress opalina.vn" đã gắn. Sản phẩm 3180 (lắc tay xà cừ đen, ngọc trai) anh Thái đã đăng công khai. Từ 22:58 23/12 bot dùng danh mục Lắc Tay (id 21): lắc tay ngọc trai vào Lắc Tay và Ngọc Trai, lắc tay khác vào Lắc Tay; dây chuyền ngọc trai vào Dây Chuyền & Mặt Dây và Ngọc Trai | Sản phẩm 3180 đã thêm vào Lắc Tay lúc 23:23 theo lựa chọn của anh Thái, nằm ở cả Lắc Tay và Ngọc Trai. Chưa có lắc tay mới nào đăng thật qua danh mục này | Anh Thái |
 | Đăng Facebook | Đã thử hai đường chọn file tới tải R2 ở bản QA cách ly, không gọi Graph | Kiểm tra thật sau khi chủ shop duyệt | Anh Thái |
-| Dashboard content.opalina.vn, giai đoạn 1 (chỉ xem) | ✅ Live từ 22/12/2026: Worker `opalina-content` tự triển khai từ `main`, workflow đọc `AZl29nIQmdXptwSB` (nay `308d276a`, bản trước `d6262f39`) | | |
-| Dashboard giai đoạn 2 (sửa, hẹn giờ, đăng Facebook từ web) | ✅ Live 22:30 22/12: cổng ra lệnh `3kNg0DVbPRs2RBSh` (nay `12e9199b`, bản trước `45b354f0`). Đã thử trên một bản nháp ở trang thật. Chưa hẹn giờ hay đăng bài thật từ web | Bài đầu tiên đăng từ web: mở Page xem lại | Anh Thái |
+| Dashboard content.opalina.vn, giai đoạn 1 (chỉ xem) | ✅ Live từ 22/12/2026: Worker `opalina-content` tự triển khai từ `main`, workflow đọc `AZl29nIQmdXptwSB` (nay `e8e4fee1`, bản trước `308d276a`) | | |
+| Dashboard giai đoạn 2 (sửa, hẹn giờ, đăng Facebook từ web) | ✅ Live 22:30 22/12: cổng ra lệnh `3kNg0DVbPRs2RBSh` (nay `4a84b680`, bản trước `12e9199b`). Đã thử trên một bản nháp ở trang thật. Chưa hẹn giờ hay đăng bài thật từ web | Bài đầu tiên đăng từ web: mở Page xem lại | Anh Thái |
 | Dashboard giai đoạn 3 (soạn bài mới từ web) | ✅ Live 08:33 23/12/2026: cổng `FhAdHHM8xEd4qTYg` (`9662811a`, bản trước `c394ab56`), PR #9, khóa ghi R2 đã dán. Đã thử trên trang thật bằng một bản nháp | Thử Gửi sang Telegram và ảnh chụp từ iPhone | Anh Thái |
 | Dashboard giai đoạn 4 (bài website từ web), menu trái đổi độ rộng, nút làm mới dạng icon | ✅ Live 10:08 23/12/2026, PR #11. Đã lưu một nháp WordPress thật từ web (số 3180), bấm lại không trùng | Xem nháp, bấm Đăng nếu ưng; thử một mẫu nhẫn nhiều size | Anh Thái |
 | Dashboard giai đoạn 5 (Cài đặt, Dọn dẹp chỉ báo cáo) | ✅ Live 10:40 23/12/2026, PR #13: cổng `qRhQarKbq1RW53Bu` (nay `86cbaaa5`, bản trước `efb3b44e`), bảng `content_config`. Đã lưu thử một mục trên trang thật, bot nhận đúng, rồi trả về mặc định. Chưa xóa gì | Xem danh sách ở màn Dọn dẹp; đúng rồi mới quyết định làm nút xóa | Anh Thái |
-| Số cột lưới 5, 6, 7; đồng bộ nguồn bên ngoài; model mới tự hiện từ 9router | ✅ Live 21:47 23/12/2026, PR #26: workflow `gHZTYEmTLHNa2Vze` (nay `89a28817`, bản trước `06deeb88`), chạy phút 23 mỗi giờ. Bốn nguồn đều trả lời, lịch Google khớp các dịp của app | Muốn đổi model thì vào Cài đặt, thử đạt rồi lưu | Anh Thái |
+| Số cột lưới 5, 6, 7; đồng bộ nguồn bên ngoài; model mới tự hiện từ 9router | ✅ Live 21:47 23/12/2026, PR #26: workflow `gHZTYEmTLHNa2Vze` (nay `586f3fd8`, bản trước `89a28817`), chạy phút 23 mỗi giờ. Bốn nguồn đều trả lời, lịch Google khớp các dịp của app | Muốn đổi model thì vào Cài đặt, thử đạt rồi lưu | Anh Thái |
 | Lịch dịp | 109 dịp từ telebot (12/2026 → 12/2030) + 12 dịp âm lịch tự thêm (`data/occasions-them.json`), workflow nhúng 2 năm | Chạy lại `gen-occasions` đầu 2028 | |
 
 ## Việc còn lại (ưu tiên)
-0. Skill trên máy Hermes: anh Thái đã cài và khởi động lại gateway tối 23/12. Bản `opalina-web-product` 1.4.1 ra sau đó chỉ đổi bảng danh mục, chạy lại lệnh cài khi tiện.
+0. Skill trên máy Hermes: anh Thái đã cài và khởi động lại gateway tối 23/12. Bản `opalina-web-product` 1.4.2 ra sau đó, chạy lại lệnh cài khi tiện.
 1. Trên Telegram thật: gửi một album không caption; trả lời 1–2 dòng khi được hỏi, kiểm menu và chọn Tách hai bài. Thử Viết lại, chọn giọng hoặc dịp, kiểm từng nháp trước khi bấm đăng. Nháp cũ thiếu thông tin: Reply tin nháp hoặc dùng `/sua`. Không đăng nháp chữ tạo nhầm.
 2. Đối chiếu `activeVersionId` với CHANGELOG trước lần triển khai sau. Xem RUNBOOK §G.
-3. Khóa 9router: anh đã đồng ý chuyển (24/12). Credential "9router Opalina (IP LAN)" (`Ki4MqjBHeBaCB9M4`) đã tạo, **chờ anh dán khóa**. Mã ở nhánh `claude/khoa-9router-credential`, chưa đẩy lên n8n. Workflow CSKH còn hai node ghi khóa thẳng, chưa đụng tới.
+3. Khóa 9router: bot và đồng bộ nguồn đã dùng credential "9router Opalina (IP LAN)" (`Ki4MqjBHeBaCB9M4`). Workflow CSKH `AdVljr01b4n7vC8U` đã sửa hai node ở **bản nháp `adc01058`**, đang chạy vẫn là `1d385622`, chờ lời anh để Publish. Publish xong và chạy ổn thì anh thu hồi khóa cũ trong 9router, vì khóa đó còn nằm trong các bản cũ của n8n.
 4. Giai đoạn 2 trong PLAN.
 
 ## Cần anh Thái quyết

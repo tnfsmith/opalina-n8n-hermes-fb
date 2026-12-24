@@ -37,6 +37,13 @@ Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài kho
 | 24/12 | Model viết bài đang dùng là GPT 6.3 Astra (`cx/gpt-6.3-astra`), ghi ở node Cấu hình của bot | CONTENT-MODEL.md |
 | 24/12 | Khóa 9router chuyển sang credential n8n, gọi bằng IP LAN (cùng máy Dell T7910), không qua tên miền. Claude tạo sẵn, anh chỉ dán khóa | BAN-GIAO.md |
 | 24/12 | Rà thấy chỗ chưa ổn thì **báo trước, anh quyết rồi mới sửa** | |
+| 24/12 11:00 | Gian Shopee **đã lên Mall**, giữ chữ "Shopee Mall" ở cuối bài | node Cấu hình, `kenh` |
+| 24/12 11:00 | Hai node 9router của workflow CSKH cũng chuyển sang credential, làm như workflow lớn | DATA.md |
+| 24/12 11:00 | Workflow Content Studio: node không đè nhau, đọc được tên node | `n8n/content-studio/sap-xep.mjs` |
+| 24/12 11:00 | **Mọi tin báo** của workflow và @opalinacontent_bot gửi vào một kênh Telegram riêng | `notifyChatIds`, `code/64-kenh-bao.js` |
+| 24/12 11:00 | Sửa nội dung opalina.vn theo đề xuất: bỏ câu combo rẻ hơn 10% (không giảm giá), bông tai chỉ đổi trả khi lỗi kỹ thuật, ngọc trai ghi nuôi cấy | CHANGELOG 24/12 |
+| 24/12 11:00 | Màn Bài website: sửa ảnh và danh mục cùng lúc được, sửa được Phân loại và SKU, Nên xem lại phải nói rõ sửa ở đâu, soạn lại phải hiểu thông tin bổ sung | DASHBOARD.md giai đoạn 4 |
+| 24/12 11:00 | Mục còn chờ anh thì ghi lại để anh xem sau; làm xong việc gì cũng cập nhật repo | BAN-GIAO.md |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 

@@ -434,3 +434,20 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Sửa chỗ lệch với mã đang chạy: `LUAT_GIA` là 3, chất lượng ảnh `high`, năm workflow dashboard, danh sách credential, mã bản trong DASHBOARD trỏ về một chỗ, n8n thật là 3.6.8 còn máy thử 2.50.18.
 - Tạo credential trống "9router Opalina (IP LAN)" trên n8n theo lời anh, chưa workflow nào dùng.
 - Kiểm: sáu workflow đang chạy khớp mã bản và mã băm với `main`; chỉ đổi tài liệu, không đổi mã, không đẩy n8n.
+
+## 24/12/2026 12:00 VN — Claude · khóa 9router qua credential, tin báo vào kênh, giãn node, sửa màn Bài website, sửa nội dung opalina.vn
+**Vì sao:** anh Thái dán khóa và nhờ 8 việc sáng 24/12 (docs/YEU-CAU-QUYET-DINH.md), trong đó có yêu cầu còn dở ở tài khoản Claude cũ về màn Bài website. Tài khoản cũ chưa để lại mã nào cho yêu cầu đó, phần này viết mới.
+- **Khóa 9router** (PR #36): 4 node của bot và 2 node đồng bộ nguồn dùng credential, script đẩy không còn đọc khóa. Thử thật: lấy danh sách model và gọi thử 5 model đạt.
+- **Lỗi lưu ảnh và danh mục cùng lúc:** mỗi nút lưu bắt phải lưu phần kia trước, nên đổi cả hai thì không lưu được phần nào. Nay mỗi phần tự lưu, phần chưa lưu vẫn giữ, có nút Lưu cả.
+- **Phân loại, SKU** sửa được trên web (lệnh `wk`, `code/phan-loai.js`).
+- **Nên xem lại**: có nghĩa, chỗ sửa, nút tới đúng ô; bỏ câu nhắc đã cũ.
+- **Soạn lại**: dò từng ô thấy bot hiểu sai "bỏ đá CZ" (thành sản phẩm đá CZ), "thêm size 18" (chỉ còn size 18), "dài 42 cm" (vẫn ra hai combo), "chỉ bán mặt" không gỡ lại được, "không ghi xi", "nhân tạo", "kiểu …" không có tác dụng, "tên là Mặt Dây…" đổi luôn loại hàng, giá gõ vào ô bị tính cho combo. Đã sửa hết, có test. Soạn lại không còn tự đổi tên dáng AI đã đặt.
+- **Bông tai** bot soạn ghi đúng chính sách: chỉ đổi trả trong 7 ngày khi lỗi kỹ thuật (`cam_ket_tai`, `faq.baohanh_tai`).
+- **Kênh báo:** `Kênh báo: tin`, `TG: kênh báo` chép tin của `Đăng: tin báo`, `Web: tin báo`, `Xoay: tin báo`, `Gợi ý: tin`; tin riêng vẫn gửi như cũ. Thử thật bằng tin nhắc dịp lễ, kênh đã nhận.
+- **Giãn node** (`sap-xep.mjs`): trước có 760 cặp đè lên chỗ của nhau, nay 0. Chỉ đổi vị trí, thứ tự nhánh giữ nguyên.
+- **Tổng quan**: mục Sắp đăng gồm cả lượt của lịch đăng lại.
+- **opalina.vn** (sửa bằng tài khoản quản trị đang đăng nhập, chỉ trường mô tả): 12 mặt dây 1530–1538, 1547, 1548, 1555 đổi "rẻ hơn mua lẻ 10%" thành "đeo được ngay"; 12 bông tai 1525–1529, 1541–1546, 1553 đổi câu đổi trả; 1539, 1540 đổi FAQ sang ngọc trai nuôi cấy. Đọc lại cả 26 sản phẩm: tên, SKU, giá, tồn kho, phân loại không đổi. Câu cũ và câu mới nằm trong `docs/ke-hoach/sua-web-24-12.md` để đổi ngược khi cần.
+- **CSKH** `AdVljr01b4n7vC8U`: hai node `AI Fallback … (9router)` dùng credential ở bản nháp `adc01058`, chưa Publish. Đang chạy: `1d385622`.
+- Kiểm: 183/183 test bot, 73/73 test dashboard; n8n thử chạy kb1 đến kb6; Chromium bấm đủ các nút lưu, lỗi giữa chừng, màn điện thoại. So bản đang chạy trước và sau khi đẩy: chỉ khác đúng các node đã sửa, credential và cài đặt trên n8n giữ nguyên.
+- Publish 11:25 đến 11:35: bot `380c8743` (404 node), cổng đọc `e8e4fee1`, cổng ra lệnh `4a84b680`, đồng bộ nguồn `586f3fd8`.
+- Quay lại: revert PR, rồi Publish cổng ra lệnh `12e9199b`, cổng đọc `308d276a`, bot `7a1dd358`, đồng bộ nguồn `89a28817` (các bản này còn khóa 9router cũ ghi trong node, chỉ chạy được khi khóa cũ chưa bị thu hồi). `meta_json.pl` bản cũ không đọc.

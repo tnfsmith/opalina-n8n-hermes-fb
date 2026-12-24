@@ -24,7 +24,7 @@ Nhiều phiên cùng làm thì báo nhau trước khi bật và làm lần lư�
 | `danh-muc.js`, `dm_ten` trong `data/web-standard.json` | bot, cổng đọc, đồng bộ nguồn |
 | `inbox.js` | bot, cổng đọc, cổng soạn |
 | `xoay.js`, `gio.js`, `don.js`, `97-don-thu-muc.js` | bot, cổng quản lý |
-| các tệp còn lại | bot |
+| `phan-loai.js`, `web-chuan.js`, các tệp còn lại | bot |
 
 Tệp trong `data/` (`theme-kit`, `occasions`, `occasions-them`, `lenh-web`, `soan-web`) cũng được chèn vào nhiều workflow. Bảng trên đối chiếu từ các workflow đã build ngày 23/12/2026.
 
@@ -47,6 +47,11 @@ Thử sửa giá: so chuỗi sửa ngẫu nhiên với một phép tính độc 
 **n8n**
 - Node Telegram bỏ trắng, không báo lỗi, khi cả bàn phím viết bằng một biểu thức. Vì vậy có tám node `TG: chọn mẫu 1…8`.
 - Tắt (Deactivate) một node thì dữ liệu vẫn đi xuyên qua. Muốn dừng tin gợi ý lịch thì tắt `Gợi ý: tính`, không tắt node đọc bảng.
+- Bảng so bản cũ và bản mới của workflow có thể in ra khóa còn ghi trong node cũ: luôn che `Bearer …`, `sk-…` trước khi in.
+- Trang sửa workflow có 404 node rất nặng, lệnh JavaScript dài trên trang đó hay quá giờ. Đọc và đẩy ở trang danh sách workflow.
+- Tệp `workflow.json` 5 MB: đẩy nhánh lên GitHub rồi `fetch` từ raw.githubusercontent.com ngay trong tab n8n (chỉ được khi repo public; repo private thì chọn tệp bằng ô của script).
+- n8n vẽ node Switch cao thêm 32 cho mỗi ngả từ ngả thứ ba (đo trên 3.6.8).
+- 9router trả 503 cho một model trong khi model khác vẫn đạt: lỗi ở hạn mức hoặc tài khoản của model đó, không phải khóa. Khóa sai thì trả 401.
 - Đổi khóa 9router: chỉ dán khóa mới vào credential "9router Opalina (IP LAN)" rồi Save, không phải đẩy lại workflow nào. Bản cũ trong lịch sử n8n (trước khi chuyển sang credential) còn khóa cũ ghi trong node.
 
 **Dữ liệu**
