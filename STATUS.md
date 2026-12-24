@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 24/12/2026 15:21 (giờ VN), Claude.
+Cập nhật: 24/12/2026 15:38 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -8,10 +8,10 @@ Cập nhật: 24/12/2026 15:21 (giờ VN), Claude.
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`9e9e9468`** (405 node, `webReady: true`, `dryRunPost: false`), Publish 14:40 24/12 theo lời anh Thái. Bản trước: `45657d5a` (mã giống `380c8743`, anh Thái kéo sáu node khởi động) | Anh dùng thử trên Telegram và web | Anh Thái |
-| Đồng bộ link website → bài Facebook `utO9kmdXq4IIXo8x` (docs/DONG-BO-LINK.md) | ✅ Live **`dcf96cfd`**, Publish 14:40 24/12. Lượt đầu 14:45: sửa ba bài đang trên Page, một bài hẹn 11:30 25/12, một bài đã xóa khỏi Page chỉ đổi trong kho mẫu. Mỗi bài đổi đúng một dòng | Xem lượt bot gọi thật khi đăng mẫu mới lên web | Anh Thái |
-| Gắn link sản phẩm vào clip trên Page: lệnh `/link`, bot tự hỏi khi vừa đăng mẫu mới | 🕓 Bản nháp trên n8n, **chưa bật**: đồng bộ link `ba744f13`, bot `75b6252c` (408 node). Xem trước trên dữ liệu thật đạt: đọc 100 clip, nhận ra clip xà cừ đen 21/12 trỏ nhầm mẫu | Publish đồng bộ link rồi bot; bấm thử `/link` trên clip 21/12 và một clip đăng tay | Anh Thái |
-| Danh sách lệnh `/` của @opalinacontent_bot (docs/LENH-BOT.md) | ✅ 14 lệnh, anh Thái đã đặt ở BotFather 24/12. Bản mới có 15 lệnh, thêm `/link` | Dán lại khối mới vào BotFather sau khi bật | Anh Thái |
+| Workflow `DCM19IahKqTTl0sT` | ✅ Live **`75b6252c`** (408 node, `webReady: true`, `dryRunPost: false`), Publish 15:38 24/12 theo lời anh Thái. Bản trước: `9e9e9468` | Anh dùng thử trên Telegram và web | Anh Thái |
+| Đồng bộ link website → bài Facebook `utO9kmdXq4IIXo8x` (docs/DONG-BO-LINK.md) | ✅ Live **`ba744f13`**, Publish 15:38 24/12, bản trước `dcf96cfd`. Lượt đầu 14:45: sửa ba bài đang trên Page, một bài hẹn 11:30 25/12, một bài đã xóa khỏi Page chỉ đổi trong kho mẫu. Mỗi bài đổi đúng một dòng | Xem lượt bot gọi thật khi đăng mẫu mới lên web | Anh Thái |
+| Gắn link sản phẩm vào clip trên Page: lệnh `/link`, bot tự hỏi khi vừa đăng mẫu mới | ✅ Live 15:38 24/12, PR #41. Xem trước trên dữ liệu thật đạt: đọc 100 clip, nhận ra clip xà cừ đen 21/12 trỏ nhầm mẫu | Bấm thử `/link` trên clip 21/12 và một clip đăng tay | Anh Thái |
+| Danh sách lệnh `/` của @opalinacontent_bot (docs/LENH-BOT.md) | ✅ 14 lệnh, anh Thái đã đặt ở BotFather 24/12. Bản mới có 15 lệnh, thêm `/link` | Dán lại khối mới vào BotFather | Anh Thái |
 | Bài viết bằng lời người tặng: người yêu, mẹ, đồng nghiệp; bước soát giọng | ✅ Live 19:51 23/12/2026, PR #22: bot `8aae7bf8`, cổng ra lệnh `932ea5e8` | Bấm ♻️ Viết lại trên một bản nháp thật, chọn người nhận | Anh Thái |
 | Lịch đăng lại, xoay vòng bài đã đăng: `/xoay` và màn Đăng lại trên web | ✅ Live 17:40 23/12/2026, PR #21: bot `5a8acce8`, cổng quản lý `eb257787`, bảng `content_xoay` (`2zarM8uUrO86yYMU`). Lịch đầu tiên bật 08:34 24/12, chưa bài nào tự đăng lại | Xem lượt đầu lên Page đúng 18:00 24/12 | Anh Thái |
 | Tự gợi ý lịch đăng lại theo dịp, thẻ sự kiện | ✅ Live 20:42 23/12/2026, PR #25: bot `c9a812d2`, cổng đọc `76fea689`, cổng quản lý `ebe30cb7`. **Lịch Giáng sinh đã bật lúc 08:34 24/12**: 08:00 và 18:00, 3 bài, đến hết 25/12 | Xem ba lượt đầu tiên lên Page: 18:00 24/12, 08:00 và 18:00 25/12 | Anh Thái |

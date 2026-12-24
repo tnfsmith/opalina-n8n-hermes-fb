@@ -49,6 +49,7 @@ Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài kho
 | 24/12 14:00 | Gõ `/` trong bot phải hiện danh sách lệnh để thao tác nhanh | LENH-BOT.md |
 | 24/12 14:40 | Cho bật đồng bộ link và bản bot mới, sửa link các bài đang trên Page, gộp PR #40. Lệnh `/` anh tự đặt ở BotFather | CHANGELOG 24/12 14:55 |
 | 24/12 15:00 | Clip trên Page cũng phải gắn được link sản phẩm từ opalina.vn, không chỉ bài ảnh | DONG-BO-LINK.md, mục `/link` |
+| 24/12 15:37 | "Bật và merge nay, không phải hỏi lại sau này": việc anh đã nhờ, làm xong và kiểm đạt thì tự Publish n8n và gộp PR, chỉ báo kết quả. Đăng Facebook, đăng sản phẩm, xóa dữ liệu vẫn hỏi | CLAUDE.md, AGENTS.md |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 

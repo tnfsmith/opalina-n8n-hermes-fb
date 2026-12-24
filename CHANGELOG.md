@@ -487,3 +487,8 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Kiểm: 209 test bot và đồng bộ link; n8n thử kb1, kb5, kb6, kb7 (21 mục). Xem trước trên n8n thật: 100 clip, 36 sản phẩm, chỉ đọc.
 - **Chưa Publish.** Nháp: đồng bộ link `ba744f13`, bot `75b6252c`. Bật đồng bộ link trước. Quay lại: Publish `dcf96cfd` và `9e9e9468`.
 - Chưa biết: Facebook có cho sửa clip đăng tay (không qua bot) hay không, phải bấm thử một clip.
+
+## 24/12/2026 15:38 VN — Claude · bật /link, gộp PR #41
+**Vì sao:** anh Thái nhắn "Bật và merge nay, không phải hỏi lại sau này".
+- Publish 15:38: đồng bộ link `ba744f13` (trước `dcf96cfd`), rồi bot `75b6252c` (trước `9e9e9468`).
+- Luật mới trong CLAUDE.md, AGENTS.md: việc anh đã nhờ, làm xong và kiểm đạt thì tự Publish và gộp PR. Đăng Facebook, đăng sản phẩm, xóa dữ liệu, đổi `dryRunPost` vẫn cần lời anh.

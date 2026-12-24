@@ -49,6 +49,6 @@
 ## Chỉ anh Thái làm hoặc phải có lời anh
 - Tạo bot Telegram, tạo/sửa credential (Telegram, 9router, R2, Cloudflare, Facebook, WordPress), tạo mật khẩu ứng dụng WordPress.
 - Bấm ✅ Đăng lên web cho sản phẩm thật.
-- Publish/tắt workflow; đổi `dryRunPost`; thêm người vào `allowedUserIds`.
+- Tắt workflow; Publish hay gộp PR cho việc anh chưa nhờ (việc anh đã nhờ, kiểm đạt thì tự Publish và gộp, anh dặn 24/12/2026); đổi `dryRunPost`; thêm người vào `allowedUserIds`.
 - Xóa bất cứ thứ gì trên R2 hoặc trong Data Table, kể cả đồ chạy thử; đặt lifecycle R2.
 - Cài skill lên máy Hermes; đổi quy tắc Cloudflare; đổi gì trong telebot-shop.

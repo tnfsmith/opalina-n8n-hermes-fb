@@ -1,16 +1,14 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 15:21.
+Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 15:38.
 
-## Trạng thái (24/12/2026, 15:21)
-Chờ lời anh Thái để bật bản gắn link cho clip (`/link`): đồng bộ link `ba744f13` rồi bot `75b6252c`. Chi tiết: docs/DONG-BO-LINK.md, CHANGELOG 24/12 15:21.
-
+## Trạng thái (24/12/2026, 15:38)
 Mã trên `main` là mã đang chạy, trừ một chỗ: node xét kết quả của đồng bộ nguồn trên `main` ghi thêm lý do khi nguồn báo lỗi, bản đang chạy `586f3fd8` chưa có (mục Đang chờ anh Thái).
 
 | Workflow | Đang chạy | Bản trước |
 |---|---|---|
-| Bot `DCM19IahKqTTl0sT` | `9e9e9468` | `45657d5a` |
-| Đồng bộ link `utO9kmdXq4IIXo8x` | `dcf96cfd` | |
+| Bot `DCM19IahKqTTl0sT` | `75b6252c` | `9e9e9468` |
+| Đồng bộ link `utO9kmdXq4IIXo8x` | `ba744f13` | `dcf96cfd` |
 | Cổng đọc `AZl29nIQmdXptwSB` | `e8e4fee1` | `308d276a` |
 | Cổng ra lệnh `3kNg0DVbPRs2RBSh` | `4a84b680` | `12e9199b` |
 | Cổng soạn `FhAdHHM8xEd4qTYg` | `9662811a` | `c394ab56` |
@@ -56,6 +54,7 @@ Không chuyển được sang tài khoản mới: lịch sử chat và thread, b
 
 ## Chưa thử thật
 Những phần dưới đã qua test và n8n thử với dịch vụ giả, nhưng chưa ai xác nhận trên thật. Lần dùng đầu nên xem kỹ.
+- `/link` trên Telegram thật, nhất là clip đăng tay (chưa biết Facebook có cho sửa không).
 - Bot tự gọi đồng bộ link ngay sau khi đăng một mẫu mới lên web (docs/DONG-BO-LINK.md). Lượt rà 5 phút đã sửa bài thật đạt lúc 14:45 24/12.
 - Bấm nút trên Telegram thật cho các tính năng ngày 23/12: menu chọn mẫu, `/tulieu`, `/xoay`, 🏷 dải giá, ba giọng người nhận, bảng 🗂 Ảnh, clip.
 - Hẹn giờ và đăng Facebook từ web. Bài đầu tiên đăng từ web thì mở Page xem lại.
@@ -69,7 +68,7 @@ Những phần dưới đã qua test và n8n thử với dịch vụ giả, như
 - Đổi kênh, giờ đăng hoặc model ở màn Cài đặt rồi soạn bài thật (mới thử một mục, số ngày trước dịp lễ).
 
 ## Đang chờ anh Thái
-- **Bật bản `/link`** (hai bản nháp ở đầu tệp), rồi dán lại danh sách lệnh vào BotFather (docs/LENH-BOT.md, 15 lệnh).
+- **Dán lại danh sách lệnh** vào BotFather: docs/LENH-BOT.md, 15 lệnh, thêm `/link`.
 - **Clip lắc tay xà cừ đen 21/12** (mã Facebook `1808301953801662`) đang trỏ nhầm sang dây chuyền đính bướm: gõ `/link` để đổi sang sản phẩm 3180.
 - **Cỏ bốn lá xà cừ trắng** (`D2612241152i60` và clip) chưa có trên opalina.vn; đăng web xong thì hai bài đó tự đổi link.
 - **Lịch đăng lại Giáng sinh** đã bật lúc 08:34 ngày 24/12. Xem ba lượt lên Page: 18:00 24/12, 08:00 và 18:00 25/12.
