@@ -1,5 +1,5 @@
 // Gom ảnh, clip đã lên thư viện rồi dựng sản phẩm WooCommerce ở trạng thái NHÁP. Chỉ công khai sau khi mọi thứ đủ. Nút 🔄 Cập nhật (wu) thì chỉ đổi thư viện ảnh và video, không đụng chữ, giá, tồn kho.
-// Clip vào thư viện video của giao diện WoodMart (woodmart_wc_video_gallery): mỗi clip nằm trên một ảnh, khách bấm ▶ trên ảnh đó để xem.
+// Clip vào thư viện video của giao diện WoodMart (woodmart_wc_video_gallery): mỗi clip nằm trên một ảnh, khách bấm ▶ trên ảnh đó để xem. Clip mở đầu (đứng đầu danh sách) nằm trên ảnh chính và tự chạy, tắt tiếng; ảnh chính vẫn là ảnh đại diện vì WooCommerce không nhận clip.
 const r = $('Web: chọn bài đăng').first().json, P = JSON.parse(r.product_json), plan = $('Web: kế hoạch đăng').all().map(i => i.json), k = plan[0], vu = r._act === 'wu', tep = tepWeb(r);
 const ids = { ...(k.co || {}) }, url = { ...(k.url || {}) }, hong = [];
 if (k._route === 'anh') { const up = $input.all().map(i => i.json); plan.forEach((p, i) => { const x = up[i], h = p.h || maTep(p.key); if (Number(x?.id)) { ids[h] = Number(x.id); url[h] = x.source_url || ''; } else hong.push({ vai: p.vai || 'goc', loi: String(x?.message || x?.error?.message || x?.error || 'WordPress không nhận tệp').slice(0, 160) }); }); }
@@ -13,10 +13,14 @@ const images = [...(k.dauTay ? [{ id: tay[0] }] : []), ...anh.map((x, i) => ({ i
 
 // Video anh gắn tay trong WordPress giữ nguyên; video của bot thì xếp lại theo danh sách đã duyệt: ảnh chính để trống, clip nằm từ ảnh thứ hai.
 const cu = k.vid || {}, tren = new Set(images.map(x => String(x.id))), phim = Object.fromEntries(Object.entries(cu).filter(([id, v]) => tren.has(id) && v && !cuaBot.has(Number(v.upload_video_id)))), canh = [];
-const cho = images.map(x => String(x.id)).filter(id => !phim[id]), oClip = cho.length > 1 && cho[0] === String(images[0].id) ? [...cho.slice(1), cho[0]] : cho;
-clip.slice(0, oClip.length).forEach((c, i) => { phim[oClip[i]] = { video_type: 'mp4', upload_video_id: String(ids[c.h]), upload_video_url: url[c.h] || '', youtube_url: '', vimeo_url: '', autoplay: '0', video_size: 'contain', video_control: 'theme', hide_gallery_img: '0', hide_information: '0', audio_status: 'unmute' }; });
+const oChinh = String(images[0].id), mo = clipMo(tep), clipDau = mo && !phim[oChinh] ? clip.find(x => x.h === maTep(mo.key)) : null, conLai = clip.filter(x => x !== clipDau);
+const phimMp4 = (c, dau) => ({ video_type: 'mp4', upload_video_id: String(ids[c.h]), upload_video_url: url[c.h] || '', youtube_url: '', vimeo_url: '', autoplay: dau ? '1' : '0', video_size: 'contain', video_control: 'theme', hide_gallery_img: '0', hide_information: '0', audio_status: dau ? 'mute' : 'unmute' });
+if (clipDau) phim[oChinh] = phimMp4(clipDau, true);
+const cho = images.map(x => String(x.id)).filter(id => !phim[id]), oClip = cho.length > 1 && cho[0] === oChinh ? [...cho.slice(1), cho[0]] : cho;
+conLai.slice(0, oClip.length).forEach((c, i) => { phim[oClip[i]] = phimMp4(c, false); });
+if (mo && !clipDau && ids[maTep(mo.key)]) canh.push('Ảnh chính đang có video gắn tay trong WordPress nên clip mở đầu nằm ở ảnh kế tiếp.');
 if (k.laAnhCu && tay.length) canh.push('Sản phẩm còn ' + tay.length + ' ảnh cũ bot không nhận ra nên giữ nguyên. Thấy trùng thì bỏ bớt trong WordPress.');
-if (clip.length > oClip.length) canh.push((clip.length - oClip.length) + ' clip chưa có chỗ vì mỗi clip cần nằm trên một ảnh. Thêm ảnh rồi cập nhật lại.');
+if (conLai.length > oClip.length) canh.push((conLai.length - oClip.length) + ' clip chưa có chỗ vì mỗi clip cần nằm trên một ảnh. Thêm ảnh rồi cập nhật lại.');
 for (const [vai, ten] of [['trang', 'ảnh trang trí'], ['clip', 'clip']]) { const h = hong.filter(x => x.vai === vai); if (h.length) canh.push(h.length + ' ' + ten + ' chưa lên được (' + h[0].loi + '). ' + (r._act === 'wd' ? 'Bấm Lưu nháp WP lần nữa để thử tiếp.' : 'Mở 🗂 Ảnh, clip rồi bấm Cập nhật lên opalina.vn để thử tiếp.')); }
 const metaPhim = Object.keys(phim).length ? [{ key: 'woodmart_wc_video_gallery', value: phim }] : Object.keys(cu).length ? [{ key: 'woodmart_wc_video_gallery', value: '' }] : [];
 const xong = { _ok: true, wpm, canh, len: tep.map(m => maTep(m.key)).filter(h => ids[h]), dem: demTep(tep.filter(m => ids[maTep(m.key)])), path: k.own ? '/' + k.own : '' };

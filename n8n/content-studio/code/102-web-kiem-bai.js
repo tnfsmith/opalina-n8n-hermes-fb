@@ -12,4 +12,6 @@ const gone = live.length ? WEB.khung.filter(k => live.filter(h => h.some(x => x.
 if (gone.length) c.nhac.push('khung bài trên web đã đổi (không còn thấy: ' + gone.join(', ') + '). Báo người giữ repo cập nhật data/web-standard.json');
 c.nhac.push(...(_tepNhac || []));
 P.loi = c.loi; P.nhac = [...new Set([...warn, ...c.nhac])];
-return [{ json: { ...row, status: 'web_review', caption: P.name, product_json: JSON.stringify(P), updated_ms: Date.now() } }];
+// Danh mục anh đã chọn tay thì giữ khi soạn lại, không theo cách xếp tự động.
+let dm = []; try { dm = JSON.parse(row.meta_json).dm || []; } catch (e) {}
+return [{ json: { ...row, status: 'web_review', caption: P.name, product_json: JSON.stringify(dm.length ? datDm(P, dm) : P), updated_ms: Date.now() } }];

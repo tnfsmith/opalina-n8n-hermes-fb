@@ -75,11 +75,12 @@ function hopWebCuaBai(b) {
 // Facebook tách ảnh và clip thành nhiều bài; bot gom lại theo mẫu (bangChon của cổng đọc). Ở đây chỉ chọn, xếp thứ tự rồi gửi danh sách mã cho bot (lệnh wm lưu, wu đưa lên sản phẩm đang bán).
 const demTepWeb = ds => [["goc", "ảnh gốc"], ["trang", "ảnh trang trí"], ["clip", "clip"]].map(([v, t]) => [ds.filter(x => x.vai === v).length, t]).filter(([n]) => n).map(([n, t]) => n + " " + t).join(", ");
 const tepDau = b => { const ds = b.bangChon || [], cu = ds.filter(x => x.on).sort((a, c) => a.thu - c.thu); return xepTep([...cu, ...ds.filter(x => x.moi)]); };
-const xepTep = ds => [...ds.filter(x => x.kind === "photo"), ...ds.filter(x => x.kind !== "photo")]; // clip luôn nằm sau ảnh, như trên opalina.vn
+const clipMo = ds => ds[0]?.kind === "video" && ds.some(x => x.kind === "photo") ? ds[0] : null;
+const xepTep = ds => { const mo = clipMo(ds); return [...(mo ? [mo] : []), ...ds.filter(x => x.kind === "photo"), ...ds.filter(x => x.kind !== "photo" && x !== mo)]; }; // ảnh trước, clip sau; riêng clip đứng đầu danh sách là clip chạy đầu tiên ở trang sản phẩm
 // Bấm + trên một tệp: trả danh sách mới, hoặc câu báo khi đã đủ số.
 function themTep(ds, x, toiDa) {
   const clip = x.kind === "video", n = ds.filter(y => (y.kind === "video") === clip).length, max = clip ? toiDa.clip : toiDa.anh;
-  return n >= max ? "Tối đa " + max + (clip ? " clip" : " ảnh") + " cho một sản phẩm. Bỏ bớt rồi thêm." : xepTep([...ds, x]);
+  return n >= max ? "Tối đa " + max + (clip ? " clip" : " ảnh") + " cho một sản phẩm. Bỏ bớt rồi thêm." : xepTep(ds.some(y => y.kind === "photo") ? [...ds, x] : [x, ...ds]);
 }
 function chuyenTep(ds, x, vt) { const ra = ds.filter(y => y !== x); ra.splice(Math.max(0, vt), 0, x); return xepTep(ra); }
 function oTep(x, ...con) {
@@ -94,9 +95,10 @@ function hopTep(b, khoa) {
   const nho = x => el("small", {}, x.nhan + (x.phu ? ", " + x.phu : "")), luuY = x => [x.tat && x.tat, x.inGia && !/giá|ưu đãi/.test(x.tat) && "ảnh có in giá", x.mov && "tệp .mov, vài máy không xem được"].filter(Boolean).join(" · ");
   const nut = (t, nhan, f, tat) => el("button", { type: "button", class: "small", title: nhan, "aria-label": nhan, disabled: tat, onclick: f }, t);
   function oChon(x, i) {
-    const cung = chon.filter(y => y.kind === x.kind), k = cung.indexOf(x), y = luuY(x);
-    const o = oTep(x, el("span", { class: "tag" }, i === 0 ? "Ảnh chính" : String(i + 1)), x.moi && el("span", { class: "tep-moi" }, "Mới"), nho(x), y && el("small", { class: "tep-nhac" }, y),
-      sua && el("div", { class: "tep-nut" }, nut("‹", "Đưa " + x.nhan + " lên trước", () => dat(chuyenTep(chon, x, i - 1)), k === 0), nut("›", "Đưa " + x.nhan + " ra sau", () => dat(chuyenTep(chon, x, i + 1)), k === cung.length - 1), x.kind === "photo" && i > 0 && nut("★", "Đặt làm ảnh chính", () => dat(chuyenTep(chon, x, 0))), nut("Bỏ", "Bỏ " + x.nhan + " khỏi bài website", () => dat(chon.filter(z => z !== x)))));
+    const mo = clipMo(chon), clip = x.kind === "video", cung = chon.filter(y => y.kind === x.kind && y !== mo), k = cung.indexOf(x), y = luuY(x), chinh = x === chon.find(z => z.kind === "photo");
+    const o = oTep(x, el("span", { class: "tag" }, chinh ? "Ảnh chính" : x === mo ? "Chạy đầu tiên" : String(i + 1)), x.moi && el("span", { class: "tep-moi" }, "Mới"), nho(x), y && el("small", { class: "tep-nhac" }, y),
+      sua && el("div", { class: "tep-nut" }, x !== mo && nut("‹", "Đưa " + x.nhan + " lên trước", () => dat(chuyenTep(chon, x, i - 1)), k === 0), x !== mo && nut("›", "Đưa " + x.nhan + " ra sau", () => dat(chuyenTep(chon, x, i + 1)), k === cung.length - 1), !clip && !chinh && nut("★", "Đặt làm ảnh chính", () => dat(chuyenTep(chon, x, mo ? 1 : 0))),
+        clip && nut(x === mo ? "Thôi chạy đầu" : "▶ Chạy đầu", x === mo ? "Mở trang sản phẩm bằng ảnh chính" : "Cho clip chạy đầu tiên ở trang sản phẩm", () => dat(x === mo ? [...chon.filter(z => z !== x), x] : [x, ...chon.filter(z => z !== x)]), !chon.some(z => z.kind === "photo")), nut("Bỏ", "Bỏ " + x.nhan + " khỏi bài website", () => dat(chon.filter(z => z !== x)))));
     if (sua && !khoa) { o.draggable = true; o.addEventListener("dragstart", ev => { keo = x; ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", x.h); }); o.addEventListener("dragover", ev => { if (keo) { ev.preventDefault(); o.classList.add("tep-toi"); } }); o.addEventListener("dragleave", () => o.classList.remove("tep-toi")); o.addEventListener("dragend", () => { keo = null; }); o.addEventListener("drop", ev => { ev.preventDefault(); o.classList.remove("tep-toi"); if (keo && keo !== x) dat(chuyenTep(chon, keo, i)); keo = null; }); }
     return o;
   }
@@ -110,10 +112,34 @@ function hopTep(b, khoa) {
       moi > 0 && !dong && sua && el("p", { class: "note" }, "Có " + moi + " tệp mới của mẫu này, đã chọn sẵn. Xem lại rồi bấm " + (dang ? "Cập nhật lên opalina.vn." : "Lưu ảnh, clip.")),
       b.chuaLen && el("p", { class: "note" }, "Lựa chọn đã lưu chưa lên opalina.vn."),
       el("h4", {}, "Sẽ lên web: " + (demTepWeb(chon) || "chưa có tệp nào")), chon.length > 0 && el("div", { class: "luoi-web" }, chon.map(oChon)), !anh && el("p", { class: "tep-nhac" }, "Bài web cần ít nhất một ảnh."),
-      sua && el("p", { class: "note" }, "Kéo để đổi thứ tự, hoặc bấm ‹ ›. Ảnh đầu là ảnh chính, bấm ★ để đổi."),
+      sua && el("p", { class: "note" }, "Kéo để đổi thứ tự, hoặc bấm ‹ ›. Bấm ★ để đổi ảnh chính." + (chon.some(x => x.kind === "video") ? " WordPress chỉ nhận ảnh làm ảnh chính, clip thì không. Muốn khách thấy clip trước, bấm ▶ Chạy đầu: clip tự chạy (tắt tiếng) ở trang sản phẩm, còn ảnh chính vẫn hiện ở danh sách sản phẩm và khi chia sẻ link." : "")),
       chac.length > 0 && [el("h4", {}, "Chưa chọn"), el("div", { class: "luoi-web nho" }, chac.map(oBo))], doan.length > 0 && el("details", { class: "tep-doan", open: moDoan, ontoggle: ev => { moDoan = ev.target.open; } }, el("summary", {}, "Có thể cùng mẫu · " + doan.length + " tệp, xem rồi thêm"), el("div", { class: "luoi-web nho" }, doan.map(oBo))),
       sua && el("div", { class: "actions" }, dang && el("button", { type: "button", class: "primary", disabled: !anh || !(khac || b.chuaLen), onclick: capNhat }, "Cập nhật lên opalina.vn"), el("button", { type: "button", class: dang ? "" : "primary", disabled: !anh || !khac, onclick: () => lam(b, "wm", "", ma(chon)) }, "Lưu ảnh, clip"), ma(chon) !== ma(dau) && el("button", { type: "button", onclick: () => { dong = false; chon = dau; dangSua = null; veTep(); } }, "Bỏ thay đổi")),
       sua && b.tt === "web_draft" && el("p", { class: "note" }, "Lưu xong, bấm Cập nhật nháp WordPress để bản trong WordPress đổi theo.")].flat(3).filter(Boolean));
   }
   veTep(); return el("section", { class: "box", id: "hop-tep" }, el("h3", {}, "Ảnh, clip lên website"), el("fieldset", { class: "thao-tac", disabled: khoa }, khung));
+}
+
+// ===== Danh mục trên opalina.vn =====
+// Danh sách lấy từ website (nguồn "Sản phẩm opalina.vn" ở Cài đặt). Bài chưa đăng thì lưu vào bài; sản phẩm đang bán thì bot đổi ngay trên web, chỉ đụng danh mục.
+function hopDanhMuc(b, khoa) {
+  const D0 = b.dm; if (!D0) return null;
+  const dang = b.tt === "web_posted", sua = bat && batWeb && !["web_cancelled", "web_posting"].includes(b.tt), ten = i => D0.co.find(d => d.id === i)?.ten || "", dau = D0.chon.filter(ten), khung = el("div", {}), ma = l => [...l].sort((x, y) => x - y).join();
+  if (!sua) return hopTin("Danh mục trên opalina.vn", el("p", {}, b.danhMuc || "Chưa có danh mục"));
+  let chon = D0.cho ? D0.cho.filter(ten) : dau, dangLay = false;
+  const gui1 = async () => {
+    const chu = chon.map(ten).join(", ");
+    if (dang && !await hoiLai("Đổi danh mục trên opalina.vn?", "Đổi danh mục", [el("p", { class: "note" }, "Khách thấy ngay sau khi bot làm xong. Chỉ đổi danh mục; ảnh, giá, lời bài và tồn kho giữ nguyên."), bang([["Sản phẩm", b.ten], ["Đang ở", dau.map(ten).join(", ") || "chưa có danh mục"], ["Sẽ ở", chu]])])) return;
+    lam(b, "wc", chon.join());
+  };
+  const layMoi = async () => { if (dangLay) return; dangLay = true; veDm(); try { const v = await gui("dong-bo", { nguon: "web" }); if (v.cai) datNguon(v.cai); if (v.loiNguon) bao("Chưa lấy được danh mục: " + v.loiNguon + ".", true); else { bao("Đã lấy danh mục mới nhất từ opalina.vn."); if (dangMo === b.id && !dangSua && !suaDm) return moBai(b.id, true); } } catch (e) { bao(loiChu(e), true); } dangLay = false; veDm(); };
+  function veDm() {
+    const doi = ma(chon) !== ma(dau); suaDm = doi && !(D0.cho && ma(chon) === ma(D0.cho)) ? "Danh mục vừa chọn chưa lưu. Bấm " + (dang ? "Đổi danh mục trên opalina.vn" : "Lưu danh mục") + " hoặc Bỏ thay đổi trước." : "";
+    khung.replaceChildren(...[el("div", { class: "chon-dm", role: "group", "aria-label": "Danh mục" }, D0.co.map(d => { const on = chon.includes(d.id); return el("button", { type: "button", class: "tab" + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => { if (!on && chon.length >= D0.toiDa) return bao("Tối đa " + D0.toiDa + " danh mục cho một sản phẩm.", true); chon = on ? chon.filter(i => i !== d.id) : [...chon, d.id]; veDm(); } }, (on ? "✓ " : "") + d.ten); })),
+      el("p", { class: "note" }, !chon.length ? "Sản phẩm cần ít nhất một danh mục." : D0.cho && doi ? "Lựa chọn từ Telegram chưa lên opalina.vn." : "Bấm để chọn hoặc bỏ. Một sản phẩm nằm được ở nhiều danh mục." + (dang ? "" : " Danh mục đi cùng khi đăng.")),
+      el("div", { class: "actions" }, el("button", { type: "button", class: doi && chon.length ? "primary" : "", disabled: !doi || !chon.length, onclick: gui1 }, dang ? "Đổi danh mục trên opalina.vn" : "Lưu danh mục"), doi && el("button", { type: "button", onclick: () => { chon = dau; veDm(); } }, "Bỏ thay đổi"),
+        el("button", { type: "button", class: "link", disabled: dangLay, title: D0.luc ? "Lấy lần cuối lúc " + luc(D0.luc) : "", onclick: layMoi }, dangLay ? "Đang lấy…" : "Lấy danh mục mới từ website")),
+      b.tt === "web_draft" && el("p", { class: "note" }, "Lưu xong, bấm Cập nhật nháp WordPress để bản trong WordPress đổi theo.")].flat(2).filter(Boolean));
+  }
+  veDm(); return el("section", { class: "box", id: "hop-dm" }, el("h3", {}, "Danh mục trên opalina.vn"), el("fieldset", { class: "thao-tac", disabled: khoa }, khung));
 }

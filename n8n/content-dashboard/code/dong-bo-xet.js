@@ -1,8 +1,8 @@
 // Đọc câu trả lời của một nguồn và dựng dòng ghi vào content_config. NGUON do build.mjs đặt ở đầu node; lịch dịp (LICH) chỉ chèn cho nguồn 'dip'.
 // Nguồn lỗi thì giữ dữ liệu của lần tốt gần nhất, chỉ ghi thêm lý do. Không nguồn nào tự đổi ngày dịp lễ, model đang dùng hay sản phẩm.
 const rows = $('Cài đặt: đọc').all().map(i => i.json).filter(r => r.khoa), nay = Date.now(), r = $input.first().json, cu = docDongBo(rows)[NGUON], ma = Number(r.statusCode) || 0;
-const than = (() => { const b = r.body ?? r.data; if (typeof b !== 'string') return b; try { return JSON.parse(b); } catch (e) { return b; } })();
-const loiMang = () => r.error ? (/timeout|ETIMEDOUT|ESOCKETTIMEDOUT|aborted/i.test(JSON.stringify(r.error)) ? 'Không trả lời kịp' : 'Không kết nối được') : ma === 401 || ma === 403 ? 'Từ chối khóa truy cập' : ma >= 400 ? 'Báo lỗi ' + ma : '';
+const docThan = r => { const b = r.body ?? r.data; if (typeof b !== 'string') return b; try { return JSON.parse(b); } catch (e) { return b; } }, than = docThan(r);
+const loiCua = (r, ma) => r.error ? (/timeout|ETIMEDOUT|ESOCKETTIMEDOUT|aborted/i.test(JSON.stringify(r.error)) ? 'Không trả lời kịp' : 'Không kết nối được') : ma === 401 || ma === 403 ? 'Từ chối khóa truy cập' : ma >= 400 ? 'Báo lỗi ' + ma : '', loiMang = () => loiCua(r, ma);
 const khongDau = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
 const ngayVN = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
 const mocNgay = s => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)), CACH = 86400e3;
@@ -38,7 +38,10 @@ if (!loi) {
   if (NGUON === 'dip') { const ds = docLich(than); if (ds?.length >= 5) moi = soLich(ds); }
   if (NGUON === 'model') { const ds = Array.isArray(than?.data) ? [...new Set(than.data.map(m => String(m?.id || '')))].filter(id => /^[\w][\w.:/-]{1,79}$/.test(id) && !/image|embed|tts|whisper|audio|speech|rerank|moderation|video|transcri|lyria|genie|robotics|banana|imagen|\bveo|deep-research|antigravity|:batch$/i.test(id)) : []; if (ds.length) moi = { ds: ds.sort().slice(0, 1000) }; }
   if (NGUON === 'hermes') { if (Array.isArray(than?.data)) moi = { ds: than.data.map(m => String(m?.id || '').slice(0, 80)).filter(Boolean).slice(0, 10) }; }
-  if (NGUON === 'web') { if (Array.isArray(than)) moi = { so: Number(r.headers?.['x-wp-total']) || than.length }; }
-  if (!moi) loi = 'Trả về dữ liệu không đọc được';
+  if (NGUON === 'web') { // sản phẩm đang bán và danh mục: dm = mọi danh mục trên web, sp = danh mục của từng sản phẩm, la = danh mục bot chưa tự xếp, mat = danh mục bot hay dùng mà web không còn
+    const rd = $('opalina.vn: danh mục').first().json, dm = docDmWeb(docThan(rd)); loi = loiCua(rd, Number(rd.statusCode) || 0);
+    if (!loi && Array.isArray(than) && dm.length) moi = { so: Number(r.headers?.['x-wp-total']) || than.length, dm, sp: Object.fromEntries(than.filter(p => p?.id).map(p => [p.id, dmCuaSp(p).map(d => d.id)])), la: dm.filter(d => !DM_BOT[d.id]).map(d => d.ten), mat: Object.entries(DM_BOT).filter(([id]) => !dm.some(d => d.id === Number(id))).map(([, ten]) => ten) };
+  }
+  if (!moi && !loi) loi = 'Trả về dữ liệu không đọc được';
 }
 return [{ json: { khoa: 'sync.' + NGUON, gia_tri: JSON.stringify({ luc: moi ? nay : cu.luc, thuLuc: nay, loi, du: moi || cu.du }), ten: '', updated_ms: nay, ok: !loi, loi } }];
