@@ -477,3 +477,13 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Đối chiếu bảng trước và sau: năm dòng đổi, mỗi bài đúng một dòng chữ, `meta_json` cũ còn nguyên, giờ lên Page của bài đã đăng giữ nguyên, 30 dòng còn lại không đổi.
 - Các bài này nay có sản phẩm gắn kèm, nên lịch đăng lại kiểm được tồn kho trên web trước khi đăng.
 - Chưa thử thật: lượt bot tự gọi ngay sau khi đăng một mẫu mới.
+
+## 24/12/2026 15:21 VN — Claude · gắn link sản phẩm vào clip trên Page, lệnh /link
+**Vì sao:** anh Thái báo link chỉ gắn được cho bài ảnh, clip trên Page thì không. Kiểm lại: clip gửi chung với ảnh vẫn tự đổi link (clip mặt dây vỏ ốc đã đổi lúc 14:45). Clip gửi riêng, clip đăng tay thì không, vì không có gì nối với bài web. Clip lắc tay xà cừ đen 21/12 (mã Facebook `1808301953801662`, bảng không còn giữ mã này sau lỗi ngày 21/12) còn trỏ nhầm sang dây chuyền đính bướm, dấu vết của lỗi nhận mẫu ngày 21/12.
+- **`/link`** (nút `lk`): bot hiện các bài trên Page chưa có link hoặc trỏ nhầm mẫu, anh bấm bài rồi bấm sản phẩm, link đổi ngay trên Page. Làm được với clip ngoài bot. Facebook từ chối thì bot đưa link để dán tay.
+- **Bot tự hỏi** sau khi đăng mẫu mới lên web, nếu trên Page có bài giống mẫu đó mà chưa có link. Chỉ gợi ý, không tự sửa.
+- Workflow đồng bộ link: 32 node, thêm nhánh đọc clip (`Clip: …`), `Trả lời bot`; node `Web vừa đăng` đổi tên thành `Bot gọi`. Bot: ba node `Link: …`. `meta_json.lk.tay` giữ lựa chọn của anh.
+- Dòng văn nhắc "opalina.vn" ở giữa câu không còn bị coi là dòng link.
+- Kiểm: 209 test bot và đồng bộ link; n8n thử kb1, kb5, kb6, kb7 (21 mục). Xem trước trên n8n thật: 100 clip, 36 sản phẩm, chỉ đọc.
+- **Chưa Publish.** Nháp: đồng bộ link `ba744f13`, bot `75b6252c`. Bật đồng bộ link trước. Quay lại: Publish `dcf96cfd` và `9e9e9468`.
+- Chưa biết: Facebook có cho sửa clip đăng tay (không qua bot) hay không, phải bấm thử một clip.
