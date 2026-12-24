@@ -10,8 +10,9 @@ const CFG = {
 const ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } };
 // Bấm Execute trong n8n, từ node nào cũng vậy, chỉ là xem trước: không sửa bài, không ghi bảng, không gửi tin.
 const tay = typeof $execution !== 'undefined' && $execution.mode === 'test';
-// Bot gọi bằng bốn việc: web (vừa đăng sản phẩm), menu (danh sách bài), mau (chọn sản phẩm cho một bài), gan (sửa link bài đã chọn).
-const goi = ran('Bot gọi') ? $('Bot gọi').first().json || {} : {}, viec = ['menu', 'mau', 'gan'].includes(goi.viec) ? goi.viec : 'web';
+// Bốn việc bot gọi: web (vừa đăng sản phẩm), menu (danh sách bài), mau (chọn sản phẩm cho một bài), gan (sửa link bài đã chọn).
+// content.opalina.vn gọi qua cổng quản lý: dsweb (danh sách bài và sản phẩm để trang tự vẽ), và cùng việc gan ở trên với web = '1'.
+const goi = ran('Bot gọi') ? $('Bot gọi').first().json || {} : {}, viec = ['menu', 'mau', 'gan', 'dsweb'].includes(goi.viec) ? goi.viec : 'web';
 if (['mau', 'gan'].includes(viec) && !/^\d{6,25}(_\d{6,25})?$/.test(goi.fb_id || '') || viec === 'gan' && !/^[1-9]\d{0,9}$/.test(String(goi.product_id || ''))) return [];
 const route = tay || ran('Xem trước (không sửa)') ? 'xem' : ran('Bot gọi') ? viec : 'lich';
 return [{ json: { ...CFG, route, goi, now: Date.now() } }];

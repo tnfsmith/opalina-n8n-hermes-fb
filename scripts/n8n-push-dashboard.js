@@ -26,6 +26,11 @@
       const c = (await goi('credentials')).find(c => c.type === 'openAiApi' && c.name === '9router Opalina (IP LAN)');
       if (!c) return { err: 'Chưa có credential loại OpenAI tên "9router Opalina (IP LAN)" (docs/DATA.md), chưa đẩy gì.' }; for (const n of node9) n.credentials = { openAiApi: { id: c.id, name: c.name } };
     }
+    const goiLink = wf.nodes.filter(n => n.parameters.workflowId?.value === '__WF_DONG_BO_LINK__');
+    if (goiLink.length) { // màn Gắn link: tìm workflow Đồng bộ link theo tên
+      const ten = '▶️ Opalina: Đồng bộ link website → bài Facebook', x = (await goi('workflows?filter=' + encodeURIComponent(JSON.stringify({ name: ten })))).find(w => w.name === ten && !w.isArchived);
+      if (!x) return { err: 'Chưa có workflow "' + ten + '". Đẩy bằng scripts/n8n-push-link.js trước.' }; for (const n of goiLink) n.parameters.workflowId.value = x.id;
+    }
     if (nut('Gọi bot')) nut('Gọi bot').parameters.workflowId.value = botId;
     let moi; if (nut('Cấu hình của bot')) {
     const js = (await goi('workflows/' + botId)).nodes.find(n => n.name === 'Cấu hình').parameters.jsCode, dau = js.indexOf('const CFG'), bot = new Function(js.slice(dau, js.indexOf('\n};', dau) + 3) + ' return CFG;')();

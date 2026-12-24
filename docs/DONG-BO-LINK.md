@@ -1,6 +1,6 @@
 # Đồng bộ link website → bài Facebook
 
-Workflow n8n **`utO9kmdXq4IIXo8x`**, tên "▶️ Opalina: Đồng bộ link website → bài Facebook", 32 node và một ghi chú. Mã bản đang chạy: xem `STATUS.md`.
+Workflow n8n **`utO9kmdXq4IIXo8x`**, tên "▶️ Opalina: Đồng bộ link website → bài Facebook", 33 node (gồm một ghi chú). Mã bản đang chạy: xem `STATUS.md`.
 
 ## Làm gì
 Bài Facebook thường lên Page trước khi mẫu có trên opalina.vn, nên dòng kênh mua chỉ ghi được trang chủ:
@@ -41,6 +41,8 @@ Gõ `/link` (hoặc "gắn link") trong @opalinacontent_bot:
 
 Đang có link sản phẩm thì thay link đó; đang ghi trang chủ thì thay trang chủ; không có dòng nào thì thêm `🛍 Xem mẫu này trên web: …` trước hashtag. Link anh tự chọn được ghi `lk.tay = 1`, lượt tự động không đổi lại.
 
+**Trên web:** màn **Gắn link** của content.opalina.vn làm cùng việc, có hình clip và hình sản phẩm (docs/DASHBOARD.md).
+
 **Bot tự hỏi:** vừa đăng hoặc cập nhật một mẫu lên web, nếu trên Page có bài chưa có link đúng mà lời bài giống mẫu đó thì bot hỏi trong chat, tối đa 3 bài, kèm nút "✅ Đúng, gắn link". Bot chỉ gợi ý, không tự sửa, vì đoán theo chữ từng gắn nhầm (clip lắc tay xà cừ đen 21/12 trỏ sang dây chuyền đính bướm).
 
 Luật gợi ý ở `code/clip.js`: `doGiong` so từ riêng trong tên sản phẩm, từ hiếm nặng hơn; khác loại (lắc tay, dây chuyền) hoặc khác màu (xà cừ trắng, xà cừ đen) thì không gợi ý.
@@ -50,6 +52,7 @@ Luật gợi ý ở `code/clip.js`: `doGiong` so từ riêng trong tên sản ph
 |---|---|---|
 | `Bot gọi` | Ngay sau khi đăng sản phẩm xong (node `Gọi: đồng bộ link bài Facebook` của bot, không chờ), từ Telegram hay từ content.opalina.vn đều qua đây | Sửa các bài của mẫu vừa đăng, rồi hỏi về clip giống mẫu |
 | `Bot gọi` với `viec` = `menu`, `mau`, `gan` | Lệnh `/link` và các nút `lk` (node `Link: gọi workflow` của bot, có chờ kết quả) | Trả menu bài, trả menu sản phẩm, hoặc sửa link bài đã chọn. Trả về đúng ba trường `chat_id`, `reply`, `ban_phim` |
+| `Bot gọi` với `viec` = `dsweb`, hoặc `gan` kèm `web` = `1` | Màn Gắn link trên web, qua cổng quản lý | `dsweb` trả danh sách bài và sản phẩm kèm hình, không sửa gì. `gan` sửa link bài đã chọn rồi trả kết quả, không nhắn vào chat; tin vẫn vào kênh báo |
 | `Lịch: rà lại (5 phút)` | Mỗi 5 phút | Làm bù: nháp WordPress được bấm Đăng tay, bài lên Page sau khi web đã có, lượt trước bị lỗi. Không có việc thì dừng sau khi đọc bảng, không gọi WordPress hay Facebook. Bài web mới đăng chưa tới 3 phút thì nhường cho lượt bot gọi |
 | `Xem trước (không sửa)` | Bấm tay | Liệt kê bài sẽ đổi |
 
@@ -89,9 +92,9 @@ node n8n/dong-bo-link/build.mjs && node scripts/gen-node-doc.mjs
 node --test scripts/test-dong-bo-link.mjs
 ```
 
-Đẩy bằng `scripts/n8n-push-link.js`, gọi `await dblPush()`: chỉ lưu bản nháp. Bấm xem trước, đúng rồi mới Publish (cần lời anh Thái). Workflow này phải Publish **trước** bot, vì bot chỉ gọi được workflow đang bật. Đổi tên workflow thì đổi cả trong `scripts/n8n-push.js`.
+Đẩy bằng `scripts/n8n-push-link.js`, gọi `await dblPush()`: chỉ lưu bản nháp. Bấm xem trước, đúng rồi mới Publish. Workflow này phải Publish **trước** bot và cổng quản lý của dashboard, vì n8n chỉ gọi được workflow đang bật. Đổi tên workflow thì đổi cả trong `scripts/n8n-push.js`.
 
-Thử cả luồng với Page giả: `scripts/may-thu/kb7.mjs`.
+Thử cả luồng với Page giả: `scripts/may-thu/kb7.mjs` (từ bot), `kb8.mjs` (từ web).
 
 ## Tắt
 Bỏ Publish workflow này. Bot vẫn đăng web bình thường, node gọi báo lỗi thì bot bỏ qua. Bài đã đổi link giữ nguyên link mới.

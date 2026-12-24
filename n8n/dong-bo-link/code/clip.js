@@ -18,8 +18,8 @@ const tenBai = (chu, notes) => cat([...String(notes || '').split('\n').map(s => 
 // tt: chua = chưa có link sản phẩm, lech = đang trỏ sang mẫu khác loại hoặc khác màu, co = đã có link.
 function dsBai({ videos, rows, products, site }) {
   const theo = new Map(rows.filter(r => r.fb_post_id && !/W$/i.test(r.draft_id)).map(r => [r.fb_post_id, r])), link = new Map(products.map(p => [gonLink(p.permalink), p]));
-  const mot = (fb_id, chu, luc, clip, r) => { const L = linkDangIn(chu, site), loi = String(chu || '') + '\n' + (r?.notes || ''), p = link.get(gonLink(L.link)), g = p && doGiong(loi, p, products); return { fb_id, clip, luc, chu: String(chu || ''), loi, ten: tenBai(chu, r?.notes), link: L.link, sp: p?.id || 0, tt: !L.link ? 'chua' : p && (!g.loai || g.nguoc) ? 'lech' : 'co' }; };
-  const ds = videos.filter(v => v?.id && v.published !== false).map(v => mot(String(v.id), v.description, Date.parse(String(v.created_time || '').replace(/([+-]\d\d)(\d\d)$/, '$1:$2')) || 0, true, theo.get(String(v.id)))), da = new Set(ds.map(b => b.fb_id));
+  const mot = (fb_id, chu, luc, clip, r, anh = '') => { const L = linkDangIn(chu, site), loi = String(chu || '') + '\n' + (r?.notes || ''), p = link.get(gonLink(L.link)), g = p && doGiong(loi, p, products); return { fb_id, clip, luc, chu: String(chu || ''), loi, ten: tenBai(chu, r?.notes), dong: L.dong, link: L.link, anh, sp: p?.id || 0, tt: !L.link ? 'chua' : p && (!g.loai || g.nguoc) ? 'lech' : 'co' }; };
+  const ds = videos.filter(v => v?.id && v.published !== false).map(v => mot(String(v.id), v.description, Date.parse(String(v.created_time || '').replace(/([+-]\d\d)(\d\d)$/, '$1:$2')) || 0, true, theo.get(String(v.id)), anhFb(v))), da = new Set(ds.map(b => b.fb_id));
   for (const r of rows) if (r.status === 'posted' && /_/.test(r.fb_post_id || '') && !da.has(r.fb_post_id) && !docJson(r.meta_json, {})?.lk?.mat) ds.push(mot(r.fb_post_id, r.caption, Number(r.updated_ms), false, r));
   const uu = { lech: 0, chua: 1, co: 2 }; return ds.sort((a, b) => (uu[a.tt] === 2) - (uu[b.tt] === 2) || b.luc - a.luc);
 }
@@ -41,4 +41,12 @@ function menuMau(b, products, trang = 0) {
 }
 // Vừa đăng một mẫu lên web: bài nào trên Page chưa có link mà lời bài giống mẫu này thì hỏi, tối đa 3 bài.
 const hoiClip = (ds, p, products) => ds.filter(b => b.tt !== 'co' && gonLink(b.link) !== gonLink(p.permalink)).map(b => ({ b, g: doGiong(b.loi, p, products) })).filter(x => dungLa(x.g)).sort((x, y) => y.g.diem - x.g.diem).slice(0, 3).map(({ b }) => ({ reply: '🔗 Bài này trên Page có phải mẫu vừa lên web không?\n' + (b.clip ? '🎬 Clip ' : '🖼 Bài ảnh ') + ngay(b.luc) + ' · ' + b.ten + '\n' + xemBai(b) + '\n\nMẫu: ' + tenGon(p) + '\n' + p.permalink, dung: 'lk|' + b.fb_id + '|' + p.id, khac: 'lk|' + b.fb_id }));
+// Dữ liệu cho màn Gắn link của content.opalina.vn: cùng danh sách, cùng gợi ý với bot. anh = khung hình clip do Facebook trả; key = ảnh hay clip trong kho của bài do bot đăng.
+const anhFb = v => { const ds = (v?.format || []).filter(f => /^https:/.test(f?.picture || '')).sort((a, b) => a.width - b.width); return (ds.find(f => Math.min(f.width, f.height) >= 300) || ds.at(-1))?.picture || (/^https:/.test(v?.picture || '') ? v.picture : ''); };
+const choWeb = (ds, products, rows) => {
+  const theo = new Map(rows.filter(r => r.fb_post_id && !/W$/i.test(r.draft_id)).map(r => [r.fb_post_id, r]));
+  return { bai: ds.map(b => { const r = theo.get(b.fb_id), m = docJson(r?.media_json, []) || [], tep = m.find(x => x?.kind === 'photo') || m[0];
+    return { id: b.fb_id, clip: b.clip, luc: b.luc, ten: b.ten, chu: cat(b.chu.replace(/#\S+/g, ''), 420), dong: b.dong, link: b.link, sp: b.sp, tt: b.tt, anh: b.anh || '', key: tep?.key || '', kieu: tep?.kind || '', bai: r?.draft_id || '', goiY: b.tt === 'co' ? [] : products.map(p => ({ id: p.id, g: doGiong(b.loi, p, products) })).filter(x => dungLa(x.g)).sort((x, y) => y.g.diem - x.g.diem).slice(0, 3).map(x => x.id) }; }),
+    sp: products.map(p => ({ id: p.id, ten: tenGon(p), day: giaiMa(p.name), link: p.permalink, anh: p.images?.[0]?.thumbnail || p.images?.[0]?.src || '', gia: Math.round(Number(p.prices?.price) / 10 ** (Number(p.prices?.currency_minor_unit) || 0)) || 0 })).sort((a, b) => b.id - a.id) };
+};
 // ==== hết clip.js ====

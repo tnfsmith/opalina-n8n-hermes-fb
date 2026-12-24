@@ -50,6 +50,7 @@ Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài kho
 | 24/12 14:40 | Cho bật đồng bộ link và bản bot mới, sửa link các bài đang trên Page, gộp PR #40. Lệnh `/` anh tự đặt ở BotFather | CHANGELOG 24/12 14:55 |
 | 24/12 15:00 | Clip trên Page cũng phải gắn được link sản phẩm từ opalina.vn, không chỉ bài ảnh | DONG-BO-LINK.md, mục `/link` |
 | 24/12 15:37 | "Bật và merge nay, không phải hỏi lại sau này": việc anh đã nhờ, làm xong và kiểm đạt thì tự Publish n8n và gộp PR, chỉ báo kết quả. Đăng Facebook, đăng sản phẩm, xóa dữ liệu vẫn hỏi | CLAUDE.md, AGENTS.md |
+| 24/12 15:50 | Tính năng của bot Telegram thì web content.opalina.vn cũng phải có: đưa `/link` lên web. Màn Bài website cho xem **danh sách hoặc lưới**, ảnh lớn hơn | DASHBOARD.md, mục Gắn link và Hai cách xem |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 
@@ -62,4 +63,5 @@ Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày
 - Số cột mặc định: 5 khi menu mở, 6 khi menu đóng.
 - Đồng bộ link: đổi cả bài đang hẹn giờ; giữ chữ "Website Opalina:", chỉ thay link; lỗi thì thử lại sau 15 phút, 2 giờ, 12 giờ; bài đã xóa khỏi Page thì chỉ đổi trong kho mẫu.
 - `/bo` luôn hỏi trước khi bỏ, vì lệnh nằm trong menu `/`, chạm là gửi ngay.
+- Màn Gắn link: mặc định chỉ hiện 3 tháng gần đây; số trên menu chỉ đếm bài nghi nhầm mẫu và bài có gợi ý. Màn Bài website mặc định xem dạng danh sách, ảnh 168×210.
 - Clip gửi riêng hoặc đăng tay: bot chỉ gợi ý mẫu, anh bấm mới sửa link; đăng mẫu mới xong bot hỏi tối đa 3 bài giống mẫu.

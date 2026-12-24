@@ -2,6 +2,10 @@
 "use strict";
 let batWeb = false; // cổng lệnh đã nhận lệnh bài website, và phần này không bị khóa tay trên Cloudflare
 const webMo = b => ["web_review", "web_draft", "web_failed"].includes(b.tt) || b.tt === "web_posting" && ket(b); // web_posting quá 15 phút là lượt chạy đã hỏng, cho bấm tiếp
+// Thẻ bài website: một hàng ảnh lớn, hoặc một ô lưới. Bài web gom cả ảnh lẫn clip nên không ghi nhãn Ảnh, Clip ở góc hình.
+const nhacWeb = b => [b.chuaLen && "Ảnh, clip mới chưa lên web", b.soLoi > 0 && b.soLoi + " điểm chặn đăng"].filter(Boolean).join(" · ");
+const theWebHang = b => el("a", { class: "row", href: lienKet(b.id) }, hinh(b.anh), el("span", { class: "row-chu" }, el("b", {}, b.ten), b.gia && el("span", { class: "row-gia" }, b.gia), el("small", {}, [b.sku && "SKU " + b.sku, b.danhMuc].filter(Boolean).join(" · ")), el("small", {}, b.tep), nhacWeb(b) && el("small", { class: "ly" }, nhacWeb(b)), el("small", {}, thoiDiem(b))), chip(b));
+const theWebLuoi = b => el("a", { class: "p", href: lienKet(b.id) }, hinh(b.anh), el("span", { class: "p-body" }, el("b", {}, b.ten), el("span", { class: "muted" }, giaGon(b)), chip(b), el("small", { class: "muted" }, [b.sku, b.tep].filter(Boolean).join(" · ")), nhacWeb(b) && el("small", { class: "ly" }, nhacWeb(b)), el("small", { class: "muted" }, thoiDiem(b))));
 const linkNhap = b => /^\d+$/.test(b.wp || "") ? "https://opalina.vn/wp-admin/post.php?post=" + b.wp + "&action=edit" : "";
 const loiNhap = P => P.loi.filter(t => !/danh mục/.test(t)); // nháp WordPress được thiếu danh mục, giống nút của bot
 

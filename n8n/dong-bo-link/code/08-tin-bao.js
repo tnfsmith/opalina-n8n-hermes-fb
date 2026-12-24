@@ -9,4 +9,4 @@ for (const b of $('Ghi gì?').all().map(i => i.json)) {
   if (x) { const k = b.chat_id + '|' + b.ten; nhom.has(k) || nhom.set(k, { ...b, dong: [], duoc: false }); const n = nhom.get(k); n.dong.push(x); n.duoc ||= ['xong', 'hen'].includes(b.viec); n.url ||= b.url; }
 }
 const kenh = (cfg.notifyChatIds || []).map(String);
-return [...nhom.values()].flatMap(n => (kenh.length ? kenh : [n.chat_id]).map(chat_id => ({ json: { chat_id, reply: ((n.duoc ? '🔗 Đã gắn link sản phẩm vào bài Facebook\n' : '🔗 Đồng bộ link website sang Facebook\n') + n.ten + '\n' + (n.url ? n.url + '\n' : '') + n.dong.join('\n')).slice(0, 3900) } })));
+return [...nhom.values()].flatMap(n => (kenh.length ? kenh : [n.chat_id].filter(Boolean)).map(chat_id => ({ json: { chat_id, reply: ((n.duoc ? '🔗 Đã gắn link sản phẩm vào bài Facebook\n' : '🔗 Đồng bộ link website sang Facebook\n') + n.ten + '\n' + (n.url ? n.url + '\n' : '') + n.dong.join('\n')).slice(0, 3900) } })));

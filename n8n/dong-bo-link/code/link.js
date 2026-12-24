@@ -19,7 +19,7 @@ function doiLink(chu, { site, moi, cu = '', truocSp = false }) {
   const truoc = dong[i]; dong[i] = truoc.replace(re, () => moi || site); return { kq: 'sua', chu: dong.join('\n'), truoc, sau: dong[i] };
 }
 // Link sản phẩm đang in ở dòng kênh ('' nếu chưa có), và bài có dòng ghi trang chủ hay không.
-const linkDangIn = (chu, site) => { const { trangChu, sanPham, laKenh } = mauLink(site), k = String(chu || '').split('\n').filter(laKenh); return { link: k.map(l => l.match(sanPham)?.[0]).find(Boolean) || '', trang: k.some(l => trangChu.test(l)) }; };
+const linkDangIn = (chu, site) => { const { trangChu, sanPham, laKenh } = mauLink(site), k = String(chu || '').split('\n').filter(laKenh); return { link: k.map(l => l.match(sanPham)?.[0]).find(Boolean) || '', trang: k.some(l => trangChu.test(l)), dong: (k.find(l => sanPham.test(l)) || k.find(l => trangChu.test(l)) || '').trim() }; };
 // Anh đã chỉ rõ sản phẩm (lệnh /link): thay link sản phẩm đang in, không có thì thay link trang chủ, không có dòng nào thì thêm một dòng trước hashtag.
 function ganLink(chu, { site, moi }) {
   const co = linkDangIn(chu, site), k = doiLink(chu, { site, moi, cu: co.link, truocSp: true });

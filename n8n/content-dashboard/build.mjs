@@ -135,6 +135,10 @@ const quanLy = [
   N('Xoay: bài cần gỡ', 'code', 2, 11.5, { jsCode: "const x = $('Xoay: xét').first().json; return $input.first().json.ma && x.go.length ? x.go.map(draft_id => ({ json: { draft_id } })) : [{ json: { draft_id: '-' } }];" }),
   { ...ghi('Xoay: gỡ bài hẹn', 12.5, 'update', [{ keyName: 'draft_id', condition: 'eq', keyValue: '={{ $json.draft_id }}' }, { keyName: 'status', condition: 'eq', keyValue: 'scheduled' }], { status: 'cancelled', updated_ms: '={{ Date.now() }}' }, ['status:string', 'updated_ms:number'], POSTS), alwaysOutputData: true },
   N('Xoay: trả lời', 'code', 2, 13.5, { jsCode: "const x = $('Xoay: xét').first().json, hut = $('Xoay: lưu lịch').isExecuted && !$('Xoay: lưu lịch').first().json.ma;\nreturn [{ json: hut ? { ok: false, luc: Date.now(), loi: 'lich_moi' } : x.tra }];" }),
+  // Gắn link sản phẩm: gọi workflow Đồng bộ link và chờ kết quả, cùng workflow với lệnh /link của bot. Chỉ gửi việc cần làm, không gửi header có khóa.
+  neu('Gắn link?', 5, '={{ !!$json._link }}'),
+  N('Link: gọi workflow', 'executeWorkflow', 1.3, 6, { source: 'database', workflowId: { __rl: true, mode: 'id', value: '__WF_DONG_BO_LINK__' }, workflowInputs: { mappingMode: 'defineBelow', value: Object.fromEntries(['viec', 'chat_id', 'fb_id', 'product_id', 'web'].map(k => [k, `={{ $json._link.${k} }}`])), matchingColumns: [], attemptToConvertTypes: false, convertFieldsToString: false, schema: ['viec', 'chat_id', 'fb_id', 'product_id', 'web'].map(id => ({ id, displayName: id, required: false, defaultMatch: false, display: true, canBeUsedToMatch: true, type: 'string', removed: false })) }, mode: 'once', options: { waitForSubWorkflow: true } }, { onError: 'continueRegularOutput', alwaysOutputData: true }),
+  N('Link: trả lời', 'code', 2, 7, { jsCode: "const j = $input.first().json || {};\nreturn [{ json: typeof j.ok === 'boolean' ? j : { ok: false, luc: Date.now(), loi: 'link_tat' } }];" }),
   neu('Rà kho?', 5, '={{ $json._kho }}'),
   docBang('Dọn: đọc bài', 6, ['QM4qP8onotrKcV9j', 'content_posts'], []),
   docBang('Dọn: đọc tư liệu', 7, INBOX, []),
@@ -147,8 +151,8 @@ const quanLy = [
   ghi('Cài đặt: lưu', 8, 'upsert', [{ keyName: 'khoa', condition: 'eq', keyValue: '={{ $json.khoa }}' }], chep(COT_CONFIG), COT_CONFIG, CONFIG),
   N('Trả lời', 'code', 2, 9, { jsCode: "return [{ json: $('Xét').first().json.tra }];" }),
 ];
-for (const n of quanLy) if (['Có gì để lưu?', 'Cài đặt: tách dòng', 'Cài đặt: lưu', 'Trả lời'].includes(n.name)) n.position[1] = 240; else if (/^Xoay: /.test(n.name)) n.position[1] = -240; else if (/^Thẻ: /.test(n.name)) n.position[1] = -480;
-const noiQL = {}; chuoi(noiQL, ['Cổng quản lý', 'Cấu hình của bot', 'Cài đặt: đọc', 'Cấu hình', 'Xét', 'Đăng lại?']); day(noiQL, 'Đăng lại?', 'Rà kho?', 1); chuoi(noiQL, ['Rà kho?', 'Dọn: đọc bài', 'Dọn: đọc tư liệu', 'Dọn: các thư mục', 'Dọn: từng thư mục', 'Dọn: danh sách']);
+for (const n of quanLy) if (['Có gì để lưu?', 'Cài đặt: tách dòng', 'Cài đặt: lưu', 'Trả lời'].includes(n.name)) n.position[1] = 240; else if (/^(Link: |Gắn link)/.test(n.name)) n.position[1] = 480; else if (n.name === 'Xoay: thêm lịch') n.position[1] = -360; else if (/^Xoay: /.test(n.name)) n.position[1] = -240; else if (/^Thẻ: /.test(n.name)) n.position[1] = -480;
+const noiQL = {}; chuoi(noiQL, ['Cổng quản lý', 'Cấu hình của bot', 'Cài đặt: đọc', 'Cấu hình', 'Xét', 'Đăng lại?']); day(noiQL, 'Đăng lại?', 'Gắn link?', 1); chuoi(noiQL, ['Gắn link?', 'Link: gọi workflow', 'Link: trả lời']); day(noiQL, 'Gắn link?', 'Rà kho?', 1); chuoi(noiQL, ['Rà kho?', 'Dọn: đọc bài', 'Dọn: đọc tư liệu', 'Dọn: các thư mục', 'Dọn: từng thư mục', 'Dọn: danh sách']);
 day(noiQL, 'Dọn: từng thư mục', 'Dọn: đọc file R2', 1); day(noiQL, 'Dọn: đọc file R2', 'Dọn: từng thư mục');
 day(noiQL, 'Rà kho?', 'Có gì để lưu?', 1); chuoi(noiQL, ['Có gì để lưu?', 'Cài đặt: tách dòng', 'Cài đặt: lưu', 'Trả lời']); day(noiQL, 'Có gì để lưu?', 'Trả lời', 1);
 chuoi(noiQL, ['Đăng lại?', 'Xoay: đọc lịch', 'Xoay: đọc bài', 'Xoay: xét', 'Xoay: đổi thẻ?', 'Thẻ: lưu', 'Thẻ: trả lời']); day(noiQL, 'Xoay: đổi thẻ?', 'Xoay: cần lưu?', 1); chuoi(noiQL, ['Xoay: cần lưu?', 'Xoay: lịch mới?', 'Xoay: thêm lịch', 'Xoay: trả lời']);

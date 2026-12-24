@@ -13,7 +13,7 @@ export function the(doi = {}, { khoa = chinh.privateKey, kid = "k1", alg = "RS25
   return s + "." + crypto.sign("RSA-SHA256", Buffer.from(s), khoa).toString("base64url");
 }
 export async function mo({ rows = rowsMau, bindings = {}, anh } = {}) {
-  const tt = { rows, n8n: "chay", cong: "chay", soLenh: [], botNhan: [], tuLieu: [], kho: new Map(), congSoan: "chay", caiDat: [], lich: [], tepR2: [], congQL: "chay", nguon: {}, congDB: "chay", goiN8n: [], goiR2: [], certs: 0 };
+  const tt = { rows, n8n: "chay", cong: "chay", soLenh: [], botNhan: [], tuLieu: [], kho: new Map(), congSoan: "chay", caiDat: [], lich: [], tepR2: [], congQL: "chay", nguon: {}, congDB: "chay", clip: [], spWeb: [], goiN8n: [], goiR2: [], certs: 0 };
   const mf = new Miniflare(convertV4MiniflareOptions({
     modules: [{ type: "ESModule", path: "index.js", contents: fs.readFileSync(new URL("../.build/index.js", import.meta.url), "utf8") }], modulesRoot: "/", compatibilityDate: "2026-11-01", d1Databases: ["DB"], port: 0,
     assets: { directory: new URL("../public", import.meta.url).pathname, binding: "ASSETS", routerConfig: { invoke_user_worker_ahead_of_assets: true, has_user_worker: true } },
