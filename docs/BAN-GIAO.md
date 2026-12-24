@@ -1,18 +1,18 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 16:35.
+Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 16:47.
 
-## Trạng thái (24/12/2026, 16:35)
-Mã trên `main` là mã đang chạy, trừ hai chỗ. Một: workflow đồng bộ link và cổng quản lý trên `main` có phần phục vụ màn Gắn link của web, bản đang chạy chưa có; chưa Publish thì màn đó tự ẩn (STATUS.md). Hai: node xét kết quả của đồng bộ nguồn trên `main` ghi thêm lý do khi nguồn báo lỗi, bản đang chạy `586f3fd8` chưa có (mục Đang chờ anh Thái).
+## Trạng thái (24/12/2026, 16:47)
+Mã trên `main` là mã đang chạy, trừ một chỗ: node xét kết quả của đồng bộ nguồn trên `main` ghi thêm lý do khi nguồn báo lỗi, bản đang chạy `586f3fd8` chưa có (mục Đang chờ anh Thái).
 
 | Workflow | Đang chạy | Bản trước |
 |---|---|---|
 | Bot `DCM19IahKqTTl0sT` | `75b6252c` | `9e9e9468` |
-| Đồng bộ link `utO9kmdXq4IIXo8x` | `ba744f13` | `dcf96cfd` |
+| Đồng bộ link `utO9kmdXq4IIXo8x` | `fab8dba1` | `ba744f13` |
 | Cổng đọc `AZl29nIQmdXptwSB` | `e8e4fee1` | `308d276a` |
 | Cổng ra lệnh `3kNg0DVbPRs2RBSh` | `4a84b680` | `12e9199b` |
 | Cổng soạn `FhAdHHM8xEd4qTYg` | `9662811a` | `c394ab56` |
-| Cổng quản lý `qRhQarKbq1RW53Bu` | `86cbaaa5` | `efb3b44e` |
+| Cổng quản lý `qRhQarKbq1RW53Bu` | `1bd95317` | `86cbaaa5` |
 | Đồng bộ nguồn `gHZTYEmTLHNa2Vze` | `586f3fd8` | `89a28817` |
 
 Việc mới nhất (bật 11:25 đến 11:35 ngày 24/12, CHANGELOG mục 24/12 11:50, PR #37): khóa 9router nằm trong credential; mọi tin báo của bot vào kênh Telegram riêng; workflow bot giãn ra, không node nào đè nhau; màn Bài website lưu được ảnh, danh mục, phân loại cùng lúc, sửa được phân loại và SKU, khung Nên xem lại nói rõ sửa ở đâu, soạn lại hiểu đúng thông tin bổ sung và báo đã đổi gì.
@@ -54,7 +54,7 @@ Không chuyển được sang tài khoản mới: lịch sử chat và thread, b
 
 ## Chưa thử thật
 Những phần dưới đã qua test và n8n thử với dịch vụ giả, nhưng chưa ai xác nhận trên thật. Lần dùng đầu nên xem kỹ.
-- Màn Gắn link trên web (sau khi Publish hai workflow): đổi link một bài thật.
+- Màn Gắn link trên web: đổi link một bài thật. Màn Bài website dạng danh sách, lưới: xem trên trang thật.
 - `/link` trên Telegram thật, nhất là clip đăng tay (chưa biết Facebook có cho sửa không).
 - Bot tự gọi đồng bộ link ngay sau khi đăng một mẫu mới lên web (docs/DONG-BO-LINK.md). Lượt rà 5 phút đã sửa bài thật đạt lúc 14:45 24/12.
 - Bấm nút trên Telegram thật cho các tính năng ngày 23/12: menu chọn mẫu, `/tulieu`, `/xoay`, 🏷 dải giá, ba giọng người nhận, bảng 🗂 Ảnh, clip.
