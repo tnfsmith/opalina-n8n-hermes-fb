@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 24/12/2026 17:00 (giờ VN), Claude.
+Cập nhật: 24/12/2026 21:09 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -10,7 +10,7 @@ Cập nhật: 24/12/2026 17:00 (giờ VN), Claude.
 |---|---|---|---|
 | Workflow `DCM19IahKqTTl0sT` | ✅ Live **`75b6252c`** (408 node, `webReady: true`, `dryRunPost: false`), Publish 15:38 24/12 theo lời anh Thái. Bản trước: `9e9e9468` | Anh dùng thử trên Telegram và web | Anh Thái |
 | Đồng bộ link website → bài Facebook `utO9kmdXq4IIXo8x` (docs/DONG-BO-LINK.md) | ✅ Live **`8d1301f8`**, Publish 16:53 24/12 (sửa gợi ý nhầm mẫu), bản trước `fab8dba1`. Lượt đầu 14:45: sửa ba bài đang trên Page, một bài hẹn 11:30 25/12, một bài đã xóa khỏi Page chỉ đổi trong kho mẫu. Mỗi bài đổi đúng một dòng | Xem lượt bot gọi thật khi đăng mẫu mới lên web | Anh Thái |
-| Màn **Gắn link** trên content.opalina.vn, bản web của `/link` | ✅ Live 16:40 24/12, PR #42: đồng bộ link `fab8dba1`, rồi cổng quản lý **`1bd95317`** (trước `86cbaaa5`, 33 node) | Đã xem trên trang thật: 104 bài, 36 sản phẩm, đủ hình. Còn lại: đổi link một bài thật trên web | Anh Thái |
+| Màn **Gắn link** trên content.opalina.vn, bản web của `/link` | ✅ Live 16:40 24/12, PR #42: đồng bộ link `fab8dba1`, rồi cổng quản lý **`1bd95317`** (trước `86cbaaa5`, 33 node) | Đã xem trên trang thật: 104 bài, 36 sản phẩm, đủ hình. Dòng Đang ghi, Sẽ ghi bấm mở được trang sản phẩm (PR #44). Còn lại: đổi link một bài thật trên web | Anh Thái |
 | Bài website xem Danh sách hoặc Lưới, ảnh lớn hơn | ✅ Live cùng PR #42, 24/12. Chỉ là giao diện, không cần n8n | Anh xem trên máy anh | Anh Thái |
 | Gắn link sản phẩm vào clip trên Page: lệnh `/link`, bot tự hỏi khi vừa đăng mẫu mới | ✅ Live 15:38 24/12, PR #41. Anh đã dùng thật 15:45 trên một clip do bot đăng, Facebook cho sửa. **Clip đó (`D2612241152i60V`, cỏ bốn lá xà cừ trắng) đang trỏ nhầm sang lắc tay đính bướm** vì bot gợi ý sai, đã sửa luật gợi ý | Chọn lại link cho clip xà cừ trắng và clip xà cừ đen 21/12; thử một clip đăng tay | Anh Thái |
 | Danh sách lệnh `/` của @opalinacontent_bot (docs/LENH-BOT.md) | ✅ 14 lệnh, anh Thái đã đặt ở BotFather 24/12. Bản mới có 15 lệnh, thêm `/link` | Dán lại khối mới vào BotFather | Anh Thái |

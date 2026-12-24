@@ -47,6 +47,12 @@ test("Dòng xem trước trên web giống hệt dòng workflow ghi lên Page", 
   const s = tep("link.js"), dongMoi = vm.runInNewContext("(" + /const dongMoi = (.*);\n/.exec(s)[1] + ")"), L = new Function(fs.readFileSync(new URL("../../n8n/dong-bo-link/code/link.js", import.meta.url), "utf8") + ";return{ganLink,linkDangIn}")(), site = "https://opalina.vn", p = { link: W + "vo-oc/" };
   for (const chu of ["A\n🛍 Website Opalina: https://opalina.vn\nB", "Website: https://opalina.vn/", "🛍 Xem mẫu: " + W + "day-buom/ nhé", "Website: www.opalina.vn", "Không có dòng nào\n\n#x"]) { const k = L.ganLink(chu, { site, moi: p.link }); assert.equal(dongMoi({ dong: L.linkDangIn(chu, site).dong }, p), k.sau.trim(), chu); }
 });
+test("Địa chỉ opalina.vn trong dòng Đang ghi, Sẽ ghi bấm được; chỉ mở đúng opalina.vn", () => {
+  const tachLink = vm.runInNewContext("(" + /const tachLink = (.*);\n/.exec(tep("link.js"))[1] + ")"), t = s => { const m = tachLink(s); return m && [...m]; };
+  assert.deepEqual(t("🛍 Website Opalina: " + W + "lac-buom/"), ["🛍 Website Opalina: ", W + "lac-buom/", "", W + "lac-buom/"]);
+  assert.deepEqual(t("Website: www.opalina.vn, gọi nhé"), ["Website: ", "www.opalina.vn", ", gọi nhé", "https://www.opalina.vn"]); assert.deepEqual(t("Xem http://opalina.vn/a?b=1. Cảm ơn"), ["Xem ", "http://opalina.vn/a?b=1", ". Cảm ơn", "https://opalina.vn/a?b=1"]); assert.deepEqual(t("opalina.vn"), ["", "opalina.vn", "", "https://opalina.vn"]);
+  for (const s of ["https://shopee.vn/opalina.vn.x", "mail@opalina.vn", "https://opalina.vn.xau.com/a", "xopalina.vn", "", undefined, "không có gì"]) assert.equal(t(s), null, String(s));
+});
 test("Hai kiểu xem: mỗi màn nhớ riêng, mặc định là danh sách ảnh lớn", () => {
   const s = tep("app.js"), kho = {}, kieuXem = new Function("giu", /const kieuXem = .*?;\n/.exec(s)[0] + "return kieuXem")({ doc: (k, m) => kho[k] ?? m });
   assert.equal(kieuXem("web"), "hang"); kho["kieu.web"] = "luoi"; assert.equal(kieuXem("web"), "luoi"); assert.equal(kieuXem("link"), "hang"); kho["kieu.web"] = "la"; assert.equal(kieuXem("web"), "hang");

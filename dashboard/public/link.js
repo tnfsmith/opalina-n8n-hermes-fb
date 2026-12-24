@@ -31,6 +31,10 @@ function veLink() {
     el("p", { class: "note" }, (LK.dang ? "Đang đọc lại từ Facebook… " : "Đọc từ Facebook lúc " + gio(LK.luc) + ". ") + "Đăng mẫu lên opalina.vn xong, bài soạn cùng bộ ảnh tự đổi link. Màn này dành cho clip gửi riêng, clip đăng tay và bài trỏ nhầm mẫu.")];
 }
 
+// Địa chỉ opalina.vn đầu tiên trong một dòng chữ: [chữ đứng trước, địa chỉ như đang ghi, chữ đứng sau, địa chỉ để mở]. Dấu câu dính cuối không thuộc địa chỉ.
+const tachLink = s => { const m = /^(.*?)(?<![\w.@-])((?:https?:\/\/)?(?:www\.)?opalina\.vn(?:\/[^\s]*?)?)([.,;:!?)\]]*(?:\s.*)?)$/is.exec(s || ""); return m && [m[1], m[2], m[3], "https://" + m[2].replace(/^https?:\/\//i, "")]; };
+const moWeb = (href, chu) => el("a", { class: "mo-web", href, target: "_blank", rel: "noopener noreferrer", title: "Mở trang này trên opalina.vn ở thẻ mới" }, chu, el("span", { "aria-hidden": "true" }, " ↗"));
+const dongCoLink = s => { const m = tachLink(s); return m ? [m[0], moWeb(m[3], m[1]), m[2]] : [s]; };
 // Dòng sẽ hiện trên Page sau khi đổi, dựng giống ganLink của workflow; bài chưa có dòng nào thì thêm một dòng.
 const dongMoi = (b, p) => b.dong ? b.dong.replace(/(?:https?:\/\/)?(?:www\.)?opalina\.vn(?:\/[^\s]*)?/i, () => p.link) : "🛍 Xem mẫu này trên web: " + p.link;
 let linkDang = false;
@@ -41,7 +45,7 @@ function chonSp(cuBai, xong) {
   const o = el("div", { class: "luoi-sp" }), duoi = el("div", { class: "chan-sp" }), kq = el("div", { role: "status" });
   const veSp = () => { const ds = xep.filter(p => !tim || gap(tim).split(/\s+/).every(w => gap(p.day).includes(w)));
     o.replaceChildren(...(ds.length ? ds.map(p => el("button", { type: "button", class: "p chon" + (chon === p ? " on" : ""), "aria-pressed": String(chon === p), disabled: linkDang, onclick: () => { chon = p; kq.replaceChildren(); veSp(); veDuoi(); } }, hinhNgoai(p.anh, "Không có ảnh"), (p.id === b.sp || b.goiY.includes(p.id)) && el("span", { class: "loai" + (p.id === b.sp ? " clip" : " sao") }, p.id === b.sp ? "Đang gắn" : "⭐ Gợi ý"), el("span", { class: "p-body" }, el("b", {}, p.ten), p.gia > 0 && el("small", { class: "muted" }, tien(p.gia))))) : [trong("Không có sản phẩm nào khớp.")])); };
-  const veDuoi = () => duoi.replaceChildren(el("dl", {}, el("dt", {}, "Đang ghi"), el("dd", {}, b.dong || "Chưa có dòng link"), el("dt", {}, "Sẽ ghi"), el("dd", {}, chon ? el("b", {}, chon.id === b.sp ? "Bài đang trỏ đúng mẫu này" : dongMoi(b, chon)) : "Bấm chọn một sản phẩm")),
+  const veDuoi = () => duoi.replaceChildren(el("dl", {}, el("dt", {}, "Đang ghi"), el("dd", {}, b.dong ? dongCoLink(b.dong) : "Chưa có dòng link"), el("dt", {}, "Sẽ ghi"), el("dd", {}, chon ? el("b", {}, chon.id === b.sp ? "Bài đang gắn mẫu này rồi, chọn mẫu khác để đổi" : dongCoLink(dongMoi(b, chon))) : "Bấm chọn một sản phẩm")),
     el("div", { class: "actions end" }, linkDang && el("span", { class: "dang-chay" }, el("span", { class: "spin", "aria-hidden": "true" }), "Đang sửa trên Facebook, khoảng 10 giây…"), el("button", { type: "button", disabled: linkDang, onclick: dong }, "Đóng"), el("button", { type: "button", class: "primary", disabled: linkDang || !chon || chon.id === b.sp, onclick: luuLink }, "Đổi link trên Page")));
   async function luuLink() {
     const p = chon; linkDang = true; kq.replaceChildren(); veSp(); veDuoi(); let v, loi = "";
@@ -65,6 +69,6 @@ function chonSp(cuBai, xong) {
 function hopLinkSp(b) {
   if (b.web || b.tt !== "posted" || !LK.mo) return null;
   const x = LK.bai.find(y => y.bai === b.id); if (!x) return null;
-  return el("section", { class: "box", id: "hop-link-sp" }, el("h3", {}, "Link sản phẩm trong bài"), el("p", {}, chipLink(x), " ", x.link ? tenSpLink(x) : "Bài đang ghi link trang chủ hoặc chưa ghi link."), goiYLink(x), el("div", { class: "actions" }, el("button", { type: "button", onclick: () => chonSp(x, () => { if (dangMo === b.id) moBai(b.id, true); }) }, x.link ? "Đổi link sản phẩm" : "Gắn link sản phẩm")));
+  return el("section", { class: "box", id: "hop-link-sp" }, el("h3", {}, "Link sản phẩm trong bài"), el("p", {}, chipLink(x), " ", x.link ? moWeb(tachLink(x.link)?.[3] || "https://opalina.vn", tenSpLink(x)) : "Bài đang ghi link trang chủ hoặc chưa ghi link."), goiYLink(x), el("div", { class: "actions" }, el("button", { type: "button", onclick: () => chonSp(x, () => { if (dangMo === b.id) moBai(b.id, true); }) }, x.link ? "Đổi link sản phẩm" : "Gắn link sản phẩm")));
 }
 function veHopLink() { const n = hopLinkSp(baiMo), cho = [...$("ngan").querySelectorAll("section.box>h3")].find(h => h.textContent === "Nội dung bài")?.parentNode; if (n && cho) cho.after(n); }
