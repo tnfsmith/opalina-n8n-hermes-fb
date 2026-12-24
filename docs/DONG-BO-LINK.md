@@ -45,7 +45,7 @@ Gõ `/link` (hoặc "gắn link") trong @opalinacontent_bot:
 
 **Bot tự hỏi:** vừa đăng hoặc cập nhật một mẫu lên web, nếu trên Page có bài chưa có link đúng mà lời bài giống mẫu đó thì bot hỏi trong chat, tối đa 3 bài, kèm nút "✅ Đúng, gắn link". Bot chỉ gợi ý, không tự sửa, vì đoán theo chữ từng gắn nhầm (clip lắc tay xà cừ đen 21/12 trỏ sang dây chuyền đính bướm).
 
-Luật gợi ý ở `code/clip.js`: `doGiong` so từ riêng trong tên sản phẩm, từ hiếm nặng hơn; khác loại (lắc tay, dây chuyền) hoặc khác màu (xà cừ trắng, xà cừ đen) thì không gợi ý.
+Luật gợi ý ở `code/clip.js`: `doGiong` so từ riêng trong tên sản phẩm, từ hiếm nặng hơn; khác loại (lắc tay, dây chuyền) hoặc khác màu (xà cừ trắng, xà cừ đen) thì không gợi ý. Chỉ so phần tên trước dấu gạch; "đính", "hình" và chất liệu không tính là từ riêng. Loại hàng lấy từ ghi chú lúc soạn nếu có, vì lời bài hay nhắc món khác để phối đồ. Bài của bot đã gắn link mà mẫu khác hẳn ghi chú (`khacHan`) thì báo ⚠️ nghi nhầm mẫu, và bot hỏi lại khi mẫu đúng lên web.
 
 ## Chạy khi nào
 | Node khởi động | Lúc nào | Làm gì |

@@ -74,7 +74,6 @@ Thử sửa giá: so chuỗi sửa ngẫu nhiên với một phép tính độc 
 - Các tệp trong `dashboard/public` dùng chung một không gian tên: trùng tên hàm ở ngoài cùng là hỏng cả trang (`trang.test.js` kiểm). Tên lớp CSS cũng dùng chung.
 - `app.js` nạp sau cùng, nên mã chạy ngay lúc nạp ở tệp khác không dùng được hằng của `app.js` (`NGAY`, `PHUT`, `el`). Hàm `ve` của mỗi màn phải trả **mảng**; trả một phần tử đơn là trang văng về ô đăng nhập khi mở thẳng địa chỉ màn đó.
 - Lưới nằm trong khung có chiều cao cố định cần `grid-auto-rows: max-content`, không thì các ô bị bẹp trên điện thoại.
-- Test "Tệp sai nội dung… không có gì lên kho" thỉnh thoảng báo `fetch failed` (khoảng 2/25 lượt, có từ trước): trang thử cắt kết nối khi tệp quá nặng. Chạy lại là đạt.
 
 **Cloudflare**
 - Bucket `opalina-media` nằm ở tài khoản Cloudflare khác với tài khoản giữ zone opalina.vn. Trình duyệt anh thường đăng nhập tài khoản giữ zone, nên không xem được R2 từ đó.

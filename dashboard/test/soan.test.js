@@ -23,7 +23,8 @@ test("Tệp sai nội dung, sai loại, quá nặng, từ trang khác, chưa đ�
   assert.deepEqual(await loi(await tai(b, "jpg", { md5: "0".repeat(32) })), [422, "tep_dut"]);
   for (const d of ["html", "svg", "gif", "exe"]) assert.equal((await tai(b, d)).status, 400, d);
   assert.equal((await tai(b, "jpg", { headers: { "sec-fetch-site": "cross-site" } })).status, 403); assert.equal((await tai(b, "jpg", { cookie: undefined })).status, 401); assert.equal((await tai(b, "jpg", { jwt: null })).status, 403);
-  assert.deepEqual(await loi(await tai(Buffer.alloc(DS.loai.jpg.toi_da + 1))), [413, "tep_lon"]); assert.equal((await m.goi("/api/tep/../x.jpg", { method: "PUT", cookie, body: b, headers: DAU })).status >= 400, true);
+  // Worker từ chối trước khi nhận hết tệp nên máy thử đôi khi cắt kết nối giữa chừng: gửi lại, tối đa 8 lần.
+  const lon = async (n = 8) => { try { return await loi(await tai(Buffer.alloc(DS.loai.jpg.toi_da + 1))); } catch (e) { if (n < 2 || !/terminated|fetch failed/.test(e.message)) throw e; return lon(n - 1); } }; assert.deepEqual(await lon(), [413, "tep_lon"]); assert.equal((await m.goi("/api/tep/../x.jpg", { method: "PUT", cookie, body: b, headers: DAU })).status >= 400, true);
   m.tt.khoLoi = 403; assert.deepEqual(await loi(await tai(b)), [502, "r2_key_ghi"]); m.tt.khoLoi = 0; assert.equal(m.tt.kho.size, n);
 });
 test("Tệp bot đã có thì dùng lại, miễn là còn nằm trên kho", async () => {
