@@ -51,6 +51,8 @@ Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài kho
 | 24/12 15:00 | Clip trên Page cũng phải gắn được link sản phẩm từ opalina.vn, không chỉ bài ảnh | DONG-BO-LINK.md, mục `/link` |
 | 24/12 15:37 | "Bật và merge nay, không phải hỏi lại sau này": việc anh đã nhờ, làm xong và kiểm đạt thì tự Publish n8n và gộp PR, chỉ báo kết quả. Đăng Facebook, đăng sản phẩm, xóa dữ liệu vẫn hỏi | CLAUDE.md, AGENTS.md |
 | 24/12 15:50 | Tính năng của bot Telegram thì web content.opalina.vn cũng phải có: đưa `/link` lên web. Màn Bài website cho xem **danh sách hoặc lưới**, ảnh lớn hơn | DASHBOARD.md, mục Gắn link và Hai cách xem |
+| 24/12 21:10 | Địa chỉ opalina.vn trong hộp Gắn link phải bấm mở được để đối chiếu với bài trên Page | DASHBOARD.md, mục Gắn link |
+| 24/12 23:43 | Bài website có mục chọn người viết riêng trong Cài đặt; mặc định Hermes, model khác lỗi thì Hermes viết thay; Hermes anh tự quản, không đụng tới | CONTENT-MODEL.md, mục Bài website |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 
