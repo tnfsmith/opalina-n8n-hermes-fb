@@ -27,5 +27,7 @@ await sua(P.id,{status:'publish'});s=await ra();r=await bang();let m=JSON.parse(
 s=await ra();kiem('trong giờ chờ thì không thử lại',!s.s3.length&&!s.tg.length);
 await fb({'585_21':{chu}});await (async()=>{const x=(await doc('content_posts')).find(z=>z.draft_id==='DM1');await them('content_posts',[{...Object.fromEntries(Object.entries(x).filter(([c])=>!['id','createdAt','updatedAt'].includes(c))),draft_id:'DM2',meta_json:JSON.stringify({v:1,goc:'DM1',lk:{lan:1,sau:1}})}]);})();
 s=await ra();p=await fb();r=await bang();kiem('hết giờ chờ, Facebook cho sửa: đổi link và báo xong',p['585_21'].chu.includes(link)&&r.DM2.caption.includes(link)&&/Đã gắn/.test(s.tg[0]?.text||''),JSON.stringify([p['585_21'],s.tg]));
+// Bài đã xóa trên Page: chỉ đổi chữ trong bảng
+await them('content_posts',[ho({draft_id:'DM3',fb_post_id:'585_99',meta_json:JSON.stringify({v:1,goc:'DM1'})})]);const s2=s;s=await ra();r=await bang();kiem('bài đã xóa trên Page: đổi chữ trong kho mẫu, báo một dòng',r.DM3.caption.includes(link)&&s.tg.length===1&&/DM3 không còn trên Page/.test(s.tg[0].text),JSON.stringify(s.tg));s.s3.push(...s2.s3);
 kiem('không lượt nào gọi Facebook thiếu token',!/THIEU TOKEN/.test(JSON.stringify(s.s3)));
 console.log('\nKB7:',dung,'đạt,',sai,'hỏng');process.exit(sai?1:0);

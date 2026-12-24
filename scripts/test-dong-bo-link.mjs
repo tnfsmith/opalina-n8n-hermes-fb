@@ -52,7 +52,7 @@ function luong(rows,{fb={},wp={id:3233,name:'Lắc Tay Đính Bướm',status:'p
  g(so[1],c[so[0]].map(()=>wp));const nhanh=k=>c[so[1]].filter(b=>b.viec===k);let xong=[],khac=[];
  if(nhanh('page').length){
   g('Bài trên Page',[{access_token:'bi-mat'}]);assert.doesNotMatch(JSON.stringify(c['Bài trên Page']),/bi-mat/);
-  const doc=b=>{const x=page[b.fb_id];return x?.loi?{error:{message:x.loi}}:{id:b.fb_id,[b.truong]:x?.chu??chu()};};
+  const doc=b=>{const x=page[b.fb_id];return x?.loi?{error:{message:x.loi,code:x.code||100}}:{id:b.fb_id,[b.truong]:x?.chu??chu()};};
   g('So link',c['Bài trên Page'].map(doc));const can=c['So link'].filter(b=>b.viec==='sua');khac=c['So link'].filter(b=>b.viec!=='sua');
   if(can.length){c['FB: sửa bài']=can.map(b=>{sua.push([b.fb_id,b.truong,b.chu]);const x=page[b.fb_id]??={chu:chu()};if(x.cam)return{error:{message:x.cam}};if(!x.khongLuu)x.chu=b.chu;return{success:true};});g('Bài vừa sửa',c['FB: sửa bài']);xong=g('Kiểm bài đã sửa',c['Bài vừa sửa'].map(doc));}
  }
@@ -90,6 +90,13 @@ test('Cả luồng: Facebook từ chối thì báo lý do, hẹn thử lại, kh
 test('Cả luồng: bài trên Page không còn dòng website hoặc trỏ sản phẩm khác thì báo một lần rồi thôi; Facebook chưa hiện chữ mới thì chờ lượt sau',()=>{
  for(const [c,re] of [['Bài đã sửa hết chữ',/không có dòng link website/],[chu(co),/sản phẩm khác/]]){const x=luong([web(),r('D1','D1')],{fb:{'585_2':{chu:c}}});assert.equal(x.sua.length,0);assert.match(x.tin[0].reply,re);assert.equal(JSON.parse(x.ghi[0].meta_json).lk.lan,L.LAN_CUOI);}
  const y=luong([web(),r('D1','D1')],{fb:{'585_2':{chu:chu(),khongLuu:true}}});assert.equal(y.ghi[0].viec,'cho');assert.equal(y.ghi[0].caption,chu());assert.equal(y.tin.length,0);
+});
+test('Cả luồng: bài đã xóa khỏi Page thì chỉ đổi chữ trong kho mẫu, báo một dòng, không thử lại; bài nào cũng không thấy thì coi là lỗi quyền',()=>{
+ const xoa={loi:'(#10) Object does not exist, cannot be loaded due to missing permission',code:10},ba=[web(),r('D1','D1'),r('D1V','D1',{media_json:clip,fb_post_id:'1234567890123456'})];
+ const x=luong(ba,{fb:{'585_2':xoa}}),g=x.ghi.find(b=>b.draft_id==='D1');assert.equal(g.viec,'mat');assert.equal(g.caption,chu(buom));assert.equal(g.updated_ms,T-9e6);assert.match(x.tin[0].reply,/D1 không còn trên Page/);assert.match(x.tin[0].reply,/clip D1V: https/);assert.equal(x.sua.length,1);
+ assert.equal(luong([web(),r('D1','D1')],{fb:{'585_2':xoa}}).ghi[0].viec,'mat');
+ const y=luong(ba,{fb:{'585_2':xoa,'1234567890123456':xoa}});assert.ok(y.ghi.every(b=>b.viec==='loi'&&b.caption===chu()));
+ assert.equal(luong([web(),r('D1','D1')],{fb:{'585_2':{loi:'token does not exist',code:190}}}).ghi[0].viec,'loi');
 });
 test('Tin báo: chưa có kênh thì báo người soạn; bài hẹn giờ vừa bị sửa chỗ khác thì không báo xong',()=>{
  assert.equal(luong([web(),r('D1','D1')],{kenh:[]}).tin[0].chat_id,'7');
