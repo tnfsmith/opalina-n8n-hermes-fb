@@ -1,5 +1,6 @@
 // 📂 Danh mục của bài website. Nút: wc|<bài>| mở bảng · t:<mã> chọn hoặc bỏ một danh mục · len đưa lựa chọn lên sản phẩm đang bán.
 // Trên web: wc kèm arg = các mã cách nhau dấu phẩy. Bài chưa đăng thì chỉ lưu; sản phẩm đang bán thì cập nhật luôn trên opalina.vn (trang đã hỏi lại trước khi gửi).
+// Lệnh wk (chỉ có trên web, phan-loai.js): lưu bảng phân loại, SKU, giá, tồn kho đã sửa tay. Chỉ cho bài chưa lên web; sản phẩm đang bán thì sửa trong WordPress.
 // Ra: di = 'len' (gọi WordPress) | 'moi' (gửi bảng) | 'sua' (sửa tin cũ) | 'chu' (chỉ trả lời); ghi = cột cần lưu; dm = danh mục sẽ đưa lên web.
 const cfg = $('Cấu hình').first().json, b = $('TG: đọc nút').first().json, row = $('Danh mục: đọc bài').first().json || {}, id = String(b.draft_id).replace(/W$/i, '') + 'W', dash = !!cfg.dash, phang = n => $(n).all().flatMap(i => Array.isArray(i.json) ? i.json : [i.json]);
 const ra = o => [{ json: { chat_id: b.chat_id, draft_id: id, ghi: null, rev: row.updated_ms || 0, status: row.status || '', di: 'chu', loi: '', reply: '', ...o } }], loi = s => ra({ loi: s, reply: '⚠️ ' + s });
@@ -7,7 +8,13 @@ if (!row.draft_id || row.chat_id !== b.chat_id || !/^web_/.test(row.status)) ret
 const lech = dashLech(row); if (lech) return loi(lech);
 if (row.status === 'web_cancelled') return loi('Bài web ' + id + ' đã bỏ. Mở bản nháp Facebook rồi bấm nút 🌐 để soạn lại.');
 if (row.status === 'web_posting') return loi('Bài web ' + id + ' đang được đăng, chờ một chút nhé.');
-const P = rdJson(row.product_json, {}) || {}; if (!P.name) return loi('Bài web ' + id + ' còn thiếu thông tin. Soạn xong rồi chọn danh mục.');
+const P = rdJson(row.product_json, {}) || {}; if (!P.name) return loi('Bài web ' + id + ' còn thiếu thông tin. Soạn xong rồi ' + (b.act === 'wk' ? 'sửa phân loại.' : 'chọn danh mục.'));
+if (b.act === 'wk') {
+  if (!dash) return loi('Sửa phân loại, SKU ở trang content.opalina.vn.');
+  if (row.status === 'web_posted') return loi('Sản phẩm đang bán thì sửa phân loại, SKU, giá trong WordPress để không ảnh hưởng đơn đang có.');
+  const { pl, loi: sai } = docPl(b.brief); if (sai) return loi(sai);
+  return ra({ ghi: { product_json: JSON.stringify(datPl(P, pl)), meta_json: JSON.stringify({ ...metaWeb(row), pl }) }, reply: 'Đã lưu ' + (pl.v.length ? pl.v.length + ' phân loại' : 'giá') + ', SKU ' + pl.sku + ', tồn kho ' + pl.ton + '.' + (row.status === 'web_draft' ? ' Bấm Cập nhật nháp WordPress để bản trong WordPress đổi theo.' : '') });
+}
 
 const song = docDmWeb(phang('Danh mục: trên opalina.vn')), ds = song.length ? song : dmDuPhong(), theo = new Map(ds.map(d => [d.id, d])), M = metaWeb(row), dang = row.status === 'web_posted';
 const sp = dang ? phang('Danh mục: của sản phẩm').find(p => p?.id && String(p.id) === String(row.product_ids)) : null;

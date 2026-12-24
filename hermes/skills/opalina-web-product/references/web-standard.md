@@ -189,5 +189,6 @@ Ruby (RUB), Sapphire (SAP), Peridot (PER), Aquamarine (AQU), Opal (OPA), Emerald
 - daychuyen: Sản phẩm đã có sẵn dây chuyền chưa hay chỉ có phần mặt?
 - lactay: Làm sao chọn đúng size lắc tay?
 - baohanh: Chính sách bảo hành và đổi trả như thế nào?
+- baohanh_tai: Chính sách bảo hành và đổi trả như thế nào?
 - giaohang: Giao hàng bao lâu? Có hộp quà để tặng luôn không?
 - giongAnh: Sản phẩm thật có giống ảnh không?

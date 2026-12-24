@@ -179,3 +179,61 @@ test('Danh mục từ web: bài chưa đăng thì lưu, đang bán thì gọi Wo
  assert.equal(dm('21',web(DANG),{dash}).di,'len');assert.match(dm('99',web(),{dash}).loi,/không còn trên/);assert.match(dm('21',web({updated_ms:9}),{dash}).loi,/vừa được sửa/);
  assert.match(nodes['WP: đổi danh mục'].jsonBody,/^=\{\{ JSON\.stringify\(\{ categories: /);assert.equal(nodes['WP: đổi danh mục'].method,'PUT');
 });
+
+// ===== Phân loại, SKU sửa tay và soạn lại =====
+// Chạy đúng hai node thật: chuẩn bị → kiểm bài. Trả dòng bài web như lúc lưu, kèm _nhac (lời nhắc cho AI) để xem đề bài.
+function soan(old,brief,ai={}){
+ const nen={'TG: đọc nút':[{chat_id,act:'w',draft_id:'D1W',arg:'',brief}],'Web: tìm bài FB':[{goc:'D1'}],'Web: đọc bài FB':[{draft_id:'D1',chat_id,status:'review',notes:'',media_json:JSON.stringify([p('a'),p('b')]),meta_json:'{}'}],'Web: đọc bài web':[old],'Web: sản phẩm hiện có':[{id:9,name:'Lắc tay khác',slug:'lac-khac',sku:'OPL-BR-SIL-1',description:''}],'Web: đọc mọi bài':[],'Web: đọc tư liệu':[]};
+ const cb=call('Web: chuẩn bị',nen)[0];if(cb._route!=='go')return cb;
+ const r=call('Web: kiểm bài',{...nen,'Web: chuẩn bị':[cb],'Web: gắn ảnh':[{small:0}]},[{choices:[{message:{content:JSON.stringify(ai)}}]}])[0];
+ return {...r,de:cb.messages.map(m=>typeof m.content==='string'?m.content:JSON.stringify(m.content)).join('\n'),P:JSON.parse(r.product_json),M:JSON.parse(r.meta_json)};
+}
+const bai=(notes,them={})=>({draft_id:'D1W',chat_id,status:'web_review',product_ids:'',meta_json:'{}',media_json:JSON.stringify([p('a'),p('b')]),product_json:'',updated_ms:123,...them,notes});
+const OC='Mặt dây kiểu vỏ ốc bạc S925 xi bạch kim, ngọc trai biển 8 li\nmặt dây 1tr6 30% + dây 550k 30%', NH='nhẫn garnet thiên nhiên 7 li bạc S925 xi bạch kim viền đá CZ, sale 20% 1tr2';
+const nen0=(notes,ai)=>{const a=soan({},notes,ai);return {...bai(a.notes),product_json:a.product_json,meta_json:a.meta_json};}, cacPl=P=>P.variations.map(v=>[v.ten,v.sku,Number(v.sale_price||v.regular_price)]);
+test('Soạn lại: mỗi ý bổ sung được hiểu đúng, đổi đúng chỗ đó và báo lại',()=>{
+ const nh=nen0(NH), oc=nen0(OC), doi=(nen,b,ai)=>soan(nen,b,ai);
+ let r=doi(nh,'bỏ đá CZ');assert.match(r.P.name,/^Nhẫn Garnet Thiên Nhiên 7 Li/);assert.doesNotMatch(r.P.name,/CZ/);assert.match(r._bao,/^Đã đổi:\n• Tên: /);
+ r=doi(nh,'thêm size 18, 19');assert.equal(r.P.variations.length,12);assert.match(r._bao,/Phân loại: .*17 → .*18, 19/);
+ r=doi(nh,'bỏ size 8');assert.equal(r.P.variations[0].ten,'Size 9');assert.equal(r.P.variations.length,9);
+ r=doi(nh,'size 10-12');assert.deepEqual(r.P.variations.map(v=>v.ten),['Size 10','Size 11','Size 12']);
+ r=doi(oc,'dài 42 cm');assert.deepEqual(r.P.variations.map(v=>v.ten),['Mặt dây','Dây','Combo (Mặt + Dây 42cm)']);
+ r=doi(oc,'dài 42,45 cm');assert.equal(r.P.variations.length,4);
+ r=doi(oc,'chỉ bán mặt');assert.equal(r.P.variations.length,0);assert.doesNotMatch(r.P.html,/Combo/);
+ r=doi({...oc,notes:r.notes,product_json:r.product_json},'bán cả dây');assert.equal(r.P.variations.length,4);
+ r=doi(oc,'mặt dây 1800k 20%\ndây 600k');assert.deepEqual([r.P.sale,r.P.regular,r.P.hieu.day],[18e5,225e4,6e5]);assert.equal(cacPl(r.P)[2][2],24e5);
+ r=doi(oc,'bạc S925 không xi');assert.doesNotMatch(r.P.name,/Xi Bạch Kim/);r=doi(nh,'nhân tạo');assert.match(r.P.name,/Garnet Nhân Tạo/);
+ r=doi(oc,'kiểu vỏ sò',{kieu:'Cái Quạt'});assert.match(r.P.name,/^Mặt Dây Vỏ Sò Ngọc Trai/);assert.match(r.de,/chủ shop đặt, giữ nguyên/);
+ r=doi(oc,'tên là Mặt Dây Vỏ Sò Biển');assert.match(r.P.name,/^Mặt Dây Vỏ Sò Biển /);assert.equal(r.P.loai,'mat-day');
+});
+test('Soạn lại: ý tự do đi tới AI, không làm được thì nói; ảnh khác tên thì gợi ý chứ không tự đổi',()=>{
+ const oc=nen0(OC,{kieu:'Vỏ Ốc'});assert.match(JSON.parse(oc.product_json).name,/Vỏ Ốc/);let r=soan(oc,'nhấn vào quà tặng mẹ',{kieu:'Cái Quạt',chua_lam:''});assert.match(r.P.name,/Vỏ Ốc/,'soạn lại không tự đổi tên dáng');assert.match(r.de,/YÊU CẦU MỚI NHẤT[^\n]*nhấn vào quà tặng mẹ/);assert.match(r._bao,/không đổi.*“nhấn vào quà tặng mẹ”/);
+ r=soan(oc,'thêm mục hỏi đáp về đeo khi tắm',{chua_lam:'thêm mục hỏi đáp'});assert.ok(r.P.nhac.includes('AI chưa làm được theo yêu cầu: thêm mục hỏi đáp'));
+ r=soan(oc,'',{canh_bao:'dáng giống vỏ sò hơn vỏ ốc',kieu_dung:'Vỏ Sò'});assert.equal(r.P.goi_y.kieu,'Vỏ Sò');assert.match(r.P.name,/Vỏ Ốc/);assert.match(r._bao,/giữ nguyên/);assert.doesNotMatch(r.de,/YÊU CẦU MỚI NHẤT/);
+ assert.equal(soan(oc,'',{kieu_dung:'Vỏ Ốc'}).P.goi_y,undefined);
+});
+const wk=(row,b,dash={ma:'1',rev:123})=>call('Danh mục: xử lý',{'Cấu hình':[{...cfg,dash}],'TG: đọc nút':[{chat_id,act:'wk',draft_id:'D1W',arg:'',brief:typeof b==='string'?b:JSON.stringify(b)}],'Danh mục: đọc bài':[row],'Danh mục: trên opalina.vn':CAT,'Danh mục: của sản phẩm':[{}]})[0];
+const BANG={sku:'OPL-PP-SHL-9',ton:4,v:[{t:'Mặt dây',s:'OPL-PP-SHL-9-M',b:17e5,g:2e6},{t:'Combo (Mặt + Dây 45cm)',s:'OPL-PP-SHL-9-C',b:22e5,g:0}]};
+test('Sửa phân loại, SKU: lưu đúng bảng, soạn lại lời vẫn giữ, đổi giá thì tính lại và báo',()=>{
+ const oc=nen0(OC);let o=wk(oc,BANG);assert.equal(o.di,'chu');assert.equal(o.loi,'');assert.match(o.reply,/2 phân loại, SKU OPL-PP-SHL-9, tồn kho 4/);
+ const P1=JSON.parse(o.ghi.product_json);assert.deepEqual(cacPl(P1),[['Mặt dây','OPL-PP-SHL-9-M',17e5],['Combo (Mặt + Dây 45cm)','OPL-PP-SHL-9-C',22e5]]);
+ assert.deepEqual([P1.sku,P1.stock,P1.ton_go,P1.sale,P1.regular],['OPL-PP-SHL-9',4,true,17e5,2e6]);assert.deepEqual(P1.attributes.filter(a=>a.variation).map(a=>a.options),[['Mặt dây','Combo (Mặt + Dây 45cm)']]);
+ assert.equal(P1.variations[1].sale_price,undefined);assert.ok(!P1.html.includes('<li><strong>Dây</strong>'),'món không bán thì bỏ khỏi danh sách phân loại');assert.ok(P1.nhac.some(x=>/bài còn nhắc tới dây/.test(x)));
+ const row={...oc,...o.ghi};let r=soan(row,'nhấn vào quà tặng mẹ');assert.deepEqual(cacPl(r.P),cacPl(P1));assert.equal(r.P.sku,'OPL-PP-SHL-9');assert.ok(r.M.pl);assert.doesNotMatch(r._bao,/Phân loại:/);
+ r=soan(row,'tồn kho 7');assert.equal(r.P.stock,7);assert.deepEqual(cacPl(r.P),cacPl(P1));
+ r=soan(row,'mặt dây 1500k');assert.equal(r.M.pl,undefined);assert.deepEqual([r.P.sku,r.P.stock,r.P.variations[0].sku],['OPL-PP-SHL-9',4,'OPL-PP-SHL-9-M'],'SKU, tồn kho đã gõ vẫn giữ');assert.equal(soan({...row,notes:r.notes,product_json:r.product_json,meta_json:r.meta_json},'').P.sku,'OPL-PP-SHL-9');assert.match(soan(row,'bông tai').P.sku,/^OPL-ER-/);assert.equal(r.P.variations.length,4);assert.ok(r.P.nhac.some(x=>/tính lại vì giá/.test(x)));assert.match(r._bao,/Giá: /);
+ o=wk(oc,{sku:'OPL-PP-SHL-9',ton:1,b:9e5,g:0,v:[]});const P2=JSON.parse(o.ghi.product_json);assert.deepEqual([P2.variations.length,P2.regular,P2.sale,P2.attributes.some(a=>a.variation)],[0,9e5,0,false]);
+ assert.ok(JSON.parse(wk(oc,{...BANG,v:[{...BANG.v[0],b:5e5,g:2e6}]}).ghi.product_json).nhac.some(x=>/75% vượt trần/.test(x)));
+});
+test('Sửa phân loại, SKU: sai thì từ chối, đang bán hoặc bản cũ thì không đụng',()=>{
+ const oc=nen0(OC), d=(x={},v={})=>({...BANG,...x,v:[{...BANG.v[0],...v},BANG.v[1]]});
+ for(const [b,re] of [['{',/không đọc được/],[d({sku:'abc'}),/SKU sản phẩm/],[d({ton:-1}),/Tồn kho/],[d({ton:1.5}),/Tồn kho/],[d({},{t:' '}),/chưa đặt tên/],[d({},{s:'X'}),/chưa đúng dạng/],[d({},{b:0}),/Giá bán/],[d({},{b:'17'}),/Giá bán/],[d({},{g:1e6}),/cao hơn giá bán/],[d({},{s:'OPL-PP-SHL-9-C'}),/bị trùng/],[d({},{s:'OPL-PP-SHL-9'}),/bị trùng/],[d({},{t:'combo (mặt + dây 45cm)'}),/bị trùng/],[{...BANG,v:Array(31).fill(BANG.v[0])},/Tối đa 30/],[{sku:'OPL-A-B',ton:1,v:[]},/Giá bán của sản phẩm/]]){const o=wk(oc,b);assert.match(o.loi,re,JSON.stringify(b).slice(0,80));assert.equal(o.ghi,null);}
+ assert.doesNotMatch(wk(oc,d({},{t:'<b>Mặt</b> dây'})).ghi.product_json,/<b>Mặt/);
+ assert.match(wk({...oc,status:'web_posted',product_ids:'5'},BANG).loi,/WordPress/);assert.match(wk({...oc,updated_ms:9},BANG).loi,/vừa được sửa/);assert.match(wk(oc,BANG,null).loi,/content\.opalina\.vn/);
+});
+test('Kênh báo: chép tin báo sang kênh, bỏ dòng chỉ cách bấm; đồ chạy thử và chính chat đó thì không gửi',()=>{
+ const k=(input,ds=['-100',7])=>call('Kênh báo: tin',{'Cấu hình':[{...cfg,notifyChatIds:ds}]},input);
+ assert.deepEqual(k([{chat_id:'7',reply:'🔁 Đã đăng lại, lượt 1\nhttps://fb/1\nĐổi hoặc tạm dừng: /xoay'}]),[{chat_id:'-100',reply:'🔁 Đã đăng lại, lượt 1\nhttps://fb/1'}]);
+ assert.deepEqual(k([{chat_id:'test',reply:'x'},{chat_id:'7',reply:''}]),[]);assert.deepEqual(k([{chat_id:'9',reply:'x'}],[]),[]);
+ for(const n of ['Đăng: tin báo','Web: tin báo','Xoay: tin báo','Gợi ý: tin']){const ds=w.connections[n].main.flat().map(c=>c.node);assert.ok(ds.includes('Kênh báo: tin'),n);const cao=x=>w.nodes.find(y=>y.name===x).position[1];assert.ok(ds.every(x=>x==='Kênh báo: tin'||cao(x)<cao('Kênh báo: tin')),n+': kênh phải chạy sau cùng');}
+});

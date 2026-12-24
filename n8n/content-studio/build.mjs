@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { gianNode } from './sap-xep.mjs';
 const here = path.dirname(new URL(import.meta.url).pathname);
 const root = path.resolve(here, '../..');
 const code = f => fs.readFileSync(path.join(here, 'code', f), 'utf8');
@@ -23,8 +24,8 @@ const WEB = (() => { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/
 const LENH = (() => { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/lenh-web.json'), 'utf8')); delete d._doc; return d; })();
 const LENH_BO = JSON.parse(fs.readFileSync(path.join(root, 'data/soan-web.json'), 'utf8')).lenh;
 // Mỗi tệp dùng chung chỉ chèn một lần, đúng thứ tự phụ thuộc. Khóa → tệp cần có.
-const CAN = { uuDai: ['uu-dai'], bai: ['uu-dai', 'bai'], gio: ['gio'], web: ['uu-dai', 'web-chuan'], kieu: ['dai-gia', 'kieu'], bia: ['dai-gia', 'kieu', 'bia'], suaBai: ['uu-dai', 'gio', 'dai-gia', 'kieu', 'sua-bai'], veBia: ['uu-dai', 'dai-gia', 'bia', 've-bia', 'hoa-tiet'], styles: ['styles', 'nguoi-nhan'], nguoiNhan: ['nguoi-nhan'], inbox: ['inbox'], boCho: ['uu-dai', 'bai', 'inbox', 'bo-cho'], don: ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'don'], tepWeb: ['uu-dai', 'bai', 'tu-lieu-web'], danhMuc: ['danh-muc'], tuLieuWeb: ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'inbox', 'tu-lieu', 'tu-lieu-web'], veBang: ['ve-bia'], dash: ['dash'], luatChu: ['luat-chu'], caiDat: ['cai-dat'], tuLieu: ['uu-dai', 'bai', 'gio', 'inbox', 'bo-cho', 'tu-lieu'], the: ['uu-dai', 'the-su-kien'], xoay: ['uu-dai', 'bai', 'gio', 'the-su-kien', 'xoay'] };
-const THU_TU = ['cai-dat', 'dash', 'uu-dai', 'bai', 'gio', 'web-chuan', 'dai-gia', 'kieu', 'bia', 'sua-bai', 've-bia', 'hoa-tiet', 'styles', 'nguoi-nhan', 'inbox', 'bo-cho', 'tu-lieu', 'tu-lieu-web', 'danh-muc', 'luat-chu', 'don', 'the-su-kien', 'xoay'];
+const CAN = { uuDai: ['uu-dai'], bai: ['uu-dai', 'bai'], gio: ['gio'], web: ['uu-dai', 'web-chuan'], kieu: ['dai-gia', 'kieu'], bia: ['dai-gia', 'kieu', 'bia'], suaBai: ['uu-dai', 'gio', 'dai-gia', 'kieu', 'sua-bai'], veBia: ['uu-dai', 'dai-gia', 'bia', 've-bia', 'hoa-tiet'], styles: ['styles', 'nguoi-nhan'], nguoiNhan: ['nguoi-nhan'], inbox: ['inbox'], boCho: ['uu-dai', 'bai', 'inbox', 'bo-cho'], don: ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'don'], tepWeb: ['uu-dai', 'bai', 'tu-lieu-web'], danhMuc: ['danh-muc'], phanLoai: ['phan-loai'], tuLieuWeb: ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'inbox', 'tu-lieu', 'tu-lieu-web'], veBang: ['ve-bia'], dash: ['dash'], luatChu: ['luat-chu'], caiDat: ['cai-dat'], tuLieu: ['uu-dai', 'bai', 'gio', 'inbox', 'bo-cho', 'tu-lieu'], the: ['uu-dai', 'the-su-kien'], xoay: ['uu-dai', 'bai', 'gio', 'the-su-kien', 'xoay'] };
+const THU_TU = ['cai-dat', 'dash', 'uu-dai', 'bai', 'gio', 'web-chuan', 'dai-gia', 'kieu', 'bia', 'sua-bai', 've-bia', 'hoa-tiet', 'styles', 'nguoi-nhan', 'inbox', 'bo-cho', 'tu-lieu', 'tu-lieu-web', 'danh-muc', 'phan-loai', 'luat-chu', 'don', 'the-su-kien', 'xoay'];
 const SAU = { 'danh-muc': `\nconst DM_BOT = ${JSON.stringify(JSON.parse(WEB).dm_ten)};`, 'web-chuan': `\nconst WEB = ${WEB};`, 'hoa-tiet': `\nconst COVER_KIT = ${COVER[0]};\nconst COVER_FONT = ${COVER[1]};\nconst LOGO = ${COVER[2]};` };
 const inject = (src, what) => { const co = new Set(what.flatMap(k => CAN[k] || [])); return THU_TU.filter(f => co.has(f)).map(f => code(f + '.js') + (SAU[f] || '') + '\n').join('') + '// ==== build.mjs chèn: ' + what.join(', ') + ' (sửa data/*.json, không sửa ở đây) ====\n' +
   (what.includes('OCC') ? 'const PITCH = ' + JSON.stringify(PITCH) + ';\nconst OCC = ' + JSON.stringify(OCC_ROWS) + '.map(([key, theme, label, kind, icon, date, s, e, title]) => ({ key, theme, label, kind, icon, date, starts_ms: s * 1000, ends_ms: e * 1000, title, pitch: PITCH[theme] || \'\' }));\n' : '') +
@@ -207,7 +208,7 @@ N('TG: đáp nút', 'n8n-nodes-base.telegram', 1.2, [X(4), Y(1)], { resource: 'c
 C('Tin loại gì?','TG: đọc nút',4);
 IF('Cần đáp nút?',[X(3),Y(2)],'={{ !!$json.query_id }}');C('TG: đọc nút','Cần đáp nút?');C('Cần đáp nút?','TG: đáp nút');C('Cần đáp nút?','Nút gì?',1);
 N('Nút gì?', 'n8n-nodes-base.switch', 3.2, [X(5), Y(1)], { rules: { values: [
-  ['compose', ['c']], ['rewrite', ['r']], ['image', ['o', 'l', 'e', 'g', 'tt', 'dg']], ['post', ['p', 'f']], ['schedule', ['s', 'x', 'sd']], ['drop', ['x0']], ['web', ['w']], ['webpost', ['wp', 'wd', 'wx']], ['sua', ['km', 'z', 'kn', 'v', 'u', 'sl']], ['kho', ['k']], ['luu', ['kl', 'kx']], ['webxem', ['wv']], ['menubo', ['mb']], ['chonmau', ['cn', 'ck', 'cm']], ['tulieu', ['tl', 'lu', 'tc', 'tx']], ['xoay', ['xv']], ['webtep', ['wm', 'wu']], ['webdm', ['wc']],
+  ['compose', ['c']], ['rewrite', ['r']], ['image', ['o', 'l', 'e', 'g', 'tt', 'dg']], ['post', ['p', 'f']], ['schedule', ['s', 'x', 'sd']], ['drop', ['x0']], ['web', ['w']], ['webpost', ['wp', 'wd', 'wx']], ['sua', ['km', 'z', 'kn', 'v', 'u', 'sl']], ['kho', ['k']], ['luu', ['kl', 'kx']], ['webxem', ['wv']], ['menubo', ['mb']], ['chonmau', ['cn', 'ck', 'cm']], ['tulieu', ['tl', 'lu', 'tc', 'tx']], ['xoay', ['xv']], ['webtep', ['wm', 'wu']], ['webdm', ['wc', 'wk']],
 ].map(([k, acts]) => ({ conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: uid('btn' + k), leftValue: `={{ ${JSON.stringify(acts)}.includes($('TG: đọc nút').first().json.act) }}`, rightValue: true, operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, renameOutput: true, outputKey: k })) }, options: {} });
 C('TG: đáp nút', 'Nút gì?');
 C('Nút gì?', 'Bỏ tư liệu: lấy tư liệu', 5);
@@ -400,7 +401,7 @@ N('Web: hai ảnh', 'n8n-nodes-base.code', 2, [X(11), Y(10)], { jsCode: 'return 
 s3Down('R2: ảnh nhận mẫu (web)', [X(12), Y(10)], '={{ $json.key }}'); C('Web: hai ảnh', 'R2: ảnh nhận mẫu (web)');
 jsNode('Web: gắn ảnh', [X(13), Y(10)], '101-web-gan-anh.js'); C('R2: ảnh nhận mẫu (web)', 'Web: gắn ảnh');
 N('Hermes: viết bài web', 'n8n-nodes-base.httpRequest', 4.2, [X(14), Y(10)], { method: 'POST', url: HERMES_URL, authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth', sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify({ model: "opalina_cskh", messages: $json.messages, temperature: 0.4, max_tokens: 8192 }) }}', options: { timeout: 240000, response: { response: { neverError: true } } } }, { credentials: CRED.hermes, onError: 'continueRegularOutput', alwaysOutputData: true }); C('Web: gắn ảnh', 'Hermes: viết bài web');
-jsNode('Web: kiểm bài', [X(15), Y(10)], '102-web-kiem-bai.js', { inject: ['web', 'danhMuc'] }); C('Hermes: viết bài web', 'Web: kiểm bài');
+jsNode('Web: kiểm bài', [X(15), Y(10)], '102-web-kiem-bai.js', { inject: ['web', 'danhMuc', 'phanLoai'] }); C('Hermes: viết bài web', 'Web: kiểm bài');
 // Ghi: bài mới thì thêm dòng; bài cũ chỉ ghi khi trạng thái và bản sửa chưa đổi (đang đăng thì không ghi đè).
 IF('Web: bài mới?', [X(16), Y(10.5)], '={{ !$json._old }}'); C('Web: kiểm bài', 'Web: bài mới?'); C('Web: đủ thông tin?', 'Web: bài mới?', 1);
 dtWrite('Web: thêm bài', [X(17), Y(10)], 'posts', 'draft_id', allCols('posts', '$json'), {}); C('Web: bài mới?', 'Web: thêm bài');
@@ -603,7 +604,7 @@ N('Gợi ý: tin', 'n8n-nodes-base.code', 2, [X(10), Y(39)], { jsCode: "const lu
 wRow('Danh mục: đọc bài', [X(6), Y(25)], webId); C('Nút gì?', 'Danh mục: đọc bài', 17);
 N('Danh mục: trên opalina.vn', 'n8n-nodes-base.httpRequest', 4.2, [X(7), Y(25)], { url: WPB + '/wp/v2/product_cat', sendQuery: true, queryParameters: { parameters: [{ name: 'per_page', value: '100' }, { name: '_fields', value: 'id,name,slug,count' }] }, options: { timeout: 30000, response: { response: { neverError: true } } } }, { executeOnce: true, onError: 'continueRegularOutput', alwaysOutputData: true }); C('Danh mục: đọc bài', 'Danh mục: trên opalina.vn');
 wpNode('Danh mục: của sản phẩm', [X(8), Y(25)], 'GET', WPB + '/wc/v3/products', { sendQuery: true, queryParameters: { parameters: [{ name: 'include', value: "={{ /^[1-9]\\d*$/.test($('Danh mục: đọc bài').first().json.product_ids || '') ? $('Danh mục: đọc bài').first().json.product_ids : '0' }}" }, { name: 'status', value: 'any' }, { name: '_fields', value: 'id,status,categories' }] } }, { executeOnce: true }); C('Danh mục: trên opalina.vn', 'Danh mục: của sản phẩm');
-jsNode('Danh mục: xử lý', [X(9), Y(25)], '124-web-danh-muc.js', { inject: ['dash', 'tepWeb', 'danhMuc'] }); C('Danh mục: của sản phẩm', 'Danh mục: xử lý');
+jsNode('Danh mục: xử lý', [X(9), Y(25)], '124-web-danh-muc.js', { inject: ['dash', 'tepWeb', 'danhMuc', 'phanLoai'] }); C('Danh mục: của sản phẩm', 'Danh mục: xử lý');
 IF('Danh mục: lên web?', [X(10), Y(25)], "={{ $json.di === 'len' }}"); C('Danh mục: xử lý', 'Danh mục: lên web?');
 wpNode('WP: đổi danh mục', [X(11), Y(24.5)], 'PUT', `={{ '${WPB}/wc/v3/products/' + $json.wp }}`, wpJson('{ categories: $json.dm.map(d => ({ id: d.id })) }')); C('Danh mục: lên web?', 'WP: đổi danh mục');
 jsNode('Danh mục: đã lên web', [X(12), Y(24.5)], '125-web-danh-muc-len.js', { inject: ['tepWeb', 'danhMuc'] }); C('WP: đổi danh mục', 'Danh mục: đã lên web');
@@ -651,10 +652,15 @@ for (const n of ['TG: xin mô tả', 'TG: chọn cách tách', 'TG: trả lời 
 }
 C('Đăng: tin báo', 'Dash: kết quả'); C('Bộ: giành được?', 'Dash: kết quả', 1);
 
+// ===== Kênh báo: chép mọi tin báo sang kênh Telegram ở notifyChatIds. Nằm thấp nhất nên chạy sau cùng, kênh hỏng cũng không ảnh hưởng việc đăng =====
+jsNode('Kênh báo: tin', [X(26), Y(47)], '64-kenh-bao.js', { extra: { onError: 'continueRegularOutput' } }); tgSend('TG: kênh báo', [X(27), Y(47)], CHAT, '={{ $json.reply }}'); C('Kênh báo: tin', 'TG: kênh báo');
+for (const n of ['Đăng: tin báo', 'Web: tin báo', 'Xoay: tin báo', 'Gợi ý: tin']) C(n, 'Kênh báo: tin');
+
 // ===== Ghi chú =====
 const note = (name, pos, w, h, content) => nodes.push({ id: uid(name), name, type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: pos, parameters: { content, width: w, height: h } });
 note('Ghi chú: Content Studio', [X(-3), Y(-7)], 620, 900, fs.readFileSync(path.join(here, 'STICKY.md'), 'utf8'));
 
+gianNode(nodes); // chỉ giãn vị trí cho dễ đọc, không đổi thứ tự trên dưới của các nhánh
 const wf = { name: '▶️ Opalina: Content Studio Page (Telegram → Facebook + Post Website)', nodes, connections: conns, settings: { executionOrder: 'v1', binaryMode: 'separate', timezone: 'Asia/Ho_Chi_Minh', saveManualExecutions: true, callerPolicy: 'workflowsFromSameOwner' }, pinData: {} };
 export { LENH, SCHEMA };
 // Kiểm nối dây: mọi đích phải tồn tại

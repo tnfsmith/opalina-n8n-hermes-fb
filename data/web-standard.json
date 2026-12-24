@@ -62,6 +62,11 @@
   "Bảo hành lỗi chế tác 12 tháng; làm sạch – đánh bóng miễn phí trọn đời.",
   "Đổi trả trong 7 ngày và miễn phí vận chuyển toàn quốc theo chính sách Opalina."
  ],
+ "cam_ket_tai": [
+  "Sản phẩm y hình, do Opalina tự chụp trên mẫu thật.",
+  "Bảo hành lỗi chế tác 12 tháng; làm sạch – đánh bóng miễn phí trọn đời.",
+  "Miễn phí vận chuyển toàn quốc. Vì lý do vệ sinh, bông tai chỉ đổi trả trong 7 ngày khi có lỗi kỹ thuật, theo chính sách Opalina."
+ ],
  "bao_quan": [
   "Tránh tiếp xúc nước hoa, mỹ phẩm, hóa chất và nhiệt độ cao.",
   "Tháo trang sức khi tắm, bơi, chơi thể thao hoặc làm việc nặng.",
@@ -154,6 +159,10 @@
   "baohanh": [
    "Chính sách bảo hành và đổi trả như thế nào?",
    "<p>Opalina bảo hành lỗi kỹ thuật chế tác <strong>12 tháng</strong>, làm sạch và đánh bóng <strong>miễn phí trọn đời</strong>. Quý khách được đổi trả trong <strong>7 ngày</strong> kể từ khi nhận hàng theo chính sách của Opalina, với điều kiện sản phẩm còn nguyên tem, hộp và chưa qua sử dụng.</p>"
+  ],
+  "baohanh_tai": [
+   "Chính sách bảo hành và đổi trả như thế nào?",
+   "<p>Opalina bảo hành lỗi kỹ thuật chế tác <strong>12 tháng</strong>, làm sạch và đánh bóng <strong>miễn phí trọn đời</strong>. Vì lý do vệ sinh, bông tai không áp dụng đổi trả, trừ trường hợp <strong>lỗi kỹ thuật</strong>: Quý khách báo trong <strong>7 ngày</strong> kể từ khi nhận hàng để Opalina đổi hoặc trả theo chính sách.</p>"
   ],
   "giaohang": [
    "Giao hàng bao lâu? Có hộp quà để tặng luôn không?",

@@ -1,7 +1,14 @@
 // Các nút sửa, hẹn giờ, đăng bài. Mỗi nút là một lệnh gửi cho bot qua /api/lenh; trang không tự đổi dữ liệu, chỉ chờ bot làm xong rồi đọc lại bài.
 // Dùng chung el, api, bao, D, DIP… của app.js; tệp này nạp trước nên ngoài hàm chỉ có hằng, không gọi gì của app.js.
 "use strict";
-let bat = false, dangSua = null, suaDm = ""; // cổng lệnh có mở không; hàm trả true khi ô lời bài có chữ chưa lưu, hoặc câu nhắc khi ảnh, clip chưa lưu; suaDm: câu nhắc khi danh mục vừa chọn chưa lưu
+let bat = false, dangSua = null; // cổng lệnh có mở không; hàm trả true khi ô lời bài có chữ chưa lưu
+// Phần đã đổi mà chưa lưu của bài website đang mở: tep (ảnh, clip), dm (danh mục), pl (phân loại, SKU). Mỗi phần { v: lựa chọn, ten, lenh: { act, arg, chu } }.
+// Nhớ qua các lần vẽ lại, nên lưu phần này không làm mất phần kia; lưu hỏng thì lựa chọn vẫn còn đó để bấm lại.
+const CHUA = { id: "" }, PHAN_LENH = { wm: "tep", wu: "tep", wc: "dm", wk: "pl" }; let XEP = [];
+const nhoPhan = (b, phan, v) => { if (CHUA.id !== b.id) boNho(b.id); if (v) CHUA[phan] = v; else delete CHUA[phan]; for (const f of nhoPhan.nghe) f(); }, coNho = (b, phan) => CHUA.id === b.id ? CHUA[phan]?.v : undefined;
+nhoPhan.nghe = new Set();
+function boNho(id = "") { for (const k of Object.keys(CHUA)) delete CHUA[k]; CHUA.id = id; XEP = []; }
+const phanChua = () => ["tep", "dm", "pl"].filter(k => CHUA[k]).map(k => CHUA[k]), cauChua = () => { const p = phanChua(); return p.length ? "Chưa lưu: " + p.map(x => x.ten).join(", ") + ". Bấm Lưu hoặc Bỏ thay đổi ở phần đó trước." : ""; };
 const CHAY = new Map(); // mã lệnh → { id, ten, viec, luc }
 async function hoiCong() { try { const { bat: v, web: w = false } = await api("lenh"); if (v !== bat || w !== batWeb) { bat = v; batWeb = w; $("vai-tro").textContent = v ? "Nội dung" : "Nội dung · chỉ xem"; if (man === "huong-dan") ve(); if (dangMo) moBai(dangMo, true); } } catch {} }
 
@@ -26,29 +33,37 @@ async function theo(ma, l) {
 }
 async function xongLenh(l, k) {
   const ok = k.tt === "xong", dong1 = k.chu.split("\n").find(Boolean) || "";
-  bao(ok ? (["p", "f", "s", "x", "kl", "kx", "w", "wp", "wd", "wx", "wm", "wu", "wc"].includes(k.act) ? dong1 : "Xong: " + l.viec) : (k.tt === "mat" ? "Chưa rõ kết quả: " : "Chưa làm được: ") + (dong1 || l.viec), !ok);
+  bao(ok ? (["p", "f", "s", "x", "kl", "kx", "w", "wp", "wd", "wx", "wm", "wu", "wc", "wk"].includes(k.act) ? dong1 : "Xong: " + l.viec) : (k.tt === "mat" ? "Chưa rõ kết quả: " : "Chưa làm được: ") + (dong1 || l.viec), !ok);
+  const noi = XEP[0]?.id === l.id && XEP[0].sau === k.act ? XEP.shift() : null; if (!ok) XEP = [];
+  if (ok && CHUA.id === l.id && PHAN_LENH[k.act]) delete CHUA[PHAN_LENH[k.act]];
   await tai(true);
   if (dangMo !== l.id) return;
   if (ok && k.act === "w" && k.bai && k.bai !== l.id) { location.hash = "#/web/" + k.bai; return; }
   if (ok && k.bai && k.bai !== l.id && ["kn", "km"].includes(k.act)) location.hash = "#/bai-viet/" + k.bai; else await moBai(l.id, true);
+  if (ok && noi && dangMo === l.id && baiMo?.id === l.id) await lam(baiMo, noi.act, noi.arg, noi.chu); // phần còn lại của Lưu tất cả: gửi với mốc sửa mới vừa đọc
 }
-// Có phần đang sửa chưa lưu thì báo và trả true. dangSua trả true (lời bài) hoặc câu cần báo.
-function conSua(phan = "ca") { const d = phan !== "dm" && dangSua?.() || phan !== "tep" && suaDm; if (d) bao(typeof d === "string" ? d : "Lời bài đang sửa chưa lưu. Bấm Lưu lời bài hoặc Bỏ sửa trước.", true); return Boolean(d); }
+// Lưu mọi phần đã đổi, lần lượt từng lệnh; phần sau chỉ gửi khi phần trước xong.
+async function luuHet(b) {
+  const p = phanChua().map(x => x.lenh).filter(Boolean); if (!p.length) return;
+  XEP = p.slice(1).map((x, i) => ({ ...x, id: b.id, sau: p[i].act })); await lam(b, p[0].act, p[0].arg, p[0].chu);
+}
+// Có phần đang sửa chưa lưu thì báo và trả true.
+function conSua() { const d = dangSua?.() ? "Lời bài đang sửa chưa lưu. Bấm Lưu lời bài hoặc Bỏ sửa trước." : cauChua(); if (d) bao(d, true); return Boolean(d); }
 // Gửi một lệnh. rev là mốc sửa của bản đang hiện: bài đã đổi ở Telegram thì cổng từ chối thay vì ghi đè.
 async function lam(b, act, arg = "", chu = "") {
-  const luu = ["sl", "wm", "wu", "wc"].includes(act); if (act === "wc" ? conSua("tep") : ["wm", "wu"].includes(act) ? conSua("dm") : !luu && conSua()) return;
+  const luu = act === "sl" || Boolean(PHAN_LENH[act]); if (!luu && conSua()) return; // lưu từng phần không đụng phần khác nên không cần chặn
   const khung = $("ngan"); for (const n of khung.querySelectorAll(".thao-tac")) n.disabled = true;
   const ma = maMoi(), viec = VIEC[act] || act;
-  try { await gui("lenh", { ma, act, id: b.id, arg, chu, rev: b.sua }); dangSua = null; suaDm = ""; bao("Đã nhận: " + viec + "."); theo(ma, { id: b.id, ten: b.ten, viec, luc: Date.now() }); }
+  try { await gui("lenh", { ma, act, id: b.id, arg, chu, rev: b.sua }); dangSua = null; bao("Đã nhận: " + viec + "."); theo(ma, { id: b.id, ten: b.ten, viec, luc: Date.now() }); }
   catch (e) {
-    bao(loiChu(e), true);
+    bao(loiChu(e), true); XEP = [];
     // Mất mạng giữa chừng: lệnh có thể đã tới nơi, nên theo dõi mã này thay vì để bấm lại.
     if (["mat_mang", "n8n_down"].includes(e.message)) theo(ma, { id: b.id, ten: b.ten, viec, luc: Date.now() });
     if (act === "sl" || luu && e.message !== "ban_moi") { for (const n of khung.querySelectorAll(".thao-tac")) n.disabled = false; return; }
   }
   if (dangMo === b.id) await moBai(b.id, true);
 }
-const VIEC = { v: "Tính lại giá", km: "Đổi giá", sl: "Sửa lời bài", r: "Viết lại", o: "Dùng ảnh gốc", l: "Tạo ảnh nhấn", e: "Tạo ảnh dịp lễ", g: "Dựng bìa ghép", tt: "Đổi trang trí", dg: "Đổi dải giảm giá", z: "Lấy bản trước", kn: "Dùng lại", u: "Gỡ lịch", s: "Hẹn giờ", x: "Hủy bài", kl: "Lưu vào kho", kx: "Bỏ khỏi kho", p: "Đăng Facebook", f: "Thử đăng lại", w: "Soạn bài website", wp: "Đăng lên opalina.vn", wd: "Lưu nháp WordPress", wx: "Bỏ bài website", wm: "Lưu ảnh, clip", wu: "Cập nhật ảnh, clip lên opalina.vn", wc: "Đổi danh mục" };
+const VIEC = { v: "Tính lại giá", km: "Đổi giá", sl: "Sửa lời bài", r: "Viết lại", o: "Dùng ảnh gốc", l: "Tạo ảnh nhấn", e: "Tạo ảnh dịp lễ", g: "Dựng bìa ghép", tt: "Đổi trang trí", dg: "Đổi dải giảm giá", z: "Lấy bản trước", kn: "Dùng lại", u: "Gỡ lịch", s: "Hẹn giờ", x: "Hủy bài", kl: "Lưu vào kho", kx: "Bỏ khỏi kho", p: "Đăng Facebook", f: "Thử đăng lại", w: "Soạn bài website", wp: "Đăng lên opalina.vn", wd: "Lưu nháp WordPress", wx: "Bỏ bài website", wm: "Lưu ảnh, clip", wu: "Cập nhật ảnh, clip lên opalina.vn", wc: "Đổi danh mục", wk: "Sửa phân loại, SKU" };
 
 // Hỏi lại trước việc không quay lại được. Trả true khi bấm nút đồng ý.
 function hoiLai(ten, nut, con, { xau = false, tich = "" } = {}) {
