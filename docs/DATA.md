@@ -16,7 +16,7 @@
 `meta_json` (bài Facebook) = `{v, goc, than, the, ud, uk, cau, giong, tu, an, ls}`:
 - `goc`: ID bản nháp đầu tiên của mẫu. Mọi bản nhân ra, bản lưu, bài web (`<goc>W`) dùng chung khóa này, nhờ vậy nút 🌐 và kho luôn khớp.
 - `than` thân bài, `the` hashtag, `cau` câu dẫn ưu đãi, `giong` giọng viết (khóa trong `code/styles.js`; `yeu`, `me`, `dongnghiep` là lời người tặng, `code/nguoi-nhan.js`). `caption` luôn được dựng lại từ các phần này (`dungBai` trong `code/bai.js`), không cắt ghép chữ.
-- `ud` giá và ưu đãi đã đọc: `ma` nhãn, `thu` giá khách trả, `goc` giá gốc, `giam` phần trăm in ra (0 = không in), `pct` phần trăm chủ shop gõ, `bot` số tiền giảm đã gõ, `tiet_kiem`, `to` con số in to (`tien` hoặc `pct`), `den` hạn, `luat` phiên bản luật giá (`LUAT_GIA` trong `code/uu-dai.js`, hiện là 2). Dòng thiếu hoặc khác `luat` là bài tính theo luật cũ: `docMeta` tính lại khi đọc, trừ bài đã đăng. `uk` khóa ưu đãi dùng trong tên ảnh bìa.
+- `ud` giá và ưu đãi đã đọc: `ma` nhãn, `thu` giá khách trả, `goc` giá gốc, `giam` phần trăm in ra (0 = không in), `pct` phần trăm chủ shop gõ, `bot` số tiền giảm đã gõ, `tiet_kiem`, `to` con số in to (`tien` hoặc `pct`), `den` hạn, `luat` phiên bản cách tính (`LUAT_GIA` trong `code/uu-dai.js`, hiện là 3 từ khi có combo; "luật giá số 2" trong AGENTS.md là tên luật anh Thái chốt 22/12, vẫn đang áp dụng). Dòng thiếu hoặc khác `luat` là bài tính theo luật cũ: `docMeta` tính lại khi đọc, trừ bài đã đăng. `uk` khóa ưu đãi dùng trong tên ảnh bìa.
 - `ls` tối đa 5 bản trước (thân bài, ghi chú, dịp, kiểu bìa). `an` = thời điểm bỏ khỏi kho (mili giây; dòng trước 22/12/2026 tối ghi `true`). `tu` = tạo từ bản nào.
 Bài web dùng `{v, goc, fb, fbn}`: `fb` bài Facebook đã mở, `fbn` ghi chú lúc soạn, khác ghi chú hiện tại thì nút đổi thành "Cập nhật bài web".
 Dòng cũ không có `meta_json` vẫn dùng được: `docMeta` tự tách từ `caption` và `notes`.
@@ -36,6 +36,8 @@ Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload mu
 | (khóa 9router) | header trong node | ✅ chép từ node "AI Fallback CSKH (9router)" khi đẩy | `Ảnh: gọi model (9router)`, `Ảnh: gọi model dự phòng`, `9router: viết bài` |
 | **Telegram Opalina Content Bot** | Telegram API | đã gắn trong n8n | trigger và các node gửi/nhận Telegram |
 | Facebook: token Page | trong `fb_pages` | ✅ user token có `pages_manage_posts` (kiểm 21/12) | `FB: …` |
+| WordPress opalina.vn | WordPress API | ✅ đã gắn, `webReady: true` | mọi node `WP: …` |
+| Opalina Dashboard (đọc) | Header Auth | ✅ | node cổng của năm workflow dashboard |
 
 ## ID khác
 - Page Opalina PEARL `585501644649938`, Graph API `v27.0`.

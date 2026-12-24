@@ -426,3 +426,11 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Kiểm: studio, tư liệu, xoay, người nhận 176/176, dashboard 73/73; n8n thử với `kb5.mjs`; Chromium. Trên thật: đồng bộ ra 5 danh mục, khung mở 907px và kéo được, lệnh `wc` với mã sai bị bot từ chối và sản phẩm 3180 giữ nguyên.
 - Publish 08:18 đến 08:20: đồng bộ nguồn `89a28817`, bot `7a1dd358` (402 node), cổng đọc `308d276a`, cổng ra lệnh `12e9199b`. Mã băm khớp repo; tham số, credential, đường nối đọc lại khớp.
 - Quay lại: revert PR này, rồi Publish cổng ra lệnh `45b354f0`, cổng đọc `d6262f39`, bot `a9d89e7a`, đồng bộ nguồn `06deeb88`. Các khóa `dm`, `dmCho`, `dmLuc` nằm trong `meta_json`, bản cũ không đọc.
+
+## 24/12/2026 10:40 VN — Claude · rà lại bàn giao, sửa tài liệu cũ
+**Vì sao:** anh Thái báo Hermes dùng combo model trên 9router do anh tự quản; dòng "đang chạy `cx/gpt-5.6-terra`" là thiết kế ban đầu chưa sửa. Anh nhờ đọc lại repo và cập nhật chỗ còn thiếu.
+- Model Hermes: bỏ tên model cũ, bỏ khỏi mục chờ anh (CONTENT-MODEL, BAN-GIAO, STATUS). Model viết bài xác nhận trên n8n là `cx/gpt-6.3-astra`.
+- Lịch đăng lại Giáng sinh chạy từ 08:34 24/12; clip bộ #49 đã đăng 20:02 23/12; không còn bộ ảnh nào đang chờ.
+- Sửa chỗ lệch với mã đang chạy: `LUAT_GIA` là 3, chất lượng ảnh `high`, năm workflow dashboard, danh sách credential, mã bản trong DASHBOARD trỏ về một chỗ, n8n thật là 3.6.8 còn máy thử 2.50.18.
+- Tạo credential trống "9router Opalina (IP LAN)" trên n8n theo lời anh, chưa workflow nào dùng.
+- Kiểm: sáu workflow đang chạy khớp mã bản và mã băm với `main`; chỉ đổi tài liệu, không đổi mã, không đẩy n8n.

@@ -1,9 +1,9 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026.
+Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 10:40.
 
-## Trạng thái lúc bàn giao (24/12/2026, 08:30)
-Không có việc nào đang làm dở. Mã trên `main` là mã đang chạy.
+## Trạng thái (24/12/2026, 10:40)
+Mã trên `main` là mã đang chạy: đã so mã bản và mã băm từng node của sáu workflow với n8n. Đang làm dở một việc: chuyển khóa 9router sang credential, chờ anh Thái dán khóa (mục Việc kỹ thuật).
 
 | Workflow | Đang chạy | Bản trước |
 |---|---|---|
@@ -24,7 +24,7 @@ Trước đó: bot đã dùng danh mục Lắc Tay (số 21) trên opalina.vn. L
 | Bot Telegram soạn và đăng bài lên Page Opalina PEARL, đăng sản phẩm lên opalina.vn | n8n `DCM19IahKqTTl0sT`, mã ở `n8n/content-studio/` |
 | Dashboard https://content.opalina.vn | Worker `opalina-content`, mã ở `dashboard/`, tự triển khai từ `main` |
 | Năm workflow n8n phục vụ dashboard: đọc, ra lệnh, soạn bài, quản lý, đồng bộ nguồn | mã ở `n8n/content-dashboard/` |
-| Ba skill Hermes, profile `opalina_cskh` | `hermes/skills/`, cài bằng `hermes/install.sh` |
+| Ba skill Hermes, profile `opalina_cskh` (model bên trong do anh Thái tự quản) | `hermes/skills/`, cài bằng `hermes/install.sh` |
 | Dữ liệu bài | Data Table trong n8n, ảnh và clip trong R2 `opalina-media` (docs/DATA.md) |
 
 Liên quan nhưng không thuộc repo này: `tnfsmith/telebot-shop` (shop và bot bán hàng, có tài liệu riêng trong `docs/` của nó, là mẫu giao diện và nguồn lịch dịp) và `tnfsmith/opalina-fb-cskh` (bot trả lời bình luận, workflow `AdVljr01b4n7vC8U`).
@@ -61,9 +61,8 @@ Những phần dưới đã qua test và n8n thử với dịch vụ giả, như
 - Đổi kênh, giờ đăng hoặc model ở màn Cài đặt rồi soạn bài thật (mới thử một mục, số ngày trước dịp lễ).
 
 ## Đang chờ anh Thái
-- **Lịch đăng lại Giáng sinh:** lịch nháp đã gom sẵn ở https://content.opalina.vn/#/dang-lai, chọn cách xoay rồi bấm Bật lịch. Lúc 21:48 ngày 23/12 chưa có lịch nào chạy.
-- **Tư liệu chưa đăng:** clip bộ #49 (`/tulieu 49`) và sáu bộ cũ hơn còn phần chưa đăng.
-- **Model của Hermes:** tài liệu ghi Hermes chạy `cx/gpt-5.6-terra`, nhưng ngày 23/12 model này không có trong danh sách của 9router. Hermes là đường dự phòng khi model chính lỗi, nên cần xem lại cấu hình trên máy Hermes.
+- **Lịch đăng lại Giáng sinh** đã bật lúc 08:34 ngày 24/12. Xem ba lượt lên Page: 18:00 24/12, 08:00 và 18:00 25/12.
+- **Tư liệu chưa đăng:** các bộ cũ hơn bộ #49 còn phần chưa đăng, xem bằng `/tulieu`. Clip bộ #49 đã đăng 20:02 ngày 23/12.
 - **Dọn rác:** xem `/don` hoặc https://content.opalina.vn/#/don-dep. Danh sách đúng thì mới làm nút xóa.
 - **Báo cáo thứ Hai và nhắc dịp lễ** chưa gửi cho ai vì `notifyChatIds` trống. Cần anh chọn chat nhận.
 - **Dữ liệu chạy thử** còn lại: khoảng 9 dòng chat `test` trong `content_posts`, các ảnh thử trên R2, workflow lưu trữ `EX3xnNtK1ksEWNZJ`. Chưa có lời cho xóa.
@@ -72,7 +71,7 @@ Những phần dưới đã qua test và n8n thử với dịch vụ giả, như
 - **Tùy chọn:** hiện các bộ tư liệu trên dashboard; đăng nhập lại Antigravity trong 9router nếu muốn dùng model `ag/*`; tắt link trong bài nếu Facebook báo giới hạn bài có link.
 
 ## Việc kỹ thuật nên làm tiếp
-1. Chuyển khóa 9router từ header trong node sang credential Header Auth (cần anh đồng ý; làm cùng repo CSKH).
+1. Khóa 9router sang credential (anh đồng ý 24/12). Credential "9router Opalina (IP LAN)" đã tạo sẵn, loại OpenAI, Base URL `http://192.168.1.201:20128/v1`, ô API Key để trống chờ anh dán. Dán xong: đẩy bot và đồng bộ nguồn từ nhánh `claude/khoa-9router-credential`, xin lời anh rồi Publish và gộp. Workflow CSKH còn hai node ghi khóa thẳng (`AI Fallback Chat (9router)`, `AI Fallback CSKH (9router)`), chỉ sửa khi anh nhờ.
 2. Workflow báo lỗi chung gửi về Telegram, báo cáo tuần, gợi ý bài mỗi sáng: `docs/PLAN.md`, giai đoạn 2.
 3. Reels, Instagram, Zalo OA: `docs/PLAN.md`, giai đoạn 3.
 4. Chạy lại `gen-occasions` mỗi đầu năm (RUNBOOK §E).

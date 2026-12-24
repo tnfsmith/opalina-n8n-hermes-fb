@@ -13,10 +13,10 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 - `n8n/content-dashboard/`: workflow chỉ đọc. Chèn thẳng `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js` của bot, nên giá, chữ, bìa khớp `/kho`, `/lich` (có test so trực tiếp với node `Kho: dựng trang`).
 - Tắt cổng ra lệnh thì trang tự về chỉ xem. Gỡ cả dashboard thì bot vẫn chạy như cũ.
 
-## Đang chạy (23/12/2026)
+## Đang chạy (24/12/2026)
 - Worker `opalina-content` ở tài khoản Cloudflare giữ opalina.vn, tự build từ nhánh `main` (Root `/dashboard`, không có build command, tắt Preview builds). D1 `opalina-content-db`.
 - Access: ứng dụng `Opalina content dashboard`, policy `Opalina content - Google emails`, chỉ Google, tắt đăng nhập qua Cloudflare One Client.
-- n8n: workflow đọc `AZl29nIQmdXptwSB`, workflow ra lệnh `3kNg0DVbPRs2RBSh`, workflow soạn bài `FhAdHHM8xEd4qTYg`, bảng `content_lenh` `RVhdKrdfMHdLV1bn`, credential `Opalina Dashboard (đọc)`.
+- n8n: workflow đọc `AZl29nIQmdXptwSB`, workflow ra lệnh `3kNg0DVbPRs2RBSh`, workflow soạn bài `FhAdHHM8xEd4qTYg`, workflow cài đặt và dọn dẹp `qRhQarKbq1RW53Bu`, workflow đồng bộ nguồn `gHZTYEmTLHNa2Vze`, bảng `content_lenh` `RVhdKrdfMHdLV1bn`, credential `Opalina Dashboard (đọc)`.
 - Khóa phải để loại **Secret**. Lỡ lưu loại Text thì bấm Edit, đổi Type sang Secret rồi Deploy, giá trị giữ nguyên.
 
 ## Các lớp bảo vệ
@@ -25,7 +25,7 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 3. Tên và mật khẩu riêng (PBKDF2, khóa 15 phút khi sai 5 lần). Phiên gắn với đúng email Google đã mở nó.
 4. `workers_dev` và `preview_urls` tắt, không có địa chỉ vòng.
 5. Đường ghi (`POST /api/lenh`, từ giai đoạn 3 thêm `POST /api/soan`, `POST`/`PUT /api/tep`) cần cả Google, mật khẩu, header riêng và `sec-fetch-site: same-origin`; chỉ nhận lệnh có trong `data/lenh-web.json`; tối đa 30 lệnh mỗi phút một tài khoản. Worker chỉ thêm tệp mới vào R2 bằng khóa ghi riêng `R2_GHI_*`, không có mã xóa hay liệt kê. Token Facebook, WordPress, Telegram, 9router không lên Worker.
-6. Ba workflow của dashboard không lưu lượt chạy, vì dữ liệu vào của webhook có header chứa khóa.
+6. Năm workflow của dashboard không lưu lượt chạy, vì dữ liệu vào của webhook có header chứa khóa.
 
 ## Cài đặt lần đầu
 Đúng thứ tự này. **Tên miền gắn sau cùng**, khi Access đã có. Khóa do chủ shop tạo và dán thẳng vào Cloudflare, n8n; không gửi qua chat, không ghi vào repo.
@@ -160,7 +160,7 @@ Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboa
 
 ### Quay lui
 - Tắt cổng quản lý: hai màn ẩn, cài đặt đã lưu vẫn có hiệu lực. Muốn bỏ hẳn cài đặt trên web thì bấm Về mặc định ở từng mục trước khi tắt.
-- Bản đang chạy (22:58 23/12): bot `a9d89e7a`, cổng đọc `d6262f39`, cổng ra lệnh `45b354f0`, cổng soạn `9662811a`, cổng quản lý `qRhQarKbq1RW53Bu` (`86cbaaa5`), đồng bộ nguồn `gHZTYEmTLHNa2Vze` (`06deeb88`); bản ngay trước: bot `3092430a`, cổng đọc `51fd5d1b`, các cổng kia không đổi lần này.
+- Mã bản đang chạy và bản ngay trước của từng workflow: bảng đầu `docs/BAN-GIAO.md` và `STATUS.md`. Các mã bản ghi trong mục Quay lui của từng giai đoạn là mốc lúc bật giai đoạn đó.
 - Bot có gì lạ: Publish lại bản `2a117161`; bản đó không đọc bảng nên về đúng node Cấu hình. Cổng đọc bản trước `10a231a3`. Bảng `content_config` để nguyên.
 
 ### Nghiệm thu giai đoạn 5

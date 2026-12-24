@@ -42,8 +42,9 @@ Một `chat_id + media_group` có một menu. Không mặc định ưu tiên vid
 - [x] Workflow Content Studio: nhận tư liệu, soạn bài (Hermes + guardrails), sửa ảnh bìa (light/event/original, cache), bản nháp có nút, lên lịch, đăng ảnh/video/chữ, thêm `fb_watch_posts`, báo kết quả, nhắc dịp.
 - [x] Skill Hermes `opalina-fb-content`, `opalina-event-visual` + `install.sh`.
 - [x] Chạy thử bằng tay 2 lần (dây chuyền bướm ngọc trai: ảnh nhẹ; nhẫn Garnet: Giáng sinh) — xem CHANGELOG.
-- [ ] **Anh:** tạo bot + credential Telegram, điền `allowedUserIds`/`notifyChatIds`, cài skill, Publish.
-- [ ] Thử thật: 1 bài `dryRunPost: true`, rồi 1 bài đăng thật, xem comment được CSKH nhận.
+- [x] **Anh:** tạo bot + credential Telegram, điền `allowedUserIds`, cài skill, Publish. Riêng `notifyChatIds` còn trống.
+- [x] Đăng thật: năm bài lên Page từ 21 đến 23/12/2026.
+- [ ] Xem comment dưới bài mới có được CSKH nhận không.
 
 ### Giai đoạn 2 — ổn định (sau 1–2 tuần dùng)
 - Chuyển khóa 9router từ header node sang credential Header Auth (cùng việc ở repo CSKH, việc 2).
