@@ -2,6 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { gianNode, deNhau, O_RONG } from '../n8n/content-studio/sap-xep.mjs';
 const w = JSON.parse(fs.readFileSync(new URL('../n8n/content-studio/workflow.json',import.meta.url)));
 const nodes = Object.fromEntries(w.nodes.map(n => [n.name,n.parameters]));
 const KENH=[{ma:'web',bat:true,icon:'🛍',chu:'Website Opalina',link:'https://opalina.vn'},{ma:'zalo',bat:true,icon:'💬',chu:'Zalo',link:'https://zalo.me/0935231818'},{ma:'tat',bat:false,icon:'x',chu:'Kênh tắt',link:'https://tat.vn'}];
@@ -596,10 +597,12 @@ test('Web: mỗi lệnh trong danh sách đều có đường chạy trong bot; 
 });
 test('Web: không lệnh nào nhắn Telegram, trừ tin bài đã đăng hay đăng lỗi',()=>{
  const di=new Set(['Nút gì?']),q=['Nút gì?'];while(q.length)for(const k of ra(q.pop()).flat())if(!di.has(k)){di.add(k);q.push(k);}
- const gui=w.nodes.filter(n=>di.has(n.name)&&/\.telegram$/.test(n.type)&&n.name!=='TG: đáp nút'&&!/^TG: (chọn mẫu|sửa menu|bảng tệp|sửa bảng tệp|danh mục|sửa danh mục) /.test(n.name)).map(n=>n.name).concat('Chọn mẫu: mấy nút?','Xoay: mấy nút?','Tệp: mấy hàng?','Danh mục: đi đâu?');assert.ok(gui.length>8);
+ const gui=w.nodes.filter(n=>di.has(n.name)&&/\.telegram$/.test(n.type)&&!['TG: đáp nút','TG: kênh báo'].includes(n.name)&&!/^TG: (chọn mẫu|sửa menu|bảng tệp|sửa bảng tệp|danh mục|sửa danh mục) /.test(n.name)).map(n=>n.name).concat('Chọn mẫu: mấy nút?','Xoay: mấy nút?','Tệp: mấy hàng?','Danh mục: đi đâu?');assert.ok(gui.length>8);
  for(const [ten,cua] of [['TG: chọn mẫu ','Chọn mẫu: mấy nút?'],['TG: sửa menu ','Xoay: mấy nút?'],['TG: bảng tệp ','Tệp: mấy hàng?'],['TG: sửa bảng tệp ','Tệp: mấy hàng?'],['TG: danh mục ','Danh mục: đi đâu?'],['TG: sửa danh mục ','Danh mục: đi đâu?']])for(const n of w.nodes.filter(n=>n.name.startsWith(ten)))assert.deepEqual(Object.keys(w.connections).filter(k=>ra(k).flat().includes(n.name)),[cua],n.name);
  for(const g of gui){const cha=Object.keys(w.connections).filter(k=>ra(k).flat().includes(g));assert.deepEqual(cha.filter(c=>di.has(c)&&!c.startsWith('Dash? ')&&!gui.includes(c)),[],g+' chưa có cửa Dash?');for(const c of cha.filter(c=>c.startsWith('Dash? '))){assert.deepEqual(ra(c)[1],[g],c);assert.ok(ra(c)[0].length&&ra(c)[0].every(k=>k==='Dash: kết quả'||!gui.includes(k)),c);}}
  for(const n of w.nodes.filter(n=>n.name.startsWith('Dash? ')))assert.match(JSON.stringify(n.parameters),/Đăng: kết quả/,n.name);
+ // Kênh báo chung cố ý không có cửa: chỉ nhận từ bốn node tin báo, không nhận câu trả lời của từng nút
+ assert.deepEqual(Object.keys(w.connections).filter(k=>ra(k).flat().includes('Kênh báo: tin')).sort(),['Gợi ý: tin','Web: tin báo','Xoay: tin báo','Đăng: tin báo'].sort());
 });
 test('Web: bài đã đổi so với bản đang xem thì mọi lệnh đều dừng; lệnh Telegram không bị ảnh hưởng',()=>{
  const r={draft_id:'D1a',chat_id:'7',status:'review',updated_ms:9,media_json:'[]',meta_json:'{}',notes:'nhẫn garnet đỏ 7 li',caption:'x',image_mode:'original',product_json:'[]'},b=(act,arg='')=>({[btn]:[{chat_id:'7',act,draft_id:'D1a',arg,brief:''}]});
@@ -968,4 +971,18 @@ test('Dải ưu đãi: nút trên bot, menu 12 mẫu, lệnh từ web và ghi ch
  const v=see([coMeta({image_mode:'pair.tuyet'})])[0];assert.equal(v.dai_label,'🏷 Dải giảm giá: Kính mờ trong suốt (tự chọn)');assert.match(see([coMeta({image_mode:'pair.tuyet.ve'})])[0].dai_label,/Vé ưu đãi$/);
  const LENH=JSON.parse(fs.readFileSync(new URL('../data/lenh-web.json',import.meta.url)));for(const d of [...DG.DAI_GIA.map(x=>x.ma),'auto'])assert.match(d,new RegExp(LENH.dg.arg));
  const soan=chu=>compose('photo',rows.map((r,i)=>i?r:{...r,text:chu}));assert.match(soan('Lắc tay bạc S925 đính xà cừ, giá 3tr6 giảm 30%\ndải trong suốt').image_mode,/\.khung$/);assert.doesNotMatch(soan('Lắc tay bạc S925 đính xà cừ, giá 3tr6').image_mode,/khung|kinh/);
+});
+test('Khóa 9router nằm trong credential, không ghi trong node; node nào gọi 9router cũng đi IP LAN',()=>{
+ let dem=0;for(const f of ['content-studio/workflow.json','content-dashboard/workflow.json','content-dashboard/workflow-lenh.json','content-dashboard/workflow-soan.json','content-dashboard/workflow-quan-ly.json','content-dashboard/workflow-dong-bo.json']){
+  for(const n of JSON.parse(fs.readFileSync(new URL('../n8n/'+f,import.meta.url))).nodes){assert.ok(!(n.parameters.headerParameters?.parameters||[]).some(p=>/authorization/i.test(p.name)),f+' '+n.name);
+   if(!/:20128\//.test(n.parameters.url||''))continue;dem++;assert.ok(n.parameters.url.startsWith('http://192.168.1.201:20128/v1/'),n.name);assert.deepEqual([n.parameters.authentication,n.parameters.nodeCredentialType,n.credentials],['predefinedCredentialType','openAiApi',{openAiApi:{id:'Ki4MqjBHeBaCB9M4',name:'9router Opalina (IP LAN)'}}],n.name);}}
+ assert.equal(dem,6);
+});
+
+test('Bố cục workflow: không node nào đè nhau, giãn chỉ đổi vị trí và giữ nguyên thứ tự chạy của các nhánh',()=>{
+ assert.deepEqual(deNhau(w.nodes),[]);const ghi=w.nodes.find(n=>/stickyNote/.test(n.type)), trai=Math.min(...w.nodes.filter(n=>n!==ghi).map(n=>n.position[0]));assert.ok(ghi.position[0]+ghi.parameters.width<trai,'ghi chú đứng riêng bên trái');
+ // Bản dựng chen chúc: hai hàng sát nhau, một node cùng chỗ khác cột
+ const n=(name,x,y)=>({name,type:'n8n-nodes-base.code',parameters:{jsCode:name},position:[x,y]}), ds=[n('a',0,0),n('b',240,-40),n('c',240,40),n('d',150,-70),n('e',240,40.5)], cao=l=>[...l].sort((p,q)=>p.position[1]-q.position[1]||p.position[0]-q.position[0]).map(x=>x.name).join();
+ const truoc=cao(ds), ruot=JSON.stringify(ds.map(({position,...x})=>x));assert.ok(deNhau(ds).length>3);gianNode(ds);assert.deepEqual(deNhau(ds),[]);assert.equal(cao(ds),truoc);assert.equal(JSON.stringify(ds.map(({position,...x})=>x)),ruot);assert.ok(ds.every(x=>x.position.every(v=>Number.isInteger(v)&&v%16===0)));assert.ok(O_RONG>=240);
+ const nut=w.nodes.find(n=>n.name==='Nút gì?'), duoi=w.nodes.filter(n=>n!==nut&&Math.abs(n.position[0]-nut.position[0])<O_RONG&&n.position[1]>nut.position[1]);assert.ok(duoi.every(n=>n.position[1]-nut.position[1]>=96+32*(nut.parameters.rules.values.length-2)+96),'node nhiều ngả cao hơn node thường, tên bên dưới không bị che');
 });

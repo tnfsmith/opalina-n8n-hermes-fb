@@ -62,10 +62,10 @@ test("Số cột và chu kỳ sai bị từ chối; lệnh lạ, người lạ k
   assert.equal((await gui("/api/dong-bo", { nguon: "dip" }, { cookie: undefined })).status, 401); assert.equal((await gui("/api/dong-bo", { nguon: "dip" }, { headers: { "sec-fetch-site": "cross-site" } })).status, 403); assert.equal((await m.goi("/api/dong-bo", { cookie })).status, 404);
   m.tt.congDB = 404; assert.deepEqual((await kiem({ nguon: "dip" }))[1], { loi: "dong_bo_tat" }); m.tt.congDB = "chay";
 });
-test("Workflow đồng bộ chỉ ghi content_config, khóa 9router chỉ là chỗ chờ và không đi tới nguồn khác", () => {
+test("Workflow đồng bộ chỉ ghi content_config, khóa 9router nằm trong credential và không đi tới nguồn khác", () => {
   const wf = JSON.parse(fs.readFileSync(new URL("../../n8n/content-dashboard/workflow-dong-bo.json", import.meta.url)));
   assert.deepEqual(wf.nodes.filter(n => /dataTable/.test(n.type)).map(n => n.parameters.operation + ":" + n.parameters.dataTableId.cachedResultName).sort(), ["get:content_config", "upsert:content_config"]);
-  for (const n of wf.nodes.filter(n => /httpRequest/.test(n.type))) { const k = n.parameters.headerParameters?.parameters || []; assert.equal(k.length > 0, n.parameters.url.startsWith("http://192.168.1.201:20128/"), n.name); for (const p of k) assert.equal(p.value, "__COPY_9ROUTER_AUTH__"); }
+  for (const n of wf.nodes.filter(n => /httpRequest/.test(n.type))) { assert.equal(n.parameters.headerParameters, undefined, n.name + ": khóa không được ghi trong node"); assert.equal(n.parameters.nodeCredentialType === "openAiApi", n.parameters.url.startsWith("http://192.168.1.201:20128/"), n.name); assert.equal(!!n.credentials?.openAiApi, n.parameters.nodeCredentialType === "openAiApi", n.name); }
   assert.equal(wf.settings.saveDataSuccessExecution, "none");
 });
 test("Dữ liệu thật: Google ghi dấu tách rời, 9router có vài trăm model lẫn model ảnh, nhạc", async () => {

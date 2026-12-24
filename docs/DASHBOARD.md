@@ -13,10 +13,10 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 - `n8n/content-dashboard/`: workflow chỉ đọc. Chèn thẳng `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js` của bot, nên giá, chữ, bìa khớp `/kho`, `/lich` (có test so trực tiếp với node `Kho: dựng trang`).
 - Tắt cổng ra lệnh thì trang tự về chỉ xem. Gỡ cả dashboard thì bot vẫn chạy như cũ.
 
-## Đang chạy (23/12/2026)
+## Đang chạy (24/12/2026)
 - Worker `opalina-content` ở tài khoản Cloudflare giữ opalina.vn, tự build từ nhánh `main` (Root `/dashboard`, không có build command, tắt Preview builds). D1 `opalina-content-db`.
 - Access: ứng dụng `Opalina content dashboard`, policy `Opalina content - Google emails`, chỉ Google, tắt đăng nhập qua Cloudflare One Client.
-- n8n: workflow đọc `AZl29nIQmdXptwSB`, workflow ra lệnh `3kNg0DVbPRs2RBSh`, workflow soạn bài `FhAdHHM8xEd4qTYg`, bảng `content_lenh` `RVhdKrdfMHdLV1bn`, credential `Opalina Dashboard (đọc)`.
+- n8n: workflow đọc `AZl29nIQmdXptwSB`, workflow ra lệnh `3kNg0DVbPRs2RBSh`, workflow soạn bài `FhAdHHM8xEd4qTYg`, workflow cài đặt và dọn dẹp `qRhQarKbq1RW53Bu`, workflow đồng bộ nguồn `gHZTYEmTLHNa2Vze`, bảng `content_lenh` `RVhdKrdfMHdLV1bn`, credential `Opalina Dashboard (đọc)`.
 - Khóa phải để loại **Secret**. Lỡ lưu loại Text thì bấm Edit, đổi Type sang Secret rồi Deploy, giá trị giữ nguyên.
 
 ## Các lớp bảo vệ
@@ -25,7 +25,7 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 3. Tên và mật khẩu riêng (PBKDF2, khóa 15 phút khi sai 5 lần). Phiên gắn với đúng email Google đã mở nó.
 4. `workers_dev` và `preview_urls` tắt, không có địa chỉ vòng.
 5. Đường ghi (`POST /api/lenh`, từ giai đoạn 3 thêm `POST /api/soan`, `POST`/`PUT /api/tep`) cần cả Google, mật khẩu, header riêng và `sec-fetch-site: same-origin`; chỉ nhận lệnh có trong `data/lenh-web.json`; tối đa 30 lệnh mỗi phút một tài khoản. Worker chỉ thêm tệp mới vào R2 bằng khóa ghi riêng `R2_GHI_*`, không có mã xóa hay liệt kê. Token Facebook, WordPress, Telegram, 9router không lên Worker.
-6. Ba workflow của dashboard không lưu lượt chạy, vì dữ liệu vào của webhook có header chứa khóa.
+6. Năm workflow của dashboard không lưu lượt chạy, vì dữ liệu vào của webhook có header chứa khóa.
 
 ## Cài đặt lần đầu
 Đúng thứ tự này. **Tên miền gắn sau cùng**, khi Access đã có. Khóa do chủ shop tạo và dán thẳng vào Cloudflare, n8n; không gửi qua chat, không ghi vào repo.
@@ -115,7 +115,7 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 - Ngắt mạng giữa lúc tải: bấm lại chỉ tải phần thiếu, chỉ có một bản nháp.
 
 ## Giai đoạn 4: bài website từ web
-Đi chung đường lệnh của giai đoạn 2, không có cổng hay khóa mới. Các lệnh thêm trong `data/lenh-web.json`, trùng mã nút của bot: `w` (soạn hoặc soạn lại), `wd` (lưu nháp WordPress), `wp` (đăng), `wx` (bỏ), `wm` (chọn ảnh, clip), `wu` (cập nhật ảnh, clip của sản phẩm đã đăng), `wc` (đổi danh mục, `arg` = các mã danh mục). Cột `bai` ghi lệnh nào đi với loại bài nào; cổng và bot cùng kiểm.
+Đi chung đường lệnh của giai đoạn 2, không có cổng hay khóa mới. Các lệnh thêm trong `data/lenh-web.json`, trùng mã nút của bot: `w` (soạn hoặc soạn lại), `wd` (lưu nháp WordPress), `wp` (đăng), `wx` (bỏ), `wm` (chọn ảnh, clip), `wu` (cập nhật ảnh, clip của sản phẩm đã đăng), `wc` (đổi danh mục, `arg` = các mã danh mục), `wk` (sửa phân loại, SKU, giá, tồn kho, `chu` = JSON). Cột `bai` ghi lệnh nào đi với loại bài nào; cổng và bot cùng kiểm.
 - **Soạn:** mở bài Facebook có ảnh hoặc clip → mục Bài website. Cổng tự lấy mã gốc của mẫu, nên mỗi mẫu chỉ có một bài web dù đăng Facebook nhiều lần. Thiếu dữ kiện thì bot ghi danh sách vào `meta_json.thieu`, trang hiện ra và mở sẵn ô điền.
 - **Ô điền** đổi thành dòng chữ rồi gửi cho bot như khi gõ trên Telegram (`dongWeb` trong `public/web.js`). Có test cho từng lựa chọn với đúng hàm đọc của bot; thêm loại đá trong `data/web-standard.json` thì ô chọn tự có.
 - **Đăng và lưu nháp** luôn hỏi lại, kèm ảnh, giá, phân loại và trọn bài. Còn điểm chặn thì nút khóa.
@@ -124,6 +124,10 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 - Tệp đã lên thư viện WordPress được nhớ số (`meta_json.wpm`), kể cả khi bước sau hỏng, nên bấm lại chỉ tải phần thiếu.
 - **Ảnh, clip lên website** (`hopTep` trong `public/web.js`): cổng đọc gom mọi tệp dùng được của mẫu bằng cùng hàm với bot (`code/tu-lieu-web.js`, đọc thêm `content_inbox` khi mở một bài website). Kéo thả hoặc ‹ › để xếp, ★ đặt ảnh chính, tệp mới được chọn sẵn và có nhãn Mới. Ảnh, clip gửi cho bot nhiều lần (trùng loại, trùng đúng số byte, khác lần gửi) chỉ hiện một bản (`boTrung`); tệp chỉ đoán là cùng mẫu nằm trong phần gập lại. Lệnh `wm` lưu lựa chọn, `wu` lưu rồi đưa lên sản phẩm đang bán; cả hai gửi `chu` = các mã tệp theo thứ tự. Chọn dở chưa lưu thì nút Đăng và Lưu nháp nhắc lưu trước. ▶ Chạy đầu trên clip đưa clip lên đầu danh sách (clip mở đầu, xem DATA.md); ảnh chính vẫn là ảnh vì WordPress không nhận clip.
 - **Danh mục trên opalina.vn** (`hopDanhMuc`): danh sách lấy từ lần đồng bộ nguồn `web` gần nhất, chưa có thì dùng `dm_ten` trong `data/web-standard.json`. Bài chưa đăng: `wc` chỉ lưu vào bài. Sản phẩm đang bán: hỏi lại, rồi bot gửi WordPress đúng một trường `categories` (node `WP: đổi danh mục`), không đụng ảnh, giá, chữ, tồn kho. Danh mục hiện ra cho sản phẩm đang bán lấy theo website, trừ khi bot vừa đổi sau lần đồng bộ đó. Danh mục mới tạo trong WordPress: bấm **Lấy danh mục mới từ website** là chọn được ngay; muốn bot tự xếp vào thì sửa `data/web-standard.json`.
+- **Lưu nhiều phần cùng lúc:** ảnh, danh mục, phân loại đang đổi dở nằm trong `CHUA` (`nut.js`) và giữ qua các lần vẽ lại, nên lưu phần này không mất phần kia. Đổi từ hai phần thì hiện nút **Lưu cả …**: các lệnh xếp trong `XEP`, lệnh sau chỉ gửi khi lệnh trước xong, kèm mốc sửa mới; lệnh nào lỗi thì dừng và giữ lựa chọn. Trước 24/12 hai nút chặn lẫn nhau. Đăng, soạn lại, đóng khung khi còn phần chưa lưu thì trang nhắc.
+- **Phân loại, SKU, giá** (`hopPhanLoai`): thêm, bớt, đổi tên, SKU, giá bán, giá gốc, tồn kho cho bài chưa lên web. Kiểm ở trang (`dongPl`) và ở bot (`docPl` trong `code/phan-loai.js`). Sản phẩm đang bán chỉ xem, sửa trong WordPress.
+- **Nên xem lại** (`hopNhac`, bảng `NHAC` trong `web.js`): câu nhắc không chặn đăng. Mỗi câu có nghĩa, chỗ sửa và nút tới đúng ô. AI thấy ảnh khác tên dáng thì có nút áp dụng tên AI gợi ý (`product_json.goi_y.kieu`) rồi soạn lại. Thêm câu nhắc mới ở bot thì thêm một dòng vào `NHAC`. Cổng đọc bỏ câu "không dùng nữa" khi ảnh đã được chọn lại, và nhắc khi ảnh đang chọn in giá khác giá bán.
+- **Bổ sung thông tin, soạn lại:** ô nào cũng hiện giá trị bot đang dùng (`product_json.hieu`). Bot hiểu bằng luật (không qua AI): bỏ hoặc thêm đá phụ, thêm bớt size, chiều dài dây (`42, 45` là hai cỡ, `40-45` là một dây tăng giảm), chỉ bán mặt hoặc bán cả dây, giá mặt và giá dây riêng, không ghi xi, `kiểu …`, `tên là …`. Ý khác đi vào đề bài của AI ở dòng "YÊU CẦU MỚI NHẤT"; AI không làm được thì tự khai ở `chua_lam` và hiện trong Nên xem lại. Kết quả lệnh ghi "Đã đổi: mục: cũ → mới" (`wKhac`), hoặc nói rõ là thông tin không đổi.
 - **Khung bên phải** rộng mặc định 907px (680 cũ thêm 1/3), kéo mép trái hoặc dùng phím ← → để đổi, bấm đúp về mặc định, nhớ theo trình duyệt (`NGAN`, `datNgan` trong `app.js`, biến CSS `--ngan`). Dùng cho mọi loại bài; dưới 700px thì khung luôn đầy màn hình.
 
 ### Thứ tự đẩy (đã bật 23/12/2026; làm lại như vầy khi đổi một trong ba workflow)
@@ -160,7 +164,7 @@ Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboa
 
 ### Quay lui
 - Tắt cổng quản lý: hai màn ẩn, cài đặt đã lưu vẫn có hiệu lực. Muốn bỏ hẳn cài đặt trên web thì bấm Về mặc định ở từng mục trước khi tắt.
-- Bản đang chạy (22:58 23/12): bot `a9d89e7a`, cổng đọc `d6262f39`, cổng ra lệnh `45b354f0`, cổng soạn `9662811a`, cổng quản lý `qRhQarKbq1RW53Bu` (`86cbaaa5`), đồng bộ nguồn `gHZTYEmTLHNa2Vze` (`06deeb88`); bản ngay trước: bot `3092430a`, cổng đọc `51fd5d1b`, các cổng kia không đổi lần này.
+- Mã bản đang chạy và bản ngay trước của từng workflow: bảng đầu `docs/BAN-GIAO.md` và `STATUS.md`. Các mã bản ghi trong mục Quay lui của từng giai đoạn là mốc lúc bật giai đoạn đó.
 - Bot có gì lạ: Publish lại bản `2a117161`; bản đó không đọc bảng nên về đúng node Cấu hình. Cổng đọc bản trước `10a231a3`. Bảng `content_config` để nguyên.
 
 ### Nghiệm thu giai đoạn 5
@@ -193,7 +197,7 @@ Màn **Đăng lại** (`public/xoay.js`) tạo, sửa, tạm dừng, dừng hẳ
 
 - Kết quả là các dòng `sync.<nguồn>` và `thu:<model>` trong `content_config`. Chúng không phải cài đặt, không tính vào `rev`, nên không làm người đang sửa bị báo có bản mới. Nguồn lỗi thì giữ dữ liệu lần tốt gần nhất, một giờ sau thử lại.
 - Model ngoài `MODEL_VIET` phải bấm **Thử model này** và đạt (cùng điều kiện với node `9router trả bài?`) thì mới lưu được. Bot dùng cùng luật, nên bảng bị sửa tay thành model lạ thì bot về model mặc định.
-- Khóa 9router: `scripts/n8n-push-dashboard.js` chép từ node `9router: viết bài` của bot đang chạy. Đổi khóa thì đẩy lại workflow này.
+- Khóa 9router: hai node `9router: …` dùng credential "9router Opalina (IP LAN)" chung với bot. Đổi khóa thì chỉ sửa credential.
 - **Thứ tự đẩy:** 1) bot, chỉ node `Cấu hình`; 2) cổng đọc, node `Cấu hình`; 3) cổng quản lý, node `Cấu hình` và `Xét`; 4) `workflow-dong-bo.json`; 5) merge. Trang mới gặp cổng cũ thì ẩn hai mục mới.
 - **Quay lui:** tắt workflow đồng bộ là hết tự kiểm tra, phần khác giữ nguyên. Trước khi về bản bot cũ, chọn lại một model trong danh sách "Đã thử với bot".
 

@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (402 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (404 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -245,7 +245,7 @@ Nguồn: `n8n/content-studio/workflow.json` (402 node). Tên node là khóa: cod
 | Web: gắn link bài FB | code | đọc/xử lý | Web: bài FB cần link? |
 | Web: bài FB cần link? | if | đọc/xử lý | Bài: gắn link sản phẩm (nhánh 0), Web: tin báo (nhánh 1) |
 | Bài: gắn link sản phẩm | dataTable | ghi | Web: tin báo |
-| Web: tin báo | code | đọc/xử lý | Web: xong hẳn?, Nhớ: bài đang mở? |
+| Web: tin báo | code | đọc/xử lý | Web: xong hẳn?, Nhớ: bài đang mở?, Kênh báo: tin |
 | Web: xong hẳn? | if | đọc/xử lý | Dash? TG: trả lời + hai nút (nhánh 0), Dash? TG: bài web còn bước (nhánh 1) |
 | TG: bài web còn bước | telegram | đọc/xử lý | Dash: kết quả |
 | Tệp: đọc bài | dataTable | đọc/xử lý | Tệp: đọc tư liệu |
@@ -298,7 +298,7 @@ Nguồn: `n8n/content-studio/workflow.json` (402 node). Tên node là khóa: cod
 | Bài: ghi kết quả đăng | dataTable | ghi | Theo dõi comment? |
 | Theo dõi comment? | if | đọc/xử lý | Bài theo dõi: thêm bài mới đăng (nhánh 0), Đăng: tin báo (nhánh 1) |
 | Bài theo dõi: thêm bài mới đăng | dataTable | ghi | Đăng: tin báo |
-| Đăng: tin báo | code | đọc/xử lý | Đăng lỗi?, Nhắc: việc gì?, Nhắc web: việc gì?, Dash: kết quả |
+| Đăng: tin báo | code | đọc/xử lý | Đăng lỗi?, Nhắc: việc gì?, Nhắc web: việc gì?, Dash: kết quả, Kênh báo: tin |
 | Đăng lỗi? | if | đọc/xử lý | Dash? TG: báo đăng lỗi (nhánh 0), Dash? TG: trả lời (nhánh 1) |
 | TG: báo đăng lỗi | telegram | ghi |  |
 | Lịch dịp: hôm nay | code | đọc/xử lý | Dash? TG: trả lời |
@@ -337,7 +337,7 @@ Nguồn: `n8n/content-studio/workflow.json` (402 node). Tên node là khóa: cod
 | Xoay: thêm bài hẹn | dataTable | đọc/xử lý |  |
 | Xoay: bài lỡ giờ | code | đọc/xử lý | Xoay: gỡ bài lỡ giờ |
 | Xoay: gỡ bài lỡ giờ | dataTable | đọc/xử lý |  |
-| Xoay: tin báo | code | đọc/xử lý | Dash? TG: trả lời |
+| Xoay: tin báo | code | đọc/xử lý | Dash? TG: trả lời, Kênh báo: tin |
 | Gợi ý: bài vừa đăng | dataTable | đọc/xử lý | Gợi ý: có bài mới? |
 | Gợi ý: có bài mới? | code | đọc/xử lý | Gợi ý: đọc lịch |
 | Gợi ý: đọc lịch | dataTable | đọc/xử lý | Gợi ý: đọc bài |
@@ -346,7 +346,7 @@ Nguồn: `n8n/content-studio/workflow.json` (402 node). Tên node là khóa: cod
 | Gợi ý: lưu cách nào? | switch | đọc/xử lý | Gợi ý: thêm lịch nháp (nhánh 0), Gợi ý: lưu lịch (nhánh 1) |
 | Gợi ý: thêm lịch nháp | dataTable | đọc/xử lý | Gợi ý: tin |
 | Gợi ý: lưu lịch | dataTable | đọc/xử lý | Gợi ý: tin |
-| Gợi ý: tin | code | đọc/xử lý | Trả lời: loại nào? |
+| Gợi ý: tin | code | đọc/xử lý | Trả lời: loại nào?, Kênh báo: tin |
 | Danh mục: đọc bài | dataTable | đọc/xử lý | Danh mục: trên opalina.vn |
 | Danh mục: trên opalina.vn | httpRequest | đọc/xử lý | Danh mục: của sản phẩm |
 | Danh mục: của sản phẩm | httpRequest | đọc/xử lý | Danh mục: xử lý |
@@ -405,3 +405,5 @@ Nguồn: `n8n/content-studio/workflow.json` (402 node). Tên node là khóa: cod
 | Dash? TG: báo đăng lỗi | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: báo đăng lỗi (nhánh 1) |
 | Dash? Xoay: mấy nút? | if | đọc/xử lý | Dash: kết quả (nhánh 0), Xoay: mấy nút? (nhánh 1) |
 | Dash? Danh mục: đi đâu? | if | đọc/xử lý | Dash: kết quả (nhánh 0), Danh mục: đi đâu? (nhánh 1) |
+| Kênh báo: tin | code | đọc/xử lý | TG: kênh báo |
+| TG: kênh báo | telegram | đọc/xử lý |  |

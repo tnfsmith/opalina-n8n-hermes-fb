@@ -1,7 +1,7 @@
 ---
 name: opalina-web-product
 description: Viết và kiểm bài sản phẩm cho website opalina.vn đúng khung chuẩn và SEO.
-version: 1.4.1
+version: 1.4.2
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
@@ -40,6 +40,8 @@ Website opalina.vn (WordPress + WooCommerce + Rank Math) có một khung bài s�
 | `ly_do` | 0–2 lý do nên chọn, cụ thể theo thiết kế nhìn thấy, 15–140 ký tự mỗi câu |
 | `da` | chỉ khi đá chưa có lời chuẩn: mau, tagline, y_nghia, phong_thuy, nang_luong, menh, menh_ly_do, danh_cho (đúng 4 dòng "Người …") |
 | `canh_bao` | ảnh mâu thuẫn với thông tin chủ shop (màu đá, loại trang sức, số đá…) thì ghi, không thì rỗng |
+| `kieu_dung` | chỉ khi tên dáng chủ shop gọi không đúng với ảnh: tên dáng đúng, 1–4 từ; còn lại rỗng. Bot chỉ gợi ý, không tự đổi |
+| `chua_lam` | phần nào trong yêu cầu mới nhất mà các trường được hỏi không làm được; làm đủ thì rỗng |
 
 ## Luật nội dung (bot lọc lại, câu vi phạm bị bỏ)
 - Chỉ dùng dữ kiện chủ shop nêu và hình dáng nhìn thấy. Không tự thêm số đo, giá, phần trăm, khuyến mãi, nguồn gốc, tuổi, kiểm định.

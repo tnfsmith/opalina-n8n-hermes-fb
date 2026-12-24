@@ -1,7 +1,9 @@
 # Chọn model viết bài Facebook (22/12/2026)
 
 ## Đang dùng
-`modelViet: 'cx/gpt-6.3-astra'` trong node **Cấu hình**, gọi thẳng 9router. Model này lỗi hoặc trả sai JSON thì bot tự chuyển sang Hermes (`opalina_cskh`, đang chạy `cx/gpt-5.6-terra`). Để `modelViet: ''` thì quay về chỉ dùng Hermes như trước.
+`modelViet: 'cx/gpt-6.3-astra'` trong node **Cấu hình**, gọi thẳng 9router. Model này lỗi hoặc trả sai JSON thì bot tự chuyển sang Hermes (profile `opalina_cskh`). Để `modelViet: ''` thì quay về chỉ dùng Hermes như trước.
+
+Hermes dùng **combo model LLM trên 9router** anh Thái tự host. Combo do anh Thái tự chỉnh trên máy Hermes và 9router; repo, n8n và dashboard không quyết định và không ghi tên model bên trong. n8n chỉ gọi Hermes bằng tên `opalina_cskh`.
 
 ## Cách so
 Cùng một đề bài, một mẫu thật (lắc tay bạc, xà cừ đen và ngọc trai) gửi tới các model có trên 9router của Opalina bằng workflow tạm, so bằng cách đọc. Đề bài: [`so-model/de-bai.json`](so-model/de-bai.json). Một lượt mỗi model, nên đây là đánh giá cảm quan, không phải điểm số.
@@ -12,13 +14,13 @@ Cùng một đề bài, một mẫu thật (lắc tay bạc, xà cừ đen và n
 | cc/claude-opus-5-5 | Giọng giàu nhất, nhưng có một chi tiết tự nghĩ ra ("cỡ hạt đậu xanh"). Hợp khi có người đọc kỹ trước khi đăng |
 | cx/gpt-6.2-sol | Rõ ràng, cụ thể, hơi hiền |
 | cx/gpt-6.1-sol, cx/gpt-6.1-terra | Đúng ý nhưng khô |
-| cx/gpt-5.6-terra | Bản trước đây: đủ ý, phẳng, hay dùng câu mẫu |
+| cx/gpt-5.6-terra | Model của thiết kế ban đầu: đủ ý, phẳng, hay dùng câu mẫu. Từ 23/12/2026 không còn trong danh sách 9router |
 | ag/* | Không thử được: 9router báo tài khoản Antigravity thiếu projectId (lỗi 422), cần đăng nhập lại tài khoản đó trong 9router |
 
 Bảng xếp hạng công khai cùng thời điểm (tiếng Anh, không đo tiếng Việt, chỉ để tham khảo): Arena Creative Writing 8/12/2026 có Claude Fable 5.2 và Gemini 4 Argon đứng đầu; bộ chấm truyện ngắn lechmazur/writing có GPT-6.3 Astra đứng đầu.
 
 ## Đổi model
-Mở node Cấu hình trên n8n, sửa `modelViet`, lưu và Publish. Lần đẩy code sau giữ nguyên giá trị này. Muốn so lại: gửi `so-model/de-bai.json` tới model mới, đọc hai dòng đầu của bài trước.
+Đổi ở màn Cài đặt trên content.opalina.vn là nhanh nhất, không cần Publish. Hoặc mở node Cấu hình trên n8n, sửa `modelViet`, lưu và Publish; lần đẩy code sau giữ nguyên giá trị này. Đã lưu trên web thì web thắng node Cấu hình. Muốn so lại: gửi `so-model/de-bai.json` tới model mới, đọc hai dòng đầu của bài trước.
 
 ## Số token
 | Lượt gọi | Giới hạn đầu ra | Vì sao |

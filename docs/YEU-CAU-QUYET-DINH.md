@@ -33,6 +33,17 @@ Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài kho
 | 23/12 21:25 | Nhãn Ảnh và Clip; nhiều cách xoay vòng, bài cũ nhất lên trước; hashtag sự kiện in trên Facebook; lưới 5, 6, 7 cột; đồng bộ nguồn ngoài; bài website gom ảnh gốc, ảnh trang trí, clip; tồn kho mặc định 10 | CHANGELOG 23/12 |
 | 23/12 22:54 | Gắn bot với danh mục Lắc Tay trên web; đưa mọi thông tin lên repo và bàn giao sang tài khoản Claude khác | BAN-GIAO.md |
 | 23/12 23:41 | Khung chỉnh sửa trên web rộng thêm 1/3 và kéo được; clip làm ảnh chính nếu WordPress cho, không thì bot phải nói rõ; chọn danh mục sản phẩm trên bot và web, đồng bộ từ opalina.vn; cập nhật bộ bàn giao | DASHBOARD.md giai đoạn 4 |
+| 24/12 | **Model của Hermes do anh Thái tự quản:** profile `opalina_cskh` dùng combo model trên 9router tự host. Claude không sửa, không nhắc đổi, tài liệu không ghi tên model bên trong | CONTENT-MODEL.md |
+| 24/12 | Model viết bài đang dùng là GPT 6.3 Astra (`cx/gpt-6.3-astra`), ghi ở node Cấu hình của bot | CONTENT-MODEL.md |
+| 24/12 | Khóa 9router chuyển sang credential n8n, gọi bằng IP LAN (cùng máy Dell T7910), không qua tên miền. Claude tạo sẵn, anh chỉ dán khóa | BAN-GIAO.md |
+| 24/12 | Rà thấy chỗ chưa ổn thì **báo trước, anh quyết rồi mới sửa** | |
+| 24/12 11:00 | Gian Shopee **đã lên Mall**, giữ chữ "Shopee Mall" ở cuối bài | node Cấu hình, `kenh` |
+| 24/12 11:00 | Hai node 9router của workflow CSKH cũng chuyển sang credential, làm như workflow lớn | DATA.md |
+| 24/12 11:00 | Workflow Content Studio: node không đè nhau, đọc được tên node | `n8n/content-studio/sap-xep.mjs` |
+| 24/12 11:00 | **Mọi tin báo** của workflow và @opalinacontent_bot gửi vào một kênh Telegram riêng | `notifyChatIds`, `code/64-kenh-bao.js` |
+| 24/12 11:00 | Sửa nội dung opalina.vn theo đề xuất: bỏ câu combo rẻ hơn 10% (không giảm giá), bông tai chỉ đổi trả khi lỗi kỹ thuật, ngọc trai ghi nuôi cấy | CHANGELOG 24/12 |
+| 24/12 11:00 | Màn Bài website: sửa ảnh và danh mục cùng lúc được, sửa được Phân loại và SKU, Nên xem lại phải nói rõ sửa ở đâu, soạn lại phải hiểu thông tin bổ sung | DASHBOARD.md giai đoạn 4 |
+| 24/12 11:00 | Mục còn chờ anh thì ghi lại để anh xem sau; làm xong việc gì cũng cập nhật repo | BAN-GIAO.md |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 

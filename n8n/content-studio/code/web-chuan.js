@@ -16,14 +16,27 @@ function wFind(text, pattern) {
   const m = new RegExp('(?<![\\p{L}\\d])(?:' + src + ')(?![\\p{L}])', 'u').exec(t);
   return m ? m.index : -1;
 }
+// Tên dáng chủ shop gõ: bỏ loại trang sức ở đầu, dừng trước tên đá, chất liệu, số li. "Mặt Dây Vỏ Sò Ngọc Trai 8 li" → "Vỏ Sò".
+function wTenKieu(chu, S) {
+  let t = String(chu || '').replace(/["“”<>{}]/g, ' ').replace(/\s+/g, ' ').trim();
+  const dau = new RegExp('^(?:' + Object.values(S.loai).map(x => x.tim).join('|') + ')\\s*', 'iu'); t = t.replace(dau, '');
+  const dung = [...Object.entries(S.da).filter(([k]) => k !== 'BAC').map(([, v]) => v.tim), ...S.da_khac.map(x => x[2]), 'đá', 'đính', 'bạc', 's925', '–', '-'].map(p => /^[–-]$/.test(p) ? t.indexOf(' ' + p) : wFind(t, p)).filter(i => i >= 0), so = t.search(/\d+\s*(?:li|ly|mm)/i);
+  const cat = Math.min(...dung, so < 0 ? Infinity : so); if (cat < Infinity) t = t.slice(0, cat);
+  t = t.replace(/[.,:;–-]+\s*$/, '').trim(); return t.length > 1 && t.length <= 32 && t.split(' ').length <= 5 ? wTitle(t) : '';
+}
 // Dữ kiện chỉ lấy từ chữ của chủ shop. Ghi chú sau thắng ghi chú trước. Thiếu thì hỏi, không đoán.
 function wFacts(notes, S) {
   const list = (Array.isArray(notes) ? notes : String(notes || '').split('\n')).map(s => String(s).replace(/https?:\/\/\S+/g, ' ').trim()).filter(Boolean).reverse(), all = [...list].reverse().join('\n');
   const last = f => { for (const n of list) { const v = f(n); if (v !== undefined && v !== null && v !== '') return v; } return null; };
   const f = { text: all, thieu: [], canh_bao: [] };
-  const clean = n => n.replace(/\bnhan (?=tin|opalina|shop|cho|qua)/gi, ' ').replace(/(?:phối|đi|mix)\s+(?:cùng|với|kèm)[^,.;\n]*/gi, ' ');
+  // "tên là …", "kiểu …" đứng đầu dòng: tên dáng chủ shop tự đặt. Dòng "tên là" không dùng để đoán loại hay đá (tên có thể nhắc tới món khác).
+  const dongTen = n => (n.match(/^\s*tên(?:\s+(?:sản phẩm|kiểu|mẫu|mới))?\s*(?:là|:)\s*(.+)$/iu) || [])[1] || '', dongKieu = n => dongTen(n) || (n.match(/^\s*kiểu(?:\s+dáng)?\s*:?\s+([^,.;]+)/iu) || [])[1] || '';
+  const clean = n => (dongTen(n) ? '' : n).replace(/\bnhan (?=tin|opalina|shop|cho|qua)/gi, ' ').replace(/(?:phối|đi|mix)\s+(?:cùng|với|kèm)[^,.;\n]*/gi, ' ');
   f.loai = last(n => Object.entries(S.loai).map(([k, v]) => [k, wFind(clean(n), v.tim)]).filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1])[0]?.[0]);
-  const stones = raw => { const n = raw.replace(/(xi|sắc|mạ|vàng|màu|xi mau|sac|ma|mau)\s+(hồng|hong)(?=\s|[,.;]|$)/giu, ' '); return [...Object.entries(S.da).map(([k, v]) => ({ k, at: wFind(n, v.tim) })), ...S.da_khac.map(([k, ten, tim]) => ({ k, ten, at: wFind(n, tim) }))].filter(x => x.at >= 0); };
+  // "bỏ đá CZ", "không có xà cừ": gỡ loại đá đó ở dòng này và mọi dòng cũ hơn, không hiểu ngược thành có đá đó.
+  const boDa = new Set(), BO = '(?:bỏ|không có|không còn|không kèm|không đính|gỡ|xóa|xoá)(?: hết| phần)?(?: viền)?(?: đá)? (?:';
+  const stones = raw => { const goc = dongTen(raw) ? '' : raw; for (const [k, tim] of [...Object.entries(S.da).filter(([k]) => k !== 'BAC').map(([k, v]) => [k, v.tim]), ...S.da_khac.map(([k, , tim]) => [k, tim])]) if (wFind(goc, BO + tim.replace(/(^|\|)đá /g, '$1') + ')') >= 0) boDa.add(k);
+    const n = goc.replace(/(xi|sắc|mạ|vàng|màu|xi mau|sac|ma|mau)\s+(hồng|hong)(?=\s|[,.;]|$)/giu, ' '); return [...Object.entries(S.da).map(([k, v]) => ({ k, at: wFind(n, v.tim) })), ...S.da_khac.map(([k, ten, tim]) => ({ k, ten, at: wFind(n, tim) }))].filter(x => x.at >= 0 && !boDa.has(x.k)); };
   const found = last(n => { const x = stones(n); return x.length ? x : null; }) || [];
   const rank = x => ['CZ', 'DIA'].includes(x.k) ? 3 : x.k === 'XCU' ? 2 : x.k === 'BAC' ? 4 : 1;
   found.sort((a, b) => rank(a) - rank(b) || a.at - b.at);
@@ -38,8 +51,11 @@ function wFacts(notes, S) {
   f.nguon = known === 'lab' || known === 'ngoctrai' || known === 'huuco' || known === 'khong' ? known : f.da ? last(n => wFind(n, 'nhân tạo|lab|tổng hợp|hydro|nuôi cấy') >= 0 ? 'lab' : wFind(n, 'thiên nhiên|tự nhiên') >= 0 ? 'tunhien' : null) : null;
   f.li = last(n => { const m = n.toLowerCase().match(/(\d{1,2}(?:[.,]\d)?)(?:\s*[-–]\s*(\d{1,2}(?:[.,]\d)?))?\s*(?:li|ly|mm)(?![\p{L}])/u); return m ? wNum(m[1]) + (m[2] ? '–' + wNum(m[2]) : '') : null; }) || '';
   f.kim_loai = last(n => /\b(?:9|10|14|18|24)\s*k\b(?!\w)/i.test(n) && wFind(n, 'vàng') >= 0 || wFind(n, 'vàng tây|vàng ta|vàng thật') >= 0 ? 'vang' : wFind(n, 'bạc|silver') >= 0 || /s?925/i.test(n) ? 'bac' : null);
-  f.xi = last(n => wFind(n, 'sắc hồng|vàng hồng|rose gold|xi hồng|mạ hồng') >= 0 ? 'Sắc Hồng' : wFind(n, 'bạch kim|platin|platinum') >= 0 ? 'Xi Bạch Kim' : wFind(n, '(?:xi|mạ) vàng') >= 0 ? 'Xi Vàng' : null) || '';
-  f.kieu = last(n => { const i = S.kieu.findIndex(k => k.loai === f.loai && wFind(n, k.tim) >= 0); return i < 0 ? null : i; });
+  f.xi = last(n => wFind(n, 'không xi|không mạ|không ghi xi|chưa xi') >= 0 ? '-' : wFind(n, 'sắc hồng|vàng hồng|rose gold|xi hồng|mạ hồng') >= 0 ? 'Sắc Hồng' : wFind(n, 'bạch kim|platin|platinum') >= 0 ? 'Xi Bạch Kim' : wFind(n, '(?:xi|mạ) vàng') >= 0 ? 'Xi Vàng' : null) || ''; if (f.xi === '-') f.xi = '';
+  const khopKieu = n => S.kieu.findIndex(k => k.loai === f.loai && wFind(n, k.tim) >= 0), oKieu = list.findIndex(n => khopKieu(n) >= 0), oTay = list.findIndex(n => dongKieu(n));
+  f.kieu = oKieu < 0 ? null : khopKieu(list[oKieu]); f.kieu_tay = '';
+  // Kiểu ghi tay mới hơn kiểu bot tự nhận ra thì theo kiểu ghi tay.
+  if (oTay >= 0 && (oKieu < 0 || oTay < oKieu)) { f.kieu_tay = wTenKieu(dongKieu(list[oTay]), S); if (f.kieu_tay) f.kieu = null; }
   if (f.kieu !== null && S.kieu[f.kieu].sku === 'NK' && !['PRL', 'NNG'].includes(f.da)) f.kieu = null;
   // Giá đọc theo luật chung ở uu-dai.js: số gõ kèm mức giảm là giá thu về, giá gốc (regular_price) suy ngược ra để mức giảm đúng bằng số đã gõ.
   const u = docUuDai([...list].reverse()), nhieu = u.nhac.some(x => /nhiều giá/.test(x));
@@ -55,10 +71,17 @@ function wFacts(notes, S) {
   f.gia_combo = u.tong && mon.length === 2 && soi ? { goc: u.goc || u.thu, ban: u.goc > u.thu ? u.thu : 0 } : null; // giá chốt riêng cho combo
   f.sku = last(n => (n.match(/\bOPL-[A-Z0-9]+(?:-[A-Z0-9]+){1,4}\b/i) || [])[0])?.toUpperCase() || '';
   f.ton = last(n => { const m = n.toLowerCase().match(/(?:tồn(?: kho)?|số lượng|\bsl)\s*:?\s*(\d{1,4})(?!\s*(?:tr|k|[.,]?\d))/u) || n.toLowerCase().match(/còn\s+(\d{1,3})\s*(?:cái|chiếc|đôi|sợi|món)/u); return m ? Number(m[1]) : null; });
-  f.dai = last(n => (n.match(/(\d{2}(?:\s*[-–]\s*\d{2})?)\s*cm\b/i) || [])[1]) || '';
-  const sz = last(n => { const m = n.toLowerCase().match(/(?:size|ni)\s*(\d{1,2})(?:\s*(?:-|–|đến|tới)\s*(\d{1,2}))?((?:\s*,\s*\d{1,2})*)/u); if (!m) return null; const a = Number(m[1]), b = Number(m[2] || 0); return b > a ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : [a, ...(m[3].match(/\d+/g) || []).map(Number)]; });
-  f.size = sz && sz.every(x => x >= 3 && x <= 30) ? sz : null;
-  f.freesize = wFind(all, 'free ?size|freesize|chỉnh size|hở chỉnh') >= 0; f.chi_mat = wFind(all, 'chỉ bán mặt|không bán dây') >= 0;
+  // Chiều dài: "42 cm", "42, 45 cm" (hai cỡ), "40-45 cm" (một dây chỉnh được). Mặt dây thì đây là các cỡ dây của combo.
+  f.dai = (last(n => (n.match(/(\d{2}(?:\s*(?:[-–,/]|và|hoặc)\s*\d{2})*)\s*cm(?![\p{L}])/iu) || [])[1]) || '').replace(/\s*(?:,|\/|và|hoặc)\s*/gi, ', ').replace(/\s*[-–]\s*/g, '-');
+  f.dai_day = f.dai ? f.dai.split(', ') : ['42', '45'];
+  // Size: dòng "size 10-12" đặt lại cả dãy; "thêm size 18", "bỏ size 8" chỉ thêm bớt trên dãy đang có.
+  let sz = null; const day_size = () => Array.from({ length: S.size_nhan[1] - S.size_nhan[0] + 1 }, (_, i) => S.size_nhan[0] + i);
+  for (const n of [...list].reverse()) for (const m of n.toLowerCase().matchAll(/(?:(thêm|có thêm|cộng thêm|bỏ|hết|không có|không còn|trừ)\s+)?(?<![\p{L}])(?:size|ni)\s*(\d{1,2})(?:\s*(?:-|–|đến|tới)\s*(\d{1,2}))?((?:\s*(?:,|và)\s*(?:size\s*)?\d{1,2}(?!\d))*)/gu)) {
+    const x = Number(m[2]), y = Number(m[3] || 0), ds = [...(y > x ? Array.from({ length: y - x + 1 }, (_, i) => x + i) : [x]), ...(m[4].match(/\d+/g) || []).map(Number)];
+    sz = !m[1] ? ds : /thêm/.test(m[1]) ? [...new Set([...(sz || day_size()), ...ds])].sort((p, q) => p - q) : (sz || day_size()).filter(v => !ds.includes(v));
+  }
+  f.size = sz && sz.length && sz.every(x => x >= 3 && x <= 30) ? sz : null;
+  f.freesize = wFind(all, 'free ?size|freesize|chỉnh size|hở chỉnh') >= 0; f.chi_mat = last(n => wFind(n, 'chỉ bán mặt|không bán dây|không kèm dây|không bán kèm dây') >= 0 ? 'mat' : wFind(n, '(?:bán|có|kèm|thêm)(?: cả| thêm| kèm| luôn)*(?: sợi)? dây(?! chuyền)|cả mặt và dây|mặt và dây') >= 0 ? 'ca' : null) === 'mat';
   if (!f.loai) f.thieu.unshift('loại trang sức (nhẫn, bông tai, mặt dây, dây chuyền, lắc tay)');
   if (!f.kim_loai) f.thieu.push('chất liệu (ví dụ bạc S925 xi bạch kim)');
   if (!f.da && !f.hoi_ngoc) f.thieu.push('loại đá, hoặc ghi “không đá”');
@@ -95,8 +118,8 @@ function wBuild(f, ai, S, catalog = [], warn = []) {
   }
   const lab = f.nguon === 'lab', gem = ['tunhien', 'lab'].includes(f.nguon), pearl = f.nguon === 'ngoctrai', msn = /^MS/.test(f.da), none = f.da === 'BAC';
   // Tên
-  const kieu = K ? K.kieu : (() => { const bad = new RegExp('^(?:' + Object.values(S.loai).map(x => x.tim).join('|') + '|bạc|đá)', 'i'); let k = cl('kieu', { min: 2, max: 32 }).replace(/["“”.,:;]/g, '').trim(); if (k && (k.split(/\s+/).length > 5 || bad.test(k) || (f.da_ten && wFold(k).includes(wFold(f.da_ten))))) { warn.push('Bỏ tên kiểu Hermes đề xuất: “' + k + '”.'); k = ''; } return wTitle(k); })();
-  const viaPhoto = !K && kieu && wFind(f.text, kieu.toLowerCase()) < 0;
+  const kieu = K ? K.kieu : f.kieu_tay ? f.kieu_tay : (() => { const bad = new RegExp('^(?:' + Object.values(S.loai).map(x => x.tim).join('|') + '|bạc|đá)', 'i'); let k = cl('kieu', { min: 2, max: 32 }).replace(/["“”.,:;]/g, '').trim(); if (k && (k.split(/\s+/).length > 5 || bad.test(k) || (f.da_ten && wFold(k).includes(wFold(f.da_ten))))) { warn.push('Bỏ tên kiểu Hermes đề xuất: “' + k + '”.'); k = ''; } return wTitle(k); })();
+  const viaPhoto = !K && !f.kieu_tay && kieu && wFind(f.text, kieu.toLowerCase()) < 0;
   if (viaPhoto) warn.push('Tên kiểu “' + kieu + '” do AI nhìn ảnh đặt. Kiểm giúp trước khi đăng.');
   const phu = f.phu.join(' '), stone = none ? '' : D.ten === S.da[f.da]?.ten ? f.da_ten : D.ten, stoneShort = none ? '' : D.ngan || stone, hong = f.xi && f.xi !== 'Xi Bạch Kim' ? ' ' + f.xi : '';
   const stoneFull = [stone, f.nguon === 'tunhien' ? 'Thiên Nhiên' : lab && !msn && f.da !== 'CZ' ? 'Nhân Tạo' : ''].filter(Boolean).join(' '), li = f.li ? f.li + ' Li' : '';
@@ -119,14 +142,14 @@ function wBuild(f, ai, S, catalog = [], warn = []) {
   const intro = `${ten} là ${danh} ${K?.ngan_dau ? 'bạc S925' + hong.toLowerCase() : bac} được Opalina chế tác tinh xảo${none ? '' : ', tôn ' + (pearl ? 'viên ' : 'viên chủ ') + vien}. ${mo} ${ten} là món quà ý nghĩa dành tặng người thân yêu.`;
   const nguon = f.nguon === 'tunhien' ? 'Đá thiên nhiên' : lab ? 'Đá nhân tạo (Lab-created)' : pearl ? (f.da === 'NNG' ? 'Ngọc trai nuôi cấy nước ngọt' : 'Ngọc trai nuôi cấy nước mặn (biển)') : f.da === 'XCU' ? 'Xà cừ (vỏ trai)' : '';
   const giac = msn || (gem && wFind(f.text, 'round|giác tròn|cắt tròn') >= 0) || (K && gem && f.da !== 'CZ') ? 'Round Cut' : '';
-  const spec = [['Chất liệu', `Bạc S925 cao cấp${f.xi ? ', ' + f.xi.toLowerCase() : ''}`], none ? null : [pearl ? 'Ngọc chủ' : f.da === 'XCU' ? 'Chất liệu đính' : 'Đá chủ', wCap(vien.replace(li.toLowerCase(), li ? `${li.toLowerCase()} (${f.li} mm),` : '').replace(/\s+/g, ' ').replace(/,$/, ''))], nguon ? [pearl ? 'Nguồn gốc' : gem ? 'Nguồn gốc đá' : 'Nguồn gốc', nguon] : null, phu ? ['Đính kèm', f.phu.join(', ')] : null, f.vien_cz ? ['Đá viền', 'Đá CZ (Cubic Zirconia)'] : null, giac ? ['Giác cắt', giac + (tam ? ' · dải đá tấm dọc thân' : '')] : null, f.dai ? ['Chiều dài', f.dai.replace(/\s/g, '') + ' cm'] : null, ['Kiểu dáng', wCap(dang)]].filter(Boolean);
+  const spec = [['Chất liệu', `Bạc S925 cao cấp${f.xi ? ', ' + f.xi.toLowerCase() : ''}`], none ? null : [pearl ? 'Ngọc chủ' : f.da === 'XCU' ? 'Chất liệu đính' : 'Đá chủ', wCap(vien.replace(li.toLowerCase(), li ? `${li.toLowerCase()} (${f.li} mm),` : '').replace(/\s+/g, ' ').replace(/,$/, ''))], nguon ? [pearl ? 'Nguồn gốc' : gem ? 'Nguồn gốc đá' : 'Nguồn gốc', nguon] : null, phu ? ['Đính kèm', f.phu.join(', ')] : null, f.vien_cz ? ['Đá viền', 'Đá CZ (Cubic Zirconia)'] : null, giac ? ['Giác cắt', giac + (tam ? ' · dải đá tấm dọc thân' : '')] : null, f.dai && !(f.loai === 'mat-day' && f.chi_mat) ? [f.loai === 'mat-day' ? 'Chiều dài dây' : 'Chiều dài', f.dai + ' cm'] : null, ['Kiểu dáng', wCap(dang)]].filter(Boolean);
   const reasons = [...D.ly_do.filter(x => giac || !/Round Cut/.test(x)), ...(Array.isArray(ai.ly_do) ? ai.ly_do : []).slice(0, 6).map(x => sent(wCap(wClean(x, f, S, { min: 15, max: 140, name: 'ly_do' }, warn)))).filter(Boolean).slice(0, 2), S.bac];
   if (f.nguon === 'lab' && S.da[f.da]?.loai === 'tunhien') reasons[0] = `Đá ${stone} nhân tạo (lab-created), minh bạch về chất liệu.`;
   const gia = f.gia_ban || f.gia, forWho = [...D.danh_cho, ...L.danh_cho, S.gia.find(([m]) => gia < m)[1]];
   // Phân loại
   const price = (g, b) => ({ regular_price: String(g), ...(b ? { sale_price: String(b) } : {}) }), v = [];
   if (f.loai === 'nhan' && !f.freesize) for (const s of f.size || Array.from({ length: S.size_nhan[1] - S.size_nhan[0] + 1 }, (_, i) => S.size_nhan[0] + i)) v.push({ ten: 'Size ' + s, sku: `${sku}-S${s}`, ...price(f.gia, f.gia_ban) });
-  if (f.loai === 'mat-day' && !f.chi_mat) { const d = f.gia_day, g = f.gia_combo?.goc || f.gia + d.goc, b = f.gia_combo ? f.gia_combo.ban : f.gia_ban || d.ban ? (f.gia_ban || f.gia) + (d.ban || d.goc) : 0; v.push({ ten: 'Mặt dây', sku: sku + '-M', ...price(f.gia, f.gia_ban) }, { ten: 'Dây', sku: sku + '-D', ...price(d.goc, d.ban) }, { ten: 'Combo (Mặt + Dây 42cm)', sku: sku + '-C42', ...price(g, b) }, { ten: 'Combo (Mặt + Dây 45cm)', sku: sku + '-C', ...price(g, b) }); }
+  if (f.loai === 'mat-day' && !f.chi_mat) { const d = f.gia_day, g = f.gia_combo?.goc || f.gia + d.goc, b = f.gia_combo ? f.gia_combo.ban : f.gia_ban || d.ban ? (f.gia_ban || f.gia) + (d.ban || d.goc) : 0; v.push({ ten: 'Mặt dây', sku: sku + '-M', ...price(f.gia, f.gia_ban) }, { ten: 'Dây', sku: sku + '-D', ...price(d.goc, d.ban) }, ...f.dai_day.map(c => ({ ten: `Combo (Mặt + Dây ${c}cm)`, sku: sku + (c === '45' ? '-C' : '-C' + c.replace(/\D/g, '')), ...price(g, b) }))); }
   // HTML theo đúng thứ tự mục của web
   const p = s => `<p>${s}</p>`, ul = a => '<ul>\n' + a.map(x => `<li>${x}</li>`).join('\n') + '\n</ul>', h3 = s => `<h3>${s}</h3>`, e = wEsc;
   const mon = `${K ? K.bo : L.bo + (kieu ? ' ' + kieu.toLowerCase() : '')} bạc S925${hong.toLowerCase()}${f.vien_cz ? ' viền đá CZ' : ''}${none ? '' : ' đính ' + J([phu && phu + ' và', stone, li.toLowerCase()])}`;
@@ -134,7 +157,7 @@ function wBuild(f, ai, S, catalog = [], warn = []) {
   const box = [...S.hop, ...(kiem ? [kiem] : [])], val = { da: pearl ? stone.replace('Ngọc Trai', 'Ngọc trai').replace('Biển', 'biển').replace('Nước Ngọt', 'nước ngọt') : none ? 'trang sức bạc' : stoneShort, nguon: wLow(nguon), menh: D.menh, menh_ly_do: D.menh_ly_do }; val.Da = wCap(val.da);
   const q = k => S.faq[k] && [wFill(S.faq[k][0], val), wFill(S.faq[k][1], val)];
   const faq = [q('bac'), none || f.da === 'XCU' ? null : q(msn ? 'nguon_moissanite' : pearl ? 'nguon_ngoctrai' : lab ? 'nguon_lab' : 'nguon_tunhien'), msn ? q('kd_moissanite') : pearl ? q('kd_ngoctrai') : f.nguon === 'tunhien' ? q('kd_tunhien') : null, q(gem && f.da !== 'CZ' ? 'menh_da' : 'menh'),
-    f.loai === 'nhan' ? (f.freesize ? null : q('nhan')) : f.loai === 'bong-tai' ? q(K?.nu ? 'tai_nu' : 'tai') : f.loai === 'mat-day' ? (v.length ? q('matday') : null) : f.loai === 'day-chuyen' ? q('daychuyen') : q('lactay'), q('baohanh'), q('giaohang'), q('giongAnh')].filter(Boolean);
+    f.loai === 'nhan' ? (f.freesize ? null : q('nhan')) : f.loai === 'bong-tai' ? q(K?.nu ? 'tai_nu' : 'tai') : f.loai === 'mat-day' ? (v.length ? q('matday') : null) : f.loai === 'day-chuyen' ? q('daychuyen') : q('lactay'), q(f.loai === 'bong-tai' ? 'baohanh_tai' : 'baohanh'), q('giaohang'), q('giongAnh')].filter(Boolean);
   // Dây chuyền, lắc tay ngọc trai nằm ở cả danh mục của loại lẫn Ngọc Trai, giống các mẫu đang bán; link trong bài trỏ về Ngọc Trai.
   const ngoc = pearl && ['day-chuyen', 'lac-tay'].includes(f.loai), dm = [...new Set([L.dm, ngoc && S.dm_ngoc_trai.id])].filter(Boolean);
   const cat = { ...(ngoc ? S.dm_ngoc_trai : { id: L.dm, slug: L.slug, link: L.link }), ids: dm, ten: dm.map(id => S.dm_ten[id]).join(', ') };
@@ -142,7 +165,7 @@ function wBuild(f, ai, S, catalog = [], warn = []) {
   const html = [p(e(intro)), h3('Thông số sản phẩm'), ul(spec.map(([k, x]) => `<strong>${k}:</strong> ${e(x)}`)), h3('Ý nghĩa'), p(e(D.y_nghia)), '<div class="opl-fengshui">', h3('Phong thủy'), p(e(`${pt} ${D.phong_thuy} Sở hữu ${L.nay}, bạn mang theo bên mình không chỉ một tác phẩm tinh xảo mà còn là nguồn năng lượng ${D.nang_luong} đồng hành mỗi ngày.`)), '</div>',
     h3(`Vì sao nên chọn ${e(ten)}?`), ul(reasons.map(e)), h3('Sản phẩm này dành cho ai?'), p('Nếu Quý khách thuộc một trong những nhóm dưới đây, đây là thiết kế phù hợp:'), ul(forWho.map(e)), h3('Trọn bộ sản phẩm'),
     ...(f.loai === 'mat-day' && v.length ? [p('Tùy <strong>PHÂN LOẠI</strong> Quý khách chọn ở ô ngay phía trên nút Mua hàng:'), ul([`<strong>Mặt dây</strong> — ${e(mon)}. KHÔNG kèm sợi dây.`, '<strong>Dây</strong> — 01 Sợi dây chuyền bạc S925. KHÔNG kèm mặt.', '<strong>Combo (Mặt + Dây)</strong> — có đủ cả mặt và sợi dây, đeo được ngay.']), p('Phân loại nào cũng được tặng kèm:'), ul(box)] : [ul([e(mon) + '.', ...box])]),
-    h3('Cam kết từ Opalina'), ul(S.cam_ket), h3('Hướng dẫn bảo quản' + (pearl ? ' ngọc trai' : '')), ul(pearl ? S.bao_quan_ngoc : S.bao_quan), h3('Câu hỏi thường gặp về ' + e(faqName)), ...faq.map(([a, b]) => `<h4>${a}</h4>\n${b}`),
+    h3('Cam kết từ Opalina'), ul(f.loai === 'bong-tai' ? S.cam_ket_tai : S.cam_ket), h3('Hướng dẫn bảo quản' + (pearl ? ' ngọc trai' : '')), ul(pearl ? S.bao_quan_ngoc : S.bao_quan), h3('Câu hỏi thường gặp về ' + e(faqName)), ...faq.map(([a, b]) => `<h4>${a}</h4>\n${b}`),
     p(`Khám phá thêm bộ sưu tập <a href="/${cat.slug}/">${cat.link}</a>${/Opalina/.test(cat.link) ? '' : ' của Opalina'} để chọn cho mình món trang sức ưng ý nhất.`), `<p><em>${hash.join(' ')}</em></p>`].join('\n');
   // SEO
   const fit = (list, max) => list.find(x => x.length <= max) || list[list.length - 1].slice(0, max).replace(/\s+\S*$/, '');
@@ -153,7 +176,19 @@ function wBuild(f, ai, S, catalog = [], warn = []) {
   if (v.length) attributes.push({ name: 'Phân loại', position: attributes.length, visible: true, variation: true, options: v.map(x => x.ten) });
   const seen = new Set(catalog.flatMap(x => (x.tags || []).map(t => t.id))), tags = [...new Set([...D.tags, ...L.tags])].filter(id => !seen.size || seen.has(id));
   const same = catalog.filter(x => wFind(wPlain(x.name), L.tim) === 0), other = catalog.filter(x => !same.includes(x) && x.sku), near = x => stone && wFold(x.name).includes(wFold(stone)) ? 0 : 1, by = a => [...a].sort((x, y) => near(x) - near(y)).slice(0, 3).map(x => x.id);
-  return { name, ten, slug, sku, loai: f.loai, danh_muc: cat, tags, attributes, variations: v, regular: f.gia, sale: f.gia_ban, stock: f.ton ?? S.ton_mac_dinh, ton_go: f.ton != null, short: p(e(short)), html, seo: { title: seoTitle, desc: seoDesc, keyword: J([ten, 'bạc S925']).toLowerCase() }, alt: `${ten} ${bac} Opalina`, upsell: by(same), cross: by(other), giong: same.filter(x => stone && wFold(x.name).includes(wFold(stone)) && (!li || wFold(x.name).includes(wFold(li)))).slice(0, 3).map(x => ({ id: x.id, name: wPlain(x.name), link: x.permalink })) };
+  // Những gì bot đang hiểu, để ô Bổ sung thông tin hiện giá trị hiện tại và để so khi soạn lại.
+  const hieu = { loai: L.ten, da: none ? 'Không đá' : [stone, phu, f.vien_cz ? 'viền đá CZ' : ''].filter(Boolean).join(', '), nguon: { tunhien: 'Thiên nhiên', lab: 'Nhân tạo', ngoctrai: 'Nuôi cấy', huuco: 'Tự nhiên' }[f.nguon] || '', li: f.li, xi: 'Bạc S925' + (f.xi ? ' ' + f.xi.toLowerCase() : ', không ghi xi'), gia: f.gia_ban || f.gia, pct: f.gia_ban ? Math.floor((f.gia - f.gia_ban) * 100 / f.gia + 1e-9) : 0, day: v.some(x => x.ten === 'Dây') ? f.gia_day.ban || f.gia_day.goc : 0, kieu, size: f.loai === 'nhan' ? f.freesize ? 'free size' : v.map(x => x.ten.replace('Size ', '')).join(', ') : '', dai: f.dai || (f.loai === 'mat-day' && v.length ? f.dai_day.join(', ') : ''), ton: f.ton ?? S.ton_mac_dinh, sku, ban: f.loai === 'mat-day' ? v.length ? 'mặt, dây và combo' : 'chỉ mặt dây' : '' };
+  return { name, ten, slug, sku, hieu, loai: f.loai, danh_muc: cat, tags, attributes, variations: v, regular: f.gia, sale: f.gia_ban, stock: f.ton ?? S.ton_mac_dinh, ton_go: f.ton != null, short: p(e(short)), html, seo: { title: seoTitle, desc: seoDesc, keyword: J([ten, 'bạc S925']).toLowerCase() }, alt: `${ten} ${bac} Opalina`, upsell: by(same), cross: by(other), giong: same.filter(x => stone && wFold(x.name).includes(wFold(stone)) && (!li || wFold(x.name).includes(wFold(li)))).slice(0, 3).map(x => ({ id: x.id, name: wPlain(x.name), link: x.permalink })) };
+}
+// So bài trước và sau khi soạn lại: trả các câu "mục: cũ → mới" để báo lại đúng những gì đã đổi.
+function wKhac(cu, moi) {
+  if (!cu?.name || !moi?.name) return [];
+  const A = cu.hieu || {}, B = moi.hieu || {}, coA = Object.keys(A).length > 0, ra = [], them = (ten, a, b) => { if (String(a ?? '') !== String(b ?? '')) ra.push(ten + ': ' + (a || 'chưa có') + ' → ' + (b || 'bỏ')); };
+  them('Tên', cu.name, moi.name); them('SKU', cu.sku, moi.sku);
+  const gia = P => P.sale ? wVnd(P.sale) + ' (gốc ' + wVnd(P.regular) + ')' : wVnd(P.regular); them('Giá', gia(cu), gia(moi));
+  const pl = P => (P.variations || []).map(v => v.ten.replace(/^Size /, '') + (/^Size/.test(v.ten) ? '' : ' ' + wVnd(v.sale_price || v.regular_price))).join(', '); them('Phân loại', pl(cu), pl(moi));
+  them('Tồn kho', cu.stock, moi.stock); if (coA) for (const [k, t] of [['da', 'Đá'], ['nguon', 'Nguồn gốc'], ['li', 'Cỡ đá'], ['xi', 'Chất liệu'], ['dai', 'Chiều dài']]) them(t, A[k], B[k]);
+  return ra;
 }
 // ---- Kiểm bài: lỗi chặn đăng (loi) và điều cần nhìn lại (nhac) ----
 function wCheck(P, f, S, catalog = [], photos = 1) {

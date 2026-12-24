@@ -6,36 +6,39 @@ const linkNhap = b => /^\d+$/.test(b.wp || "") ? "https://opalina.vn/wp-admin/po
 const loiNhap = P => P.loi.filter(t => !/danh mục/.test(t)); // nháp WordPress được thiếu danh mục, giống nút của bot
 
 // Các ô điền → chữ gửi cho bot. Ô trống nghĩa là giữ như cũ; bot đọc dòng sau thắng dòng trước. Trả "" nếu không điền gì, null nếu gõ sai (đã báo).
-const XI = [["", "Giữ như cũ"], ["bạc S925 xi bạch kim", "Bạc S925 xi bạch kim"], ["bạc S925 sắc hồng", "Bạc S925 sắc hồng"], ["bạc S925 xi vàng", "Bạc S925 xi vàng"], ["bạc S925", "Bạc S925, không ghi xi"]];
+const XI = [["", "Giữ như cũ"], ["bạc S925 xi bạch kim", "Bạc S925 xi bạch kim"], ["bạc S925 sắc hồng", "Bạc S925 sắc hồng"], ["bạc S925 xi vàng", "Bạc S925 xi vàng"], ["bạc S925 không xi", "Bạc S925, không ghi xi"]];
 function dongWeb(v) {
   const so = s => String(s || "").trim().replace(/\s+/g, ""), sai = [];
   const li = so(v.li).replace(/(li|ly|mm)$/i, ""), size = so(v.size), dai = so(v.dai).replace(/cm$/i, ""), ton = so(v.ton), sku = so(v.sku).toUpperCase(), kieu = String(v.kieu || "").trim().replace(/^kiểu\s+/i, "");
   if (li && !/^\d{1,2}([.,]\d)?([-–]\d{1,2}([.,]\d)?)?$/.test(li)) sai.push(["li", "Số li ghi như 7 hoặc 7-8."]);
   if (size && !/^\d{1,2}(-\d{1,2}|(,\d{1,2})+)?$/.test(size)) sai.push(["size", "Size ghi như 8-17 hoặc 10,12,14."]);
-  if (dai && !/^\d{2}([-–]\d{2})?$/.test(dai)) sai.push(["dai", "Chiều dài ghi như 45 hoặc 40-45."]);
+  if (dai && !/^\d{2}(([-–]\d{2})|(,\d{2}){1,3})?$/.test(dai)) sai.push(["dai", "Chiều dài ghi như 45, hoặc 42, 45 nếu bán hai cỡ, hoặc 40-45 nếu dây tăng giảm được."]);
   if (ton && !/^\d{1,4}$/.test(ton)) sai.push(["ton", "Tồn kho là một con số."]);
   if (sku && !/^OPL-[A-Z0-9]+(-[A-Z0-9]+){1,4}$/.test(sku)) sai.push(["sku", "SKU có dạng OPL-RNG-GAR-7."]);
   if (String(v.gia || "").trim() && !docGia(v.gia)) sai.push(["gia", "Chưa hiểu giá này. Gõ như 3tr, 890k hoặc 3.000.000."]);
+  if (String(v.day || "").trim() && !docGia(v.day)) sai.push(["day", "Chưa hiểu giá sợi dây. Gõ như 550k."]);
   if (Number(v.pct) && !docGia(v.gia)) sai.push(["gia", "Ghi cả giá khách trả khi đổi phần trăm giảm."]);
   if (sai.length) return { sai: sai[0] };
-  const chu = [[v.loai, v.da, v.nguon, li && li + " li", v.xi].filter(Boolean).join(", "), docGia(v.gia) ? (Number(v.pct) ? "sale " + Number(v.pct) + "% " : "giá ") + docGia(v.gia) / 1e3 + "k" : "",
+  const chu = [[v.loai, v.da, v.nguon, li && li + " li", v.xi].filter(Boolean).join(", "), docGia(v.gia) ? v.rieng ? "mặt dây " + docGia(v.gia) / 1e3 + "k" + (Number(v.pct) ? " " + Number(v.pct) + "%" : "") : (Number(v.pct) ? "sale " + Number(v.pct) + "% " : "giá ") + docGia(v.gia) / 1e3 + "k" : "", docGia(v.day) ? "dây " + docGia(v.day) / 1e3 + "k" : "",
     kieu && "kiểu " + kieu, size && "size " + size, dai && "dài " + dai + " cm", ton && "tồn kho " + ton, sku, String(v.them || "").trim()].filter(Boolean).join("\n");
   return { chu };
 }
 function hopThongTin(b, { nut = "Soạn lại", batBuoc = false, nhac = "" } = {}) {
-  const W = DIP.web || { loai: [], da: [] }, chon = (name, ds) => el("select", { name }, ds.map(([k, t]) => el("option", { value: k }, t))), o = (t, n) => el("label", {}, t, n), go = (name, goiY, mode) => el("input", { name, autocomplete: "off", placeholder: goiY, inputmode: mode || "text" }), giuCu = [["", b.web ? "Giữ như cũ" : "Theo mô tả của bài"]];
+  const W = DIP.web || { loai: [], da: [] }, chon = (name, ds) => el("select", { name }, ds.map(([k, t]) => el("option", { value: k }, t))), o = (t, n) => el("label", {}, t, n), go = (name, goiY, mode) => el("input", { name, autocomplete: "off", placeholder: goiY, inputmode: mode || "text" }), H = b.sanPham?.hieu, giu = x => [["", b.web ? "Giữ như cũ" + (x ? " (" + x + ")" : "") : "Theo mô tả của bài"]], dang = (x, goiY) => x ? "đang là " + x : goiY,
+    rieng = H?.ban === "mặt, dây và combo"; // mặt dây bán theo phân loại: hỏi riêng giá mặt và giá dây, giá combo tự cộng
   const f = el("form", { class: "ttw", oninput: () => { const n = docGia(f.gia.value), p = Number(f.pct.value) || 0; f.querySelector(".goi-y").textContent = n && p > 0 && p < 95 ? "Khách trả " + tien(n) + ", giá niêm yết " + tien(giaGoc(n, p)) + "." : ""; }, onsubmit: ev => {
-    ev.preventDefault(); const r = dongWeb(Object.fromEntries(new FormData(f)));
+    ev.preventDefault(); const o1 = Object.fromEntries(new FormData(f)), r = dongWeb({ ...o1, rieng: rieng && (!o1.loai || o1.loai === "mặt dây") });
     if (r.sai) { bao(r.sai[1], true); const n = f.elements[r.sai[0]]; const d = n.closest("details.phu"); if (d) d.open = true; n.focus(); return; }
     if (batBuoc && !r.chu) return bao("Điền ít nhất một mục.", true);
     if (r.chu.length > 1000) return bao("Phần ghi thêm dài quá, rút còn dưới 1000 ký tự.", true);
     lam(b, "w", "", r.chu);
   } }, nhac && el("p", { class: "note" }, nhac),
-    el("div", { class: "luoi-nhap" }, o("Loại trang sức", chon("loai", [...giuCu, ...W.loai.map(t => [t.toLowerCase(), t])])), o("Đá, ngọc", chon("da", [...giuCu, ...W.da.map(t => [t, t]), ["không đá", "Không đá"]])), o("Nguồn gốc đá", chon("nguon", [...giuCu, ["thiên nhiên", "Thiên nhiên"], ["nhân tạo", "Nhân tạo"]])), o("Cỡ đá (li)", go("li", "7", "decimal")),
-      o("Chất liệu", chon("xi", [giuCu[0], ...XI.slice(1)])), o("Giá khách trả", go("gia", "1tr2, 890k…")), o("Giảm (%)", el("input", { name: "pct", type: "number", min: "1", max: "90", step: "1", inputmode: "numeric" })), o("Kiểu dáng", go("kieu", "trái tim"))),
+    el("div", { class: "luoi-nhap" }, o("Loại trang sức", chon("loai", [...giu(H?.loai), ...W.loai.map(t => [t.toLowerCase(), t])])), o("Đá, ngọc", chon("da", [...giu(H?.da), ...W.da.map(t => [t, t]), ["không đá", "Không đá"]])), o("Nguồn gốc đá", chon("nguon", [...giu(H?.nguon), ["thiên nhiên", "Thiên nhiên"], ["nhân tạo", "Nhân tạo"]])), o("Cỡ đá (li)", go("li", dang(H?.li, "7"), "decimal")),
+      o("Chất liệu", chon("xi", [b.web ? giu(H?.xi)[0] : XI[0], ...XI.slice(1)])), o(rieng ? "Giá mặt dây (khách trả)" : "Giá khách trả", go("gia", dang(H?.gia && tien(H.gia), "1tr2, 890k…"))), rieng && o("Giá sợi dây", go("day", dang(H.day && tien(H.day), "550k"))), o("Giảm (%)", el("input", { name: "pct", type: "number", min: "1", max: "90", step: "1", inputmode: "numeric", placeholder: H?.pct ? "đang là " + H.pct : "" })), o("Kiểu dáng", go("kieu", dang(H?.kieu, "trái tim")))),
     el("p", { class: "note goi-y" }),
-    el("details", { class: "phu" }, el("summary", {}, "Size, chiều dài, tồn kho, SKU"), el("div", { class: "luoi-nhap" }, o("Size nhẫn", go("size", "8-17")), o("Chiều dài (cm)", go("dai", "40-45")), o("Tồn kho", go("ton", "để trống là 10", "numeric")), o("SKU", go("sku", "để trống thì tự đặt")))),
+    el("details", { class: "phu" }, el("summary", {}, "Size, chiều dài, tồn kho, SKU"), el("div", { class: "luoi-nhap" }, o("Size nhẫn", go("size", dang(H?.size, "8-17"))), o("Chiều dài (cm)", go("dai", dang(H?.dai, "40-45"))), o("Tồn kho", go("ton", H ? "đang là " + H.ton : "để trống là 10", "numeric")), o("SKU", go("sku", dang(H?.sku, "để trống thì tự đặt"))))),
     o("Ghi thêm", el("textarea", { name: "them", rows: "2", maxlength: "700", placeholder: "Ví dụ: có đá CZ viền quanh, chỉ bán mặt" })),
+    b.web && el("p", { class: "note" }, "Đổi thông tin thì gõ thẳng: “bỏ đá CZ”, “thêm size 18”, “bỏ size 8”, “chỉ bán mặt”, “bán cả dây”, “tên là …”. Ý khác (giọng văn, muốn nhấn điều gì) thì AI dùng khi viết lời. Soạn xong, khung trên cùng ghi rõ đã đổi những gì."),
     el("div", { class: "actions" }, el("button", { class: "primary" }, nut), el("span", { class: "muted" }, "Mất khoảng một phút.")));
   return f;
 }
@@ -59,7 +62,7 @@ function thaoTacWeb(b, ls = []) {
   const co = mo1 && P ? [el("button", { type: "button", class: "primary", disabled: chan, title: chan ? "Còn điểm chặn đăng" : null, onclick: () => dangWeb(b, "wp") }, b.tt === "web_failed" || b.tt === "web_posting" ? "Đăng lại lên opalina.vn" : "Đăng lên opalina.vn"), el("button", { type: "button", disabled: chanNhap, title: chanNhap ? "Còn điểm chặn đăng" : null, onclick: () => dangWeb(b, "wd") }, b.wp ? "Cập nhật nháp WordPress" : "Lưu nháp WordPress"), bo] : b.tt === "web_need" ? [bo] : null;
   const sua = mo1 || ["web_need", "web_cancelled"].includes(b.tt), thieu = b.tt === "web_need";
   const hop = sua && mo(thieu ? "Điền thông tin còn thiếu" : b.tt === "web_cancelled" ? "Soạn lại bài này" : "Bổ sung thông tin, soạn lại", hopThongTin(b, { nut: thieu ? "Soạn bài website" : "Soạn lại", batBuoc: thieu, nhac: thieu ? "" : "Để trống hết rồi bấm Soạn lại thì AI viết lại phần lời, thông tin giữ nguyên." + (b.wp ? " Soạn xong, bấm Cập nhật nháp WordPress để bản trong WordPress đổi theo." : "") }));
-  if (hop && thieu) hop.open = true;
+  if (hop) { hop.id = "hop-tt"; if (thieu) hop.open = true; }
   return { ...khungLenh(b, ls, cho), co: true, khoa, nut: co && el("fieldset", { class: "thao-tac nut-chinh", disabled: khoa }, co), hop };
 }
 // Trong bài Facebook: mẫu chưa có bài website thì soạn ngay tại đây, có rồi thì mở.
@@ -76,6 +79,14 @@ function hopWebCuaBai(b) {
 const demTepWeb = ds => [["goc", "ảnh gốc"], ["trang", "ảnh trang trí"], ["clip", "clip"]].map(([v, t]) => [ds.filter(x => x.vai === v).length, t]).filter(([n]) => n).map(([n, t]) => n + " " + t).join(", ");
 const tepDau = b => { const ds = b.bangChon || [], cu = ds.filter(x => x.on).sort((a, c) => a.thu - c.thu); return xepTep([...cu, ...ds.filter(x => x.moi)]); };
 const clipMo = ds => ds[0]?.kind === "video" && ds.some(x => x.kind === "photo") ? ds[0] : null;
+// Đổi từ hai phần trở lên mà chưa lưu: hiện thêm một nút lưu hết, bot làm lần lượt từng phần.
+function nutChung(b) {
+  const o = el("div", { class: "actions luu-het" }), dang = b.tt === "web_posted", ve = () => {
+    const p = phanChua(), ten = p.map(x => x.ten).join(" + "); o.hidden = p.length < 2;
+    o.replaceChildren(...(p.length < 2 ? [] : [el("button", { type: "button", class: "primary", disabled: p.some(x => !x.lenh), onclick: async () => { if (!dang || await hoiLai("Cập nhật lên opalina.vn?", "Cập nhật", el("p", {}, "Sẽ đổi " + ten + " của " + b.ten + ". Khách thấy ngay sau khi bot làm xong. Giá, lời bài và tồn kho giữ nguyên."))) luuHet(b); } }, (dang ? "Cập nhật cả " : "Lưu cả ") + ten)]));
+  };
+  nhoPhan.nghe.add(ve); ve(); return o;
+}
 const xepTep = ds => { const mo = clipMo(ds); return [...(mo ? [mo] : []), ...ds.filter(x => x.kind === "photo"), ...ds.filter(x => x.kind !== "photo" && x !== mo)]; }; // ảnh trước, clip sau; riêng clip đứng đầu danh sách là clip chạy đầu tiên ở trang sản phẩm
 // Bấm + trên một tệp: trả danh sách mới, hoặc câu báo khi đã đủ số.
 function themTep(ds, x, toiDa) {
@@ -90,8 +101,10 @@ function oTep(x, ...con) {
 function hopTep(b, khoa) {
   const ds = b.bangChon || []; if (!ds.length) return b.media.length > 0 && hopTin(b.tep || b.media.length + " tệp", el("div", { class: "strip" }, b.media.map(m => oAnh(m.key, m.kind === "video" ? "Clip" : ""))));
   const dang = b.tt === "web_posted", cu = ds.filter(x => x.on).sort((a, c) => a.thu - c.thu), dau = tepDau(b), sua = bat && batWeb && !["web_cancelled", "web_posting"].includes(b.tt), khung = el("div", {}), ma = l => l.map(x => x.h).join();
-  let chon = dau, keo = null, dong = false, moDoan = false; const CAU = "Ảnh, clip vừa chọn chưa lưu. Bấm " + (dang ? "Cập nhật lên opalina.vn hoặc " : "") + "Lưu ảnh, clip trước.";
-  const dat = l => { if (typeof l === "string") return bao(l, true); chon = l; dong = true; dangSua = ma(chon) !== ma(dau) ? () => CAU : null; veTep(); };
+  const nhoTep = (coNho(b, "tep") || []).map(h => ds.find(x => x.h === h)).filter(Boolean); // đang chọn dở thì vẽ lại vẫn giữ
+  let chon = nhoTep.length ? xepTep(nhoTep) : dau, keo = null, dong = nhoTep.length > 0, moDoan = false;
+  const nhoLai = () => nhoPhan(b, "tep", ma(chon) !== ma(dau) && ma(chon) !== ma(cu) ? { v: chon.map(x => x.h), ten: "ảnh, clip", lenh: chon.some(x => x.kind === "photo") ? { act: dang ? "wu" : "wm", arg: "", chu: ma(chon) } : null } : null);
+  const dat = l => { if (typeof l === "string") return bao(l, true); chon = l; dong = true; nhoLai(); veTep(); };
   const nho = x => el("small", {}, x.nhan + (x.phu ? ", " + x.phu : "")), luuY = x => [x.tat && x.tat, x.inGia && !/giá|ưu đãi/.test(x.tat) && "ảnh có in giá", x.mov && "tệp .mov, vài máy không xem được"].filter(Boolean).join(" · ");
   const nut = (t, nhan, f, tat) => el("button", { type: "button", class: "small", title: nhan, "aria-label": nhan, disabled: tat, onclick: f }, t);
   function oChon(x, i) {
@@ -114,10 +127,10 @@ function hopTep(b, khoa) {
       el("h4", {}, "Sẽ lên web: " + (demTepWeb(chon) || "chưa có tệp nào")), chon.length > 0 && el("div", { class: "luoi-web" }, chon.map(oChon)), !anh && el("p", { class: "tep-nhac" }, "Bài web cần ít nhất một ảnh."),
       sua && el("p", { class: "note" }, "Kéo để đổi thứ tự, hoặc bấm ‹ ›. Bấm ★ để đổi ảnh chính." + (chon.some(x => x.kind === "video") ? " WordPress chỉ nhận ảnh làm ảnh chính, clip thì không. Muốn khách thấy clip trước, bấm ▶ Chạy đầu: clip tự chạy (tắt tiếng) ở trang sản phẩm, còn ảnh chính vẫn hiện ở danh sách sản phẩm và khi chia sẻ link." : "")),
       chac.length > 0 && [el("h4", {}, "Chưa chọn"), el("div", { class: "luoi-web nho" }, chac.map(oBo))], doan.length > 0 && el("details", { class: "tep-doan", open: moDoan, ontoggle: ev => { moDoan = ev.target.open; } }, el("summary", {}, "Có thể cùng mẫu · " + doan.length + " tệp, xem rồi thêm"), el("div", { class: "luoi-web nho" }, doan.map(oBo))),
-      sua && el("div", { class: "actions" }, dang && el("button", { type: "button", class: "primary", disabled: !anh || !(khac || b.chuaLen), onclick: capNhat }, "Cập nhật lên opalina.vn"), el("button", { type: "button", class: dang ? "" : "primary", disabled: !anh || !khac, onclick: () => lam(b, "wm", "", ma(chon)) }, "Lưu ảnh, clip"), ma(chon) !== ma(dau) && el("button", { type: "button", onclick: () => { dong = false; chon = dau; dangSua = null; veTep(); } }, "Bỏ thay đổi")),
+      sua && el("div", { class: "actions" }, dang && el("button", { type: "button", class: "primary", disabled: !anh || !(khac || b.chuaLen), onclick: capNhat }, "Cập nhật lên opalina.vn"), el("button", { type: "button", class: dang ? "" : "primary", disabled: !anh || !khac, onclick: () => lam(b, "wm", "", ma(chon)) }, "Lưu ảnh, clip"), ma(chon) !== ma(dau) && el("button", { type: "button", onclick: () => { dong = false; chon = dau; nhoLai(); veTep(); } }, "Bỏ thay đổi")),
       sua && b.tt === "web_draft" && el("p", { class: "note" }, "Lưu xong, bấm Cập nhật nháp WordPress để bản trong WordPress đổi theo.")].flat(3).filter(Boolean));
   }
-  veTep(); return el("section", { class: "box", id: "hop-tep" }, el("h3", {}, "Ảnh, clip lên website"), el("fieldset", { class: "thao-tac", disabled: khoa }, khung));
+  if (sua) nhoLai(); veTep(); return el("section", { class: "box", id: "hop-tep" }, el("h3", {}, "Ảnh, clip lên website"), el("fieldset", { class: "thao-tac", disabled: khoa }, khung, sua && nutChung(b)));
 }
 
 // ===== Danh mục trên opalina.vn =====
@@ -126,20 +139,86 @@ function hopDanhMuc(b, khoa) {
   const D0 = b.dm; if (!D0) return null;
   const dang = b.tt === "web_posted", sua = bat && batWeb && !["web_cancelled", "web_posting"].includes(b.tt), ten = i => D0.co.find(d => d.id === i)?.ten || "", dau = D0.chon.filter(ten), khung = el("div", {}), ma = l => [...l].sort((x, y) => x - y).join();
   if (!sua) return hopTin("Danh mục trên opalina.vn", el("p", {}, b.danhMuc || "Chưa có danh mục"));
-  let chon = D0.cho ? D0.cho.filter(ten) : dau, dangLay = false;
+  let chon = (coNho(b, "dm") || D0.cho || dau).filter(ten), dangLay = false;
   const gui1 = async () => {
     const chu = chon.map(ten).join(", ");
     if (dang && !await hoiLai("Đổi danh mục trên opalina.vn?", "Đổi danh mục", [el("p", { class: "note" }, "Khách thấy ngay sau khi bot làm xong. Chỉ đổi danh mục; ảnh, giá, lời bài và tồn kho giữ nguyên."), bang([["Sản phẩm", b.ten], ["Đang ở", dau.map(ten).join(", ") || "chưa có danh mục"], ["Sẽ ở", chu]])])) return;
     lam(b, "wc", chon.join());
   };
-  const layMoi = async () => { if (dangLay) return; dangLay = true; veDm(); try { const v = await gui("dong-bo", { nguon: "web" }); if (v.cai) datNguon(v.cai); if (v.loiNguon) bao("Chưa lấy được danh mục: " + v.loiNguon + ".", true); else { bao("Đã lấy danh mục mới nhất từ opalina.vn."); if (dangMo === b.id && !dangSua && !suaDm) return moBai(b.id, true); } } catch (e) { bao(loiChu(e), true); } dangLay = false; veDm(); };
+  const layMoi = async () => { if (dangLay) return; dangLay = true; veDm(); try { const v = await gui("dong-bo", { nguon: "web" }); if (v.cai) datNguon(v.cai); if (v.loiNguon) bao("Chưa lấy được danh mục: " + v.loiNguon + ".", true); else { bao("Đã lấy danh mục mới nhất từ opalina.vn."); if (dangMo === b.id && !dangSua?.()) return moBai(b.id, true); } } catch (e) { bao(loiChu(e), true); } dangLay = false; veDm(); };
   function veDm() {
-    const doi = ma(chon) !== ma(dau); suaDm = doi && !(D0.cho && ma(chon) === ma(D0.cho)) ? "Danh mục vừa chọn chưa lưu. Bấm " + (dang ? "Đổi danh mục trên opalina.vn" : "Lưu danh mục") + " hoặc Bỏ thay đổi trước." : "";
+    const doi = ma(chon) !== ma(dau); nhoPhan(b, "dm", doi && !(D0.cho && ma(chon) === ma(D0.cho)) ? { v: chon, ten: "danh mục", lenh: chon.length ? { act: "wc", arg: chon.join(), chu: "" } : null } : null);
     khung.replaceChildren(...[el("div", { class: "chon-dm", role: "group", "aria-label": "Danh mục" }, D0.co.map(d => { const on = chon.includes(d.id); return el("button", { type: "button", class: "tab" + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => { if (!on && chon.length >= D0.toiDa) return bao("Tối đa " + D0.toiDa + " danh mục cho một sản phẩm.", true); chon = on ? chon.filter(i => i !== d.id) : [...chon, d.id]; veDm(); } }, (on ? "✓ " : "") + d.ten); })),
       el("p", { class: "note" }, !chon.length ? "Sản phẩm cần ít nhất một danh mục." : D0.cho && doi ? "Lựa chọn từ Telegram chưa lên opalina.vn." : "Bấm để chọn hoặc bỏ. Một sản phẩm nằm được ở nhiều danh mục." + (dang ? "" : " Danh mục đi cùng khi đăng.")),
       el("div", { class: "actions" }, el("button", { type: "button", class: doi && chon.length ? "primary" : "", disabled: !doi || !chon.length, onclick: gui1 }, dang ? "Đổi danh mục trên opalina.vn" : "Lưu danh mục"), doi && el("button", { type: "button", onclick: () => { chon = dau; veDm(); } }, "Bỏ thay đổi"),
         el("button", { type: "button", class: "link", disabled: dangLay, title: D0.luc ? "Lấy lần cuối lúc " + luc(D0.luc) : "", onclick: layMoi }, dangLay ? "Đang lấy…" : "Lấy danh mục mới từ website")),
       b.tt === "web_draft" && el("p", { class: "note" }, "Lưu xong, bấm Cập nhật nháp WordPress để bản trong WordPress đổi theo.")].flat(2).filter(Boolean));
   }
-  veDm(); return el("section", { class: "box", id: "hop-dm" }, el("h3", {}, "Danh mục trên opalina.vn"), el("fieldset", { class: "thao-tac", disabled: khoa }, khung));
+  veDm(); return el("section", { class: "box", id: "hop-dm" }, el("h3", {}, "Danh mục trên opalina.vn"), el("fieldset", { class: "thao-tac", disabled: khoa }, khung, nutChung(b)));
+}
+
+// ===== Phân loại, SKU, giá =====
+// Sửa tay từng phân loại cho bài chưa lên web. Sản phẩm đang bán thì chỉ xem, sửa trong WordPress vì đơn hàng đang gắn với từng phân loại.
+const plTuBai = b => { const P = b.sanPham, g = n => n ? tien(n) : ""; return { sku: b.sku, ton: String(P.tonKho), b: g(P.ban), g: g(P.goc), v: P.phanLoai.map(v => ({ t: v.ten, s: v.sku, b: g(v.ban), g: g(v.goc) })) }; };
+// Bảng đang sửa → chữ gửi bot, hoặc câu báo chỗ sai. Bot kiểm lại lần nữa (phan-loai.js).
+function dongPl(T) {
+  const sku = T.sku.trim().toUpperCase(), ton = T.ton.trim(), v = [], skuDung = /^OPL-[A-Z0-9]+(-[A-Z0-9]+){1,4}$/, conDung = /^OPL-[A-Z0-9]+(-[A-Z0-9]+){1,6}$/;
+  const gia = (x, ten) => { const ban = docGia(x.b), goc = x.g.trim() ? docGia(x.g) : 0; return !ban ? "Chưa hiểu giá bán của " + ten + ". Gõ như 3tr, 890k hoặc 3.000.000." : x.g.trim() && !goc ? "Chưa hiểu giá gốc của " + ten + "." : goc && goc <= ban ? "Giá gốc của " + ten + " phải cao hơn giá bán, hoặc để trống." : { b: ban, g: goc }; };
+  if (!skuDung.test(sku)) return { loi: "SKU sản phẩm có dạng OPL-RG-GAR-7." }; if (!/^\d{1,4}$/.test(ton)) return { loi: "Tồn kho là một con số." };
+  for (const x of T.v) { const t = x.t.trim(), s = x.s.trim().toUpperCase(); if (!t) return { loi: "Có phân loại chưa đặt tên." }; if (!conDung.test(s)) return { loi: "SKU của " + t + " chưa đúng dạng, ví dụ " + sku + "-M." }; if (s === sku) return { loi: "SKU của " + t + " phải khác SKU sản phẩm." }; if (v.some(y => y.t.toLowerCase() === t.toLowerCase())) return { loi: "Tên phân loại “" + t + "” bị trùng." }; if (v.some(y => y.s === s)) return { loi: "SKU “" + s + "” bị trùng." }; const g = gia(x, t); if (typeof g === "string") return { loi: g }; v.push({ t, s, ...g }); }
+  if (v.length) return { chu: JSON.stringify({ sku, ton: Number(ton), v }) };
+  const g = gia(T, "sản phẩm"); return typeof g === "string" ? { loi: g } : { chu: JSON.stringify({ sku, ton: Number(ton), v, ...g }) };
+}
+function hopPhanLoai(b, khoa) {
+  const P = b.sanPham; if (!P) return null;
+  const ten = P.phanLoai.length ? "Phân loại, SKU, giá · " + P.phanLoai.length + " phân loại" : "SKU, giá, phân loại";
+  if (!(bat && batWeb && webMo(b))) { const h = hopTin(ten, P.phanLoai.length > 0 ? el("table", {}, el("thead", {}, el("tr", {}, ["Tên", "SKU", "Giá bán", "Giá gốc"].map(t => el("th", {}, t)))), el("tbody", {}, P.phanLoai.map(v => el("tr", {}, [v.ten, v.sku, v.gia, v.giaGoc].map(t => el("td", {}, t)))))) : el("p", {}, [b.sku, b.gia].filter(Boolean).join(" · ")),
+    b.tt === "web_posted" && el("p", { class: "note" }, "Sản phẩm đang bán thì sửa phân loại, SKU, giá trong WordPress. ", linkNhap(b) && ngoai(linkNhap(b), "Mở trong WordPress"))); h.id = "hop-pl"; return h; }
+  const goc = plTuBai(b), khung = el("div", {}), sao = x => JSON.parse(JSON.stringify(x)); let T = coNho(b, "pl") || sao(goc);
+  const bao1 = el("p", { class: "tep-nhac", role: "status" }), nutLuu = el("button", { type: "button", onclick: () => { const d = dongPl(T); if (d.loi) bao(d.loi, true); else lam(b, "wk", "", d.chu); } }, "Lưu phân loại, SKU"), nutBo = el("button", { type: "button", onclick: () => { T = sao(goc); vePl(); } }, "Bỏ thay đổi");
+  const soat = () => { const doi = JSON.stringify(T) !== JSON.stringify(goc), d = dongPl(T); nhoPhan(b, "pl", doi ? { v: T, ten: "phân loại, SKU", lenh: d.chu ? { act: "wk", arg: "", chu: d.chu } : null } : null); bao1.textContent = doi && d.loi || ""; bao1.hidden = !bao1.textContent; nutLuu.disabled = !doi; nutLuu.className = doi && !d.loi ? "primary" : ""; nutBo.hidden = !doi; };
+  const o = (x, k, nhan, them = {}) => el("label", {}, el("span", {}, nhan), el("input", { type: "text", autocomplete: "off", value: x[k], oninput: ev => { x[k] = ev.target.value; soat(); }, ...them }));
+  const themDong = () => { const c = T.v[T.v.length - 1], m = /^Size (\d+)$/.exec(c?.t || ""), goc1 = T.sku.trim().toUpperCase(); let n = T.v.length + 1; while (T.v.some(x => x.s === goc1 + "-" + n)) n++; T.v.push({ t: m ? "Size " + (Number(m[1]) + 1) : "", s: m ? goc1 + "-S" + (Number(m[1]) + 1) : goc1 + "-" + n, b: c?.b || T.b, g: c ? c.g : T.g }); vePl(); const ds = khung.querySelectorAll(".pl-dong"); ds[ds.length - 1]?.querySelector("input").focus(); };
+  function vePl() {
+    const doiSku = ev => { const cu = T.sku, moi = ev.target.value; T.sku = moi; for (const [i, x] of T.v.entries()) if (cu && x.s.startsWith(cu + "-")) { x.s = moi.trim().toUpperCase() + x.s.slice(cu.length); const n = khung.querySelectorAll(".pl-dong")[i]?.querySelectorAll("input")[1]; if (n) n.value = x.s; } T.sku = moi.trim().toUpperCase(); soat(); };
+    khung.replaceChildren(...[
+      el("div", { class: "luoi-nhap" }, o(T, "sku", "SKU sản phẩm", { oninput: doiSku }), o(T, "ton", "Tồn kho", { inputmode: "numeric" }), !T.v.length && [o(T, "b", "Giá bán"), o(T, "g", "Giá gốc", { placeholder: "trống = không giảm" })]),
+      T.v.length > 0 && el("div", { class: "pl-bang" }, T.v.map((x, i) => el("div", { class: "pl-dong", role: "group", "aria-label": "Phân loại " + (i + 1) }, o(x, "t", "Tên"), o(x, "s", "SKU"), o(x, "b", "Giá bán"), o(x, "g", "Giá gốc", { placeholder: "không giảm" }), el("button", { type: "button", class: "small", title: "Bỏ phân loại " + x.t, "aria-label": "Bỏ phân loại " + (x.t || i + 1), onclick: () => { T.v.splice(i, 1); vePl(); } }, "Bỏ")))),
+      el("div", { class: "actions" }, el("button", { type: "button", class: "small", disabled: T.v.length >= 30, onclick: themDong }, "+ Thêm phân loại"), T.v.length > 1 && el("button", { type: "button", class: "small", onclick: () => { for (const x of T.v) { x.b = T.v[0].b; x.g = T.v[0].g; } vePl(); } }, "Lấy giá dòng đầu cho mọi dòng")),
+      el("p", { class: "note" }, "Giá gõ như 1tr6, 890k. Giá gốc để trống là không giảm. Bảng này đi thẳng lên website, AI không sửa." + (P.plTay ? " Đang dùng bảng đã sửa tay: soạn lại phần lời vẫn giữ, đổi giá, size hay loại hàng ở ô Bổ sung thông tin thì bot tính lại." : "")), bao1, el("div", { class: "actions" }, nutLuu, nutBo),
+      b.tt === "web_draft" && el("p", { class: "note" }, "Lưu xong, bấm Cập nhật nháp WordPress để bản trong WordPress đổi theo.")].flat(2).filter(Boolean)); soat();
+  }
+  vePl(); return el("section", { class: "box", id: "hop-pl" }, el("h3", {}, ten), el("fieldset", { class: "thao-tac", disabled: khoa }, khung, nutChung(b)));
+}
+
+// ===== Nên xem lại =====
+// Mỗi câu nhắc: nghĩa là gì, sửa ở đâu, nút tới đúng chỗ. Đích: tên ô trong Bổ sung thông tin, hoặc id của khung bên dưới. Không câu nào chặn đăng.
+const NHAC = [
+  [/^AI nhìn ảnh thấy: /, "AI so ảnh với thông tin đã ghi và thấy chưa khớp. Bài vẫn viết theo thông tin đã ghi. Thấy AI đúng thì đổi ô Kiểu dáng rồi Soạn lại, thấy AI sai thì bỏ qua.", "kieu"],
+  [/^AI chưa làm được theo yêu cầu: /, "Phần này AI không tự sửa được. Tìm đúng mục bên dưới để sửa, hoặc lưu nháp rồi sửa trong WordPress.", ""],
+  [/^Tên kiểu “.*” do AI/, "Tên dáng do AI đặt vì ghi chú chưa có. Chưa ưng thì điền ô Kiểu dáng rồi Soạn lại.", "kieu"],
+  [/^ảnh chỉ \d+ px/, "Khách phóng to sẽ thấy mờ. Gửi ảnh gốc cho bot dạng Tệp, hoặc tải lên ở màn Soạn bài mới, rồi chọn ảnh đó ở mục Ảnh, clip.", "hop-tep"],
+  [/^ảnh đang chọn “/, "Khách sẽ thấy giá in trên ảnh khác giá bán. Bỏ ảnh này, chọn ảnh khác rồi Lưu ảnh, clip.", "hop-tep"],
+  [/^không dùng nữa \d+ ảnh/, "Ảnh trang trí in giá hoặc ưu đãi cũ nên bot đã bỏ ra khỏi bài. Vẫn muốn dùng thì thêm lại ở mục Ảnh, clip.", "hop-tep"],
+  [/^chỉ có 1 ảnh/, "Thêm ảnh ở mục Ảnh, clip để khách xem được nhiều góc.", "hop-tep"],
+  [/vượt trần 50%/, "Khuyến mãi thông thường chỉ được giảm tối đa 50%. Sửa giá bán hoặc giá gốc ở mục Phân loại, SKU, giá.", "hop-pl"],
+  [/^ghi chú là combo /, "Bài web chỉ đăng một món. Xem lại giá từng phân loại; món còn lại cần bài website riêng.", "hop-pl"],
+  [/^bảng phân loại, SKU anh sửa tay/, "Xem lại bảng, sửa lại nếu cần.", "hop-pl"],
+  [/^bài còn nhắc tới dây hoặc combo/, "Phần chữ còn nói tới món không bán. Chỉ bán mặt dây thì ghi “chỉ bán mặt” vào ô Ghi thêm rồi Soạn lại.", "them"],
+  [/^gần giống mẫu đang bán: /, "Nếu là cùng một món thì bấm Bỏ bài website để khỏi đăng trùng. Nếu khác, đặt Kiểu dáng riêng để khách phân biệt.", "kieu"],
+  [/Moissanite Trắng/, "Viên đá màu khác thì chọn lại ở ô Đá, ngọc rồi Soạn lại.", "da"],
+  [/^mô tả SEO hơi ngắn|^tên sản phẩm dài /, "Không ảnh hưởng việc bán. Muốn chỉnh thì lưu nháp rồi sửa trong WordPress.", ""],
+  [/^Bỏ (?:câu|tên kiểu) Hermes/, "Bot đã tự bỏ và dùng câu chuẩn thay vào, không cần làm gì.", ""],
+  [/^Hermes chưa trả lời được/, "Bài đang dùng câu chuẩn có sẵn. Bấm Soạn lại để AI viết thử lần nữa.", "them"],
+  [/^khung bài trên web đã đổi/, "Việc của người giữ mã nguồn, không ảnh hưởng bài này.", ""] ];
+const timNhac = t => NHAC.find(([re]) => re.test(t)) || [null, "", ""], TEN_DICH = { "hop-tep": "Tới Ảnh, clip", "hop-pl": "Tới Phân loại, SKU", kieu: "Tới ô Kiểu dáng", da: "Tới ô Đá, ngọc", them: "Tới ô Ghi thêm" };
+function toiCho(dich) {
+  const h = $(/^hop-/.test(dich) ? dich : "hop-tt"); if (!h) return; if (h.tagName === "DETAILS") h.open = true;
+  const o = /^hop-/.test(dich) ? null : h.querySelector('[name="' + dich + '"]'); (o || h).scrollIntoView({ block: o ? "center" : "start", behavior: "smooth" }); o?.focus({ preventScroll: true });
+}
+function hopNhac(b, T) {
+  const P = b.sanPham, sua = T.co && !T.khoa && webMo(b);
+  return el("section", { class: "box alert", id: "hop-nhac" }, el("h3", {}, "Nên xem lại"), el("p", { class: "note" }, "Vài điểm bot thấy chưa chắc, không chặn đăng. Đúng ý rồi thì cứ đăng."),
+    el("ul", { class: "ds-nhac" }, P.nhac.map(t => { const [, y, dich] = timNhac(t), dung = P.goiY && /^AI nhìn ảnh thấy: /.test(t), coDich = dich && (/^hop-/.test(dich) || sua);
+      return el("li", {}, el("b", {}, t.charAt(0).toUpperCase() + t.slice(1)), y && el("p", { class: "note" }, y), sua && (dung || coDich) && el("div", { class: "actions" }, dung && el("button", { type: "button", class: "small thao-tac", onclick: () => lam(b, "w", "", "kiểu " + P.goiY) }, "Đổi thành “" + P.goiY + "” và soạn lại"), coDich && el("button", { type: "button", class: "small", onclick: () => toiCho(dich) }, TEN_DICH[dich]))); })));
 }

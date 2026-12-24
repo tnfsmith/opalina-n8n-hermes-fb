@@ -7,7 +7,7 @@ const CFG = {
   bucket: 'opalina-media',              // R2 tài khoản sp.opalina@gmail.com (credential "R2 sp.opalina@gmail.com")
   // Telegram user id được dùng bot. Rỗng = chưa ai được dùng: bot trả lời id của người nhắn để anh thêm vào đây.
   allowedUserIds: [],
-  // Chat nhận nhắc dịp lễ mỗi sáng (thường là chat riêng của anh với bot). Rỗng = không nhắc.
+  // Kênh hoặc chat nhận mọi tin báo: kết quả đăng Facebook, website, lịch đăng lại, nhắc dịp lễ mỗi sáng, báo cáo kho thứ Hai. Rỗng = không gửi. ID thật chỉ ghi trên n8n.
   notifyChatIds: [],
   imageModel: 'cx/gpt-image-2.6-flare', // chọn 21/12/2026 sau khi so 5 model (docs/IMAGE-MODEL.md)
   imageFallback: 'cx/gpt-image-2.5',

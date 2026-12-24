@@ -117,3 +117,6 @@ iframe.thap{height:38vh}details.phu{border:0!important;padding:.1rem 0 .5rem}det
 @media(max-width:700px){.drawer-panel{width:100%}.keo-ngan{display:none}}
 /* Danh mục opalina.vn */
 .chon-dm{display:flex;flex-wrap:wrap;gap:.4rem}
+.luu-het{margin-top:.7rem;padding-top:.7rem;border-top:1px dashed var(--line)}.ds-nhac{list-style:none;padding:0}.ds-nhac li+li{margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--line)}.ds-nhac b{font-weight:600;overflow-wrap:anywhere}.ds-nhac .note{margin:.15rem 0 .35rem}
+.pl-bang{display:grid;gap:.35rem;margin:.5rem 0}.pl-dong{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) auto;gap:.4rem;align-items:end}.pl-dong label{margin:0;min-width:0;font-size:.82rem}.pl-dong input{width:100%;min-width:0;margin:0;padding:.4rem .5rem}.pl-dong+.pl-dong label>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:640px){.pl-dong{grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;padding:.55rem}.pl-dong+.pl-dong label>span{position:static;width:auto;height:auto;clip-path:none}.pl-dong button{justify-self:start}}

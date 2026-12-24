@@ -255,15 +255,8 @@
    ],
    "parameters": {
     "url": "http://192.168.1.201:20128/v1/models",
-    "sendHeaders": true,
-    "headerParameters": {
-     "parameters": [
-      {
-       "name": "Authorization",
-       "value": "__COPY_9ROUTER_AUTH__"
-      }
-     ]
-    },
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "openAiApi",
     "options": {
      "timeout": 30000,
      "response": {
@@ -277,7 +270,13 @@
     }
    },
    "onError": "continueRegularOutput",
-   "alwaysOutputData": true
+   "alwaysOutputData": true,
+   "credentials": {
+    "openAiApi": {
+     "id": "Ki4MqjBHeBaCB9M4",
+     "name": "9router Opalina (IP LAN)"
+    }
+   }
   },
   {
    "id": "654b2fc8-278b-52d5-3bf9-bdafdac76d9e",
@@ -350,15 +349,8 @@
    ],
    "parameters": {
     "url": "http://192.168.1.201:20128/v1/chat/completions",
-    "sendHeaders": true,
-    "headerParameters": {
-     "parameters": [
-      {
-       "name": "Authorization",
-       "value": "__COPY_9ROUTER_AUTH__"
-      }
-     ]
-    },
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "openAiApi",
     "method": "POST",
     "sendBody": true,
     "specifyBody": "json",
@@ -376,7 +368,13 @@
     }
    },
    "onError": "continueRegularOutput",
-   "alwaysOutputData": true
+   "alwaysOutputData": true,
+   "credentials": {
+    "openAiApi": {
+     "id": "Ki4MqjBHeBaCB9M4",
+     "name": "9router Opalina (IP LAN)"
+    }
+   }
   },
   {
    "id": "108f909f-419b-c0da-cd20-af2fa8fd5977",

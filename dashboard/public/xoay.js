@@ -12,9 +12,9 @@ async function hoiXoay() {
 }
 function nhanXoay(v) {
   const cu = XO.mo, doi = !v.mo || vet(v) !== vet(XO); Object.assign(XO, { lich: [], nguon: [], ...v, biet: true, loi: "" });
-  if (doi && !NV) manXoay = null; if (doi && !$("app").hidden && (cu !== XO.mo || man === "dang-lai" && !NV || man === "lich")) ve();
+  if (doi && !NV) manXoay = null; if (doi && !$("app").hidden && (cu !== XO.mo || man === "dang-lai" && !NV || ["lich", "tong-quan"].includes(man))) ve();
 }
-// Lượt dự kiến của các lịch đang chạy, cho màn Lịch đăng.
+// Lượt dự kiến của các lịch đang chạy, cho màn Lịch đăng và Tổng quan.
 const duKienLai = () => { const c = $("nguoi").value; return XO.lich.filter(x => x.tt === "chay" && (!c || x.chat === c)).flatMap(x => x.sap.filter(s => s.id).map(s => ({ lai: true, t: s.t, ten: tenBai(x.chat, s.id), loai: loaiCua(x.chat, s.id) }))); };
 
 // Lịch vừa đổi mốc vì tới một lượt đăng, còn nội dung vẫn như lúc mở thì tự gửi lại một lần với mốc mới; nội dung đã khác thì để người dùng xem lại.

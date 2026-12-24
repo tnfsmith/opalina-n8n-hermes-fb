@@ -16,7 +16,7 @@ Lưu ý: `/v1/models` (model chat) **không** liệt kê model ảnh; phải g�
 | cx/gpt-image-2 | ✅ | ❌ giữ nguyên nền đá | ✅ | không theo yêu cầu đổi nền |
 | cx/gpt-6-sol-image | ✅ | ⚠️ giữ một phần nền đá | ✅ | ổn, kém flare |
 
-Thời gian: ~7–12 giây/ảnh trong lượt so sánh; trong workflow ~35 giây (ảnh gốc lớn, quality medium).
+Thời gian: ~7–12 giây/ảnh trong lượt so sánh; trong workflow ~35 giây (ảnh gốc lớn, đo lúc còn quality medium; nay đang chạy `imageQuality: 'high'`).
 
 ## Bài học khi chạy workflow
 - Ảnh đã thiết kế sẵn (ảnh đeo trên người + banner chữ) bị model dựng lại thành ảnh trải phẳng vì prompt cũ có "no people". Prompt mới giữ bố cục, góc chụp và người mẫu nếu có (`code/41-anh-chuan-bi.js`). Tốt nhất vẫn là gửi **ảnh chụp sản phẩm thô**, không gửi banner đã có chữ.
