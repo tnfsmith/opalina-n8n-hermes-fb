@@ -452,3 +452,10 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Publish 11:25 đến 11:35: bot `380c8743` (404 node), cổng đọc `e8e4fee1`, cổng ra lệnh `4a84b680`, đồng bộ nguồn `586f3fd8`.
 - Gộp PR #37 lúc 11:42, Worker triển khai đạt. Lệnh `wk` thử trên trang thật bằng SKU sai: bot từ chối, bài giữ nguyên.
 - Quay lại: revert PR, rồi Publish cổng ra lệnh `12e9199b`, cổng đọc `308d276a`, bot `7a1dd358`, đồng bộ nguồn `89a28817` (các bản này còn khóa 9router cũ ghi trong node, chỉ chạy được khi khóa cũ chưa bị thu hồi). `meta_json.pl` bản cũ không đọc.
+
+## 24/12/2026 11:55 VN — Claude · bật CSKH dùng credential 9router, gộp phần ghi lý do nguồn báo lỗi
+**Vì sao:** anh Thái nhắn "Merge toàn bộ, bật workflow CSKH ngay".
+- CSKH `AdVljr01b4n7vC8U`: Publish `adc01058` lúc 11:51. Trước khi bật đã so lại, chỉ hai node `AI Fallback … (9router)` khác bản `1d385622`. Hai lượt chạy đầu của bản mới đều đạt. Hai node dự phòng chỉ chạy khi Hermes lỗi, chưa có lượt nào.
+- Đồng bộ nguồn: khi nguồn trả lỗi, màn Cài đặt ghi luôn lý do nguồn đưa ra, đã bỏ email và chuỗi giống khóa (`lyDo` trong `code/dong-bo-xet.js`). Chỉ gộp mã, **chưa đẩy lên n8n**; đang chạy vẫn là `586f3fd8`.
+- Kiểm: dashboard 73/73.
+- Quay lại CSKH: Publish `1d385622` (bản này còn khóa cũ ghi trong node).
