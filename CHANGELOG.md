@@ -460,7 +460,7 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Kiểm: dashboard 73/73.
 - Quay lại CSKH: Publish `1d385622` (bản này còn khóa cũ ghi trong node).
 
-## 24/12/2026 14:45 VN — Claude · workflow đồng bộ link website → bài Facebook, danh sách lệnh / của bot
+## 24/12/2026 14:25 VN — Claude · workflow đồng bộ link website → bài Facebook, danh sách lệnh / của bot
 **Vì sao:** anh Thái nhờ khi vừa đăng sản phẩm lên opalina.vn thì các bài cùng mẫu trên Page tự đổi `https://opalina.vn` thành link sản phẩm, và gõ `/` trong bot thì hiện các lệnh. Trước đó bot chỉ gắn link cho bản nháp, bỏ qua bài đã đăng và bài hẹn giờ.
 - **Workflow mới** `utO9kmdXq4IIXo8x` (`n8n/dong-bo-link/`, docs/DONG-BO-LINK.md): bot gọi ngay sau khi đăng web, thêm lượt rà mỗi 5 phút. Sửa đúng link ở dòng website trên bài ảnh, bài clip, bài hẹn giờ; đọc lại bài để kiểm; ghi bảng; báo vào kênh. Dùng token Page trong `fb_pages` và credential của bot, không tạo khóa mới. Bấm chạy tay trong n8n luôn chỉ là xem trước.
 - **Bot:** thêm node `Gọi: đồng bộ link bài Facebook` sau `Web: xong hẳn?`. Phần dựng thông tin sản phẩm tách ra `code/sp-web.js` để hai workflow dùng chung. Sáu node khởi động giữ đúng chỗ anh kéo lúc 12:23.

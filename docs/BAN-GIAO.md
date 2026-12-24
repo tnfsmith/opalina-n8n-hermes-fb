@@ -1,9 +1,9 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 14:45.
+Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 14:25.
 
-## Trạng thái (24/12/2026, 14:45)
-Đang chờ lời anh Thái: bật workflow đồng bộ link và bản bot đi kèm (hai bản nháp trong bảng dưới, bật theo thứ tự đồng bộ link rồi bot), cho sửa các bài đã đăng. Chi tiết: docs/DONG-BO-LINK.md, CHANGELOG 24/12 14:45.
+## Trạng thái (24/12/2026, 14:25)
+Đang chờ lời anh Thái: bật workflow đồng bộ link và bản bot đi kèm (hai bản nháp trong bảng dưới, bật theo thứ tự đồng bộ link rồi bot), cho sửa các bài đã đăng. Chi tiết: docs/DONG-BO-LINK.md, CHANGELOG 24/12 14:25.
 
 Phần còn lại trên `main` là mã đang chạy, trừ một chỗ: node xét kết quả của đồng bộ nguồn trên `main` ghi thêm lý do khi nguồn báo lỗi, bản đang chạy `586f3fd8` chưa có (mục Đang chờ anh Thái).
 
