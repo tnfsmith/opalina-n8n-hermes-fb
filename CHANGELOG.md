@@ -492,3 +492,12 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 **Vì sao:** anh Thái nhắn "Bật và merge nay, không phải hỏi lại sau này".
 - Publish 15:38: đồng bộ link `ba744f13` (trước `dcf96cfd`), rồi bot `75b6252c` (trước `9e9e9468`).
 - Luật mới trong CLAUDE.md, AGENTS.md: việc anh đã nhờ, làm xong và kiểm đạt thì tự Publish và gộp PR. Đăng Facebook, đăng sản phẩm, xóa dữ liệu, đổi `dryRunPost` vẫn cần lời anh.
+
+## 24/12/2026 16:35 VN — Claude · web có màn Gắn link, Bài website xem danh sách hoặc lưới (PR #42)
+**Vì sao:** anh Thái nhờ đưa `/link` lên content.opalina.vn cho khớp với bot, và xem Bài website dạng danh sách hoặc lưới với ảnh lớn hơn.
+- **Bài website:** nút Danh sách / Lưới. Danh sách có ảnh 168×210 (trước 44×44), giá, SKU, danh mục, số tệp trên từng dòng; lưới theo số cột trong Cài đặt. Nhớ theo từng trình duyệt.
+- **Gắn link** (màn mới, và một khung trong ngăn bài Facebook đã đăng): danh sách clip, bài ảnh trên Page có hình; chọn sản phẩm có hình và gợi ý; xem dòng cũ, dòng mới rồi mới đổi. Worker `/api/link` → cổng quản lý (thêm ba node) → workflow đồng bộ link (thêm việc `dsweb`, `gan` trả kết quả cho web).
+- CSP mở thêm ảnh từ `*.fbcdn.net` và `opalina.vn`.
+- Kiểm: 82 test dashboard (9 test mới), 209 test bot; n8n thử `kb7` 21 mục, `kb8` 12 mục (cổng thật gọi workflow thật, Page giả); bấm thử trên trình duyệt ở máy tính và điện thoại (`kb-link.cjs`). Hai lỗi tìm ra lúc bấm thử, đã sửa trước khi gộp: mở thẳng `#/link` bị văng về ô đăng nhập, ô sản phẩm bị bẹp trên điện thoại.
+- **Chưa Publish trên n8n:** máy anh Thái mất kết nối với phiên làm việc lúc 16:25. Nháp đồng bộ link `fab8dba1` đã lưu; cổng quản lý chưa đẩy. Trong lúc chờ, cổng đang chạy trả `viec_la` và trang tự ẩn màn Gắn link; các màn khác không đổi.
+- Quay lui: Revert PR #42.

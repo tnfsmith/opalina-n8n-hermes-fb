@@ -1,9 +1,9 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 15:38.
+Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 24/12/2026 16:35.
 
-## Trạng thái (24/12/2026, 15:38)
-Mã trên `main` là mã đang chạy, trừ một chỗ: node xét kết quả của đồng bộ nguồn trên `main` ghi thêm lý do khi nguồn báo lỗi, bản đang chạy `586f3fd8` chưa có (mục Đang chờ anh Thái).
+## Trạng thái (24/12/2026, 16:35)
+Mã trên `main` là mã đang chạy, trừ hai chỗ. Một: workflow đồng bộ link và cổng quản lý trên `main` có phần phục vụ màn Gắn link của web, bản đang chạy chưa có; chưa Publish thì màn đó tự ẩn (STATUS.md). Hai: node xét kết quả của đồng bộ nguồn trên `main` ghi thêm lý do khi nguồn báo lỗi, bản đang chạy `586f3fd8` chưa có (mục Đang chờ anh Thái).
 
 | Workflow | Đang chạy | Bản trước |
 |---|---|---|
@@ -54,6 +54,7 @@ Không chuyển được sang tài khoản mới: lịch sử chat và thread, b
 
 ## Chưa thử thật
 Những phần dưới đã qua test và n8n thử với dịch vụ giả, nhưng chưa ai xác nhận trên thật. Lần dùng đầu nên xem kỹ.
+- Màn Gắn link trên web (sau khi Publish hai workflow): đổi link một bài thật.
 - `/link` trên Telegram thật, nhất là clip đăng tay (chưa biết Facebook có cho sửa không).
 - Bot tự gọi đồng bộ link ngay sau khi đăng một mẫu mới lên web (docs/DONG-BO-LINK.md). Lượt rà 5 phút đã sửa bài thật đạt lúc 14:45 24/12.
 - Bấm nút trên Telegram thật cho các tính năng ngày 23/12: menu chọn mẫu, `/tulieu`, `/xoay`, 🏷 dải giá, ba giọng người nhận, bảng 🗂 Ảnh, clip.

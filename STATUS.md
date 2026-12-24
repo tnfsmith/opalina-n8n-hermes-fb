@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 24/12/2026 15:38 (giờ VN), Claude.
+Cập nhật: 24/12/2026 16:35 (giờ VN), Claude.
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -10,6 +10,8 @@ Cập nhật: 24/12/2026 15:38 (giờ VN), Claude.
 |---|---|---|---|
 | Workflow `DCM19IahKqTTl0sT` | ✅ Live **`75b6252c`** (408 node, `webReady: true`, `dryRunPost: false`), Publish 15:38 24/12 theo lời anh Thái. Bản trước: `9e9e9468` | Anh dùng thử trên Telegram và web | Anh Thái |
 | Đồng bộ link website → bài Facebook `utO9kmdXq4IIXo8x` (docs/DONG-BO-LINK.md) | ✅ Live **`ba744f13`**, Publish 15:38 24/12, bản trước `dcf96cfd`. Lượt đầu 14:45: sửa ba bài đang trên Page, một bài hẹn 11:30 25/12, một bài đã xóa khỏi Page chỉ đổi trong kho mẫu. Mỗi bài đổi đúng một dòng | Xem lượt bot gọi thật khi đăng mẫu mới lên web | Anh Thái |
+| Màn **Gắn link** trên content.opalina.vn, bản web của `/link` | ⏳ Mã đã lên web cùng PR #42 nhưng **đang ẩn**: chờ Publish hai workflow trên n8n. Thứ tự: đồng bộ link `utO9kmdXq4IIXo8x` (nháp `fab8dba1`, đã xem trước trên dữ liệu thật), rồi cổng quản lý `qRhQarKbq1RW53Bu` (chưa đẩy nháp) | Đẩy `workflow-quan-ly.json`, Publish hai bản, mở màn Gắn link kiểm | Claude |
+| Bài website xem Danh sách hoặc Lưới, ảnh lớn hơn | ✅ Live cùng PR #42, 24/12. Chỉ là giao diện, không cần n8n | Anh xem trên máy anh | Anh Thái |
 | Gắn link sản phẩm vào clip trên Page: lệnh `/link`, bot tự hỏi khi vừa đăng mẫu mới | ✅ Live 15:38 24/12, PR #41. Xem trước trên dữ liệu thật đạt: đọc 100 clip, nhận ra clip xà cừ đen 21/12 trỏ nhầm mẫu | Bấm thử `/link` trên clip 21/12 và một clip đăng tay | Anh Thái |
 | Danh sách lệnh `/` của @opalinacontent_bot (docs/LENH-BOT.md) | ✅ 14 lệnh, anh Thái đã đặt ở BotFather 24/12. Bản mới có 15 lệnh, thêm `/link` | Dán lại khối mới vào BotFather | Anh Thái |
 | Bài viết bằng lời người tặng: người yêu, mẹ, đồng nghiệp; bước soát giọng | ✅ Live 19:51 23/12/2026, PR #22: bot `8aae7bf8`, cổng ra lệnh `932ea5e8` | Bấm ♻️ Viết lại trên một bản nháp thật, chọn người nhận | Anh Thái |
