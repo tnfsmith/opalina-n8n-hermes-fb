@@ -42,7 +42,7 @@ function hopThongTin(b, { nut = "Soạn lại", batBuoc = false, nhac = "" } = {
     el("p", { class: "note goi-y" }),
     el("details", { class: "phu" }, el("summary", {}, "Size, chiều dài, tồn kho, SKU"), el("div", { class: "luoi-nhap" }, o("Size nhẫn", go("size", dang(H?.size, "8-17"))), o("Chiều dài (cm)", go("dai", dang(H?.dai, "40-45"))), o("Tồn kho", go("ton", H ? "đang là " + H.ton : "để trống là 10", "numeric")), o("SKU", go("sku", dang(H?.sku, "để trống thì tự đặt"))))),
     o("Ghi thêm", el("textarea", { name: "them", rows: "2", maxlength: "700", placeholder: "Ví dụ: có đá CZ viền quanh, chỉ bán mặt" })),
-    b.web && el("p", { class: "note" }, "Đổi thông tin thì gõ thẳng: “bỏ đá CZ”, “thêm size 18”, “bỏ size 8”, “chỉ bán mặt”, “bán cả dây”, “tên là …”. Ý khác (giọng văn, muốn nhấn điều gì) thì AI dùng khi viết lời. Soạn xong, khung trên cùng ghi rõ đã đổi những gì."),
+    b.web && el("p", { class: "note" }, "Đổi thông tin thì gõ thẳng: “bỏ đá CZ”, “thêm size 18”, “bỏ size 8”, “chỉ bán mặt”, “bán cả dây”. Tiêu đề thì sửa ở ô Tiêu đề bên trên. Ý khác (giọng văn, muốn nhấn điều gì) thì AI dùng khi viết lời. Soạn xong, khung trên cùng ghi rõ đã đổi những gì."),
     el("div", { class: "actions" }, el("button", { class: "primary" }, nut), el("span", { class: "muted" }, "Mất khoảng một phút.")));
   return f;
 }
@@ -76,6 +76,26 @@ function hopWebCuaBai(b) {
   if (w && w.tt !== "web_cancelled") return hopTin("Bài website", el("div", { class: "actions" }, chip(w), el("a", { href: "#/web/" + w.id }, "Mở bài website")));
   const co = /^https:\/\//.test(b.spLink);
   return mo("Bài website", hopThongTin(b, { nut: "Soạn bài website", batBuoc: co && !w, nhac: co && !w ? "Mẫu này đang khớp với một sản phẩm đã có trên opalina.vn. Nếu thật ra là mẫu khác, điền thông tin đúng rồi soạn." : "Bot gom ảnh gốc, ảnh trang trí và clip của mẫu này, kể cả khi chúng nằm ở nhiều bài Facebook. Biết sẵn thông tin nào thì điền, thiếu gì bot sẽ hỏi." }));
+}
+
+// ===== Tiêu đề =====
+// Tiêu đề là chữ của chủ shop: bot giữ đúng từng chữ và soạn lại cả lời bài, SEO, đường dẫn theo tiêu đề đó, nên lưu bằng lệnh soạn lại chứ không sửa riêng mỗi cái tên.
+const DAU_TD = "tiêu đề: ", TD_DAI = [6, 120], gonTd = s => s.replace(/["“”<>{}]/g, " ").replace(/\s+/g, " ").trim();
+const loiTd = t => t.length < TD_DAI[0] ? "Tiêu đề ngắn quá, ghi đủ loại trang sức và đặc điểm." : t.length > TD_DAI[1] ? "Tiêu đề dài " + t.length + " ký tự, rút còn dưới " + TD_DAI[1] + "." : "";
+function hopTieuDe(b, khoa) {
+  const P = b.sanPham; if (!P) return null;
+  if (!(bat && batWeb && webMo(b))) return b.tt === "web_posted" && linkNhap(b) ? el("section", { class: "box", id: "hop-td" }, el("h3", {}, "Tiêu đề"), el("p", { class: "note" }, "Sản phẩm đang bán thì sửa tiêu đề và lời bài trong WordPress. ", ngoai(linkNhap(b), "Mở trong WordPress"))) : null;
+  const goc = b.ten, chu0 = coNho(b, "td") ?? goc, dem = el("span", { class: "muted" }), sai = el("p", { class: "tep-nhac", role: "status" });
+  const o = el("textarea", { name: "tieu-de", rows: "2", maxlength: "200", spellcheck: "false", "aria-label": "Tiêu đề sản phẩm", oninput: () => soat(), onkeydown: ev => { if (ev.key === "Enter") { ev.preventDefault(); if (!nutLuu.disabled) nutLuu.click(); } } }); o.value = chu0;
+  const nutLuu = el("button", { type: "button", onclick: () => { const t = gonTd(o.value), l = loiTd(t); if (l) return bao(l, true); lam(b, "w", "", DAU_TD + t); } }, "Lưu tiêu đề, viết lại lời bài"), nutBo = el("button", { type: "button", onclick: () => { o.value = goc; soat(); } }, "Bỏ thay đổi");
+  function soat() {
+    const t = gonTd(o.value), doi = t !== goc, l = doi ? loiTd(t) : ""; nhoPhan(b, "td", doi ? { v: o.value, ten: "tiêu đề", lenh: l ? null : { act: "w", arg: "", chu: DAU_TD + t } } : null);
+    dem.textContent = t.length + "/" + TD_DAI[1]; sai.textContent = l; sai.hidden = !l; nutLuu.disabled = !doi; nutLuu.className = doi && !l ? "primary" : ""; nutBo.hidden = !doi;
+  }
+  soat();
+  return el("section", { class: "box", id: "hop-td" }, el("h3", {}, "Tiêu đề"), el("fieldset", { class: "thao-tac", disabled: khoa }, el("div", { class: "o-td" }, o), sai, el("div", { class: "actions" }, nutLuu, nutBo, dem),
+    el("p", { class: "note" }, "Bot giữ đúng từng chữ. Lưu xong, lời mô tả, kiểu dáng, SEO và đường dẫn được viết lại cho khớp tiêu đề, mất khoảng một phút. Giá, ảnh, danh mục giữ nguyên.", b.tt === "web_draft" && " Xong thì bấm Cập nhật nháp WordPress để bản trong WordPress đổi theo."),
+    P.tieuDe && el("p", { class: "note" }, "Tiêu đề này do người dùng đặt. ", el("button", { type: "button", class: "link", onclick: () => lam(b, "w", "", DAU_TD + "tự đặt") }, "Để bot tự đặt lại")), nutChung(b)));
 }
 
 // ===== Ảnh, clip lên website =====
@@ -199,8 +219,11 @@ function hopPhanLoai(b, khoa) {
 // Mỗi câu nhắc: nghĩa là gì, sửa ở đâu, nút tới đúng chỗ. Đích: tên ô trong Bổ sung thông tin, hoặc id của khung bên dưới. Không câu nào chặn đăng.
 const NHAC = [
   [/^AI nhìn ảnh thấy: /, "AI so ảnh với thông tin đã ghi và thấy chưa khớp. Bài vẫn viết theo thông tin đã ghi. Thấy AI đúng thì đổi ô Kiểu dáng rồi Soạn lại, thấy AI sai thì bỏ qua.", "kieu"],
+  [/^AI chưa làm được theo yêu cầu: .*tiêu đề/i, "Tiêu đề sửa thẳng ở ô Tiêu đề. Bot giữ đúng từng chữ và viết lại lời bài theo tiêu đề đó.", "hop-td"],
+  [/^tiêu đề “.*” không còn khớp/, "Loại trang sức hoặc đá vừa đổi nên tiêu đề cũ sẽ sai. Muốn tiêu đề khác thì sửa ở ô Tiêu đề.", "hop-td"],
+  [/^Bỏ \d+ câu AI viết gọi sai dáng/, "Những câu đó tả khác tiêu đề nên bot không dùng. Bài vẫn đúng nội dung, chỉ là lời chung hơn.", "them"],
   [/^AI chưa làm được theo yêu cầu: /, "Phần này AI không tự sửa được. Tìm đúng mục bên dưới để sửa, hoặc lưu nháp rồi sửa trong WordPress.", ""],
-  [/^Tên kiểu “.*” do AI/, "Tên dáng do AI đặt vì ghi chú chưa có. Chưa ưng thì điền ô Kiểu dáng rồi Soạn lại.", "kieu"],
+  [/^Tên kiểu “.*” do AI/, "Tên dáng do AI đặt vì ghi chú chưa có. Chưa ưng thì sửa ở ô Tiêu đề, lời bài viết lại theo.", "hop-td"],
   [/^ảnh chỉ \d+ px/, "Khách phóng to sẽ thấy mờ. Gửi ảnh gốc cho bot dạng Tệp, hoặc tải lên ở màn Soạn bài mới, rồi chọn ảnh đó ở mục Ảnh, clip.", "hop-tep"],
   [/^ảnh đang chọn “/, "Khách sẽ thấy giá in trên ảnh khác giá bán. Bỏ ảnh này, chọn ảnh khác rồi Lưu ảnh, clip.", "hop-tep"],
   [/^không dùng nữa \d+ ảnh/, "Ảnh trang trí in giá hoặc ưu đãi cũ nên bot đã bỏ ra khỏi bài. Vẫn muốn dùng thì thêm lại ở mục Ảnh, clip.", "hop-tep"],
@@ -211,12 +234,13 @@ const NHAC = [
   [/^bài còn nhắc tới dây hoặc combo/, "Phần chữ còn nói tới món không bán. Chỉ bán mặt dây thì ghi “chỉ bán mặt” vào ô Ghi thêm rồi Soạn lại.", "them"],
   [/^gần giống mẫu đang bán: /, "Nếu là cùng một món thì bấm Bỏ bài website để khỏi đăng trùng. Nếu khác, đặt Kiểu dáng riêng để khách phân biệt.", "kieu"],
   [/Moissanite Trắng/, "Viên đá màu khác thì chọn lại ở ô Đá, ngọc rồi Soạn lại.", "da"],
-  [/^mô tả SEO hơi ngắn|^tên sản phẩm dài /, "Không ảnh hưởng việc bán. Muốn chỉnh thì lưu nháp rồi sửa trong WordPress.", ""],
+  [/^tên sản phẩm dài /, "Khách xem trên điện thoại chỉ thấy phần đầu. Rút gọn ở ô Tiêu đề nếu muốn.", "hop-td"],
+  [/^mô tả SEO hơi ngắn/, "Không ảnh hưởng việc bán. Muốn chỉnh thì lưu nháp rồi sửa trong WordPress.", ""],
   [/^Model .+ chưa viết được/, "Bài vẫn soạn xong. Lặp lại nhiều lần thì chọn model khác ở Cài đặt, mục Người viết bài website.", ""],
   [/^Bỏ (?:câu|tên kiểu) (?:Hermes|AI)/, "Bot đã tự bỏ và dùng câu chuẩn thay vào, không cần làm gì.", ""],
   [/^Hermes chưa trả lời được/, "Bài đang dùng câu chuẩn có sẵn. Bấm Soạn lại để AI viết thử lần nữa.", "them"],
   [/^khung bài trên web đã đổi/, "Việc của người giữ mã nguồn, không ảnh hưởng bài này.", ""] ];
-const timNhac = t => NHAC.find(([re]) => re.test(t)) || [null, "", ""], TEN_DICH = { "hop-tep": "Tới Ảnh, clip", "hop-pl": "Tới Phân loại, SKU", kieu: "Tới ô Kiểu dáng", da: "Tới ô Đá, ngọc", them: "Tới ô Ghi thêm" };
+const timNhac = t => NHAC.find(([re]) => re.test(t)) || [null, "", ""], TEN_DICH = { "hop-td": "Tới ô Tiêu đề", "hop-tep": "Tới Ảnh, clip", "hop-pl": "Tới Phân loại, SKU", kieu: "Tới ô Kiểu dáng", da: "Tới ô Đá, ngọc", them: "Tới ô Ghi thêm" };
 function toiCho(dich) {
   const h = $(/^hop-/.test(dich) ? dich : "hop-tt"); if (!h) return; if (h.tagName === "DETAILS") h.open = true;
   const o = /^hop-/.test(dich) ? null : h.querySelector('[name="' + dich + '"]'); (o || h).scrollIntoView({ block: o ? "center" : "start", behavior: "smooth" }); o?.focus({ preventScroll: true });

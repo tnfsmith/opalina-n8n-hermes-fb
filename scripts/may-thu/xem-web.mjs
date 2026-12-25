@@ -9,7 +9,8 @@ const OC = "Mặt dây kiểu vỏ ốc bạc S925 xi bạch kim, ngọc trai bi
 function soan(old, brief, ai) {
   const nen = { "Cấu hình": [cfg], "TG: đọc nút": [{ chat_id: "111", act: "w", draft_id: "DOC1W", arg: "", brief }], "Web: tìm bài FB": [{ goc: "DOC1" }], "Web: đọc bài FB": [{ draft_id: "DOC1", chat_id: "111", status: "posted", notes: "", media_json: JSON.stringify(MM), meta_json: "{}" }], "Web: đọc bài web": [old], "Web: sản phẩm hiện có": [{ id: 9, name: "Lắc", slug: "l", sku: "OPL-BR-SIL-1", description: "" }], "Web: đọc mọi bài": [], "Web: đọc tư liệu": [] };
   const cb = goi("Web: chuẩn bị", nen); if (cb._route !== "go") return cb;
-  return goi("Web: kiểm bài", { ...nen, "Web: chuẩn bị": [cb], "Web: gắn ảnh": [{ small: 1280 }] }, [{ choices: [{ message: { content: JSON.stringify(ai) } }] }]);
+  const tra = x => ({ choices: [{ message: { content: JSON.stringify(x) } }] }), sl = goi("Web: soát lời", { ...nen, "Web: chuẩn bị": [cb] }, [tra(ai)]);
+  return goi("Web: kiểm bài", { ...nen, "Web: chuẩn bị": [cb], "Web: gắn ảnh": [{ small: 1280 }], "Web: soát lời": [sl], ...(sl._sua ? { "Hermes: sửa câu sai dáng": [tra({})] } : {}) }, [{}]);
 }
 const a = soan({}, OC, { kieu: "Vỏ Ốc", canh_bao: "dáng giống vỏ sò dạng quạt hơn vỏ ốc", kieu_dung: "Vỏ Sò" }), dong = (id, tt, r, o = {}) => ({ ...baiWeb(id, tt, {}), notes: r.notes, product_json: r.product_json, meta_json: r.meta_json, media_json: JSON.stringify([p("g1"), p("g2")]), ...o });
 const rows = [bai("DOC1", "posted", { notes: OC, media_json: JSON.stringify(MM), meta: { goc: "DOC1" } }), dong("DOC1", "web_review", a), bai("DP1", "posted", { notes: OC, media_json: JSON.stringify(MM), meta: { goc: "DP1" } }), dong("DP1", "web_posted", a, { product_ids: "99", permalink: "https://opalina.vn/x", meta_json: a.meta_json.replaceAll("DOC1", "DP1") })];

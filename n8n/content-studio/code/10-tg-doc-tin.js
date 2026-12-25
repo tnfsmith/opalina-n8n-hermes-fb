@@ -73,7 +73,7 @@ const quoted=m.reply_to_message?.from?.is_bot ? String(m.reply_to_message.text||
 const revise=quoted.match(/(?:BẢN NHÁP |BÀI WEB |BẢN LƯU |\/sua |· )(D\d[a-z0-9]{1,34})\b/i)?.[1];
 // Trả lời một bản nháp: việc gì do nutSua (sua-bai.js) quyết, giống hệt khi gõ thẳng (13-ghep-mo-ta.js).
 const nho=quoted.match(/nhớ giảm (\d{1,2})%/i)?.[1];
-const suaBai = (id, tho) => { const brief=themPct(tho,nho), [act,arg]=nutSua(id,brief,Date.now()); return [{json:{...base,act:'revise',nut:act,draft_id:id,arg,brief}}]; };
+const suaBai = (id, tho) => { const brief=themPct(/SỬA TIÊU ĐỀ/.test(quoted) ? laTieuDe(tho) : tho,nho), [act,arg]=nutSua(id,brief,Date.now()); return [{json:{...base,act:'revise',nut:act,draft_id:id,arg,brief}}]; };
 const soDau = text.startsWith('/') ? null : docSoBo(text);
 if (revise && text && !text.startsWith('/') && !soDau?.chac) return suaBai(revise,text.slice(0,1000));
 const web = text.match(/^\/web(?:@\w+)?(?:\s+(D\d[A-Za-z0-9]{1,34}))?(?:\s+([\s\S]+))?$/i);

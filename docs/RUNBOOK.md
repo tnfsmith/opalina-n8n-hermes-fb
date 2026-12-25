@@ -16,7 +16,7 @@
    hermes -p opalina_cskh skills list | grep opalina
    grep -m1 -H version ~/.hermes/profiles/opalina_cskh/skills/opalina/*/SKILL.md
    ```
-   Đúng khi dòng cuối ra `opalina-event-visual` 2.2.0, `opalina-fb-content` 3.2.0, `opalina-web-product` 1.4.3. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
+   Đúng khi dòng cuối ra `opalina-event-visual` 2.2.0, `opalina-fb-content` 3.2.0, `opalina-web-product` 1.4.4. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
 4. **Publish** workflow. Kiểm: nhắn `/start` → bot trả lời hướng dẫn.
 5. R2: không đặt lifecycle xóa theo tuổi file (ảnh cũ vẫn được ♻️ dùng lại). Xem mục B5.
 
@@ -174,6 +174,8 @@ build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại
 
 **Dùng:**
 - Nút 🌐 luôn có dưới bản nháp ảnh và bài trong kho, nhãn đổi theo tình trạng bài web (Soạn, còn thiếu tin, Xem, Cập nhật, Đã có trên web). Đổi giá ở bài Facebook xong, bấm **Cập nhật bài web** để bài web theo giá mới. Hoặc gửi `/web <ID nháp> <loại, đá thiên nhiên hay nhân tạo, mấy li, bạc S925 xi gì, giá (và mức giảm nếu có)>`.
+- ✏️ **Sửa tiêu đề**: bấm nút dưới bài web rồi gõ tên mới, hoặc gõ thẳng `tiêu đề: Mặt Dây Hoa Ngọc Trai Biển 8 Li – Bạc S925`. Trên web: ô Tiêu đề. Bot giữ đúng từng chữ, viết lại lời mô tả, kiểu dáng, SEO, đường dẫn cho khớp; giá, ảnh, danh mục, SKU giữ nguyên. Gõ sau đó `ngọc 7 li` thì số li trong tiêu đề đổi theo; đổi loại hay đổi đá thì bot dựng lại tiêu đề và báo. Trả lại cho bot tự đặt: `tiêu đề: tự đặt`. Sản phẩm đang bán thì sửa trong WordPress.
+- Tên dáng ghi trong mô tả (`Mặt dây chuyền hoa`, `đính bướm`, `hình vỏ ốc`) được giữ nguyên, AI không đặt tên khác theo ảnh. Câu nào AI gọi sai dáng thì bot nhờ viết lại, vẫn sai thì bỏ câu và ghi ở Xem lại. Ghi chú không có tên dáng thì AI theo bài Facebook của mẫu, rồi mới tới ảnh.
 - Loại trang sức và danh mục bot tự nhận từ ghi chú, kể cả gõ đảo chữ (`dây mặt chuyền`), sai dấu (`dây truyền`, `bong tai`) hay gọi tắt (`lắc`, `vòng`, `mặt hoa`, `dây cổ`). Ghi chú không nêu thì lấy theo bài Facebook của mẫu đó và ghi rõ ở phần Xem lại. Danh mục theo loại; có ngọc trai thì thêm Ngọc Trai. Thêm cách gọi mới: khóa `gan` trong `data/web-standard.json`.
 - Thiếu dữ kiện thì bot hỏi; trả lời ngay tin "BÀI WEB …W" bằng một dòng. Giá viết kiểu 890k, 1tr250, 3tr6, 1.178.000 đều hiểu, theo luật ở mục B2.
 - Bot gửi tệp HTML đọc trọn bài + tin tóm tắt (tên, SKU, giá, phân loại, SEO, lỗi, nhắc). Có ⛔ thì nút đăng bị khóa tới khi sửa.

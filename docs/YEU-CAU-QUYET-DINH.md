@@ -54,6 +54,8 @@ Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài kho
 | 24/12 21:10 | Địa chỉ opalina.vn trong hộp Gắn link phải bấm mở được để đối chiếu với bài trên Page | DASHBOARD.md, mục Gắn link |
 | 24/12 23:43 | Bài website có mục chọn người viết riêng trong Cài đặt; mặc định Hermes, model khác lỗi thì Hermes viết thay; Hermes anh tự quản, không đụng tới | CONTENT-MODEL.md, mục Bài website |
 | 25/12 13:25 | Bot phải **tự nhận ra loại trang sức và danh mục** từ thông tin anh gõ, đúng danh mục trên opalina.vn: mặt dây có ngọc trai thì vào Dây Chuyền & Mặt Dây và Ngọc Trai. Đã đủ thông tin thì không hỏi lại | RUNBOOK, mục đăng website |
+| 25/12 14:45 | Sửa được **tiêu đề bài website** trên cả bot Telegram và content.opalina.vn. Tiêu đề giữ đúng chữ anh ghi, ví dụ "Mặt dây chuyền hoa" không được đổi thành "Mặt Dây Cành Lá" | RUNBOOK, mục đăng website |
+| 25/12 14:50 | Sửa tiêu đề thì **nội dung mô tả bên trong cũng phải sửa theo cho khớp**, và khớp với bài đã đăng trên Page. Không để tiêu đề một đằng, nội dung một nẻo | RUNBOOK, `Web: soát lời` |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 

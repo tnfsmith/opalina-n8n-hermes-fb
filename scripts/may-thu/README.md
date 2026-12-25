@@ -26,6 +26,8 @@ Sửa code trong repo thì build lại, chạy lại `chay.mjs` rồi kịch b�
 - `kb1` tạo bài Facebook mẫu, soạn bài web, mở bảng ảnh. `kb2` bật tắt ảnh, đổi ảnh chính, clip tải lỗi rồi lưu lại. `kb3` lưu, đăng, cập nhật từ dashboard. `kb4` đăng bài Facebook. `kb5` (ngay sau `kb1`) chọn danh mục, clip chạy đầu, đăng rồi đổi danh mục sản phẩm đang bán. Chạy theo thứ tự.
 - `kb7`: đồng bộ link website → bài Facebook, tự chạy kb1 trước. `chay.mjs` nạp luôn workflow đó và nối bot gọi nó; lịch 5 phút đổi thành webhook `/webhook/lk`.
 - `kb9`: người viết bài website: Hermes, model 9router, và model hỏng thì Hermes viết thay.
+- `kb11`: nút Sửa tiêu đề, gõ tiêu đề trên Telegram, AI viết sai dáng thì phải viết lại câu (đúng dữ liệu của D2612251303i70W). `go(chữ)` trong `thu.mjs` giả một tin gõ thẳng.
+- `kb-tieu-de.cjs`: ô Tiêu đề ở màn Bài website, chạy trên `xem-web.mjs` vừa mở lại.
 - `kb10`: nhận loại trang sức và danh mục từ ghi chú gõ đảo chữ (đúng dữ liệu của D2612251303i70), ra tới sản phẩm WordPress giả.
 - `kb8`: màn Gắn link trên web: cổng quản lý thật gọi workflow đồng bộ link. Chạy ngay sau `chay.mjs`, hoặc sau khi khởi động lại `gia.mjs`.
 - `xem-link.mjs`, `kb-link.cjs`: mở màn Bài website (danh sách, lưới) và Gắn link rồi bấm thử (cách chạy ghi ở đầu tệp).

@@ -208,7 +208,7 @@ N('TG: đáp nút', 'n8n-nodes-base.telegram', 1.2, [X(4), Y(1)], { resource: 'c
 C('Tin loại gì?','TG: đọc nút',4);
 IF('Cần đáp nút?',[X(3),Y(2)],'={{ !!$json.query_id }}');C('TG: đọc nút','Cần đáp nút?');C('Cần đáp nút?','TG: đáp nút');C('Cần đáp nút?','Nút gì?',1);
 N('Nút gì?', 'n8n-nodes-base.switch', 3.2, [X(5), Y(1)], { rules: { values: [
-  ['compose', ['c']], ['rewrite', ['r']], ['image', ['o', 'l', 'e', 'g', 'tt', 'dg']], ['post', ['p', 'f']], ['schedule', ['s', 'x', 'sd']], ['drop', ['x0']], ['web', ['w']], ['webpost', ['wp', 'wd', 'wx']], ['sua', ['km', 'z', 'kn', 'v', 'u', 'sl']], ['kho', ['k']], ['luu', ['kl', 'kx']], ['webxem', ['wv']], ['menubo', ['mb']], ['chonmau', ['cn', 'ck', 'cm']], ['tulieu', ['tl', 'lu', 'tc', 'tx']], ['xoay', ['xv']], ['webtep', ['wm', 'wu']], ['webdm', ['wc', 'wk']], ['link', ['lk']],
+  ['compose', ['c']], ['rewrite', ['r']], ['image', ['o', 'l', 'e', 'g', 'tt', 'dg']], ['post', ['p', 'f']], ['schedule', ['s', 'x', 'sd']], ['drop', ['x0']], ['web', ['w']], ['webpost', ['wp', 'wd', 'wx']], ['sua', ['km', 'z', 'kn', 'v', 'u', 'sl']], ['kho', ['k']], ['luu', ['kl', 'kx']], ['webxem', ['wv']], ['menubo', ['mb']], ['chonmau', ['cn', 'ck', 'cm']], ['tulieu', ['tl', 'lu', 'tc', 'tx']], ['xoay', ['xv']], ['webtep', ['wm', 'wu']], ['webdm', ['wc', 'wk']], ['link', ['lk']], ['webtd', ['wt']],
 ].map(([k, acts]) => ({ conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: uid('btn' + k), leftValue: `={{ ${JSON.stringify(acts)}.includes($('TG: đọc nút').first().json.act) }}`, rightValue: true, operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, renameOutput: true, outputKey: k })) }, options: {} });
 C('TG: đáp nút', 'Nút gì?');
 C('Nút gì?', 'Bỏ tư liệu: lấy tư liệu', 5);
@@ -407,7 +407,11 @@ N('9router: viết bài web', 'n8n-nodes-base.httpRequest', 4.2, [X(13.5), Y(9.8
 jsNode('Web: bài 9router', [X(13.7), Y(9.8)], '101b-web-bai-9router.js'); C('9router: viết bài web', 'Web: bài 9router');
 IF('Web: dùng bài 9router?', [X(13.9), Y(9.8)], '={{ $json._dung }}'); C('Web: bài 9router', 'Web: dùng bài 9router?');
 N('Hermes: viết bài web', 'n8n-nodes-base.httpRequest', 4.2, [X(14.2), Y(10)], { method: 'POST', url: HERMES_URL, authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth', sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify({ model: "opalina_cskh", messages: $("Web: gắn ảnh").first().json.messages, temperature: 0.4, max_tokens: 8192 }) }}', options: { timeout: 240000, response: { response: { neverError: true } } } }, { credentials: CRED.hermes, onError: 'continueRegularOutput', alwaysOutputData: true }); C('Web: chọn người viết', 'Hermes: viết bài web', 1); C('Web: dùng bài 9router?', 'Hermes: viết bài web', 1);
-jsNode('Web: kiểm bài', [X(15), Y(10)], '102-web-kiem-bai.js', { inject: ['web', 'danhMuc', 'phanLoai'] }); C('Hermes: viết bài web', 'Web: kiểm bài'); C('Web: dùng bài 9router?', 'Web: kiểm bài');
+// Lời bài phải khớp tiêu đề và dáng chủ shop đặt: câu nào gọi sai dáng thì nhờ viết lại đúng câu đó, vẫn sai thì "Web: kiểm bài" bỏ câu.
+jsNode('Web: soát lời', [X(14.5), Y(10)], '101c-web-soat-loi.js', { inject: ['web'] }); C('Hermes: viết bài web', 'Web: soát lời'); C('Web: dùng bài 9router?', 'Web: soát lời');
+IF('Web: câu sai dáng?', [X(14.7), Y(10)], '={{ $json._sua }}'); C('Web: soát lời', 'Web: câu sai dáng?');
+N('Hermes: sửa câu sai dáng', 'n8n-nodes-base.httpRequest', 4.2, [X(14.9), Y(9.8)], { method: 'POST', url: HERMES_URL, authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth', sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify({ model: "opalina_cskh", messages: $json.messages, temperature: 0.3, max_tokens: 4096 }) }}', options: { timeout: 180000, response: { response: { neverError: true } } } }, { credentials: CRED.hermes, onError: 'continueRegularOutput', alwaysOutputData: true }); C('Web: câu sai dáng?', 'Hermes: sửa câu sai dáng');
+jsNode('Web: kiểm bài', [X(15), Y(10)], '102-web-kiem-bai.js', { inject: ['web', 'danhMuc', 'phanLoai'] }); C('Hermes: sửa câu sai dáng', 'Web: kiểm bài'); C('Web: câu sai dáng?', 'Web: kiểm bài', 1);
 // Ghi: bài mới thì thêm dòng; bài cũ chỉ ghi khi trạng thái và bản sửa chưa đổi (đang đăng thì không ghi đè).
 IF('Web: bài mới?', [X(16), Y(10.5)], '={{ !$json._old }}'); C('Web: kiểm bài', 'Web: bài mới?'); C('Web: đủ thông tin?', 'Web: bài mới?', 1);
 dtWrite('Web: thêm bài', [X(17), Y(10)], 'posts', 'draft_id', allCols('posts', '$json'), {}); C('Web: bài mới?', 'Web: thêm bài');
@@ -416,13 +420,16 @@ IF('Web: còn thiếu?', [X(18), Y(10.5)], "={{ $('Web: chuẩn bị').first().j
 tgSend('TG: hỏi thông tin web', [X(19), Y(11)], "={{ $('Web: chuẩn bị').first().json.chat_id }}", "={{ $('Web: chuẩn bị').first().json.reply }}", [[['⬅️ Về bài Facebook', "={{ 'v|' + JSON.parse($('Web: chuẩn bị').first().json.meta_json).fb }}"], ['❌ Bỏ bài web', "={{ 'wx|' + $('Web: chuẩn bị').first().json.draft_id }}"]]]); C('Web: còn thiếu?', 'TG: hỏi thông tin web');
 jsNode('Web: xem trước', [X(19), Y(10)], '103-web-xem-truoc.js'); C('Web: còn thiếu?', 'Web: xem trước', 1);
 N('TG: gửi tệp bài web', 'n8n-nodes-base.telegram', 1.2, [X(20), Y(10)], { operation: 'sendDocument', chatId: CHAT, binaryData: true, binaryPropertyName: 'data', additionalFields: { caption: "={{ '👆 Bản đọc trọn bài web ' + $json.draft_id }}" } }, { onError: 'continueRegularOutput', ...tgCred() }); C('Web: xem trước', 'TG: gửi tệp bài web');
-const webKeys = P => [[['✅ Đăng lên web', `={{ 'wp|' + ${P}.draft_id }}`], ['📥 Lưu nháp WP', `={{ 'wd|' + ${P}.draft_id }}`]], [['♻️ Viết lại', `={{ 'w|' + ${P}.draft_id }}`], ['❌ Bỏ bài web', `={{ 'wx|' + ${P}.draft_id }}`]], [['🗂 Ảnh, clip', `={{ 'wm|' + ${P}.draft_id }}`], ['📂 Danh mục', `={{ 'wc|' + ${P}.draft_id }}`]], [['⬅️ Về bài Facebook', `={{ 'v|' + ${P}.fb_id }}`]]];
+const webKeys = P => [[['✅ Đăng lên web', `={{ 'wp|' + ${P}.draft_id }}`], ['📥 Lưu nháp WP', `={{ 'wd|' + ${P}.draft_id }}`]], [['♻️ Viết lại', `={{ 'w|' + ${P}.draft_id }}`], ['❌ Bỏ bài web', `={{ 'wx|' + ${P}.draft_id }}`]], [['🗂 Ảnh, clip', `={{ 'wm|' + ${P}.draft_id }}`], ['📂 Danh mục', `={{ 'wc|' + ${P}.draft_id }}`]], [['✏️ Sửa tiêu đề', `={{ 'wt|' + ${P}.draft_id }}`], ['⬅️ Về bài Facebook', `={{ 'v|' + ${P}.fb_id }}`]]];
 const WP0 = "$('Web: xem trước').first().json";
 tgSend('TG: duyệt bài web', [X(21), Y(10)], `={{ ${WP0}.chat_id }}`, `={{ ${WP0}.text }}`, webKeys(WP0)); C('TG: gửi tệp bài web', 'TG: duyệt bài web');
 wRow('Web: đọc để xem', [X(6), Y(9)], webId); C('Nút gì?', 'Web: đọc để xem', 11);
 jsNode('Web: mở bài đã soạn', [X(7), Y(9)], '99b-web-mo-bai.js'); C('Web: đọc để xem', 'Web: mở bài đã soạn');
 IF('Web: mở được?', [X(8), Y(9)], "={{ $json._route === 'xem' }}"); C('Web: mở bài đã soạn', 'Web: mở được?'); C('Web: mở được?', 'Web: xem trước'); C('Web: mở được?', 'Trả lời: loại nào?', 1);
 
+// ✏️ Sửa tiêu đề: hiện tiêu đề đang dùng, chữ gõ tiếp theo là tiêu đề mới, rồi đi đúng đường soạn lại ở trên để lời bài viết theo tiêu đề.
+wRow('Tiêu đề: đọc bài', [X(6), Y(8)], webId); C('Nút gì?', 'Tiêu đề: đọc bài', 19);
+jsNode('Tiêu đề: hỏi', [X(7), Y(8)], '126-web-tieu-de.js'); C('Tiêu đề: đọc bài', 'Tiêu đề: hỏi'); C('Tiêu đề: hỏi', 'Trả lời: loại nào?');
 wRow('Web: đọc bài (đăng)', [X(6), Y(13)], webId); C('Nút gì?', 'Web: đọc bài (đăng)', 7);
 jsNode('Web: chọn bài đăng', [X(7), Y(13)], '104-web-chon-bai.js', { inject: ['dash'] }); C('Web: đọc bài (đăng)', 'Web: chọn bài đăng');
 SW('Web: làm gì?', [X(8), Y(13)], '={{ $json._route }}', ['post', 'drop', 'stop']); C('Web: chọn bài đăng', 'Web: làm gì?'); C('Web: làm gì?', 'TG: trả lời', 2);
@@ -647,7 +654,7 @@ jsNode('Nhắc web: tính', [X(27), Y(43)], '123-web-nhac-moi.js', { inject: ['O
 
 // ===== Nhớ bài đang mở =====
 jsNode('Nhớ: bài đang mở?', [X(6), Y(22)], '14-nho-ban-dang-mo.js', { extra: { onError: 'continueRegularOutput' } });
-for (const n of ['TG: đọc nút', 'Ghi chú: ghép đúng bộ', 'Xem trước: chuẩn bị', 'Web: xem trước', 'Web: tin báo']) C(n, 'Nhớ: bài đang mở?'); C('Web: còn thiếu?', 'Nhớ: bài đang mở?');
+for (const n of ['TG: đọc nút', 'Ghi chú: ghép đúng bộ', 'Xem trước: chuẩn bị', 'Web: xem trước', 'Web: tin báo', 'Tiêu đề: hỏi']) C(n, 'Nhớ: bài đang mở?'); C('Web: còn thiếu?', 'Nhớ: bài đang mở?');
 dtWrite('Nhớ: ghi', [X(7), Y(22)], 'inbox', 'msg_id', { chat_id: CHAT, msg_id: '={{ $json.msg_id }}', kind: 'focus', r2_key: '', mime: '', bytes: 0, text: '={{ $json.text }}', media_group: '={{ $json.media_group }}', used_by: 'focus', created_ms: '={{ $json.created_ms }}' }, { onError: 'continueRegularOutput' }); C('Nhớ: bài đang mở?', 'Nhớ: ghi');
 
 // ===== Lệnh từ dashboard: kết quả về web, không nhắn Telegram =====

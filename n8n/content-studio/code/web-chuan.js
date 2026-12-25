@@ -16,22 +16,76 @@ function wFind(text, pattern) {
   const m = new RegExp('(?<![\\p{L}\\d])(?:' + src + ')(?![\\p{L}])', 'u').exec(t);
   return m ? m.index : -1;
 }
-// Tên dáng chủ shop gõ: bỏ loại trang sức ở đầu, dừng trước tên đá, chất liệu, số li. "Mặt Dây Vỏ Sò Ngọc Trai 8 li" → "Vỏ Sò".
+// Tên dáng chủ shop gõ: bỏ loại trang sức ở đầu, dừng trước tên đá, chất liệu, số li. "Mặt Dây Vỏ Sò Ngọc Trai 8 li" → "Vỏ Sò", "Mặt dây chuyền hoa bạc S925" → "Hoa".
+const wBoLoai = (t, S) => t.replace(new RegExp('^(?:(?:mẫu|chiếc|đôi|cặp|combo|set)\\s+)?(?:mặt dây chuyền|' + Object.values(S.loai).map(x => x.tim).join('|') + ')(?![\\p{L}])\\s*', 'iu'), '');
+const wCacDa = S => [...Object.entries(S.da).filter(([k]) => k !== 'BAC').map(([, v]) => v.tim), ...S.da_khac.map(x => x[2])];
 function wTenKieu(chu, S) {
-  let t = chuanMon(chu).replace(/["“”<>{}]/g, ' ').replace(/\s+/g, ' ').trim();
-  const dau = new RegExp('^(?:' + Object.values(S.loai).map(x => x.tim).join('|') + ')\\s*', 'iu'); t = t.replace(dau, '');
-  const dung = [...Object.entries(S.da).filter(([k]) => k !== 'BAC').map(([, v]) => v.tim), ...S.da_khac.map(x => x[2]), 'đá', 'đính', 'bạc', 's925', '–', '-'].map(p => /^[–-]$/.test(p) ? t.indexOf(' ' + p) : wFind(t, p)).filter(i => i >= 0), so = t.search(/\d+\s*(?:li|ly|mm)/i);
+  let t = wBoLoai(chuanMon(chu).replace(/["“”<>{}]/g, ' ').replace(/\s+/g, ' ').trim(), S);
+  // "Đính Bướm" là tên dáng, "đính ngọc trai", "đính 2 viên" thì không.
+  const dung = [...wCacDa(S), 'đá', 'đính(?= (?:đá|\\d|viên|hạt|' + wCacDa(S).join('|') + '))', 'bạc', 's925', '–', '-'].map(p => /^[–-]$/.test(p) ? t.indexOf(' ' + p) : wFind(t, p)).filter(i => i >= 0), so = t.search(/\d+\s*(?:li|ly|mm)/i);
   const cat = Math.min(...dung, so < 0 ? Infinity : so); if (cat < Infinity) t = t.slice(0, cat);
   t = t.replace(/[.,:;–-]+\s*$/, '').trim(); return t.length > 1 && t.length <= 32 && t.split(' ').length <= 5 ? wTitle(t) : '';
+}
+// Tên dáng nằm sẵn trong câu tả mẫu: "Mặt dây chuyền hoa bạc S925 …" → "Hoa", "Lắc tay bạc đính bướm S925" → "Đính Bướm". Chỉ nhận dòng mở đầu bằng loại trang sức; chữ tả chung (xinh, mới về, màu) thì bỏ qua, để AI nhìn ảnh đặt.
+const W_CHUNG = /(?<![\p{L}])(?:đẹp|xinh\p{L}*|mới|hot|sang|cao cấp|thời trang|sản phẩm|hàng|mẫu|loại|này|kia|đeo|của|bạn|mình|anh|em|chị|nàng|người|shop|opalina|rất|siêu|đang|còn|chỉ|trắng|đen|đỏ|xanh|vàng|hồng|tím|cam|nâu|bóng|giá|bán|dài|ngắn|size|free|kiểu|dáng|hình|dây|mặt|sợi|cặp|đôi|bộ|combo)(?![\p{L}])/iu;
+function wKieuGhi(dong, S) {
+  const t = chuanMon(dong).replace(/["“”<>{}]/g, ' ').replace(/\s+/g, ' ').trim(), con = wBoLoai(t, S); if (con === t) return '';
+  const gon = x => wTenKieu(x.split(/[,;.:(+/\n]|\d|\s[–-]\s|(?<![\p{L}])(?:giá|sale|giảm|quà|tặng|cho|và|với|kèm|phối|có|màu|xi|mạ|gắn|nạm|cẩn|viền|viên|hạt|dài|đính(?=\s*$))(?![\p{L}])/iu)[0].replace(/^\s*(?:(?:nữ|nam|hình|dáng|kiểu|mẫu|con)\s+)+/iu, ''), S), duoc = k => k && !W_CHUNG.test(k) ? k : '';
+  const dau = duoc(gon(con)); if (dau) return dau;
+  const m = con.match(/(?<![\p{L}])(đính|hình|dáng|kiểu)\s+([\p{L} ]+)/iu); return m && !wCacDa(S).concat('đá', 'viên', 'hạt').some(p => wFind(m[2], p) === 0) ? duoc(gon((/đính/i.test(m[1]) ? 'đính ' : '') + m[2].replace(/(?<![\p{L}])(?:s$|bạc|đính)(?![\p{L}])[^]*$/iu, ''))) : '';
+}
+// ---- Tiêu đề chủ shop tự đặt (anh Thái, 25/12/2026): "tiêu đề: …", "sửa tiêu đề lại là “…”", "đổi tên sản phẩm thành Mặt Dây … Bạc S925". Tiêu đề giữ đúng từng chữ, lời bài viết theo tiêu đề. ----
+// Trả '' = dòng này không đặt tiêu đề, '-' = trả lại cho bot tự đặt, còn lại là tiêu đề đã dọn.
+const W_LENH_TD = '(?:(?:em|bot|giúp|hãy|cho|anh|mình)\\s+)*(?:(?:sửa|đổi|đặt|chỉnh|thay|viết|ghi)\\s+)?(?:lại\\s+)?', W_NOI_TD = '\\s*(?:(?:sửa|đổi|đặt|chỉnh|thay|viết|ghi)\\s+)?(?:lại\\s*)?(?:(?:là|thành)(?![\\p{L}])\\s*:?|[:=])\\s*';
+function wTieuDe(dong, S) {
+  const t = String(dong || '').normalize('NFC').trim(), LOAI = 'mặt dây|' + Object.values(S.loai).map(x => x.tim).join('|');
+  const m = t.match(new RegExp('^' + W_LENH_TD + '(?:tiêu đề|tựa đề|tieu de)(?:\\s+(?:sản phẩm|bài viết|bài website|bài web|bài|website|web|mới))*(?:' + W_NOI_TD + '|\\s+(?=["“”\'])|\\s+(?=(?:' + LOAI + ')(?![\\p{L}])))(.+)$', 'iu')), ten = m ? null : t.match(new RegExp('^' + W_LENH_TD + 'tên(?:\\s+(?:sản phẩm|bài|mẫu|mới))*' + W_NOI_TD + '(.+)$', 'iu'));
+  let v = (m || ten)?.[1]; if (!v) return '';
+  v = (v.match(/^["“”']([^"“”]+)["“”']/) || [0, v])[1].replace(/["“”<>{}]/g, ' ').replace(/https?:\/\/\S+/g, ' ').replace(/\s+-\s+/g, ' – ').replace(/\s+/g, ' ').replace(/[\s.,;]+$/, '').trim();
+  if (ten && !(wBoLoai(chuanMon(v), S) !== chuanMon(v) && /bạc|s925/i.test(v))) return ''; // "tên là vỏ sò" chỉ đặt tên dáng, xem dongTen ở wFacts
+  if (/^(?:gì|nào|sao|như nào|thế nào)(?![\p{L}])/iu.test(v)) return '';
+  if (/^(?:bot |để bot )?(?:tự đặt|tự động|mặc định|như cũ|tự sinh)$/i.test(v)) return '-';
+  return v === v.toLowerCase() ? wTitle(v).replace(/\b(?:S925|Cz|Gra)\b/gi, x => x.toUpperCase()) : v;
+}
+// Tên dáng trong tiêu đề, tính từ loại trang sức trở đi: "Quà Tặng Nàng Mặt Dây Hoa Bạc S925" → "Hoa".
+function wKieuTd(T, S) { const at = Math.min(...Object.values(S.loai).map(x => wFind(T, x.tim)).filter(i => i >= 0)); return Number.isFinite(at) ? wTenKieu(T.slice(at), S) : ''; }
+const W_TD_DAI = [6, 120], wLoiTd = v => v.length < W_TD_DAI[0] ? 'Tiêu đề ngắn quá, ghi đủ loại trang sức và đặc điểm.' : v.length > W_TD_DAI[1] ? 'Tiêu đề dài ' + v.length + ' ký tự, rút còn dưới ' + W_TD_DAI[1] + '.' : '';
+// Tiêu đề → phần đứng trước chất liệu, và tên gọn dùng trong bài. "Mặt Dây Hoa Ngọc Trai Biển 8 Li – Bạc S925" → dau "Mặt Dây Hoa Ngọc Trai Biển 8 Li", ten "Mặt Dây Hoa Ngọc Trai Biển".
+function wTachTen(T) {
+  let dau = T.split(/\s+[–—|]\s+/)[0].trim(); const b = dau === T ? wFind(T, 'bạc') : -1; if (b > 5) dau = T.slice(0, b).trim();
+  const ten = dau.replace(/\s*\(kèm gra\)/i, '').replace(/\s*\d+(?:[.,]\d+)?(?:\s*[–-]\s*\d+(?:[.,]\d+)?)?\s*(?:li|ly|mm)(?![\p{L}])/iu, '').replace(/\s+/g, ' ').trim(); return { dau, ten: ten || dau };
+}
+// ---- Dáng gọi trong bài phải khớp dáng chủ shop đặt. S.dang: nhóm dáng → [cách gọi để soát trong lời bài, cách gọi để nhận ra trong tiêu đề và ghi chú]. ----
+// Chủ shop gọi là hoa thì câu AI viết không được gọi là cành lá, vòng nguyệt quế…, và không được nhắc lại tên dáng cũ. Trả cụm từ sai đầu tiên, '' = ổn.
+function wLacDang(chu, f, S) {
+  if (!f.kieu_chu) return ''; const t = String(chu || '');
+  if (f.kieu_cu && wFind(t, f.kieu_cu.toLowerCase()) >= 0) return f.kieu_cu.toLowerCase();
+  const co = Object.entries(S.dang).filter(([, [goi, ten]]) => wFind(f.dang_chu, ten || goi) >= 0).map(([k]) => k); if (!co.length) return '';
+  for (const [k, [v]] of Object.entries(S.dang)) if (!co.includes(k)) { const x = t.toLowerCase().normalize('NFC').match(new RegExp('(?<![\\p{L}\\d])(?:' + v + ')(?![\\p{L}])', 'u')); if (x) return x[0]; }
+  return '';
+}
+// Các câu AI viết mà gọi sai dáng: [{ o: tên trường, i: thứ tự trong danh sách, chu, sai }]. Dùng để nhờ viết lại đúng những câu đó.
+function wSoatDang(ai, f, S) {
+  const ra = [], xet = (o, v, i) => { if (typeof v === 'string') { const sai = wLacDang(v, f, S); if (sai) ra.push({ o, ...(i === undefined ? {} : { i }), chu: v, sai }); } };
+  for (const [k, v] of Object.entries(ai && typeof ai === 'object' ? ai : {})) { if (['canh_bao', 'kieu', 'kieu_dung', 'chua_lam'].includes(k)) continue; if (Array.isArray(v)) v.forEach((x, i) => xet(k, x, i)); else if (v && typeof v === 'object') for (const [k2, v2] of Object.entries(v)) { if (Array.isArray(v2)) v2.forEach((x, i) => xet(k + '.' + k2, x, i)); else xet(k + '.' + k2, v2); } else xet(k, v); }
+  return ra;
+}
+// Phần tả mẫu trong bài Facebook đã viết, để bài web gọi tên và tả giống bài đó: bỏ giá, link, hashtag, lời mời mua, và câu gọi khác dáng chủ shop đặt.
+function wBaiFb(bai, f, S) {
+  const dong = String(bai || '').replace(/\p{Extended_Pictographic}|[\u200d\ufe0f]/gu, '').split('\n').map(x => x.trim()).filter(x => x && !/https?:|^#|\d{3}đ|\d\s*%|SALE|COMBO|hotline|zalo|shopee|website|telegram|bảo hành|miễn phí|inbox|nhắn|lên đơn|ưu đãi/iu.test(x));
+  let ra = ''; for (const c of dong.join(' ').split(/(?<=[.!?])\s+/)) if (/(?<![\p{L}])(?:mặt dây|dây chuyền|vòng|lắc|nhẫn|bông tai|hoa tai|ngọc|bạc|đá|viên|cánh|dáng|thiết kế|đính|treo|charm)(?![\p{L}])/iu.test(c) && !wLacDang(c, f, S) && (ra + ' ' + c).length <= 700) ra = (ra + ' ' + c).trim(); return ra;
 }
 // Dữ kiện chỉ lấy từ chữ của chủ shop. Ghi chú sau thắng ghi chú trước. Thiếu thì hỏi, không đoán.
 // bai: lời bài Facebook của mẫu này. Chỉ dùng để biết loại trang sức và chất liệu bạc khi ghi chú không nêu; giá, đá, số đo thì không lấy từ đó.
 function wFacts(notes, S, bai = '') {
-  const list = (Array.isArray(notes) ? notes : String(notes || '').split('\n')).map(s => chuanMon(String(s).replace(/https?:\/\/\S+/g, ' ')).trim()).filter(Boolean).reverse(), all = [...list].reverse().join('\n');
+  const list = (Array.isArray(notes) ? notes : String(notes || '').split('\n')).map(s => chuanMon(String(s).replace(/https?:\/\/\S+/g, ' ')).trim()).filter(Boolean).reverse();
+  // Dòng đặt tiêu đề: chỉ dòng mới nhất có giá trị, và được đọc như một dòng thông tin tại đúng chỗ nó được gõ (tiêu đề ghi "Dây Chuyền … 7 Li" thì cả bài theo dây chuyền, 7 li).
+  let oTd = -1, T = ''; for (let i = 0; i < list.length; i++) { const v = wTieuDe(list[i], S); if (!v) continue; if (oTd < 0 && v !== '-') { oTd = i; T = list[i] = v; } else { if (oTd < 0) oTd = -2; list.splice(i--, 1); } } if (oTd < 0) T = '';
+  const gia_dong = [...list].reverse().filter((_, i, a) => a.length - 1 - i !== oTd), all = [...list].reverse().join('\n');
   const last = f => { for (const n of list) { const v = f(n); if (v !== undefined && v !== null && v !== '') return v; } return null; };
   const f = { text: all, thieu: [], canh_bao: [] };
   // "tên là …", "kiểu …" đứng đầu dòng: tên dáng chủ shop tự đặt. Dòng "tên là" không dùng để đoán loại hay đá (tên có thể nhắc tới món khác).
-  const dongTen = n => (n.match(/^\s*tên(?:\s+(?:sản phẩm|kiểu|mẫu|mới))?\s*(?:là|:)\s*(.+)$/iu) || [])[1] || '', dongKieu = n => dongTen(n) || (n.match(/^\s*kiểu(?:\s+dáng)?\s*:?\s+([^,.;]+)/iu) || [])[1] || '';
+  const dongTen = n => n === T ? '' : (n.match(/^\s*(?:(?:sửa|đổi|đặt)\s+(?:lại\s+)?)?tên(?:\s+(?:sản phẩm|kiểu|mẫu|mới|lại))*\s*(?:(?:là|thành)(?![\p{L}])|:)\s*(.+)$/iu) || [])[1] || '', dongKieu = n => n === T ? wKieuTd(T, S) : dongTen(n) || (n.match(/^\s*kiểu(?:\s+dáng)?\s*:?\s+([^,.;]+)/iu) || [])[1] || '';
   const clean = n => (dongTen(n) ? '' : n).replace(/\bnhan (?=tin|opalina|shop|cho|qua)/gi, ' ').replace(/(?:phối|đi|mix)\s+(?:cùng|với|kèm)[^,.;\n]*/gi, ' ');
   // Loại trang sức, chắc trước đoán sau: tên đúng trong ghi chú → cách gọi tắt trong ghi chú ("lắc", "vòng", "mặt hoa", "dây cổ") → bài Facebook đã viết cho chính mẫu này. Hỏi lại chỉ khi cả ba đều không có.
   const loaiO = (n, o) => Object.entries(S.loai).map(([k, v]) => [k, v[o] ? wFind(clean(n), v[o]) : -1]).filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1])[0]?.[0];
@@ -63,9 +117,14 @@ function wFacts(notes, S, bai = '') {
   f.kieu = oKieu < 0 ? null : khopKieu(list[oKieu]); f.kieu_tay = '';
   // Kiểu ghi tay mới hơn kiểu bot tự nhận ra thì theo kiểu ghi tay.
   if (oTay >= 0 && (oKieu < 0 || oTay < oKieu)) { f.kieu_tay = wTenKieu(dongKieu(list[oTay]), S); if (f.kieu_tay) f.kieu = null; }
+  // Tiêu đề chủ shop đặt quyết luôn tên dáng trong bài, kể cả khi tiêu đề không có tên dáng.
+  const theoTd = !!T && !(oTay >= 0 && oTay < oTd); if (theoTd) { const k = khopKieu(T); f.kieu = k < 0 ? null : k; f.kieu_tay = k < 0 ? wKieuTd(T, S) : ''; }
+  // Ghi chú không có dòng "kiểu …" nhưng câu tả đã gọi tên dáng ("Mặt dây chuyền hoa …"): dùng đúng tên đó, AI không đặt tên khác theo ảnh.
+  if (!theoTd && f.kieu === null && !f.kieu_tay) f.kieu_tay = last(n => n === T ? '' : wKieuGhi(n, S)) || '';
+  f.kieu_chu = !!f.kieu_tay || !!T; f.kieu_moi = oTay >= 0 && !theoTd; // gõ "kiểu …" sau khi đặt tiêu đề: theo dòng gõ sau, bot dựng lại tiêu đề
   if (f.kieu !== null && S.kieu[f.kieu].sku === 'NK' && !['PRL', 'NNG'].includes(f.da)) f.kieu = null;
   // Giá đọc theo luật chung ở uu-dai.js: số gõ kèm mức giảm là giá thu về, giá gốc (regular_price) suy ngược ra để mức giảm đúng bằng số đã gõ.
-  const u = docUuDai([...list].reverse()), nhieu = u.nhac.some(x => /nhiều giá/.test(x));
+  const u = docUuDai(gia_dong), nhieu = u.nhac.some(x => /nhiều giá/.test(x));
   // Combo: bài web bán từng món nên lấy giá của đúng món đó; sợi dây và giá combo vào các phân loại Dây, Combo.
   const mon = u.mon || [], soi = mon.find(m => m.loai === 'day') || u.kem, loaiMau = { nhan: 'nhan', 'bong-tai': 'tai', 'mat-day': 'mat', 'day-chuyen': 'co', 'lac-tay': 'tay' }[f.loai], chinh = mon.find(m => m.loai === loaiMau) || mon[0] || u;
   f.gia = chinh.goc > chinh.thu ? chinh.goc : chinh.thu; f.gia_ban = chinh.goc > chinh.thu ? chinh.thu : 0;
@@ -91,6 +150,13 @@ function wFacts(notes, S, bai = '') {
   // Chỉ có giá combo của mặt và dây: web bán trọn bộ đúng giá đó, giống bài Facebook, không bắt anh tách giá (25/12/2026).
   f.tron_bo = !!(f.loai === 'mat-day' && !f.chi_mat && f.gia && u.combo && !mon.length);
   if (f.tron_bo) f.canh_bao.push('đang hiểu ' + wVnd(f.gia_ban || f.gia) + ' là giá trọn bộ mặt kèm dây nên web chỉ bán trọn bộ. Muốn bán riêng mặt, riêng dây thì gõ đủ hai giá, ví dụ: mặt dây 1tr6 30% + dây 550k 30%');
+  if (T && !f.kieu_moi) {
+    // Thông tin gõ sau tiêu đề mà khác tiêu đề: số li, lớp xi thì sửa ngay trong tiêu đề; đổi loại hay đổi đá thì tiêu đề cũ không còn đúng, bot dựng lại.
+    const da = stones(T).map(x => x.k), loai = loaiO(T, 'tim'), li = T.match(/(\d+(?:[.,]\d+)?(?:\s*[–-]\s*\d+(?:[.,]\d+)?)?)(\s*)(li|ly|mm)(?![\p{L}])/iu), xi = T.match(/\s*(?:xi bạch kim|xi vàng|sắc hồng)/iu);
+    if (loai && loai !== f.loai || da.length && f.da && !da.includes(f.da)) f.canh_bao.push('tiêu đề “' + T + '” không còn khớp thông tin gõ sau đó nên bot đặt lại tiêu đề');
+    else { f.tieu_de = T; if (li && f.li && wNum(li[1]).replace(/\s*-\s*/, '–') !== f.li) f.tieu_de = f.tieu_de.replace(li[0], f.li + ' Li'); if (xi && f.xi && wFold(xi[0].trim()) !== wFold(f.xi)) f.tieu_de = f.tieu_de.replace(xi[0], ' ' + f.xi); else if (xi && !f.xi) f.tieu_de = f.tieu_de.replace(xi[0], ''); }
+  }
+  f.dang_chu = [f.tieu_de || '', f.kieu_tay, f.kieu === null ? '' : S.kieu[f.kieu].kieu + ' ' + S.kieu[f.kieu].tim.replace(/[|\\()?:]/g, ' '), ...list.filter(n => n !== T && !dongKieu(n))].join('\n');
   if (!f.loai) f.thieu.unshift('loại trang sức (nhẫn, bông tai, mặt dây, dây chuyền, lắc tay)');
   if (!f.kim_loai) f.thieu.push('chất liệu (ví dụ bạc S925 xi bạch kim)');
   if (!f.da && !f.hoi_ngoc) f.thieu.push('loại đá, hoặc ghi “không đá”');
@@ -120,6 +186,7 @@ function wClean(raw, f, S, { min = 8, max = 400, name = '' } = {}, warn = []) {
   const names = [...Object.entries(S.da).filter(([k]) => k !== 'BAC'), ...S.da_khac.map(([k, ten, tim]) => [k, { ten, tim }])];
   const alien = names.find(([k, v]) => k !== f.da && !(k === 'CZ' && f.vien_cz) && !(['PRL', 'NNG'].includes(k) && ['PRL', 'NNG'].includes(f.da)) && !f.phu.some(p => p.startsWith(v.ten)) && wFind(t, v.tim) >= 0);
   if (alien) return drop('nhắc tới ' + alien[1].ten + ' không có trong thông tin');
+  const lac = wLacDang(t, f, S); if (lac) return drop('gọi dáng là “' + lac + '”, khác tên chủ shop đặt');
   return t;
 }
 // Ghép dữ kiện + câu AI viết (đã lọc) thành bài hoàn chỉnh theo khung web.
@@ -135,16 +202,16 @@ function wBuild(f, ai, S, catalog = [], warn = []) {
   }
   const lab = f.nguon === 'lab', gem = ['tunhien', 'lab'].includes(f.nguon), pearl = f.nguon === 'ngoctrai', msn = /^MS/.test(f.da), none = f.da === 'BAC';
   // Tên
-  const kieu = K ? K.kieu : f.kieu_tay ? f.kieu_tay : (() => { const bad = new RegExp('^(?:' + Object.values(S.loai).map(x => x.tim).join('|') + '|bạc|đá)', 'i'); let k = cl('kieu', { min: 2, max: 32 }).replace(/["“”.,:;]/g, '').trim(); if (k && (k.split(/\s+/).length > 5 || bad.test(k) || (f.da_ten && wFold(k).includes(wFold(f.da_ten))))) { warn.push('Bỏ tên kiểu AI đề xuất: “' + k + '”.'); k = ''; } return wTitle(k); })();
+  const kieu = K ? K.kieu : f.kieu_tay || f.tieu_de ? f.kieu_tay : (() => { const bad = new RegExp('^(?:' + Object.values(S.loai).map(x => x.tim).join('|') + '|bạc|đá)', 'i'); let k = cl('kieu', { min: 2, max: 32 }).replace(/["“”.,:;]/g, '').trim(); if (k && (k.split(/\s+/).length > 5 || bad.test(k) || (f.da_ten && wFold(k).includes(wFold(f.da_ten))))) { warn.push('Bỏ tên kiểu AI đề xuất: “' + k + '”.'); k = ''; } return wTitle(k); })();
   const viaPhoto = !K && !f.kieu_tay && kieu && wFind(f.text, kieu.toLowerCase()) < 0;
   if (viaPhoto) warn.push('Tên kiểu “' + kieu + '” do AI nhìn ảnh đặt. Kiểm giúp trước khi đăng.');
   const phu = f.phu.join(' '), stone = none ? '' : D.ten === S.da[f.da]?.ten ? f.da_ten : D.ten, stoneShort = none ? '' : D.ngan || stone, hong = f.xi && f.xi !== 'Xi Bạch Kim' ? ' ' + f.xi : '';
   const stoneFull = [stone, f.nguon === 'tunhien' ? 'Thiên Nhiên' : lab && !msn && f.da !== 'CZ' ? 'Nhân Tạo' : ''].filter(Boolean).join(' '), li = f.li ? f.li + ' Li' : '';
   const J = a => a.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
-  const dau = J([L.ten, kieu, phu, stoneFull, li, msn && f.loai === 'nhan' ? '(Kèm GRA)' : '']);
-  const cz = f.vien_cz ? ' Viền Đá CZ' : '', name = `${dau} – Bạc S925${f.xi ? ' ' + f.xi : ''}${cz}`, faqName = `${dau} – Bạc S925${cz}`;
-  const ten = J([K ? K.ngan_ten : L.ten, K ? '' : kieu, phu, stoneShort]) + hong;
-  const slug = wFold(`${dau} bạc s925${hong}`).replace(/\(kem gra\)/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const tay = f.tieu_de ? wTachTen(f.tieu_de) : null, dau = tay ? tay.dau : J([L.ten, kieu, phu, stoneFull, li, msn && f.loai === 'nhan' ? '(Kèm GRA)' : '']);
+  const cz = f.vien_cz ? ' Viền Đá CZ' : '', name = f.tieu_de || `${dau} – Bạc S925${f.xi ? ' ' + f.xi : ''}${cz}`, faqName = `${dau} – Bạc S925${cz}`;
+  const ten = tay ? tay.ten : J([K ? K.ngan_ten : L.ten, K ? '' : kieu, phu, stoneShort]) + hong;
+  const slug = wFold(tay ? f.tieu_de.replace(/\s*(?:xi bạch kim|viền đá cz)/giu, '') : `${dau} bạc s925${hong}`).replace(/\(kem gra\)/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   // SKU
   const used = new Set(catalog.map(p => String(p.sku || '').toUpperCase()).filter(Boolean)), code = { XCU: 'MOP', BAC: 'SIL', NNG: 'PFW', PRL: 'PRL' }[f.da] || f.da, pre = `OPL-${K ? K.sku : L.sku}-${code}`;
   let sku = f.sku; if (!sku) { const seq = pearl || !f.li; if (seq) { let n = 1; while (used.has(`${pre}-${n}`)) n++; sku = `${pre}-${n}`; } else { const b = `${pre}-${f.li.replace(/[^\d]+/g, '')}`; sku = b; for (let n = 2; used.has(sku); n++) sku = `${b}-V${n}`; } }
@@ -195,7 +262,7 @@ function wBuild(f, ai, S, catalog = [], warn = []) {
   const same = catalog.filter(x => wFind(wPlain(x.name), L.tim) === 0), other = catalog.filter(x => !same.includes(x) && x.sku), near = x => stone && wFold(x.name).includes(wFold(stone)) ? 0 : 1, by = a => [...a].sort((x, y) => near(x) - near(y)).slice(0, 3).map(x => x.id);
   // Những gì bot đang hiểu, để ô Bổ sung thông tin hiện giá trị hiện tại và để so khi soạn lại.
   const hieu = { loai: L.ten, da: none ? 'Không đá' : [stone, phu, f.vien_cz ? 'viền đá CZ' : ''].filter(Boolean).join(', '), nguon: { tunhien: 'Thiên nhiên', lab: 'Nhân tạo', ngoctrai: 'Nuôi cấy', huuco: 'Tự nhiên' }[f.nguon] || '', li: f.li, xi: 'Bạc S925' + (f.xi ? ' ' + f.xi.toLowerCase() : ', không ghi xi'), gia: f.gia_ban || f.gia, pct: f.gia_ban ? Math.floor((f.gia - f.gia_ban) * 100 / f.gia + 1e-9) : 0, day: v.some(x => x.ten === 'Dây') ? f.gia_day.ban || f.gia_day.goc : 0, kieu, size: f.loai === 'nhan' ? f.freesize ? 'free size' : v.map(x => x.ten.replace('Size ', '')).join(', ') : '', dai: f.dai || (f.loai === 'mat-day' && v.length ? f.dai_day.join(', ') : ''), ton: f.ton ?? S.ton_mac_dinh, sku, ban: f.loai === 'mat-day' ? f.tron_bo ? 'trọn bộ mặt và dây' : v.length ? 'mặt, dây và combo' : 'chỉ mặt dây' : '' };
-  return { name, ten, slug, sku, hieu, loai: f.loai, danh_muc: cat, tags, attributes, variations: v, regular: f.gia, sale: f.gia_ban, stock: f.ton ?? S.ton_mac_dinh, ton_go: f.ton != null, short: p(e(short)), html, seo: { title: seoTitle, desc: seoDesc, keyword: J([ten, 'bạc S925']).toLowerCase() }, alt: `${ten} ${bac} Opalina`, upsell: by(same), cross: by(other), giong: same.filter(x => stone && wFold(x.name).includes(wFold(stone)) && (!li || wFold(x.name).includes(wFold(li)))).slice(0, 3).map(x => ({ id: x.id, name: wPlain(x.name), link: x.permalink })) };
+  return { name, ten, slug, ...(f.tieu_de ? { tieu_de: true } : {}), sku, hieu, loai: f.loai, danh_muc: cat, tags, attributes, variations: v, regular: f.gia, sale: f.gia_ban, stock: f.ton ?? S.ton_mac_dinh, ton_go: f.ton != null, short: p(e(short)), html, seo: { title: seoTitle, desc: seoDesc, keyword: J([ten, 'bạc S925']).toLowerCase() }, alt: `${ten} ${bac} Opalina`, upsell: by(same), cross: by(other), giong: same.filter(x => stone && wFold(x.name).includes(wFold(stone)) && (!li || wFold(x.name).includes(wFold(li)))).slice(0, 3).map(x => ({ id: x.id, name: wPlain(x.name), link: x.permalink })) };
 }
 // So bài trước và sau khi soạn lại: trả các câu "mục: cũ → mới" để báo lại đúng những gì đã đổi.
 function wKhac(cu, moi) {

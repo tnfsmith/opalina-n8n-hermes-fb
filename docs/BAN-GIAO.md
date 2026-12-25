@@ -1,21 +1,23 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 25/12/2026 14:00.
+Dành cho Claude (hoặc người) nhận việc ở một tài khoản mới, không thấy được cuộc trao đổi cũ. Viết ngày 23/12/2026, cập nhật 25/12/2026 15:20.
 
-## Trạng thái (25/12/2026, 14:00)
+## Trạng thái (25/12/2026, 15:20)
 Mã trên `main` là mã đang chạy, trừ một chỗ: node xét kết quả của đồng bộ nguồn trên `main` ghi thêm lý do khi nguồn báo lỗi, bản đang chạy `586f3fd8` chưa có (mục Đang chờ anh Thái).
 
 | Workflow | Đang chạy | Bản trước |
 |---|---|---|
-| Bot `DCM19IahKqTTl0sT` | `9ec4e67d` | `90f25411` |
+| Bot `DCM19IahKqTTl0sT` | `03975955` | `9ec4e67d` |
 | Đồng bộ link `utO9kmdXq4IIXo8x` | `e5c871dc` | `8d1301f8` |
-| Cổng đọc `AZl29nIQmdXptwSB` | `9688319e` | `3574d625` |
+| Cổng đọc `AZl29nIQmdXptwSB` | `410d37a0` | `9688319e` |
 | Cổng ra lệnh `3kNg0DVbPRs2RBSh` | `4a84b680` | `12e9199b` |
 | Cổng soạn `FhAdHHM8xEd4qTYg` | `dbd2e74d` | `9662811a` |
 | Cổng quản lý `qRhQarKbq1RW53Bu` | `95484fe1` | `a24d4208` |
 | Đồng bộ nguồn `gHZTYEmTLHNa2Vze` | `586f3fd8` | `89a28817` |
 
-Việc mới nhất (bật 13:49 ngày 25/12, PR #46): bot đọc được loại trang sức khi ghi chú gõ đảo chữ, sai dấu, gọi tắt; ghi chú không nêu thì xem bài Facebook của mẫu đó; món nào có ngọc trai cũng vào thêm danh mục Ngọc Trai; mặt dây chỉ có giá combo thì web bán trọn bộ. Mã ở `chuanMon` (`code/uu-dai.js`) và `wFacts` (`code/web-chuan.js`), từ gọi tắt ở `data/web-standard.json`, khóa `gan`.
+Việc mới nhất (bật 15:14 ngày 25/12, PR #47): sửa tiêu đề bài website trên bot và web, lời bài viết lại theo tiêu đề. Tiêu đề là một dòng `tiêu đề: …` trong ghi chú của bài web (`wTieuDe`, `wKieuGhi`, `wLacDang` ở `code/web-chuan.js`; nhóm dáng ở `data/web-standard.json`, khóa `dang`). Node `Web: soát lời` tìm câu AI gọi sai dáng, `Hermes: sửa câu sai dáng` viết lại đúng những câu đó.
+
+Trước đó (bật 13:49 ngày 25/12, PR #46): bot đọc được loại trang sức khi ghi chú gõ đảo chữ, sai dấu, gọi tắt; ghi chú không nêu thì xem bài Facebook của mẫu đó; món nào có ngọc trai cũng vào thêm danh mục Ngọc Trai; mặt dây chỉ có giá combo thì web bán trọn bộ. Mã ở `chuanMon` (`code/uu-dai.js`) và `wFacts` (`code/web-chuan.js`), từ gọi tắt ở `data/web-standard.json`, khóa `gan`.
 
 Ngày 24/12 (bật 11:25 đến 11:35 ngày 24/12, CHANGELOG mục 24/12 11:50, PR #37): khóa 9router nằm trong credential; mọi tin báo của bot vào kênh Telegram riêng; workflow bot giãn ra, không node nào đè nhau; màn Bài website lưu được ảnh, danh mục, phân loại cùng lúc, sửa được phân loại và SKU, khung Nên xem lại nói rõ sửa ở đâu, soạn lại hiểu đúng thông tin bổ sung và báo đã đổi gì.
 
@@ -56,6 +58,7 @@ Không chuyển được sang tài khoản mới: lịch sử chat và thread, b
 
 ## Chưa thử thật
 Những phần dưới đã qua test và n8n thử với dịch vụ giả, nhưng chưa ai xác nhận trên thật. Lần dùng đầu nên xem kỹ.
+- Bài website viết theo tiêu đề người dùng đặt, bằng Hermes thật: chưa soạn bài nào. Lần đầu nên đọc trọn bài.
 - Mặt dây bán trọn bộ (chỉ có phân loại Combo): chưa đăng sản phẩm thật nào. Mẫu đầu tiên là `D2612251303i70`.
 - Người viết bài website bằng model 9router: chưa soạn bài thật nào (mặc định vẫn là Hermes).
 - Màn Gắn link trên web: đổi link một bài thật. Hai clip đang trỏ nhầm mẫu, chờ anh chọn: xà cừ trắng 24/12 (`D2612241152i60V`, mẫu đúng là sản phẩm 3239) và xà cừ đen 21/12 (`1808301953801662`, mẫu đúng là sản phẩm 3180).
@@ -76,7 +79,8 @@ Những phần dưới đã qua test và n8n thử với dịch vụ giả, như
 - **Dán lại danh sách lệnh** vào BotFather: docs/LENH-BOT.md, 15 lệnh, thêm `/link`.
 - **Clip lắc tay xà cừ đen 21/12** (mã Facebook `1808301953801662`) đang trỏ nhầm sang dây chuyền đính bướm: gõ `/link` để đổi sang sản phẩm 3180.
 - **Clip cỏ bốn lá xà cừ trắng** (`D2612241152i60V`): đổi link sang sản phẩm 3239, mẫu này đã có trên opalina.vn.
-- **Bài web của `D2612251303i70`:** bấm lại 🌐 Soạn bài website, xem giá trọn bộ 2.100.000đ có đúng không rồi đăng.
+- **Bài web của `D2612251303i70`:** đang mang tên Cành Lá. Lưu tiêu đề đúng ở ô Tiêu đề (hoặc bấm ♻️ Viết lại), xem giá trọn bộ 2.100.000đ rồi đăng.
+- **Sửa tiêu đề của sản phẩm đang bán ngay từ bot và web:** chưa làm, hiện sửa trong WordPress. Cần lời anh vì sẽ thay lời bài khách đang đọc.
 - **Lịch đăng lại Giáng sinh** đã bật lúc 08:34 ngày 24/12. Xem ba lượt lên Page: 18:00 24/12, 08:00 và 18:00 25/12.
 - **Tư liệu chưa đăng:** các bộ cũ hơn bộ #49 còn phần chưa đăng, xem bằng `/tulieu`. Clip bộ #49 đã đăng 20:02 ngày 23/12.
 - **Dọn rác:** xem `/don` hoặc https://content.opalina.vn/#/don-dep. Danh sách đúng thì mới làm nút xóa.
