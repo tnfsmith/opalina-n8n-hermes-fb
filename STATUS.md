@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 25/12/2026 23:05 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05; đối chiếu lại n8n lúc 22:59, sau khi bật PR #53. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
+Cập nhật: 26/12/2026 00:00 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05 25/12; đối chiếu lại n8n lúc 23:52, sau khi bật PR #54. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -11,7 +11,7 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 
 | Workflow | Đang chạy | Bật lúc | Bản trước |
 |---|---|---|---|
-| Bot Content Studio `DCM19IahKqTTl0sT` (455 node, `webReady: true`, `dryRunPost: false`) | **`b4a93944`** | 22:59 25/12 | `90c7ad26` |
+| Bot Content Studio `DCM19IahKqTTl0sT` (455 node, `webReady: true`, `dryRunPost: false`) | **`8ccc080c`** | 23:48 25/12 | `b4a93944` |
 | Đồng bộ link `utO9kmdXq4IIXo8x` (48 node; thêm nhánh sửa lời bài trên Page) | **`320c0d96`** | 22:59 25/12 | `e5c871dc` |
 | Lấy sản phẩm opalina.vn `htTwYK4uISsr7oqN` (26 node, mới) | **`5b39996c`** | 22:59 25/12 | chưa có |
 | Cổng đọc `AZl29nIQmdXptwSB` (7 node) | **`e8483249`** | 22:59 25/12 | `5d1d1972` |
@@ -28,9 +28,9 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Bot soạn, duyệt, hẹn giờ, đăng Facebook | ✅ Đăng thật 15 lượt từ 21/12 đến 25/12, gồm 3 lượt đăng lại theo lịch. Gần nhất: clip `D2612251303i70V`, 20:02 25/12 | Hai bản nháp chờ duyệt: `D2612241220i65V`, `D2612221404c4284` | Anh Thái |
+| Bot soạn, duyệt, hẹn giờ, đăng Facebook | ✅ Đăng thật 15 lượt từ 21/12 đến 25/12, gồm 3 lượt đăng lại theo lịch. Gần nhất: clip `D2612251303i70V`, 20:02 25/12 | Ba bản nháp chờ duyệt: `D2612252350i89`, `D2612241220i65V`, `D2612221404c4284` | Anh Thái |
 | Giá, combo, ưu đãi; gõ thẳng vào bài đang mở; kênh mua; kho mẫu | ✅ Luật giá số 2 (RUNBOOK §B2–B4) | Nháp combo soạn trước 14:05 23/12: gõ `/xem` kèm mã bài để tính lại | Anh Thái |
-| Bìa ghép, logo, dải ưu đãi | ✅ 3 bố cục × 20 dịp × 82 kiểu trang trí, 12 mẫu dải giá, vẽ bằng mã, không đè sản phẩm | | |
+| Bìa ghép, logo, dải ưu đãi | ✅ 3 bố cục × 20 dịp × 82 kiểu trang trí, 12 mẫu dải giá, vẽ bằng mã, không đè sản phẩm. Ảnh đã in sẵn logo thì không đóng thêm (PR #54) | | |
 | Bot hiểu số bộ, menu mẫu đang chờ; ảnh và clip lưu riêng, `/tulieu` | ✅ PR #15, #20 | Các bộ cũ hơn bộ #49 còn phần chưa đăng, xem bằng `/tulieu` | Anh Thái |
 | Bài viết bằng lời người tặng; soát giọng | ✅ PR #22 | Bấm ♻️ Viết lại trên một nháp thật, chọn người nhận | Anh Thái |
 | Đăng lại theo lịch `/xoay`; gợi ý theo dịp; thẻ, hashtag sự kiện | ✅ PR #21, #25, #27. Lịch Giáng sinh lên Page đủ ba lượt: 18:02 24/12, 08:02 và 18:02 25/12; hết hạn cuối ngày 25/12 | Dịp sau: bot tự gom lịch nháp, anh bấm bật | Anh Thái |
@@ -41,11 +41,11 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 | Bổ sung thông tin, soạn lại | ✅ PR #37, #48. Đã dò từng ô; "có đá CZ viền quanh" chỉ thêm viền, "không đá" bỏ luôn số li cũ | Chưa thử hai câu này với Hermes thật | Anh Thái |
 | Ảnh, clip, danh mục, phân loại, SKU của bài website | ✅ PR #28, #33, #37. Đã dùng thật từ web | Chưa thử: đổi danh mục sản phẩm đang bán; clip chạy đầu trên điện thoại | Anh Thái |
 | Đồng bộ link website → bài Facebook (docs/DONG-BO-LINK.md) | ✅ PR #40. Bot tự gọi ngay sau khi đăng 3248, bài ảnh và clip đều nhận link | | |
-| `/link` và màn **Gắn link** | ✅ PR #41, #42, #44. Anh đã chọn lại link cho clip xà cừ trắng (3239), `D2612220910i17` (3180) và clip xà cừ đen 21/12 `D2612212307x6v` (nay đúng 3180) | Thử một clip đăng tay | Anh Thái |
+| `/link` và màn **Gắn link** | ✅ PR #41, #42, #44. Anh đã chọn lại link cho clip xà cừ trắng (3239), `D2612220910i17` (3180). Clip xà cừ đen 21/12 trên Page (`1808301953801662`) nay đúng 3180 | Thử một clip đăng tay. Dòng cũ `D2612212307x6v` trong bảng vẫn gắn nhầm 2859, đã ẩn khỏi kho, bài đó không còn trong danh sách clip của Page | Anh Thái |
 | Danh sách lệnh `/` (docs/LENH-BOT.md) | ✅ PR #53, 34 lệnh: liệt kê bài trên Page, trên web, chưa đăng, bản nháp, bài lỗi; lệnh sửa giá, lời, ảnh, danh mục; `/menu` là bảng nút | Dán lại khối 34 lệnh vào BotFather để gõ `/` là hiện đủ. Chưa dán vẫn gõ tay được | Anh Thái |
-| **Sửa lời bài đã đăng ngay trên Page** (bot ✏️, web "Sửa lời trên Page") | ✅ PR #53. Hỏi, cho xem lại, bấm xác nhận mới sửa; giữ giá, kênh mua, hashtag, ảnh | Chưa sửa bài thật nào | Anh Thái |
-| **Thẻ website ↔ Page** ở Bài viết FB và Bài website; lọc theo thẻ; bấm thẻ mở bài bên kia | ✅ PR #53 | Chưa bấm trên trang thật | Anh Thái |
-| **Bài opalina.vn** (docs/SAN-PHAM-WEB.md): sản phẩm chưa có bài trên Page, đưa về bot để soạn | ✅ PR #53, workflow riêng. Chạy với dữ liệu thật, chỉ đọc: 8/38 sản phẩm chưa có bài, 24 mẫu có thể đã có bài | Chưa lấy mẫu thật nào về bot | Anh Thái |
+| **Sửa lời bài đã đăng ngay trên Page** (bot ✏️, web "Sửa lời trên Page") | ✅ PR #53. Hỏi, cho xem lại, bấm xác nhận mới sửa; giữ giá, kênh mua, hashtag, ảnh. Trên trang thật đã thử tới hộp xác nhận | Chưa sửa bài thật nào, chờ lời anh | Anh Thái |
+| **Thẻ website ↔ Page** ở Bài viết FB và Bài website; lọc theo thẻ; bấm thẻ mở bài bên kia | ✅ PR #53. Đã bấm trên trang thật: thẻ, bộ lọc, mở bài hai chiều | | Anh Thái |
+| **Bài opalina.vn** (docs/SAN-PHAM-WEB.md): sản phẩm chưa có bài trên Page, đưa về bot để soạn | ✅ PR #53, #54, workflow riêng. Đã dùng thật từ web: nhẫn 1520 lấy 10 ảnh trong 18 giây, ra nháp `D2612252350i89` trong khoảng 1 phút; bông tai 1525 gửi sang Telegram, bộ #86 | Duyệt nháp nhẫn; soạn tiếp bộ #86 trên Telegram | Anh Thái |
 | Dashboard giai đoạn 1 đến 5 (docs/DASHBOARD.md) | ✅ Xem, sửa, hẹn giờ, soạn bài, bài website, cài đặt, dọn dẹp chỉ báo cáo. Hẹn giờ từ web đã lên Page 13:02 24/12 | Chưa thử: Đăng ngay từ web, Gửi sang Telegram, ảnh HEIC, clip gần 99 MB | Anh Thái |
 | Xem danh sách hoặc lưới; số cột; khung sửa kéo được | ✅ PR #26, #33, #42 | | |
 | Người viết bài Facebook (`modelViet`) | ⚠️ `cx/gpt-6.3-astra` bị 9router trả **503** từ 11:26 24/12, cùng `cx/gpt-6.2-astra`, `cx/gpt-6.1-sol`. Hermes viết thay nên vẫn ra bài. Thử đạt: `cx/gpt-6-luna`, `cx/gpt-5.6-luna`, `cc/claude-sonnet-5-6`, `cc/claude-opus-5-6`, `cskh-chat`, `Hermes-models` | Xem hạn mức trong 9router hoặc đổi model ở màn Cài đặt | Anh Thái |
@@ -61,7 +61,7 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 | Workflow báo lỗi chung | Chưa làm, mới đề xuất | Cần lời anh | Anh Thái |
 
 ## Kiểm lần cuối
-25/12: 251 test bot, 95 test dashboard đạt; n8n thử `kb6`, `kb7`, `kb8`, `kb10`, `kb11`, `kb12`, `kb13` đạt.
+25/12: 252 test bot, 96 test dashboard đạt; n8n thử `kb6`, `kb7`, `kb8`, `kb10`, `kb11`, `kb12`, `kb13` đạt.
 
 ## Ghi chú cho mọi agent
 - Nhiều phiên Claude cùng làm. Trước khi đẩy n8n: xem mục Đang giữ việc, PR đang mở, chạy `scripts/n8n-so-ban.js`.

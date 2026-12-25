@@ -598,3 +598,12 @@ Hai mục bàn giao này đặt trước mục 15:20 để PR #48 gộp vào cu�
 - Hai lỗi bắt được trước khi bật: nhánh sửa lời làm `/link` nhận về trống (KINH-NGHIEM); so 600 bài với 38 sản phẩm mất 26 giây, nay dưới 1 giây.
 - **Chưa thử thật:** sửa lời bài trên Page, lấy một mẫu về bot, gõ lệnh mới trên Telegram, bấm màn mới trên content.opalina.vn.
 - Quay lui: Publish lại năm bản trước, tắt workflow lấy sản phẩm, Revert PR #53.
+
+## 25/12/2026 23:52 VN — Claude · thử tính năng mới trên content.opalina.vn thật, sửa bốn lỗi (PR #54)
+**Vì sao:** anh Thái đăng nhập trang và nhờ thử lại các tính năng của PR #53 (23:31).
+- **Đã dùng thật:** thẻ và bộ lọc hai màn, bấm thẻ mở bài hai chiều, phần giải thích Đăng lại FB, danh sách Bài opalina.vn, tìm kiếm, hai kiểu xem, màn hình điện thoại. Lấy nhẫn 1520 về (10 ảnh, 18 giây), soạn ra nháp trong khoảng 1 phút, đúng tên, giá, link. Gửi bông tai 1525 sang Telegram (bộ #86). Sửa lời trên Page: tới hộp xác nhận rồi bấm Thôi, bài thật không đổi.
+- **Hai logo trên ảnh đầu:** năm mẫu nhẫn (1520 đến 1524) có ảnh in sẵn logo, bot đóng thêm một cái nữa. Nay `stampLogo` so hình chữ OPALINA trước, có rồi thì giữ nguyên ảnh. Đo trên 94 ảnh thật: có logo 0,70 đến 0,94, không có cao nhất 0,45, mức chọn 0,60. Logo kiểu chữ cũ của mẫu 2859 không nhận ra.
+- **Ô lưới 6 cột** cắt chữ ở mép vì thẻ dài hơn ô; **hình 🛍** hiện đen trắng trên Windows; **tab Bài opalina.vn** giữ trạng thái cũ sau khi bản nháp đã xong.
+- Publish 23:48: bot `8ccc080c` (455 node, trước `b4a93944`), hai node đổi: `Bìa: dựng`, `Tệp: ghép bảng ảnh`. Dashboard tự triển khai.
+- Kiểm: 252 test bot, 96 test dashboard; n8n thử `kb13 sp` và dựng ảnh với ảnh nhẫn thật; soạn lại mẫu nhẫn trên trang thật, ảnh còn đúng một logo. Bản nháp thử đầu tiên `D2612252334i75` đã hủy.
+- Quay lui: Publish lại `b4a93944` và Revert PR #54.
