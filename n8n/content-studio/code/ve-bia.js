@@ -192,7 +192,35 @@ function logoSpot(im, bw, bh, m) {
   });
   return spots.sort((a, b) => a.busy - b.busy)[0];
 }
+// Ảnh đã in sẵn chữ OPALINA (nhiều ảnh sản phẩm lấy từ opalina.vn): so hình chữ của logo với phần tư trên và phần tư dưới của ảnh, không phụ thuộc màu.
+// Đo trên 94 ảnh thật của opalina.vn ngày 25/12/2026: ảnh có logo 0,70 đến 0,94, ảnh không có cao nhất 0,45. Logo kiểu chữ cũ (mẫu 2859) thì không nhận ra.
+const CO_LOGO = .6;
+function anhXam(G, w, h, W) { // thu nhỏ về W cột, mỗi điểm là trung bình của ô
+  const H = Math.max(1, Math.round(h * W / w)), k = w / W, o = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) { const y0 = Math.min(h - 1, y * k | 0), y1 = Math.min(h, Math.max(y0 + 1, (y + 1) * k | 0)); for (let x = 0; x < W; x++) { const x0 = x * k | 0, x1 = Math.min(w, Math.max(x0 + 1, (x + 1) * k | 0)); let s = 0; for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) s += G[j * w + i]; o[y * W + x] = s / ((y1 - y0) * (x1 - x0)); } }
+  return { g: o, w: W, h: H };
+}
+function doLogo(im, logo) { // 0 = không giống chút nào, 1 = trùng khít
+  const v = logo.toi, tw = 56, th = 7, N = tw * th, T = new Float32Array(N), sx = v.w / tw, sy = v.h / th, G = new Float32Array(im.w * im.h); let m = 0, tt = 0, best = 0;
+  for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) { let a = 0, n = 0; for (let q = j * sy | 0; q < Math.min(v.h, (j + 1) * sy); q++) for (let l = i * sx | 0; l < Math.min(v.w, (i + 1) * sx); l++) { a += v.rgba[(q * v.w + l) * 4 + 3]; n++; } m += T[j * tw + i] = a / n; }
+  m /= N; for (let i = 0; i < N; i++) { T[i] -= m; tt += T[i] * T[i]; }
+  for (let i = 0, p = 0; i < G.length; i++, p += 3) G[i] = lum(im.d[p], im.d[p + 1], im.d[p + 2]);
+  const goc = anhXam(G, im.w, im.h, Math.min(im.w, 900));
+  for (let f = .075; f <= .4; f *= 1.06) { // f: bề ngang chữ so với bề ngang ảnh
+    const W = Math.round(tw / f); if (W > goc.w) continue; const { g, h } = anhXam(goc.g, goc.w, goc.h, W), Y = Math.ceil(h / 4);
+    for (const [y0, y1] of [[0, Y], [h - Y, h]]) for (let y = y0; y + th <= y1; y++) {
+      let a = 0, b = 0; for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) { const t = g[(y + j) * W + i]; a += t; b += t * t; }
+      for (let x = 0; ; x++) {
+        const d = b - a * a / N; // nền phẳng thì bỏ qua cho nhanh
+        if (d > N * 40) { let c = 0; for (let j = 0, q = 0; j < th; j++) { const o = (y + j) * W + x; for (let i = 0; i < tw; i++, q++) c += g[o + i] * T[q]; } best = Math.max(best, Math.abs(c) / Math.sqrt(d * tt)); }
+        if (x + tw >= W) break; for (let j = 0; j < th; j++) { const o = (y + j) * W + x, r = g[o], t = g[o + tw]; a += t - r; b += t * t - r * r; }
+      }
+    }
+  }
+  return best;
+}
 function stampLogo(im, logo) {
+  if (doLogo(im, logo) >= CO_LOGO) return { im, spot: 'có sẵn' };
   const bw = Math.round(Math.min(im.w * .27, im.h * .36)), bh = Math.ceil(bw * logo.toi.h / logo.toi.w), m = Math.round(Math.min(im.w, im.h) * .038), s = logoSpot(im, bw, bh, m);
   if (s.busy > 24) { const band = Math.round(bh + m * 1.7), c = canvas(im.w, im.h + band); fill(c, [rect(-2, im.h - 2, c.w + 4, band + 4)], [252, 248, 241]); paste(c, im, 0, 0); fill(c, [rect(0, im.h, c.w, Math.max(2, im.h * .002))], foil(...GOLD, im.w / 3)); drawLogo(c, logo, (c.w - bw) / 2, im.h + (band - bh) / 2, bw, 'toi'); return { im: c, spot: 'dải dưới' }; }
   const bright = s.mean > 132, tone = bright ? 'toi' : 'sang', c = { w: im.w, h: im.h, d: im.d.slice() };
