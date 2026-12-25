@@ -9,6 +9,7 @@
 | `content_config` | `R4eTmCYJxSmaulCs` | Cổng quản lý ghi; bot, cổng đọc đọc | khoa (mỗi khóa một dòng), gia_tri (JSON; rỗng = dùng node Cấu hình), ten (người lưu), updated_ms. Không có khóa R2 nên không cần khai vào `raKho` |
 | `content_xoay` | `2zarM8uUrO86yYMU` (script đẩy tìm theo tên, chưa có thì tạo) | Content Studio, cổng quản lý | Mỗi dòng một lịch đăng lại: ma (khóa, `X…`), chat_id, ten, trang_thai (nhap/chay/dung/xong/huy), gio (JSON `["08:00","18:00"]`), theme, keo (`dip`, `n:5`, `ngay:2026-12-31`), bai (JSON mã bài gốc theo thứ tự), tiep (mã bài của lượt tới), nhat_ky (JSON 40 lượt gần nhất), nguoi, tu_ms, den_ms, luot_cuoi (lượt gần nhất đã nhận), cho_ms, de_xuat (JSON `{bo, bao, xep}`: bài không muốn thêm, bài đã hỏi trên Telegram, cách xoay `ac`/`aacc`/`cu`/`ngau:<số>`/`tay`; thiếu `xep` là `ac`), created_ms, updated_ms (mốc sửa, dùng để không ghi đè nhau). Chỉ giữ mã bài, không giữ khóa R2 nên không cần khai vào `raKho` |
 | `fb_pages` | `q4nyA0Hw0I5zHTXI` | CSKH ghi, Content Studio đọc | page_id, name, access_token (token Page), enabled, note |
+| `fb_commenters`, `fb_comment_log`, `meta_keys` | xem repo CSKH | Của workflow CSKH (repo `opalina-fb-cskh`), repo này không đọc, không ghi | Hai bảng Zalo v7.1 cũ cũng nằm chung project |
 | `fb_watch_posts` | `GQO3ZP6chLCa0tMB` | Content Studio thêm bài mới; CSKH quét comment | post_id, page_id, source (`content`), note, last_activity, active |
 
 `media_json` = `[{key, kind, mime, edits: {light: "edited/…", event_christmas: "edited/…"}}]`.
@@ -30,12 +31,12 @@ Bucket `opalina-media` (tạo 21/12/2026 bằng credential n8n "R2 sp.opalina@gm
 Bucket private; n8n đọc/ghi qua S3 API. Facebook nhận file bằng upload multipart (không cần link công khai). Nhiều dòng, nhiều bài có thể trỏ cùng một file: không xóa theo bài, không đặt lifecycle theo tuổi cho `inbox/20…` và `edited/`. Luật giữ và dọn: [DON-KHO.md](DON-KHO.md).
 
 ## Credential n8n (chỉ ghi tên, không ghi khóa)
-| Tên | Loại | Trạng thái 21/12 | Dùng ở |
+| Tên | Loại | Trạng thái | Dùng ở |
 |---|---|---|---|
 | R2 sp.opalina@gmail.com | S3 | ✅ list/tạo bucket/put/get/delete đều chạy | mọi node `R2: …`, `Tư liệu: lưu R2` |
 | Cloudflare sp.opalina@gmail.com | Cloudflare API | ✅ token active nhưng `/accounts` rỗng (token không có quyền Account Read). Workflow **không cần** credential này; chỉ cần nếu sau này tự động đặt lifecycle/CORS bucket | chưa dùng |
 | Hermes Opalina CSKH (profile opalina_cskh) | Header Auth | ✅ | `Hermes: viết bài` |
-| **9router Opalina (IP LAN)** (`Ki4MqjBHeBaCB9M4`) | OpenAI: API Key do anh Thái dán, Base URL `http://192.168.1.201:20128/v1` | node chỉ trỏ tới credential, khóa không ghi trong node | bot: `9router: viết bài`, `9router: sửa giọng`, `Ảnh: gọi model (9router)`, `Ảnh: gọi model dự phòng`; đồng bộ nguồn: `9router: danh sách model`, `9router: gọi thử model`; CSKH (`AdVljr01b4n7vC8U`): `AI Fallback Chat (9router)`, `AI Fallback CSKH (9router)` |
+| **9router Opalina (IP LAN)** (`Ki4MqjBHeBaCB9M4`) | OpenAI: API Key do anh Thái dán, Base URL `http://192.168.1.201:20128/v1` | node chỉ trỏ tới credential, khóa không ghi trong node | bot: `9router: viết bài`, `9router: viết bài web`, `9router: sửa giọng`, `Ảnh: gọi model (9router)`, `Ảnh: gọi model dự phòng`; đồng bộ nguồn: `9router: danh sách model`, `9router: gọi thử model`; CSKH (`AdVljr01b4n7vC8U`): `AI Fallback Chat (9router)`, `AI Fallback CSKH (9router)` |
 | **Telegram Opalina Content Bot** | Telegram API | đã gắn trong n8n | trigger và các node gửi/nhận Telegram |
 | Facebook: token Page | trong `fb_pages` | ✅ user token có `pages_manage_posts` (kiểm 21/12) | `FB: …` |
 | WordPress opalina.vn | WordPress API | ✅ đã gắn, `webReady: true` | mọi node `WP: …` của bot, `WP: xem sản phẩm` của workflow đồng bộ link |
@@ -89,7 +90,7 @@ Mỗi chat một dòng: `msg_id = <chat>:focus`, `kind = used_by = focus`, `text
 - `pair_<theme>` hoặc `pair_light` trong `edits` của ảnh đầu. Edit Image v2 chuẩn hóa hướng từng ảnh thành PNG, ghép hai lớp riêng lên nền SVG bằng Composite, xuất JPEG, không chuyển ảnh qua model vẽ lại. Không nhúng file ảnh dạng data URL trong SVG (có thể chỉ render nền). Xem trước và đăng đọc cùng khóa R2. Nếu lỗi quay về bản gốc. Với ảnh tỉ lệ cực đoan nên chọn bìa đơn.
 
 ## Bài website (dòng `…W` trong `content_posts`)
-- `product_json` = bài đã dựng (name, slug, sku, danh_muc, tags, attributes, variations, html, short, seo, loi, nhac); `caption` = tên sản phẩm; `notes` = ghi chú chủ shop (dòng sau thắng dòng trước); `product_ids` = id sản phẩm WooCommerce sau khi tạo (lần sau bot tìm lại bằng số này); `meta_json.thieu` = các thông tin còn thiếu khi `web_need`; `permalink` = link sản phẩm.
+- `product_json` = bài đã dựng (name, slug, sku, danh_muc, tags, attributes, variations, html, short, seo, loi, nhac); `caption` = tên sản phẩm; `notes` = ghi chú chủ shop (dòng sau thắng dòng trước; tiêu đề do người dùng đặt là một dòng `tiêu đề: …`, đọc bằng `wTieuDe`); `product_ids` = id sản phẩm WooCommerce sau khi tạo (lần sau bot tìm lại bằng số này); `meta_json.thieu` = các thông tin còn thiếu khi `web_need`; `permalink` = link sản phẩm.
 - Khóa đăng: update có điều kiện `draft_id + chat_id + status + updated_ms` sang `web_posting`; kẹt quá 15 phút thì cho bấm lại. Sản phẩm do bot tạo mang meta `_opalina_studio = <draft_id>` để làm tiếp mà không tạo trùng.
 - `media_json` = đúng danh sách tệp sẽ lên web, theo thứ tự: `[{key, kind, mime, vai, nhan}]`, `vai` = `goc` (ảnh gốc), `trang` (ảnh đã trang trí của bài Facebook), `clip`. Ảnh đầu tiên trong các ảnh là ảnh chính (ảnh đại diện trên web), clip nằm sau ảnh. Riêng khi clip đứng ngay đầu danh sách thì đó là **clip mở đầu**: chạy trước ở trang sản phẩm (`clipMo`). Chỉ trỏ tới tệp có sẵn trên R2, không chép tệp; `raKho` đếm như mọi bài khác nên ảnh trang trí đang dùng trên web không bị coi là rác.
 - `meta_json.tl` = `{bo, them}`: mã tệp anh đã bỏ tay hoặc thêm tay, để soạn lại không đưa thứ đã bỏ trở lại. `meta_json.wpm` = mã tệp → số tệp trong thư viện WordPress (không tải lên hai lần). `meta_json.len` = các mã đang có trên sản phẩm; khác `media_json` nghĩa là lựa chọn chưa lên web. `meta_json.cu` = mã ảnh của sản phẩm tạo trước 23/12/2026, dùng một lần để nhận ra ảnh cũ. Mã tệp = `maTep(key)` trong `code/tu-lieu-web.js`.

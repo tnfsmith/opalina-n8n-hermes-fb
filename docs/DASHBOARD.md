@@ -13,10 +13,10 @@ Trình duyệt → Cloudflare Access (Google) → Worker opalina-content → n8n
 - `n8n/content-dashboard/`: workflow chỉ đọc. Chèn thẳng `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js` của bot, nên giá, chữ, bìa khớp `/kho`, `/lich` (có test so trực tiếp với node `Kho: dựng trang`).
 - Tắt cổng ra lệnh thì trang tự về chỉ xem. Gỡ cả dashboard thì bot vẫn chạy như cũ.
 
-## Đang chạy (24/12/2026)
+## Đang chạy (25/12/2026)
 - Worker `opalina-content` ở tài khoản Cloudflare giữ opalina.vn, tự build từ nhánh `main` (Root `/dashboard`, không có build command, tắt Preview builds). D1 `opalina-content-db`.
 - Access: ứng dụng `Opalina content dashboard`, policy `Opalina content - Google emails`, chỉ Google, tắt đăng nhập qua Cloudflare One Client.
-- n8n: workflow đọc `AZl29nIQmdXptwSB`, workflow ra lệnh `3kNg0DVbPRs2RBSh`, workflow soạn bài `FhAdHHM8xEd4qTYg`, workflow cài đặt và dọn dẹp `qRhQarKbq1RW53Bu`, workflow đồng bộ nguồn `gHZTYEmTLHNa2Vze`, bảng `content_lenh` `RVhdKrdfMHdLV1bn`, credential `Opalina Dashboard (đọc)`.
+- n8n: workflow đọc `AZl29nIQmdXptwSB`, workflow ra lệnh `3kNg0DVbPRs2RBSh`, workflow soạn bài `FhAdHHM8xEd4qTYg`, workflow cài đặt và dọn dẹp `qRhQarKbq1RW53Bu`, workflow đồng bộ nguồn `gHZTYEmTLHNa2Vze`; màn Gắn link gọi workflow đồng bộ link `utO9kmdXq4IIXo8x`; bảng `content_lenh` `RVhdKrdfMHdLV1bn`, credential `Opalina Dashboard (đọc)`.
 - Khóa phải để loại **Secret**. Lỡ lưu loại Text thì bấm Edit, đổi Type sang Secret rồi Deploy, giá trị giữ nguyên.
 
 ## Các lớp bảo vệ
@@ -142,7 +142,8 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 
 ### Nghiệm thu giai đoạn 4
 - ✅ 23/12: lắc tay xà cừ đen thành nháp WordPress số 3180, đủ 2 ảnh, giá, SEO; bấm lại vẫn là 3180 và không tải ảnh lần nữa; khách mở link thấy 404. Mẫu này không có size.
-- Chưa thử trên web thật: sản phẩm có phân loại (nhẫn nhiều size), và nút Đăng.
+- ✅ 23 đến 25/12: đăng năm sản phẩm từ web, chọn ảnh, danh mục, sửa phân loại đều đã dùng thật (3248 có hai phân loại chiều dài dây).
+- Chưa thử trên web thật: nhẫn nhiều size, ô Tiêu đề, nút Cập nhật lên opalina.vn.
 - Đăng từ web xong thì bài Facebook cùng mẫu đang chờ duyệt được gắn link.
 
 ## Giai đoạn 5: Cài đặt và Dọn dẹp
@@ -227,7 +228,7 @@ Bài viết, Kho mẫu, Bài website, Gắn link và Dọn dẹp chia trang như
 
 ## Sửa và triển khai
 - `cd dashboard && npm ci && npm test`. Test chạy Worker thật trong máy với Access, n8n, R2 giả; không gọi ra Internet.
-- Đổi `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js`, `theme-kit.json` thì build lại **cả hai** workflow (`node n8n/content-dashboard/build.mjs`) và đẩy lại cả hai, nếu không giá trên web lệch với bot.
+- Đổi tệp mã dùng chung với bot thì build lại hết và đẩy đủ các workflow theo bảng "Sửa tệp nào thì đẩy lại đâu" ở [KINH-NGHIEM.md](KINH-NGHIEM.md), nếu không giá trên web lệch với bot.
 - Đổi giá trị trong node Cấu hình của bot (kể cả `giuNgay`) thì chạy lại `scripts/n8n-push-dashboard.js` cho `workflow.json` và `workflow-quan-ly.json` để chép sang. Đổi trên màn Cài đặt thì không cần.
 - Đổi `cai-dat.js` hoặc `don.js` thì đẩy lại bot và cổng quản lý; `cai-dat.js` thêm cả cổng đọc.
 - Quay lui: gỡ Custom domain khỏi Worker, tắt workflow đọc. Không có dữ liệu bài nào nằm ở Worker.

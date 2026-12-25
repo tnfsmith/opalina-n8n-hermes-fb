@@ -3,36 +3,66 @@
 Những chỗ đã vấp trong lúc dựng. Luật chính thức ở AGENTS.md; tệp này ghi cách làm an toàn và bẫy.
 
 ## Đẩy bản mới lên n8n đang chạy
-Đẩy qua trình duyệt anh Thái đã đăng nhập n8n (tiện ích Claude trên Edge hoặc Chrome). Không có khóa API n8n trong repo.
+Đẩy qua trình duyệt anh Thái đã đăng nhập n8n: trình duyệt trong app Claude trên máy anh, hoặc tiện ích Claude trên Edge, Chrome. Không có khóa API n8n trong repo. Trình duyệt chưa đăng nhập n8n thì nhờ anh đăng nhập, không hỏi mật khẩu.
 
-Hai cách:
-- **Cả workflow:** `scripts/n8n-push.js` cho bot, `scripts/n8n-push-dashboard.js` cho các cổng dashboard. Script giữ credential và cài đặt trên n8n.
-- **Vá từng node, an toàn hơn khi đổi ít:**
-  1. Đọc bản đang chạy, so với mã bản trong `STATUS.md`. Khác thì xem ai đã sửa gì. Anh Thái tự bấm Publish thì n8n chỉ dời vị trí node và bỏ tham số trùng mặc định, vô hại.
-  2. Dựng mã mới ngay trong tab n8n từ mã đang chạy cộng các đoạn thay đổi, so SHA-256 từng node với repo.
-  3. `PATCH`, đọc lại, so credential và node `Cấu hình`, rồi mới Publish (cần lời anh).
-  4. Ghi mã bản mới và mã bản trước vào `STATUS.md`, `CHANGELOG.md`.
+Cách đã dùng cho mọi lần đẩy từ 24/12 (chạy JavaScript trong tab `https://n8n.ainextbrain.com/home/workflows`, đừng mở trang sửa workflow vì 417 node rất nặng):
 
-Nhiều phiên cùng làm thì báo nhau trước khi bật và làm lần lượt. `workflow*.json` và `WORKFLOW-NODES.md` là tệp sinh ra: gộp `main` xong thì build lại, không gộp tay.
+1. **Xem trước khi đụng.** Nạp script so bản rồi chạy. Kết quả phải khớp `STATUS.md`; khác thì có người vừa sửa, dừng lại hỏi.
+   ```js
+   const R = 'https://raw.githubusercontent.com/tnfsmith/opalina-n8n-hermes-fb/<sha đã push>/';
+   const lay = async f => (await fetch(R + f)).text();
+   (0, eval)(await lay('scripts/n8n-so-ban.js'));
+   await soBan();                 // bảy workflow, so với nhánh main
+   ```
+   Đọc kết quả: node `Cấu hình` của bot và đồng bộ link luôn báo khác, vì ID người dùng và kênh báo chỉ ghi trên n8n. Đồng bộ nguồn đang khác sáu node, là phần chưa đẩy ghi trong STATUS. Còn lại phải trống.
+2. **Đẩy bản nháp** từ commit đã push (repo public nên đọc thẳng được; repo private thì chọn tệp bằng ô của script):
+   ```js
+   // Bot
+   window.__wfText = await lay('n8n/content-studio/workflow.json');
+   (0, eval)(await lay('scripts/n8n-push.js')); await csPush('DCM19IahKqTTl0sT'); document.getElementById('csUpload')?.remove();
+   // Cổng dashboard: workflow.json (đọc), workflow-lenh.json, workflow-soan.json, workflow-quan-ly.json, workflow-dong-bo.json
+   window.__cdText = await lay('n8n/content-dashboard/workflow.json');
+   (0, eval)(await lay('scripts/n8n-push-dashboard.js')); await cdPush(); document.getElementById('cdUpload')?.remove();
+   // Đồng bộ link
+   window.__lkText = await lay('n8n/dong-bo-link/workflow.json');
+   (0, eval)(await lay('scripts/n8n-push-link.js')); await dblPush(); document.getElementById('dblUpload')?.remove();
+   ```
+   Ba script chỉ ghi bản nháp, tự giữ credential và các mục phải giữ trong `Cấu hình`. Bản đang chạy không đổi.
+3. **So bản nháp:** `await soNhap('bot')`. Chỉ được đổi đúng những node định đổi; `giu` phải toàn "giống"; `doiCredential`, `thieuCredential` phải trống (trừ node mới).
+4. **Bật.** Không bật khi đang có lượt chạy dở hoặc sát giờ đăng bài (08:00, 11:30, 18:00, 20:00). Workflow con bật trước workflow gọi nó: đồng bộ link → bot → các cổng.
+   ```js
+   const H = { credentials: 'include', headers: { 'browser-id': localStorage['n8n-browserId'], 'content-type': 'application/json' } }, id = 'DCM19IahKqTTl0sT';
+   const w = (await (await fetch('/rest/workflows/' + id, H)).json()).data;
+   await (await fetch('/rest/workflows/' + id + '/activate', { ...H, method: 'POST', body: JSON.stringify({ versionId: w.versionId, name: 'Tên ngắn của lần đổi' }) })).json();
+   ```
+   Quay lui cũng là lệnh này với `versionId` đầy đủ của bản cũ, lấy ở `/rest/workflow-history/workflow/<id>?take=10&skip=0`.
+5. **Kiểm sau khi bật:** `await soBan()` lại, xem vài lượt chạy mới nhất không lỗi, gộp PR, chờ Worker triển khai xong, rồi ghi mã bản mới và mã bản trước vào `STATUS.md`, `CHANGELOG.md`.
 
-**Sửa tệp nào thì đẩy lại đâu**
+Đổi ít thì có thể vá từng node: dựng mã mới từ mã đang chạy cộng đoạn thay đổi, so SHA-256 từng node với repo, `PATCH`, rồi làm tiếp từ bước 3. Anh Thái tự bấm Publish trên giao diện thì n8n chỉ dời vị trí node và bỏ tham số trùng mặc định, vô hại.
+
+Nhiều phiên Claude hay cùng làm một lúc (tối 25/12 có ba phiên). Trước khi đẩy: xem PR đang mở, mục Đang giữ việc trong `STATUS.md`, chạy `soBan()`. Đẩy lần lượt, không đẩy đè. `workflow*.json` và `WORKFLOW-NODES.md` là tệp sinh ra: gộp `main` xong thì build lại, không gộp tay.
+
+**Sửa tệp nào thì đẩy lại đâu** (dò từ các workflow đã build ngày 25/12/2026)
 | Tệp trong `n8n/content-studio/code` | Đẩy lại |
 |---|---|
-| `uu-dai.js`, `bai.js`, `kieu.js`, `bia.js`, `dai-gia.js`, `the-su-kien.js` | bot, cổng đọc, cổng quản lý |
+| `uu-dai.js` | bot, cổng đọc, cổng quản lý; đoạn giữa hai dấu `ten-mon` (`chuanMon`, `SUA_TEN`) thêm đồng bộ link |
+| `bai.js`, `kieu.js`, `bia.js`, `dai-gia.js`, `the-su-kien.js` | bot, cổng đọc, cổng quản lý |
 | `cai-dat.js` | bot, cổng đọc, cổng quản lý, đồng bộ nguồn |
-| `tu-lieu.js`, `tu-lieu-web.js` | bot, cổng đọc |
 | `danh-muc.js`, `dm_ten` trong `data/web-standard.json` | bot, cổng đọc, đồng bộ nguồn |
+| `tu-lieu.js`, `tu-lieu-web.js` | bot, cổng đọc |
 | `inbox.js` | bot, cổng đọc, cổng soạn |
 | `xoay.js`, `gio.js`, `don.js`, `97-don-thu-muc.js` | bot, cổng quản lý |
-| `phan-loai.js`, `web-chuan.js`, các tệp còn lại | bot |
+| `sp-web.js` | bot, đồng bộ link |
+| `web-chuan.js`, `phan-loai.js`, `sua-bai.js`, các tệp còn lại, phần khác của `data/web-standard.json` | bot |
+| `n8n/dong-bo-link/code/*` | đồng bộ link |
+| `n8n/content-dashboard/code/*` | cổng cùng tên |
+| `dashboard/*` | không đẩy n8n; gộp PR là Worker tự triển khai |
 
-Tệp trong `data/` (`theme-kit`, `occasions`, `occasions-them`, `lenh-web`, `soan-web`) cũng được chèn vào nhiều workflow. Bảng trên đối chiếu từ các workflow đã build ngày 23/12/2026.
-
-Chắc nhất là build rồi xem `git diff --stat` của các `workflow*.json`: tệp nào đổi thì đẩy workflow đó.
+Tệp khác trong `data/` (`theme-kit`, `occasions`, `occasions-them`, `lenh-web`, `soan-web`) cũng được chèn vào nhiều workflow. Chắc nhất là build rồi xem `git diff --stat` của các `workflow*.json`: tệp nào đổi thì đẩy workflow đó.
 
 ## Chạy thử trong máy trước khi bật
 Test đơn vị không bắt được lỗi do chính n8n gây ra (ví dụ bàn phím Telegram bị bỏ trắng), nên thay đổi ở luồng bot phải chạy thử trên n8n trong máy:
-- **Bộ có sẵn:** `scripts/may-thu/` có máy giả cho Telegram, Facebook, R2, WordPress, model viết và các kịch bản; làm theo README trong đó. Tối 23/12 đã chạy lại `gia`, `chay`, `thu`, `kb1` từ bản này; `kb2` đến `kb4`, `cong`, `xem`, `chup` chạy trong ngày nhưng chưa chạy lại sau khi đổi đường dẫn.
+- **Bộ có sẵn:** `scripts/may-thu/` có máy giả cho Telegram, Facebook, R2, WordPress, model viết và các kịch bản; làm theo README trong đó. Ngày 25/12 đã chạy `kb9`, `kb10`, `kb11`, `kb-tieu-de`, `kb-web`; `kb2` đến `kb4`, `cong`, `xem`, `chup` chưa chạy lại từ 23/12.
 - Node 24, n8n 2.50.18: `npm i n8n@2.50.18 --ignore-scripts`, rồi vào `node_modules/sqlite3` chạy `npx prebuild-install -r napi`.
 - **n8n thật đang là bản 3.6.8** (Docker, Node 26, Postgres; đọc 24/12/2026), máy thử vẫn là 2.50.18 vì npm chưa có bản 3.x. Thử trong máy đạt chưa chắc n8n thật chạy y hệt: bật xong phải thử một nút và xem lại lượt chạy.
 - Biến môi trường: `N8N_LISTEN_ADDRESS=127.0.0.1`, `N8N_EXPRESSION_ENGINE=legacy` (isolated-vm không build được trong container). Tránh cổng 5679, n8n tự dùng.
@@ -48,7 +78,7 @@ Thử sửa giá: so chuỗi sửa ngẫu nhiên với một phép tính độc 
 - Node Telegram bỏ trắng, không báo lỗi, khi cả bàn phím viết bằng một biểu thức. Vì vậy có tám node `TG: chọn mẫu 1…8`.
 - Tắt (Deactivate) một node thì dữ liệu vẫn đi xuyên qua. Muốn dừng tin gợi ý lịch thì tắt `Gợi ý: tính`, không tắt node đọc bảng.
 - Bảng so bản cũ và bản mới của workflow có thể in ra khóa còn ghi trong node cũ: luôn che `Bearer …`, `sk-…` trước khi in.
-- Trang sửa workflow có 404 node rất nặng, lệnh JavaScript dài trên trang đó hay quá giờ. Đọc và đẩy ở trang danh sách workflow.
+- Trang sửa workflow có 417 node rất nặng, lệnh JavaScript dài trên trang đó hay quá giờ. Đọc và đẩy ở trang danh sách workflow.
 - Tệp `workflow.json` 5 MB: đẩy nhánh lên GitHub rồi `fetch` từ raw.githubusercontent.com ngay trong tab n8n (chỉ được khi repo public; repo private thì chọn tệp bằng ô của script).
 - n8n vẽ node Switch cao thêm 32 cho mỗi ngả từ ngả thứ ba (đo trên 3.6.8).
 - 9router trả 503 cho một model trong khi model khác vẫn đạt: lỗi ở hạn mức hoặc tài khoản của model đó, không phải khóa. Khóa sai thì trả 401.
@@ -58,6 +88,7 @@ Thử sửa giá: so chuỗi sửa ngẫu nhiên với một phép tính độc 
 - Không đổi `updated_ms` của bài đã đăng: đó là giờ bài lên Page.
 - `data/occasions.json` phải giữ các dịp đã qua, từ 12/2026.
 - Ảnh gửi lại dùng chung một tệp R2, nên trùng tệp chưa chắc cùng bộ. Bài biết bộ của mình nhờ `meta_json.bo`.
+- Tiêu đề do anh đặt nằm ở dòng `tiêu đề: …` trong `notes` của bài web. Sửa ghi chú thì dựng lại cả mảng dòng, đừng cắt chèn: từng làm rơi dòng này.
 - Dòng `sync.*`, `thu:*` trong `content_config` là kết quả, không phải cài đặt.
 - Google trả chữ Việt dấu tách rời (NFD): chuẩn hóa trước khi so.
 
@@ -67,6 +98,8 @@ Thử sửa giá: so chuỗi sửa ngẫu nhiên với một phép tính độc 
 - Nút Execute trên n8n tự chọn một node khởi động, có thể là node lịch. Workflow nào sửa dữ liệu thật thì nên chặn bằng `$execution.mode === 'test'`.
 - Node Execute Workflow chỉ gọi được workflow đã Publish.
 - n8n cũng không cho Publish một workflow nếu workflow nó gọi chưa Publish. Bật workflow con trước.
+- Cài đặt chung của workflow (múi giờ, thứ tự chạy) không được lưu theo bản (lịch sử n8n chỉ giữ `engineType`), nên coi như đẩy là đổi ngay dù chưa Publish. So trước khi đẩy.
+- Node cần chạy sau node nào thì phải nối dây từ node đó. `Nhớ: bài đang mở?` từng chạy trước `Tiêu đề: hỏi` nên nhớ thiếu.
 - n8n không có thao tác đặt danh sách lệnh `/` cho bot Telegram (`setMyCommands`), phải làm ở BotFather.
 
 **Bìa và dashboard**
@@ -77,4 +110,9 @@ Thử sửa giá: so chuỗi sửa ngẫu nhiên với một phép tính độc 
 
 **Cloudflare**
 - Bucket `opalina-media` nằm ở tài khoản Cloudflare khác với tài khoản giữ zone opalina.vn. Trình duyệt anh thường đăng nhập tài khoản giữ zone, nên không xem được R2 từ đó.
-- Gộp vào `main` là Worker `opalina-content` tự triển khai lại.
+- Gộp vào `main` là Worker `opalina-content` tự triển khai lại (check "Workers Builds: opalina-content" trên commit gộp). Check báo xong rồi trang vẫn có thể trả tệp cũ thêm khoảng một phút.
+- content.opalina.vn đăng nhập hai lớp (Google rồi tên, mật khẩu riêng). Trình duyệt chưa đăng nhập thì nhờ anh, không hỏi mật khẩu.
+
+**GitHub từ phiên Claude**
+- `gh pr create` không chạy được (chặn GraphQL). Mở PR: `gh api repos/tnfsmith/opalina-n8n-hermes-fb/pulls -f title=… -f head=… -f base=main -F body=@tệp`. Gộp: `gh api -X PUT …/pulls/<số>/merge -f merge_method=merge -f sha=<sha đầu nhánh>`.
+- Bản clone có thể chỉ kéo `main`; xem nhánh khác bằng `git ls-remote --heads origin`, lấy PR bằng `git fetch origin pull/<số>/head`.
