@@ -18,11 +18,13 @@ const notes = [...new Set([...(old.draft_id && old.notes ? [...dong(old.notes), 
 if (old.draft_id && old.notes) fbMoi.forEach(day);
 // Ghi chú mới phải đứng cuối kể cả khi trùng chữ cũ, vì ghi chú sau thắng.
 dong(b.brief).forEach(day);
-let f = wFacts(notes, WEB);
+// Ghi chú gõ thiếu loại trang sức hay chất liệu thì xem bài Facebook đã viết cho chính mẫu này trước khi hỏi lại (25/12/2026).
+const baiFb = String(fb.caption || '');
+let f = wFacts(notes, WEB, baiFb);
 // Bảng phân loại, SKU anh sửa tay (meta_json.pl) giữ nguyên khi soạn lại phần lời; thông tin mới làm đổi giá, size, dây, loại hay SKU thì tính lại cả bảng.
-const nenGia = x => JSON.stringify([x.loai, x.da, x.li, x.gia, x.gia_ban, x.gia_day, x.gia_combo, x.size, x.dai, x.chi_mat, x.freesize, x.sku]), fCu = old.notes ? wFacts(dong(old.notes), WEB) : null, giuPl = !!W.pl && !!fCu && nenGia(fCu) === nenGia(f);
+const nenGia = x => JSON.stringify([x.loai, x.da, x.li, x.gia, x.gia_ban, x.gia_day, x.gia_combo, x.size, x.dai, x.chi_mat, x.freesize, x.sku, !!x.tron_bo]), fCu = old.notes ? wFacts(dong(old.notes), WEB, baiFb) : null, giuPl = !!W.pl && !!fCu && nenGia(fCu) === nenGia(f);
 // Bảng tính lại thì SKU và tồn kho anh đã gõ vẫn giữ: ghi thành dòng thông tin, trừ khi vừa đổi chính hai thứ đó hoặc đổi sang món khác.
-if (W.pl && !giuPl && fCu) { const cung = ['loai', 'da', 'li', 'sku'].every(k => f[k] === fCu[k]), giu = [f.ton === fCu.ton && 'tồn kho ' + W.pl.ton, cung && W.pl.sku].filter(Boolean); giu.forEach(day); if (giu.length) f = wFacts(notes, WEB); }
+if (W.pl && !giuPl && fCu) { const cung = ['loai', 'da', 'li', 'sku'].every(k => f[k] === fCu[k]), giu = [f.ton === fCu.ton && 'tồn kho ' + W.pl.ton, cung && W.pl.sku].filter(Boolean); giu.forEach(day); if (giu.length) f = wFacts(notes, WEB, baiFb); }
 // Tên dáng AI đã đặt ở lần soạn trước cũng giữ, để soạn lại không tự đổi tên sản phẩm; muốn đổi thì ghi "kiểu …".
 const kieuCu = rdJson(old.product_json, {})?.hieu?.kieu; if (kieuCu && f.kieu === null && !f.kieu_tay && fCu?.kieu === null && !fCu.kieu_tay && fCu.loai === f.loai) f.kieu_tay = kieuCu;
 if (giuPl && f.ton != null && f.ton !== fCu.ton) W.pl = { ...W.pl, ton: f.ton };

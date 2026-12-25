@@ -921,7 +921,8 @@ test('Soạn bài combo: AI được dặn viết cho cả bộ, bot không báo
  const kiem=gia=>call('Kiểm bài',{[prep]:[j]},[{choices:[{message:{content:JSON.stringify({caption:'A 🐚',km:{nhan:'',phan_tram:30,gia}})}}]}])[0];for(const g of [2150000,3076000,1600000,550000])assert.doesNotMatch(kiem(g)._warn.join(),/AI hiểu giá/,String(g));assert.match(kiem(1900000)._warn.join(),/đang in combo 2 món 2\.150\.000đ/);assert.match(kiem(2150000).caption,/COMBO 2 MÓN · GIẢM NGAY 926\.000đ/);
  const w=web.wFacts(['Mặt dây moissanite 8 li bạc S925 xi bạch kim 1tr6 30% + dây bạc xi bạch kim 550k 30%'],WEB);assert.deepEqual([w.gia,w.gia_ban,w.gia_day,w.gia_combo],[2290000,1600000,{goc:786000,ban:550000},null]);
  const c=web.wFacts(['Mặt dây moissanite 8 li bạc S925 xi bạch kim 1tr6 30% + dây 550k 30%, combo 2tr'],WEB);assert.deepEqual([c.gia_ban,c.gia_combo],[1600000,{goc:3076000,ban:2000000}]);
- assert.match(web.wFacts(['Combo mặt dây và dây bạc S925 2tr 30%'],WEB).thieu.join(),/giá riêng của mặt dây/);
+ // 25/12/2026: chỉ có giá combo thì bán trọn bộ đúng giá đó, không hỏi tách giá.
+ const bo=web.wFacts(['Combo mặt dây và dây bạc S925 2tr 30%'],WEB);assert.equal(bo.tron_bo,true);assert.doesNotMatch(bo.thieu.join(),/giá/);assert.match(bo.canh_bao.join(),/2\.000\.000đ là giá trọn bộ/);
  const n=web.wFacts(['Nhẫn garnet 7 li bạc S925 1tr 30% + bông tai garnet 800k 30%'],WEB);assert.equal(n.gia_ban,1000000);assert.match(n.canh_bao.join(),/chỉ đăng nhẫn/);
 });
 

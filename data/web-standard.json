@@ -148,6 +148,10 @@
    "Sản phẩm có kèm sợi dây chuyền không?",
    "<p>Tùy <strong>phân loại</strong> Quý khách chọn khi đặt hàng — ô chọn nằm ngay phía trên nút Mua hàng:</p>\n<ul>\n<li><strong>Mặt dây</strong> — chỉ có phần mặt, không có sợi dây. Sợi dây trong ảnh chỉ để minh họa cách đeo.</li>\n<li><strong>Dây</strong> — chỉ có sợi dây chuyền bạc S925, không có mặt.</li>\n<li><strong>Combo (Mặt + Dây)</strong> — có đủ hai món, đeo được ngay.</li>\n</ul>\n<p>Cần có cả mặt và dây, Quý khách chọn <strong>Combo (Mặt + Dây)</strong>. Nếu lỡ chọn nhầm phân loại, vui lòng nhắn Opalina ngay trước khi đơn được đóng gói để Opalina đổi giúp.</p>"
   ],
+  "matdaybo": [
+   "Sản phẩm có kèm sợi dây chuyền không?",
+   "<p><strong>Có.</strong> Giá bán đã gồm mặt dây và sợi dây chuyền bạc S925, Quý khách nhận về là đeo được ngay. Quý khách chọn chiều dài dây ở ô phân loại, ngay phía trên nút Mua hàng.</p>"
+  ],
   "daychuyen": [
    "Sản phẩm đã có sẵn dây chuyền chưa hay chỉ có phần mặt?",
    "<p><strong>Đây là dây chuyền hoàn chỉnh.</strong> Quý khách nhận về là đeo được ngay, không cần mua thêm dây.</p>\n<p>Xin lưu ý phân biệt: những sản phẩm có tên bắt đầu bằng <strong>“Mặt dây…”</strong> của Opalina có phân loại Mặt dây, Dây và Combo (Mặt + Dây) — Quý khách nhớ chọn đúng phân loại khi đặt hàng.</p>"
@@ -485,6 +489,7 @@
   "bong-tai": {
    "ten": "Bông Tai",
    "tim": "bông tai|hoa tai|khuyên tai",
+   "gan": "khoen|khuyên|đôi tai|nụ tai|tai (?:nụ|tròn|dài|thả)|bông (?:nụ|tròn|dài|thả|bạc|ngọc|đá|nữ)",
    "dm": 22,
    "slug": "bong-tai",
    "tags": [102, 105, 104, 106, 103],
@@ -516,6 +521,7 @@
   "nhan": {
    "ten": "Nhẫn",
    "tim": "nhẫn",
+   "gan": "cà rá",
    "dm": 24,
    "slug": "nhan",
    "tags": [79, 80, 81, 82],
@@ -543,6 +549,7 @@
   "mat-day": {
    "ten": "Mặt Dây",
    "tim": "mặt dây",
+   "gan": "mặt (?:đeo )?cổ|dây mặt|(?<!bề |có |khuôn |gương |rửa |mọi |một |hai |đồng hồ )mặt(?! (?:trời|trăng|trong|sau|trước|ngoài|bên|nhẫn|hàng|cười|người|phẳng|nước|gương|kính|đồng hồ|tiền|bằng|khác|đá quý|ong|mèo))",
    "dm": 37,
    "slug": "day-chuyen-mat-day",
    "tags": [112, 113, 111, 114],
@@ -570,6 +577,7 @@
   "day-chuyen": {
    "ten": "Dây Chuyền",
    "tim": "dây chuyền|vòng cổ|chuỗi cổ",
+   "gan": "dây (?:đeo )?cổ|vòng đeo cổ|chuỗi(?! (?:tay|hạt tay))|kiềng(?! tay)|dây ngọc|sợi dây|(?<!hai |2 )dây bạc",
    "dm": 37,
    "slug": "day-chuyen-mat-day",
    "tags": [112, 116, 113, 111, 114],
@@ -597,6 +605,7 @@
   "lac-tay": {
    "ten": "Lắc Tay",
    "tim": "lắc tay|vòng tay|lắc đeo tay|vòng đeo tay|chuỗi tay",
+   "gan": "lắc(?! (?:chân|đầu|lư))|vòng(?! (?:cổ|đeo cổ|chân|quanh|eo|đời))|dây (?:đeo )?tay|kiềng tay|chuỗi hạt tay",
    "dm": 21,
    "slug": "lac-tay",
    "tags": [],

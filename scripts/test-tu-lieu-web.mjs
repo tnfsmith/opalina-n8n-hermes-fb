@@ -207,6 +207,34 @@ test('Người viết bài website: mặc định Hermes; chọn model thì gọ
  const di=n=>(w.connections[n]?.main||[]).map(m=>(m||[]).map(c=>c.node));assert.deepEqual(di('Web: gắn ảnh'),[['Web: chọn người viết']]);assert.deepEqual(di('Web: chọn người viết'),[['9router: viết bài web'],['Hermes: viết bài web']]);assert.deepEqual(di('9router: viết bài web'),[['Web: bài 9router']]);assert.deepEqual(di('Web: bài 9router'),[['Web: dùng bài 9router?']]);assert.deepEqual(di('Web: dùng bài 9router?'),[['Web: kiểm bài'],['Hermes: viết bài web']]);assert.deepEqual(di('Hermes: viết bài web'),[['Web: kiểm bài']]);
  const DE=/\$\(["']Web: gắn ảnh["']\)\.first\(\)\.json\.messages/;for(const n of ['9router: viết bài web','Hermes: viết bài web']){assert.match(nodes[n].jsonBody,DE,n);assert.equal(w.nodes.find(x=>x.name===n).onError,'continueRegularOutput',n);}assert.match(nodes['Hermes: viết bài web'].jsonBody,/"opalina_cskh"/);assert.match(nodes['9router: viết bài web'].jsonBody,/_model/);
 });
+const WEB=JSON.parse(fs.readFileSync(new URL('../data/web-standard.json',import.meta.url))), rd=f=>fs.readFileSync(new URL('../n8n/content-studio/code/'+f+'.js',import.meta.url),'utf8');
+// Lỗi anh Thái báo 13:25 ngày 25/12/2026: bài D2612251303i70 ghi "Dây mặt chuyền hoa …" mà bot vẫn hỏi loại trang sức.
+const I70='Dây mặt chuyền hoa bạc S925 ngọc trai biển 8li 2tr1 30%\nsale combo 2.100.000đ giảm 30%', fbLa=(notes,caption)=>({'Web: đọc bài FB':[{draft_id:'D1',chat_id,status:'posted',notes,caption,media_json:JSON.stringify([p('a'),p('b')]),meta_json:'{}'}]});
+test('Nhận loại và danh mục: đúng ghi chú của D2612251303i70 thì soạn luôn, vào Dây Chuyền & Mặt Dây và Ngọc Trai, bán trọn bộ đúng giá combo',()=>{
+ const r=soan({},'',{kieu:'Hoa'},fbLa(I70,'')), P=r.P;assert.equal(r.status,'web_review',r.reply);assert.match(P.name,/^Mặt Dây Hoa Ngọc Trai Biển 8 Li/);assert.equal(P.loai,'mat-day');
+ assert.deepEqual([P.danh_muc.ids,P.danh_muc.ten],[[37,23],'Dây Chuyền & Mặt Dây, Ngọc Trai']);assert.deepEqual(P.loi,[]);
+ assert.deepEqual(cacPl(P),[['Combo (Mặt + Dây 42cm)',P.sku+'-C42',21e5],['Combo (Mặt + Dây 45cm)',P.sku+'-C',21e5]]);assert.deepEqual([P.sale,P.regular],[21e5,3e6]);
+ assert.match(P.html,/Giá đã gồm cả mặt dây và sợi dây/);assert.match(P.html,/<h4>Sản phẩm có kèm sợi dây chuyền không\?<\/h4>\n<p><strong>Có\.<\/strong>/);assert.doesNotMatch(P.html,/KHÔNG kèm|Sợi dây trong ảnh chỉ để minh họa/);assert.match(P.nhac.join(),/2\.100\.000đ là giá trọn bộ/);
+ // Bản tin duyệt in đủ hai danh mục; đổi giá vẫn là trọn bộ; gõ đủ hai giá thì tách ra bán riêng
+ const nen={...bai(r.notes),product_json:r.product_json,meta_json:r.meta_json};let d=soan(nen,'giá 2tr2 30%',{},fbLa(I70,''));assert.deepEqual(cacPl(d.P).map(x=>x[2]),[22e5,22e5]);
+ d=soan(nen,'mặt dây 1tr6 30% + dây 550k 30%',{},fbLa(I70,''));assert.deepEqual(d.P.variations.map(v=>v.ten),['Mặt dây','Dây','Combo (Mặt + Dây 42cm)','Combo (Mặt + Dây 45cm)']);assert.doesNotMatch(d.P.html,/Giá đã gồm cả/);
+});
+test('Nhận loại: gõ đảo chữ, thiếu dấu, sai chính tả, gọi tắt đều ra đúng loại và danh mục; chữ gần giống thì không đổi',()=>{
+ const F=new Function(rd('uu-dai')+rd('web-chuan')+';return{wFacts,wBuild,chuanMon,loaiMon}')(), nho=' bạc S925 ngọc trai biển 8li 2tr1 30%';
+ for(const [mo,loai,ids] of [['Dây mặt chuyền hoa','mat-day',[37,23]],['mặt chuyền hoa','mat-day',[37,23]],['Măt dây chuyền hoa','mat-day',[37,23]],['Mat day chuyền hoa','mat-day',[37,23]],['Mặt hoa','mat-day',[37,23]],['Dây mặt hoa','mat-day',[37,23]],['Dây truyền bướm','day-chuyen',[37,23]],['dây chuyên bướm','day-chuyen',[37,23]],['Dây cổ bướm','day-chuyen',[37,23]],['Bong tai','bong-tai',[22,23]],['Khuyên','bong-tai',[22,23]],['Lac tay bướm','lac-tay',[21,23]],['Lắc bướm','lac-tay',[21,23]],['Vòng bướm','lac-tay',[21,23]],['Nhẩn','nhan',[24,23]],['Nhãn','nhan',[24,23]],['nhan','nhan',[24,23]]]){
+  const f=F.wFacts(mo+nho,WEB);assert.equal(f.loai,loai,mo);assert.deepEqual(f.thieu,[],mo);assert.deepEqual(F.wBuild(f,{},WEB,[],[]).danh_muc.ids,ids,mo);}
+ for(const t of ['mat day chuyen garnet do thien nhien 7 li bac 1tr','day mat chuyen garnet do thien nhien 7 li bac 1tr'])assert.deepEqual([F.wFacts(t,WEB).loai,F.wFacts(t,WEB).da],['mat-day','GAR'],t);
+ for(const t of ['bề mặt truyền thống','dây truyền thống','hoa tại Opalina','đá nhân tạo','điểm nhấn ngọc trai','nhận đính đá theo yêu cầu','nhân đôi ưu đãi','mặt chuyển động','vòng cỡ 16','Mặt Dây Vỏ Ốc','Lắc Tay Đính Bướm'])assert.equal(F.chuanMon(t),t);
+ assert.equal(F.chuanMon(F.chuanMon(I70)),F.chuanMon(I70));assert.equal(F.loaiMon(F.chuanMon('Dây mặt chuyền hoa').toLowerCase()),'mat');
+ // Không có ngọc trai thì không vào Ngọc Trai; ngọc trai đính kèm đá khác thì có
+ const dm=n=>{const f=F.wFacts(n,WEB);return F.wBuild(f,{},WEB,[],[]).danh_muc.ids;};assert.deepEqual(dm('mặt dây garnet thiên nhiên 7 li bạc S925 1tr'),[37]);assert.deepEqual(dm('mặt dây garnet thiên nhiên 7 li đính ngọc trai biển bạc S925 1tr'),[37,23]);
+});
+test('Nhận loại: ghi chú không nêu thì xem bài Facebook của mẫu đó, nói rõ đã lấy từ đâu; không có gì thì mới hỏi; giá và đá không bao giờ lấy từ lời bài',()=>{
+ const n='Hoa ngọc trai biển 8li 2tr1 30%';let r=soan({},'',{},fbLa(n,'Mua liền tay nha.\nMặt dây chuyền hoa bạc S925 này phối cùng bông tai là xinh.\n#Opalina'));assert.equal(r.P.loai,'mat-day');assert.match(r.P.nhac.join(),/lấy theo bài Facebook: Mặt Dây/);assert.match(r.P.nhac.join(),/lấy theo bài Facebook: bạc S925/);
+ r=soan({},'',{},fbLa(n+' bạc','Xinh ghê.\n#Opalina #LacTayNgocTrai'));assert.equal(r.P.loai,'lac-tay');
+ r=soan({},'',{},fbLa('nhẫn bạc','Mặt dây garnet thiên nhiên 7 li, 3.000.000đ'));assert.equal(r._route,'need');assert.match(r.reply,/giá bán/);assert.match(r.reply,/loại đá/);assert.doesNotMatch(r.reply,/loại trang sức/);
+ r=soan({},'',{},fbLa(n+' bạc','Xinh ghê'));assert.equal(r._route,'need');assert.match(r.reply,/loại trang sức/);
+});
 test('Soạn lại: mỗi ý bổ sung được hiểu đúng, đổi đúng chỗ đó và báo lại',()=>{
  const nh=nen0(NH), oc=nen0(OC), doi=(nen,b,ai)=>soan(nen,b,ai);
  let r=doi(nh,'bỏ đá CZ');assert.match(r.P.name,/^Nhẫn Garnet Thiên Nhiên 7 Li/);assert.doesNotMatch(r.P.name,/CZ/);assert.match(r._bao,/^Đã đổi:\n• Tên: /);

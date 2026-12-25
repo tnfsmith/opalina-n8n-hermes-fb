@@ -527,3 +527,14 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Publish 23:57: bot `90f25411` (trước `75b6252c`), cổng quản lý `a24d4208` (trước `1bd95317`), cổng đọc `3574d625` (trước `e8e4fee1`). Người dùng, kênh báo, `dryRunPost` giữ nguyên. Workflow đồng bộ nguồn không cần đẩy.
 - Kiểm: 211 test bot, 83 test dashboard; n8n thử `kb9` 7 mục (Hermes, model tốt, model 503, bị cắt, sai khuôn, model chưa thử); bấm thử màn Cài đặt ở cỡ máy tính và điện thoại. Chưa soạn bài thật bằng model 9router.
 - Quay lui: chọn lại Hermes trong Cài đặt là đủ; hoặc Publish lại ba bản trước và Revert PR #45.
+
+## 25/12/2026 14:00 VN — Claude · nhận loại trang sức và danh mục từ ghi chú (PR #46)
+**Vì sao:** bài `D2612251303i70` ghi "Dây mặt chuyền hoa bạc S925 ngọc trai biển 8li 2tr1 30%", bấm Soạn bài website thì bot vẫn hỏi loại trang sức. Bot tìm đúng cụm "mặt dây" hoặc "dây chuyền", ghi chú gõ đảo chữ nên không khớp cụm nào. Sửa xong chỗ đó thì bot sẽ hỏi tiếp giá riêng của mặt và dây, vì mẫu chỉ có giá combo.
+- **Tên món:** `chuanMon` (`code/uu-dai.js`) sửa chữ đảo, thiếu dấu, sai chính tả trước khi đọc giá, loại, danh mục; workflow đồng bộ link dùng chung. "Bề mặt truyền thống", "hoa tại shop", "đá nhân tạo", "điểm nhấn ngọc trai" giữ nguyên.
+- **Loại trang sức:** tên đúng trong ghi chú, rồi cách gọi tắt (khóa `gan` trong `data/web-standard.json`), rồi bài Facebook đã viết cho mẫu đó. Hai cách sau có ghi rõ ở phần Xem lại. Chất liệu bạc cũng lấy được từ bài Facebook. Giá, đá, số đo không lấy từ đó.
+- **Danh mục:** có ngọc trai thì món nào cũng vào thêm Ngọc Trai (trước chỉ dây chuyền và lắc tay). Đối chiếu 37 sản phẩm đang bán: 35 mẫu ra đúng danh mục trên web. Hai mẫu còn lại: 3223 anh chọn tay Lắc Tay, 2740 tên thiếu chất liệu và đá nên không so được.
+- **Mặt dây chỉ có giá combo:** web bán trọn bộ đúng giá đó, hai chiều dài dây 42 và 45 cm. Câu trong bài và FAQ viết theo trọn bộ (`matdaybo`).
+- Giá gõ "Dây mặt chuyền … 2tr1" trước bị hiểu là giá sợi dây, nay là giá mặt dây; bài Facebook cũng đọc đúng theo.
+- Publish 13:49: bot `9ec4e67d` (trước `90f25411`), đồng bộ link `e5c871dc` (trước `8d1301f8`), cổng đọc `9688319e` (trước `3574d625`), cổng soạn `dbd2e74d` (trước `9662811a`), cổng quản lý `95484fe1` (trước `a24d4208`). Chỉ đổi mã trong node; credential, người dùng, kênh báo, `dryRunPost` giữ nguyên.
+- Kiểm: 214 test bot (3 test mới), 83 test dashboard; n8n thử `kb10` 6 mục với đúng ghi chú của bài, tới lúc WordPress giả nhận hai danh mục 37 và 23; `kb9` 7 mục. So 15 ghi chú thật cũ: chỉ khác một chỗ là mặt dây vỏ ốc có thêm Ngọc Trai.
+- Quay lui: Publish lại năm bản trước và Revert PR #46.

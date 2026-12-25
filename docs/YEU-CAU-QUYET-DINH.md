@@ -53,11 +53,13 @@ Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài kho
 | 24/12 15:50 | Tính năng của bot Telegram thì web content.opalina.vn cũng phải có: đưa `/link` lên web. Màn Bài website cho xem **danh sách hoặc lưới**, ảnh lớn hơn | DASHBOARD.md, mục Gắn link và Hai cách xem |
 | 24/12 21:10 | Địa chỉ opalina.vn trong hộp Gắn link phải bấm mở được để đối chiếu với bài trên Page | DASHBOARD.md, mục Gắn link |
 | 24/12 23:43 | Bài website có mục chọn người viết riêng trong Cài đặt; mặc định Hermes, model khác lỗi thì Hermes viết thay; Hermes anh tự quản, không đụng tới | CONTENT-MODEL.md, mục Bài website |
+| 25/12 13:25 | Bot phải **tự nhận ra loại trang sức và danh mục** từ thông tin anh gõ, đúng danh mục trên opalina.vn: mặt dây có ngọc trai thì vào Dây Chuyền & Mặt Dây và Ngọc Trai. Đã đủ thông tin thì không hỏi lại | RUNBOOK, mục đăng website |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 
 ## Claude tự chọn, anh chưa có ý kiến
 - Mốc in to số tiền là 500.000đ.
+- Mặt dây chỉ có giá combo thì bài website bán trọn bộ đúng giá đó (dây 42 và 45 cm), không hỏi tách giá mặt và dây.
 - Nhiều giá nối bằng dấu phẩy, không có chữ "combo", thì không cộng và không in giá.
 - Lịch đăng lại: gợi ý khi dịp có từ 2 bài; tin gợi ý chỉ gửi 7h đến 22h; tối đa 6 lượt một ngày, 40 bài, 60 ngày; bỏ qua bài hết ưu đãi, hết dịp, hết hàng hoặc web đã đổi giá.
 - Bài không trang trí đăng trong một dịp lớn thì tính vào dịp đó.
