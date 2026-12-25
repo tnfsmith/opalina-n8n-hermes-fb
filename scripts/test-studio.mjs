@@ -245,6 +245,12 @@ const WEB=JSON.parse(fs.readFileSync(new URL('../data/web-standard.json',import.
 const web=new Function(fs.readFileSync(new URL('../n8n/content-studio/code/uu-dai.js',import.meta.url),'utf8')+fs.readFileSync(new URL('../n8n/content-studio/code/web-chuan.js',import.meta.url),'utf8')+';return {wFacts,wBuild,wCheck,wMoney}')();
 const other=[{id:1,name:'Sản phẩm khác',sku:'OPL-X-1',slug:'khac',permalink:'https://opalina.vn/san-pham/khac/',description:'<p>a</p>'}];
 const make=(note,ai={},cat=other)=>{const f=web.wFacts([].concat(note),WEB),warn=[],P=web.wBuild(f,ai,WEB,cat,warn);return {f,P,warn,...web.wCheck(P,f,WEB,cat,3)};};
+test('Ảnh đã in sẵn logo Opalina thì không đóng thêm logo thứ hai',()=>{
+ const V=new Function('Buffer',src('dai-gia.js')+src('ve-bia.js')+';return {stampLogo,loadLogo,drawLogo,doLogo,CO_LOGO}')(Buffer),logo=V.loadLogo(LOGO),nen=(w,h,c)=>{const im=flat(w,h,c);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if((x-w/2)**2+(y-h/2)**2<(w/5)**2)im.d.fill((x*7+y*13)%200,(y*w+x)*3,(y*w+x)*3+3);return im;};
+ for(const [w,h,mau] of [[1000,1000,[250,250,250]],[900,1200,[30,40,44]],[1400,1000,[214,196,160]]]){const tron=nen(w,h,mau),r=V.stampLogo(tron,logo);assert.notEqual(r.spot,'có sẵn','ảnh trơn '+w+'x'+h);const lai=V.stampLogo(r.im,logo);assert.equal(lai.spot,'có sẵn');assert.equal(lai.im,r.im);}
+ // Thẻ sản phẩm trên opalina.vn: logo nhỏ giữa phía trên, hoặc nhỏ ở góc dưới bên phải.
+ for(const [x,y,ti] of [[.42,.11,.16],[.81,.9,.14],[.82,.09,.13]]){const im=nen(2000,2000,[252,252,252]);V.drawLogo(im,logo,2000*x,2000*y,2000*ti,'toi');assert.equal(V.stampLogo(im,logo).spot,'có sẵn','logo rộng '+ti);}
+});
 test('Web: đọc giá và dữ kiện kiểu người Việt gõ',()=>{
  for(const [s,n] of [['giá 890k',890000],['giá 3tr6',3600000],['giá 1tr250',1250000],['giá 1.178.000',1178000]])assert.equal(web.wFacts(['nhẫn garnet '+s],WEB).gia,n,s);
  const f=web.wFacts(['nhẫn garnet thiên nhiên 7 li bạc S925 xi bạch kim','giá gốc 1.473.000 giá bán 1.178.000'],WEB);

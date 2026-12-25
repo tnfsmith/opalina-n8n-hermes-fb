@@ -28,6 +28,13 @@ async function hoiSpWeb(cu = 0) {
   try { const v = await api("san-pham"); Object.assign(SPW, { sp: [], loi: "" }, v, { biet: true, hoi: Date.now() }); } catch (e) { SPW.loi = loiChu(e); }
   SPW.dang = false; if (!$("app").hidden && man === "web") ve();
 }
+// Danh sách sản phẩm đọc cách vài phút một lần, còn bài thì mới hơn: vừa soạn xong là mẫu chuyển sang "Đang có bản nháp" ngay, không đợi đọc lại.
+const FB_SPW = { posted: "co", posting: "co", scheduled: "hen", review: "soan", failed: "soan" };
+function capNhatSp() {
+  const link = u => String(u || "").split(/[?#]/)[0].replace(/\/+$/, ""), theo = new Map(); for (const b of D.bai) if (!b.web && FB_SPW[b.tt] && b.spLink && b.sua > SPW.luc) theo.set(link(b.spLink), b);
+  // p.doc: trạng thái như lúc đọc. Lần nào cũng tính lại từ đó, nên hủy bản nháp thì mẫu trở về như cũ.
+  for (const p of SPW.sp) { p.doc ||= { tt: p.tt, bai: p.bai, fb: p.fb }; Object.assign(p, p.doc); const b = ["chua", "nghi", "lay"].includes(p.tt) && theo.get(link(p.link)); if (b) Object.assign(p, { tt: FB_SPW[b.tt], bai: b.id, fb: b.link || "" }); }
+}
 const chipSp = p => el("span", { class: "chip s-" + SPW_TT[p.tt][1] }, SPW_TT[p.tt][0]);
 const baiCuaSp = p => p.bai && D.bai.some(b => b.id === p.bai) && el("a", { href: "#/bai-viet/" + p.bai }, "Mở bài đang có");
 const nutSp = p => [p.nAnh ? el("button", { type: "button", class: "small primary", disabled: SPW.lam > 0, onclick: () => laySp(p, "web") }, SPW.lam === p.id ? "Đang lấy ảnh…" : "Soạn ngay ở đây") : null, p.nAnh ? el("button", { type: "button", class: "small", disabled: SPW.lam > 0, onclick: () => laySp(p, "bot") }, "Đưa vào bot Telegram") : el("small", { class: "ly" }, "Sản phẩm chưa có ảnh trên web")].filter(Boolean);
@@ -35,11 +42,11 @@ const nghiSp = p => p.tt === "nghi" && el("small", { class: "ly" }, p.bai ? "Tro
 const theSpHang = p => el("article", { class: "row" }, hinhNgoai(p.anh, "Không có ảnh"), el("span", { class: "row-chu" }, el("b", {}, p.day), el("span", { class: "row-gia" }, giaSpW(p)), el("small", {}, [p.nAnh + " ảnh", p.con ? "" : "Đang hết hàng"].filter(Boolean).join(" · ")), nghiSp(p), el("small", {}, ngoai(p.link, "Xem trên opalina.vn"), " ", baiCuaSp(p)), el("span", { class: "actions" }, nutSp(p))), chipSp(p));
 const theSpLuoi = p => el("article", { class: "p" }, hinhNgoai(p.anh, "Không có ảnh"), el("span", { class: "p-body" }, el("b", {}, p.day), el("span", { class: "muted" }, giaSpW(p)), chipSp(p), !p.con && el("small", { class: "ly" }, "Đang hết hàng"), nghiSp(p), el("small", {}, ngoai(p.link, "Xem trên opalina.vn")), baiCuaSp(p) && el("small", {}, baiCuaSp(p)), el("span", { class: "actions" }, nutSp(p))));
 const giaSpW = p => p.gia ? (p.tu ? "Từ " : "") + tien(p.gia) + (p.goc ? " · giá gốc " + tien(p.goc) : "") : "Chưa có giá";
-const choSpWeb = () => SPW.sp.filter(p => p.tt === "chua").length;
+const choSpWeb = () => capNhatSp() || SPW.sp.filter(p => p.tt === "chua").length;
 function veSpWeb() {
   if (!SPW.biet) return [trong(SPW.loi || "Đang so sản phẩm trên opalina.vn với bài trên Page…")];
   if (!SPW.mo) return [trong("Workflow “Opalina: Lấy sản phẩm opalina.vn về soạn bài FB” trên n8n đang tắt nên chưa mở được danh sách.")];
-  const tim = loc["spw.tim"] || "", co = SPW.sp.filter(p => !tim || gap(tim).split(/\s+/).every(w => gap(p.day + " " + p.id).includes(w))), on = loc["spw.nhom"] || "", ds = co.filter(NHOM_SPW.find(n => n[0] === on)[2]), luoiKieu = kieuXem("spw") === "luoi";
+  capNhatSp(); const tim = loc["spw.tim"] || "", co = SPW.sp.filter(p => !tim || gap(tim).split(/\s+/).every(w => gap(p.day + " " + p.id).includes(w))), on = loc["spw.nhom"] || "", ds = co.filter(NHOM_SPW.find(n => n[0] === on)[2]), luoiKieu = kieuXem("spw") === "luoi";
   return [el("p", { class: "note" }, "Sản phẩm đang bán trên opalina.vn nhưng chưa có bài nào trên Page Opalina Pearl và chưa có trong Bài viết FB. Bấm một nút, bot lấy ảnh, tên và link của sản phẩm về để soạn bài. Chưa có gì được đăng cho tới khi anh duyệt bản nháp."),
     SPW.loi && el("div", { class: "box alert" }, el("p", {}, SPW.loi)),
     tabs(NHOM_SPW.map(([k, t, f]) => [k, t, co.filter(f).length]), on, k => { loc["spw.nhom"] = k; loc["spw.t"] = 0; ve(); }),
@@ -54,7 +61,7 @@ async function laySp(p, cach) {
   if (["soan", "hen", "co"].includes(p.tt) && !await hoiLai("Mẫu này đã có bài, vẫn soạn thêm?", "Soạn bài mới", el("p", {}, SPW_TT[p.tt][0] + ". Bài đang có giữ nguyên, bot tạo một bài khác."))) return;
   SPW.lam = p.id; ve(); let v; const xong = () => { SPW.lam = 0; if (man === "web") ve(); };
   try { v = await gui("san-pham", { ma: maMoi(), sp: p.id, chat }); } catch (e) { xong(); return bao(loiChu(e), true); }
-  if (["chua", "nghi"].includes(p.tt)) Object.assign(p, { tt: "lay", bo: v.bo }); const thieu = v.thieu ? " " + v.thieu + " ảnh tải không được." : "";
+  if (["chua", "nghi"].includes(p.tt)) Object.assign(p, { tt: "lay", bo: v.bo, doc: null }); const thieu = v.thieu ? " " + v.thieu + " ảnh tải không được." : "";
   if (cach === "bot") {
     const ma = maMoi(); try { await gui("soan", { ma, act: "mb", chat, bo: v.bo }); bao("Đã lấy " + v.anh + " ảnh, menu soạn bài đang gửi sang Telegram." + thieu); theoBo(ma, "Gửi sang Telegram · bộ #" + v.bo); } catch (e) { bao("Ảnh đã về bộ #" + v.bo + " nhưng chưa gửi được menu. " + loiChu(e), true); }
     xong(); hoiSoan(); return;

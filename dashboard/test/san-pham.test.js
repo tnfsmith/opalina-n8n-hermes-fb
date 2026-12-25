@@ -51,3 +51,8 @@ test("Workflow hay cổng tắt: ẩn tab, lệnh báo đang tắt; Facebook kh�
 test("Menu và chữ trên trang: đúng tên mới, mô tả Đăng lại FB nói rõ kênh", () => {
   const tep = f => fs.readFileSync(new URL("../public/" + f, import.meta.url), "utf8"), a = tep("app.js"), x = tep("xoay.js"); assert.match(a, /ten: "Bài viết FB"/); assert.match(a, /ten: "Đăng lại FB"/); assert.doesNotMatch(a, /ten: "(?:Bài viết|Đăng lại)"/); assert.match(x, /Facebook, Page Opalina Pearl\. Không đăng lên website/); assert.match(tep("index.html"), /san-pham\.js/);
 });
+test("Tab Bài opalina.vn đổi trạng thái theo bài vừa soạn, không đợi đọc lại danh sách; hủy nháp thì trở về như cũ", () => {
+  const s = fs.readFileSync(new URL("../public/san-pham.js", import.meta.url), "utf8"), ma = /const FB_SPW = [^]*?\n\}\n/.exec(s)[0], x = vm.runInNewContext(ma + "const D = { bai: [] }, SPW = { luc: 100, sp: [{ id: 1, tt: 'lay', bai: '', fb: '', link: 'https://opalina.vn/san-pham/nhan/' }, { id: 2, tt: 'co', bai: 'D0', fb: 'x', link: 'https://opalina.vn/san-pham/lac/' }] }; ({ D, SPW, capNhatSp })");
+  const bai = (tt, o = {}) => ({ id: "D9", tt, web: false, spLink: "https://opalina.vn/san-pham/nhan", sua: 200, link: "", ...o }), xem = b => { x.D.bai = b; x.capNhatSp(); return [x.SPW.sp[0].tt, x.SPW.sp[0].bai, x.SPW.sp[1].tt].join(); };
+  assert.equal(xem([bai("review")]), "soan,D9,co"); assert.equal(xem([bai("scheduled")]), "hen,D9,co"); assert.equal(xem([bai("cancelled")]), "lay,,co"); assert.equal(xem([bai("review", { sua: 50 })]), "lay,,co", "bài cũ hơn lần đọc thì tin theo workflow"); assert.equal(xem([bai("review", { spLink: "https://opalina.vn/san-pham/lac/" })]), "lay,,co");
+});
