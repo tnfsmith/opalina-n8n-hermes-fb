@@ -1,6 +1,6 @@
 # Đồng bộ link website → bài Facebook
 
-Workflow n8n **`utO9kmdXq4IIXo8x`**, tên "▶️ Opalina: Đồng bộ link website → bài Facebook", 33 node (gồm một ghi chú). Mã bản đang chạy: xem `STATUS.md`.
+Workflow n8n **`utO9kmdXq4IIXo8x`**, tên "▶️ Opalina: Đồng bộ link website → bài Facebook", 48 node (gồm một ghi chú). Mã bản đang chạy: xem `STATUS.md`.
 
 ## Làm gì
 Bài Facebook thường lên Page trước khi mẫu có trên opalina.vn, nên dòng kênh mua chỉ ghi được trang chủ:
@@ -47,6 +47,27 @@ Gõ `/link` (hoặc "gắn link") trong @opalinacontent_bot:
 
 Luật gợi ý ở `code/clip.js`: `doGiong` so từ riêng trong tên sản phẩm, từ hiếm nặng hơn; khác loại (lắc tay, dây chuyền) hoặc khác màu (xà cừ trắng, xà cừ đen) thì không gợi ý. Chỉ so phần tên trước dấu gạch; "đính", "hình" và chất liệu không tính là từ riêng. Loại hàng lấy từ ghi chú lúc soạn nếu có, vì lời bài hay nhắc món khác để phối đồ. Bài của bot đã gắn link mà mẫu khác hẳn ghi chú (`khacHan`) thì báo ⚠️ nghi nhầm mẫu, và bot hỏi lại khi mẫu đúng lên web.
 
+## Sửa lời bài đã đăng (`viec: 'loi'`)
+Từ 25/12/2026, theo lời anh Thái "liệt kê các bài đã đăng … để có thể edit sau đó". Chỉ chạy khi anh bấm xác nhận, không có lịch nào tự gọi.
+- **Bot:** `/baifb` → bấm bài → ✏️ Sửa lời trên Page → gõ lời mới → bot cho xem lại → ✅ Cập nhật lên Page.
+- **Web:** Bài viết FB → mở bài đã đăng → **Sửa lời bài trên Page** → sửa → Cập nhật lên Page → hộp hỏi lại.
+
+Chỉ thay **phần lời** (`meta_json.than`). Dòng giá, ưu đãi, kênh mua hàng, hashtag, ảnh và lượt thích giữ nguyên. Các bước: `Lời: FB đọc` chữ đang hiện trên Page → `Lời: so với Page` → `Lời: FB sửa` → chờ 5 giây → `Lời: FB đọc lại` → `Lời: ghi bài` (lời cũ cất vào `ls`, giữ nguyên `updated_ms`).
+
+Trả về `{ ok, luc, viec, loi, fb, id }`:
+| `viec` | Nghĩa |
+|---|---|
+| `xong` | Đã sửa, đọc lại thấy đúng |
+| `du` | Trên Page đã đúng lời này rồi |
+| `cho` | Facebook nhận lệnh nhưng đọc lại chưa thấy đổi |
+| `khac` | Lời trên Page khác bản trong bảng (anh đã sửa tay trên Facebook). Không đè, đưa link để sửa thẳng |
+| `mat` | Bài đã xóa hoặc ẩn |
+| `loi` | Facebook từ chối, kèm lý do |
+
+Không sửa được: bài do bot bản cũ soạn (không tách được phần lời), bài đăng tay trên Page.
+
+**Bẫy:** n8n trả cho bên gọi dữ liệu của **node chạy sau cùng**. Node `Sửa lời bài?` tách hẳn nhánh này ra; nối nhánh mới thẳng vào `Bài: đọc` là `/link` và màn Gắn link nhận về trống (đã gặp khi thử 25/12, test đang canh).
+
 ## Chạy khi nào
 | Node khởi động | Lúc nào | Làm gì |
 |---|---|---|
@@ -92,9 +113,9 @@ node n8n/dong-bo-link/build.mjs && node scripts/gen-node-doc.mjs
 node --test scripts/test-dong-bo-link.mjs
 ```
 
-Đẩy bằng `scripts/n8n-push-link.js`, gọi `await dblPush()`: chỉ lưu bản nháp. Bấm xem trước, đúng rồi mới Publish. Workflow này phải Publish **trước** bot và cổng quản lý của dashboard, vì n8n chỉ gọi được workflow đang bật. Đổi tên workflow thì đổi cả trong `scripts/n8n-push.js`.
+Đẩy bằng `scripts/n8n-push-link.js`, gọi `await dblPush()`: chỉ lưu bản nháp. Bấm xem trước, đúng rồi mới Publish. Workflow này phải Publish **trước** bot và cổng quản lý của dashboard, vì n8n chỉ gọi được workflow đang bật. Đổi tên workflow thì đổi cả trong `scripts/n8n-push.js` và `scripts/n8n-push-dashboard.js`.
 
-Thử cả luồng với Page giả: `scripts/may-thu/kb7.mjs` (từ bot), `kb8.mjs` (từ web).
+Thử cả luồng với Page giả: `scripts/may-thu/kb7.mjs` (từ bot), `kb8.mjs` (từ web), `kb13.mjs page` (sửa lời bài).
 
 ## Tắt
 Bỏ Publish workflow này. Bot vẫn đăng web bình thường, node gọi báo lỗi thì bot bỏ qua. Bài đã đổi link giữ nguyên link mới.

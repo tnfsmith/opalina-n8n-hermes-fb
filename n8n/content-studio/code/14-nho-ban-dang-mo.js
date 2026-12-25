@@ -8,7 +8,7 @@ else if (ran('Web: xem trước')) { const x = $('Web: xem trước').first().js
 else if (ran('Web: tin báo')) { const x = $('Web: tin báo').first().json; chat = x.chat_id; id = x.fb_id; viec = 'xem'; } // đăng web xong: quay về bài Facebook của mẫu đó
 else if (ran('Web: chuẩn bị')) { const x = $('Web: chuẩn bị').first().json; if (x._route === 'need') { chat = x.chat_id; id = x.draft_id; viec = 'web'; } }
 else if (ran('Tiêu đề: hỏi')) { const x = $('Tiêu đề: hỏi').first().json; if (x.hoi) { chat = x.chat_id; id = x.draft_id; viec = x.viec || 'wt'; } }
-else if (ran('TG: đọc nút')) { const b = $('TG: đọc nút').first().json; if (['cn', 'ck'].includes(b.act)) { chat = b.chat_id; id = b.draft_id; viec = 'bo'; bo = true; } else if (['km', 'r', 'sd', 'g', 'o', 'l', 'e', 'tt', 'dg', 'v', 'z', 'u', 's'].includes(b.act)) { chat = b.chat_id; id = b.draft_id; viec = b.act + (b.act === 'km' && b.arg ? ':' + b.arg : ''); } }
+else if (ran('TG: đọc nút')) { const b = $('TG: đọc nút').first().json; if (['cn', 'ck'].includes(b.act)) { chat = b.chat_id; id = b.draft_id; viec = 'bo'; bo = true; } else if (['km', 'r', 'sd', 'g', 'o', 'l', 'e', 'tt', 'dg', 'v', 'z', 'u', 's', 'lp'].includes(b.act)) { chat = b.chat_id; id = b.draft_id; viec = b.act === 'lp' && b.arg === 'ok' ? 'v' : b.act + (b.act === 'km' && b.arg ? ':' + b.arg : ''); } }
 // Bộ ảnh vừa chọn (gõ số bộ hoặc bấm trong menu): chữ gõ tiếp theo vào đúng bộ đó. text = số bộ thay cho mã bài.
 else if (ran('Ghi chú: ghép đúng bộ')) { const g = $('Ghi chú: ghép đúng bộ').first().json; if (g.nho) { chat = g.chat_id; id = String(g.nho); viec = 'bo'; bo = true; } }
 if (!chat || chat === 'test' || !(bo ? /^\d{1,15}$/ : /^D[A-Za-z0-9]{2,35}$/).test(id)) return [];

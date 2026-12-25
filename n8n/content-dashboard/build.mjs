@@ -37,7 +37,7 @@ const nodes = [
   N('Bài: đọc hết', 'dataTable', 1, 4, { operation: 'get', dataTableId: { __rl: true, mode: 'id', value: 'QM4qP8onotrKcV9j', cachedResultName: 'content_posts' }, matchType: 'allConditions', filters: { conditions: [] }, returnAll: true }, { alwaysOutputData: true }),
   // Ảnh, clip gửi lên chưa thành bài: chỉ đọc khi mở một bài website (để gom vào bảng chọn), các lượt khác lọc ra danh sách trống.
   N('Tư liệu: đọc', 'dataTable', 1, 5, { operation: 'get', dataTableId: { __rl: true, mode: 'id', value: '3aln5lmWCPnI10E3', cachedResultName: 'content_inbox' }, matchType: 'allConditions', filters: { conditions: [{ keyName: 'created_ms', condition: 'gt', keyValue: "={{ ($('Cổng đọc').first().json.body || {}).viec === 'bai' && /W$/.test(String($('Cổng đọc').first().json.body.id || '')) ? 0 : 9000000000000 }}" }] }, returnAll: true }, { alwaysOutputData: true, executeOnce: true, onError: 'continueRegularOutput' }),
-  N('Dựng kết quả', 'code', 2, 6, { jsCode: ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'inbox', 'tu-lieu', 'tu-lieu-web', 'ban-sua', 'the-su-kien'].map(studio).join('\n') + maDm + MA_OCC + 'const THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/doc.js'), 'utf8') }),
+  N('Dựng kết quả', 'code', 2, 6, { jsCode: ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'inbox', 'tu-lieu', 'tu-lieu-web', 'ban-sua', 'the-su-kien', 'cheo'].map(studio).join('\n') + maDm + MA_OCC + 'const THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/doc.js'), 'utf8') }),
 ];
 const connections = Object.fromEntries(nodes.slice(0, -1).map((n, i) => [n.name, { main: [[{ node: nodes[i + 1].name, type: 'main', index: 0 }]] }]));
 // Không lưu lượt chạy nào: dữ liệu vào của webhook có cả header chứa khóa.
@@ -113,6 +113,7 @@ const CONFIG = ['__BANG_CONTENT_CONFIG__', 'content_config'], COT_CONFIG = ['kho
 const BUCKET = 'opalina-media', chenDon = ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'don'].map(studio).join('\n') + '\nconst THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n';
 const POSTS = ['QM4qP8onotrKcV9j', 'content_posts'], XOAY = ['__BANG_CONTENT_XOAY__', 'content_xoay'], COT_XOAY = ['ma:string', 'chat_id:string', 'ten:string', 'trang_thai:string', 'gio:string', 'theme:string', 'keo:string', 'bai:string', 'tiep:string', 'nhat_ky:string', 'nguoi:string', 'tu_ms:number', 'den_ms:number', 'luot_cuoi:number', 'cho_ms:number', 'created_ms:number', 'updated_ms:number', 'de_xuat:string'];
 const cotGhi = Object.fromEntries(COT_XOAY.map(c => c.split(':')[0]).map(c => [c, `={{ $json.ghi.${c} }}`]));
+const goiCon = (name, cot, wf, goc, vao) => N(name, 'executeWorkflow', 1.3, cot, { source: 'database', workflowId: { __rl: true, mode: 'id', value: wf }, workflowInputs: { mappingMode: 'defineBelow', value: Object.fromEntries(vao.map(k => [k, `={{ $json.${goc}.${k} }}`])), matchingColumns: [], attemptToConvertTypes: false, convertFieldsToString: false, schema: vao.map(id => ({ id, displayName: id, required: false, defaultMatch: false, display: true, canBeUsedToMatch: true, type: 'string', removed: false })) }, mode: 'once', options: { waitForSubWorkflow: true } }, { onError: 'continueRegularOutput', alwaysOutputData: true });
 const quanLy = [
   N('Cổng quản lý', 'webhook', 2.1, 0, { httpMethod: 'POST', path: 'opalina-dashboard-quan-ly', authentication: 'headerAuth', responseMode: 'lastNode', responseData: 'firstEntryJson', options: {} }, { webhookId: uid('webhook-quan-ly') }),
   N('Cấu hình của bot', 'code', 2, 1, { jsCode: cauHinh(KHOA_QL) }),
@@ -137,8 +138,12 @@ const quanLy = [
   N('Xoay: trả lời', 'code', 2, 13.5, { jsCode: "const x = $('Xoay: xét').first().json, hut = $('Xoay: lưu lịch').isExecuted && !$('Xoay: lưu lịch').first().json.ma;\nreturn [{ json: hut ? { ok: false, luc: Date.now(), loi: 'lich_moi' } : x.tra }];" }),
   // Gắn link sản phẩm: gọi workflow Đồng bộ link và chờ kết quả, cùng workflow với lệnh /link của bot. Chỉ gửi việc cần làm, không gửi header có khóa.
   neu('Gắn link?', 5, '={{ !!$json._link }}'),
-  N('Link: gọi workflow', 'executeWorkflow', 1.3, 6, { source: 'database', workflowId: { __rl: true, mode: 'id', value: '__WF_DONG_BO_LINK__' }, workflowInputs: { mappingMode: 'defineBelow', value: Object.fromEntries(['viec', 'chat_id', 'fb_id', 'product_id', 'web'].map(k => [k, `={{ $json._link.${k} }}`])), matchingColumns: [], attemptToConvertTypes: false, convertFieldsToString: false, schema: ['viec', 'chat_id', 'fb_id', 'product_id', 'web'].map(id => ({ id, displayName: id, required: false, defaultMatch: false, display: true, canBeUsedToMatch: true, type: 'string', removed: false })) }, mode: 'once', options: { waitForSubWorkflow: true } }, { onError: 'continueRegularOutput', alwaysOutputData: true }),
+  goiCon('Link: gọi workflow', 6, '__WF_DONG_BO_LINK__', '_link', ['viec', 'chat_id', 'fb_id', 'product_id', 'bai', 'chu', 'web']),
   N('Link: trả lời', 'code', 2, 7, { jsCode: "const j = $input.first().json || {};\nreturn [{ json: typeof j.ok === 'boolean' ? j : { ok: false, luc: Date.now(), loi: 'link_tat' } }];" }),
+  // Tab Bài opalina.vn: gọi workflow Lấy sản phẩm về soạn bài (n8n/san-pham-web), cùng workflow với lệnh /chuafb của bot.
+  neu('Sản phẩm web?', 5, '={{ !!$json._sp }}'),
+  goiCon('Sản phẩm: gọi workflow', 6, '__WF_SAN_PHAM_WEB__', '_sp', ['viec', 'chat_id', 'product_id', 'web']),
+  N('Sản phẩm: trả lời', 'code', 2, 7, { jsCode: "const j = $input.first().json || {};\nreturn [{ json: typeof j.ok === 'boolean' ? j : { ok: false, luc: Date.now(), loi: 'sp_tat' } }];" }),
   neu('Rà kho?', 5, '={{ $json._kho }}'),
   docBang('Dọn: đọc bài', 6, ['QM4qP8onotrKcV9j', 'content_posts'], []),
   docBang('Dọn: đọc tư liệu', 7, INBOX, []),
@@ -151,8 +156,8 @@ const quanLy = [
   ghi('Cài đặt: lưu', 8, 'upsert', [{ keyName: 'khoa', condition: 'eq', keyValue: '={{ $json.khoa }}' }], chep(COT_CONFIG), COT_CONFIG, CONFIG),
   N('Trả lời', 'code', 2, 9, { jsCode: "return [{ json: $('Xét').first().json.tra }];" }),
 ];
-for (const n of quanLy) if (['Có gì để lưu?', 'Cài đặt: tách dòng', 'Cài đặt: lưu', 'Trả lời'].includes(n.name)) n.position[1] = 240; else if (/^(Link: |Gắn link)/.test(n.name)) n.position[1] = 480; else if (n.name === 'Xoay: thêm lịch') n.position[1] = -360; else if (/^Xoay: /.test(n.name)) n.position[1] = -240; else if (/^Thẻ: /.test(n.name)) n.position[1] = -480;
-const noiQL = {}; chuoi(noiQL, ['Cổng quản lý', 'Cấu hình của bot', 'Cài đặt: đọc', 'Cấu hình', 'Xét', 'Đăng lại?']); day(noiQL, 'Đăng lại?', 'Gắn link?', 1); chuoi(noiQL, ['Gắn link?', 'Link: gọi workflow', 'Link: trả lời']); day(noiQL, 'Gắn link?', 'Rà kho?', 1); chuoi(noiQL, ['Rà kho?', 'Dọn: đọc bài', 'Dọn: đọc tư liệu', 'Dọn: các thư mục', 'Dọn: từng thư mục', 'Dọn: danh sách']);
+for (const n of quanLy) if (['Có gì để lưu?', 'Cài đặt: tách dòng', 'Cài đặt: lưu', 'Trả lời'].includes(n.name)) n.position[1] = 240; else if (/^(Link: |Gắn link)/.test(n.name)) n.position[1] = 480; else if (/^Sản phẩm/.test(n.name)) n.position[1] = 720; else if (n.name === 'Xoay: thêm lịch') n.position[1] = -360; else if (/^Xoay: /.test(n.name)) n.position[1] = -240; else if (/^Thẻ: /.test(n.name)) n.position[1] = -480;
+const noiQL = {}; chuoi(noiQL, ['Cổng quản lý', 'Cấu hình của bot', 'Cài đặt: đọc', 'Cấu hình', 'Xét', 'Đăng lại?']); day(noiQL, 'Đăng lại?', 'Gắn link?', 1); chuoi(noiQL, ['Gắn link?', 'Link: gọi workflow', 'Link: trả lời']); day(noiQL, 'Gắn link?', 'Sản phẩm web?', 1); chuoi(noiQL, ['Sản phẩm web?', 'Sản phẩm: gọi workflow', 'Sản phẩm: trả lời']); day(noiQL, 'Sản phẩm web?', 'Rà kho?', 1); chuoi(noiQL, ['Rà kho?', 'Dọn: đọc bài', 'Dọn: đọc tư liệu', 'Dọn: các thư mục', 'Dọn: từng thư mục', 'Dọn: danh sách']);
 day(noiQL, 'Dọn: từng thư mục', 'Dọn: đọc file R2', 1); day(noiQL, 'Dọn: đọc file R2', 'Dọn: từng thư mục');
 day(noiQL, 'Rà kho?', 'Có gì để lưu?', 1); chuoi(noiQL, ['Có gì để lưu?', 'Cài đặt: tách dòng', 'Cài đặt: lưu', 'Trả lời']); day(noiQL, 'Có gì để lưu?', 'Trả lời', 1);
 chuoi(noiQL, ['Đăng lại?', 'Xoay: đọc lịch', 'Xoay: đọc bài', 'Xoay: xét', 'Xoay: đổi thẻ?', 'Thẻ: lưu', 'Thẻ: trả lời']); day(noiQL, 'Xoay: đổi thẻ?', 'Xoay: cần lưu?', 1); chuoi(noiQL, ['Xoay: cần lưu?', 'Xoay: lịch mới?', 'Xoay: thêm lịch', 'Xoay: trả lời']);

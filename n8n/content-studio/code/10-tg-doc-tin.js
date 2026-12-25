@@ -4,18 +4,21 @@ const m = cfg.m || {};
 const chat = String(m.chat && m.chat.id || '');
 const uid = String(m.from && m.from.id || '');
 const text = boDauChep(String(m.caption || m.text || '').normalize('NFC'));
-const base = { chat_id: chat, user_id: uid, msg_id: chat + ':' + m.message_id, media_group: String(m.media_group_id || ''), text: text.slice(0, 2000) };
+const base = { chat_id: chat, user_id: uid, msg_id: chat + ':' + m.message_id, media_group: String(m.media_group_id || ''), text: text.slice(0, 2000), dai: text.length > 2000 };
 if (!cfg.allowedUserIds.map(String).includes(uid)) {
   return [{ json: { ...base, act: 'reply', reply: '⛔ Bot này chỉ dành cho người quản trị Opalina.\nID Telegram của bạn: ' + uid + '\nNếu bạn là quản trị, thêm ID này vào allowedUserIds trong node "Cấu hình".' } }];
 }
 if (/^\/(start|help|huongdan)\b/i.test(text)) {
   return [{ json: { ...base, act: 'reply', reply:
     '👋 Content Studio Opalina\n' +
-    'Gõ dấu / để hiện danh sách lệnh, chạm vào là chạy.\n' +
+    'Gõ dấu / để hiện danh sách lệnh, chạm vào là chạy. /menu mở bảng nút cho mọi chức năng.\n' +
     '1) Gửi ảnh/video sản phẩm (gửi nhiều ảnh cùng lúc được), kèm tên mẫu, link opalina.vn hoặc vài dòng mô tả.\n' +
     '2) Nếu thiếu mô tả, gõ thẳng 1–2 dòng tên mẫu, chất liệu, giá. Nhiều bộ cùng chờ thì bot hiện nút để bấm chọn, hoặc gõ kèm số bộ: Bộ #49 mặt dây bạc S925 1tr6 30%. Sau đó bấm Soạn bài. Có cả ảnh và clip: chọn Bài ảnh, Video hoặc Tách hai bài, rồi duyệt riêng từng bài.\n' +
     '3) Xem bản nháp rồi bấm ✅ Đăng ngay / 🕚 / 🕗 / 📅 Chọn giờ, hoặc đổi ảnh, đổi trang trí, đổi ưu đãi, viết lại, hủy.\n' +
     '📋 /cho xem mọi mẫu đang chờ: bộ ảnh chưa soạn, bài Facebook và bài website chưa đăng. Bấm vào là làm tiếp.\n' +
+    '📄 Bài đã đăng: /baifb bài trên Page, /baiweb sản phẩm trên opalina.vn, /chuaweb bài chưa có trên web, /nhap bản nháp, /loi bài đăng lỗi. Bấm một bài là mở ra sửa: lời trên Page, link, tiêu đề, nội dung, ảnh, danh mục.\n' +
+    '🛍 /chuafb: sản phẩm trên opalina.vn chưa đăng Page. Bấm một mẫu, bot lấy ảnh về để soạn bài.\n' +
+    '⚡ Lệnh cho bài đang mở: /gia /vietlai /trangtri /dai /hengio cho bài Facebook, /tieude /noidung /anhweb /danhmuc cho bài website. Chưa mở bài nào thì bot hiện danh sách để chọn. /luu cất bản nháp vào kho, /bantruoc quay về bản trước.\n' +
     '✏️ Sửa bài đang mở: gõ thẳng vào chat, không cần bấm trả lời. Bot hiểu dòng đó cho bài anh vừa mở gần nhất. Ví dụ: 3tr 30% · viết vui hơn · 25/12 20:00 · trang trí hoa mai\n' +
     '💸 Giá và khuyến mãi: gõ “3tr 30%” là khách trả 3 triệu, bài ghi giảm 30%, giá gốc tự tính ngược ra khoảng 4,29 triệu, tiết kiệm 1,29 triệu. Tiết kiệm từ 500k trở lên thì số tiền được in to, ít hơn thì phần trăm in to. Chỉ gõ “3tr” là đổi giá, chỉ gõ “40%” là đổi mức giảm. Nhãn hiểu được: sale, hot, flash sale, siêu khuyến mãi, ngày đôi 1-1, black friday, tri ân khách hàng, tạ ơn, khai trương, nhãn “chữ tự đặt”; thêm “đến 31/12” nếu có hạn; “bỏ sale” để gỡ, “ẩn giá” để không in giá.\n' +
     '🎀 Trang trí: bấm nút 🎀 dưới bản nháp để chọn kiểu của dịp, hoặc gõ tên kiểu, ví dụ: trang trí bánh chưng bánh tét · kiểu dân gian ngày Tết · nền dải ngọc trai.\n' +
@@ -49,12 +52,27 @@ if (tuLieu) return nut('tl', soTl || 'ds');
 if (/^\/(?:the|sukien|tag)(?:@\w+)?\s*$/i.test(text)) return nut('xv', '', 'n');
 const theGo = text.match(/^\/(?:the|sukien|tag)(?:@\w+)?\s+#?([\w-]{3,24})\s*$/i) || text.match(/^#([A-Za-z]{3,20}20\d\d|\d{1,2}-\d{1,2}-20\d\d)$/); if (theGo) return nut('k', '', 'dang:0:' + theGo[1].toLowerCase());
 if (/^\/lich\b/i.test(text)) return nut('k', '', 'hen:0');
+// Lệnh mở danh sách và bảng chức năng. Gõ thêm chữ phía sau là lọc theo tên mẫu: /baifb lắc tay.
+const moDs = text.match(/^\/(menu|caidat|chuafb|baifb|baiweb|chuaweb|nhap|loi)(?:@\w+)?(?:\s+([\s\S]*))?$/i);
+if (moDs) {
+  const l = moDs[1].toLowerCase(), loc = (moDs[2] || '').trim().slice(0, 60);
+  if (l === 'menu') return nut('mn', ''); if (l === 'caidat') return nut('mn', 'cd');
+  if (l === 'chuafb') return /^[1-9]\d{0,9}$/.test(loc) ? nut('sp', loc) : nut('sp', '', '0');
+  return nut('ds', { baifb: 'fb', baiweb: 'web', chuaweb: 'chuaweb', nhap: 'nhap', loi: 'loi' }[l], '0' + (loc ? ':' + loc : ''));
+}
 if (/^\/(?:link|ganlink)(?:@\w+)?\s*$/i.test(text) || /^(?:gắn|sửa|thêm|đổi) link(?: sản phẩm| web)?(?: (?:cho|vào) (?:clip|video|bài(?: đã đăng)?))?\s*[.?!]*$/iu.test(text)) return nut('lk', '');
 const xem = text.match(/^(?:\/(?:xem|sua|mota)\s+(D[A-Za-z0-9]{2,35})|(D\d{10}[A-Za-z0-9]{1,24}))\s*$/i), maXem = xem && (xem[1] || xem[2]);
 if (maXem) return nut(/W$/i.test(maXem) ? 'wv' : 'v', maXem);
 // Chữ cho một mẫu: ghi vào bộ nào, sửa bài nào do "Ghi chú: ghép đúng bộ" quyết, vì ở đó mới biết những mẫu nào đang chờ.
 const ghi = (chu, more = {}) => [{ json: { ...base, anchor: '', text: String(chu || '').slice(0, 2000), act: 'note', kind: /https?:\/\//i.test(chu) ? 'link' : 'text', reply: '📝 Đã ghi. Gửi thêm ảnh/video hoặc bấm ✍️ Soạn bài.', ...more } }];
 const menu = (chi = '') => ghi('', { kind: 'menu', chi });
+// Lệnh cho bài đang mở. Chưa mở bài nào thì hiện danh sách để bấm chọn ("Ghi chú: ghép đúng bộ" quyết). Có chữ phía sau thì coi như gõ thẳng câu đó vào bài đang mở: /gia 3tr 30%.
+const viecBai = text.match(/^\/(gia|vietlai|trangtri|dai|hengio|luu|bantruoc|tieude|noidung|anhweb|danhmuc)(?:@\w+)?(?:\s+([\s\S]*))?$/i);
+if (viecBai) {
+  const l = viecBai[1].toLowerCase(), them = (viecBai[2] || '').trim(), dau = { gia: '', vietlai: 'viết lại ', trangtri: 'trang trí ', dai: 'dải ', hengio: '' }[l];
+  if (l === 'luu' || l === 'bantruoc') return nut('ds', l === 'luu' ? 'kl' : 'z', '0'); // hai việc này chạy ngay khi bấm nên luôn cho chọn bài trước
+  return them && dau !== undefined ? ghi(dau + them, { so: '', con: '', chac: false, ref: '', tra: '' }) : ghi('', { kind: 'lenhbai', lenh: { gia: 'km', vietlai: 'r', trangtri: 'tt', dai: 'dg', hengio: 'sd', tieude: 'wt', noidung: 'nd', anhweb: 'wm', danhmuc: 'wc' }[l], con: ['tieude', 'noidung'].includes(l) ? them.slice(0, 1000) : '' });
+}
 if (/^\/(?:cho|dangcho|danhsach|ds)(?:@\w+)?\s*$/i.test(text) || /^(?:cho (?:anh |mình )?)?(?:xem |mở |hiện )?(?:lại )?(?:(?:danh sách|list|các|những)\s*)?(?:(?:bài|bộ|mẫu|ảnh|viết|post)\s*)*(?:nào\s*)?(?:đang |còn )(?:chờ|đợi)(?:\s*(?:xử lý|soạn|đăng|duyệt|mô tả))?\s*[?.]*$|^(?:xem |mở )?danh sách(?:\s+(?:bài|bộ|mẫu))*\s*(?:chờ)?\s*$/iu.test(text)) return menu();
 let file = null;
 if (m.photo && m.photo.length) { const p = m.photo[m.photo.length - 1]; file = { kind: 'photo', file_id: p.file_id, bytes: p.file_size || 0, mime: 'image/jpeg', ext: 'jpg' }; }
@@ -67,9 +85,12 @@ if (file) {
   const ym = d.getUTCFullYear() + '/' + String(d.getUTCMonth() + 1).padStart(2, '0');
   return [{ json: { ...base, act: 'media', ...file, tooBig: file.bytes > 20 * 1024 * 1024, r2_key: 'inbox/' + ym + '/' + chat.replace('-', 'g') + '-' + m.message_id + '.' + file.ext } }];
 }
+// Trả lời tin "SỬA LỜI TRÊN PAGE": mọi chữ là lời mới của bài đó, không đem đi đoán việc khác.
+const quoted=m.reply_to_message?.from?.is_bot ? String(m.reply_to_message.text||m.reply_to_message.caption||'') : '';
+const loiPage = quoted.match(/^(?:✏️ SỬA LỜI TRÊN PAGE|👀 XEM LẠI LỜI MỚI) · (D\d[A-Za-z0-9]{0,34})/)?.[1];
+if (loiPage && text && !text.startsWith('/')) return nut('lp', loiPage, '', text.slice(0, 2000));
 // "Đăng ngày 2 lần 8h sáng 18h chiều", "xoay vòng bài Noel…", /xoay: lịch đăng lại bài đã đăng. Câu chỉ có một giờ vẫn là hẹn một bài như cũ.
 if (docXoay(text)) return nut('xv', '', 'go', text.slice(0, 300));
-const quoted=m.reply_to_message?.from?.is_bot ? String(m.reply_to_message.text||m.reply_to_message.caption||'') : '';
 const revise=quoted.match(/(?:BẢN NHÁP |BÀI WEB |BẢN LƯU |\/sua |· )(D\d[a-z0-9]{1,34})\b/i)?.[1];
 // Trả lời một bản nháp: việc gì do nutSua (sua-bai.js) quyết, giống hệt khi gõ thẳng (13-ghep-mo-ta.js).
 const nho=quoted.match(/nhớ giảm (\d{1,2})%/i)?.[1];
@@ -82,7 +103,7 @@ const fix = text.match(/^(?:\/(?:sua|mota)\s+)?(D\d[A-Za-z0-9]{1,34})[\s:,–-]+
 if (fix) return suaBai(fix[1],fix[2].trim().slice(0,1000));
 // Lệnh chỉ là lối tắt: thiếu số bộ, thiếu ID hay gõ "/mota #49", "/mota bộ 49" đều hiểu; không có gì để chọn thì hiện menu các mẫu đang chờ.
 const lenh = text.match(/^\/(mota|sua|xem)(?:@\w+)?(?:\s+([\s\S]*))?$/i);
-if (/^\/[a-z]/i.test(text) && !lenh) return [{json:{...base,act:'reply',reply:'Bot chưa có lệnh này. Gõ /cho để xem các mẫu đang chờ, /help để xem các lệnh.'}}];
+if (/^\/[a-z]/i.test(text) && !lenh) return [{json:{...base,act:'reply',reply:'Bot chưa có lệnh này. Gõ /menu để mở bảng mọi chức năng, /cho để xem các mẫu đang chờ, /help để xem hướng dẫn.'}}];
 const tho = lenh ? (lenh[2] || '').trim() : text, n = lenh ? docSoBo(tho, true) : soDau;
 if (lenh && !tho) return menu();
 // Bấm trả lời: tin “Bộ #49” của bot, hoặc chính ảnh mình đã gửi, đều chỉ ra được bộ. Số bộ gõ trong câu vẫn thắng.

@@ -586,3 +586,15 @@ Hai mục bàn giao này đặt trước mục 15:20 để PR #48 gộp vào cu�
 - Publish 20:52: bot `90c7ad26` (435 node, trước `18e789ca`), cổng đọc `5d1d1972` (trước `410d37a0`), cổng ra lệnh `11ec1d0b` (trước `4a84b680`). Bot có 18 node mới, 12 node đổi mã; credential, người dùng, kênh báo, `dryRunPost` giữ nguyên.
 - Kiểm: 225 test bot (8 test mới), 87 test dashboard (4 test mới); n8n thử `kb12` mới với WordPress giả, `kb1`, `kb5`, `kb6`, `kb7`, `kb10`, `kb11`; trình duyệt `kb-ban-sua` mới, `kb-tieu-de`, `kb-web`. Soạn thử 15 yêu cầu trên dữ liệu thật của 5 mẫu, không ghi gì. **Chưa ghi lên sản phẩm thật nào.**
 - Quay lui: lấy lại bản cũ cho sản phẩm đã cập nhật (nếu có), Publish lại ba bản trước và Revert PR #52.
+
+## 25/12/2026 23:05 VN — Claude · 34 lệnh bot, sửa lời bài trên Page, thẻ website ↔ Page, tab Bài opalina.vn (PR #53)
+**Vì sao:** anh Thái nhờ lúc 22:04 25/12: thiếu lệnh liệt kê bài đã đăng để sửa, không biết bài nào đã lên website hay Page, và muốn lấy sản phẩm trên opalina.vn chưa đăng Page về bot để soạn.
+- **Lệnh bot:** 15 → 34 lệnh, một danh sách ở `data/lenh-bot.json`. `/baifb`, `/baiweb`, `/chuaweb`, `/chuafb`, `/nhap`, `/loi` liệt kê bài kèm nút mở; `/menu` là bảng nút mọi chức năng; lệnh sửa giá, lời, ảnh, danh mục cho bài đang mở.
+- **Sửa lời bài đã đăng trên Page** từ bot và web: xem lại rồi bấm xác nhận mới sửa. Giá, kênh mua, hashtag, ảnh giữ nguyên. Nằm trong workflow Đồng bộ link, tách thành nhánh riêng sau `Sửa lời bài?`.
+- **Dashboard:** "Bài viết" → "Bài viết FB", "Đăng lại" → "Đăng lại FB" kèm phần giải thích. Hai màn có thẻ đã lên / chưa lên bên kia, lọc được, bấm thẻ mở bài bên kia.
+- **Tab Bài opalina.vn** và workflow riêng `n8n/san-pham-web/` (docs/SAN-PHAM-WEB.md): so sản phẩm với bài, clip trên Page và bài trong bot. Chọn workflow riêng để không làm bot phình thêm; tắt nó thì bot và dashboard vẫn chạy.
+- Publish 22:59: lấy sản phẩm `5b39996c` (26 node, mới), đồng bộ link `320c0d96` (48 node, trước `e5c871dc`), bot `b4a93944` (455 node, trước `90c7ad26`), cổng đọc `e8483249` (trước `5d1d1972`), cổng soạn `f48cd3ea` (trước `dbd2e74d`), cổng quản lý `640f7ecf` (36 node, trước `95484fe1`). Bot có 20 node mới, 8 node đổi mã; credential, người dùng, kênh báo, `dryRunPost` giữ nguyên.
+- Kiểm: 251 test bot, 95 test dashboard; n8n thử `kb13` mới, `kb6`, `kb7`, `kb8`, `kb10`, `kb11`, `kb12`; bấm thử màn mới trên trình duyệt với dữ liệu giả. Chạy thử với dữ liệu thật, chỉ đọc: 8/38 sản phẩm chưa có bài, 24 mẫu có thể đã có bài, khoảng 15 giây.
+- Hai lỗi bắt được trước khi bật: nhánh sửa lời làm `/link` nhận về trống (KINH-NGHIEM); so 600 bài với 38 sản phẩm mất 26 giây, nay dưới 1 giây.
+- **Chưa thử thật:** sửa lời bài trên Page, lấy một mẫu về bot, gõ lệnh mới trên Telegram, bấm màn mới trên content.opalina.vn.
+- Quay lui: Publish lại năm bản trước, tắt workflow lấy sản phẩm, Revert PR #53.

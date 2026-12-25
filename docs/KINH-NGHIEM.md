@@ -5,14 +5,14 @@ Những chỗ đã vấp trong lúc dựng. Luật chính thức ở AGENTS.md; 
 ## Đẩy bản mới lên n8n đang chạy
 Đẩy qua trình duyệt anh Thái đã đăng nhập n8n: trình duyệt trong app Claude trên máy anh, hoặc tiện ích Claude trên Edge, Chrome. Không có khóa API n8n trong repo. Trình duyệt chưa đăng nhập n8n thì nhờ anh đăng nhập, không hỏi mật khẩu.
 
-Cách đã dùng cho mọi lần đẩy từ 24/12 (chạy JavaScript trong tab `https://n8n.ainextbrain.com/home/workflows`, đừng mở trang sửa workflow vì 435 node rất nặng):
+Cách đã dùng cho mọi lần đẩy từ 24/12 (chạy JavaScript trong tab `https://n8n.ainextbrain.com/home/workflows`, đừng mở trang sửa workflow vì hơn 450 node rất nặng):
 
 1. **Xem trước khi đụng.** Nạp script so bản rồi chạy. Kết quả phải khớp `STATUS.md`; khác thì có người vừa sửa, dừng lại hỏi.
    ```js
    const R = 'https://raw.githubusercontent.com/tnfsmith/opalina-n8n-hermes-fb/<sha đã push>/';
    const lay = async f => (await fetch(R + f)).text();
    (0, eval)(await lay('scripts/n8n-so-ban.js'));
-   await soBan();                 // bảy workflow, so với nhánh main
+   await soBan();                 // tám workflow, so với nhánh main
    ```
    Đọc kết quả: node `Cấu hình` của bot và đồng bộ link luôn báo khác, vì ID người dùng và kênh báo chỉ ghi trên n8n. Đồng bộ nguồn đang khác sáu node, là phần chưa đẩy ghi trong STATUS. Còn lại phải trống.
 2. **Đẩy bản nháp** từ commit đã push (repo public nên đọc thẳng được; repo private thì chọn tệp bằng ô của script):
@@ -23,13 +23,13 @@ Cách đã dùng cho mọi lần đẩy từ 24/12 (chạy JavaScript trong tab 
    // Cổng dashboard: workflow.json (đọc), workflow-lenh.json, workflow-soan.json, workflow-quan-ly.json, workflow-dong-bo.json
    window.__cdText = await lay('n8n/content-dashboard/workflow.json');
    (0, eval)(await lay('scripts/n8n-push-dashboard.js')); await cdPush(); document.getElementById('cdUpload')?.remove();
-   // Đồng bộ link
+   // Hai workflow con: đồng bộ link, lấy sản phẩm opalina.vn (n8n/san-pham-web/workflow.json)
    window.__lkText = await lay('n8n/dong-bo-link/workflow.json');
    (0, eval)(await lay('scripts/n8n-push-link.js')); await dblPush(); document.getElementById('dblUpload')?.remove();
    ```
    Ba script chỉ ghi bản nháp, tự giữ credential và các mục phải giữ trong `Cấu hình`. Bản đang chạy không đổi.
 3. **So bản nháp:** `await soNhap('bot')`. Chỉ được đổi đúng những node định đổi; `giu` phải toàn "giống"; `doiCredential`, `thieuCredential` phải trống (trừ node mới).
-4. **Bật.** Không bật khi đang có lượt chạy dở hoặc sát giờ đăng bài (08:00, 11:30, 18:00, 20:00). Workflow con bật trước workflow gọi nó: đồng bộ link → bot → các cổng.
+4. **Bật.** Không bật khi đang có lượt chạy dở hoặc sát giờ đăng bài (08:00, 11:30, 18:00, 20:00). Workflow con bật trước workflow gọi nó: đồng bộ link, lấy sản phẩm → bot → các cổng.
    ```js
    const H = { credentials: 'include', headers: { 'browser-id': localStorage['n8n-browserId'], 'content-type': 'application/json' } }, id = 'DCM19IahKqTTl0sT';
    const w = (await (await fetch('/rest/workflows/' + id, H)).json()).data;
@@ -54,8 +54,11 @@ Nhiều phiên Claude hay cùng làm một lúc (tối 25/12 có ba phiên). Tr�
 | `xoay.js`, `gio.js`, `don.js`, `97-don-thu-muc.js` | bot, cổng quản lý |
 | `ban-sua.js` | bot, cổng đọc |
 | `sp-web.js` | bot, đồng bộ link |
+| `cheo.js` | bot, cổng đọc, lấy sản phẩm |
 | `web-chuan.js`, `phan-loai.js`, `sua-bai.js`, các tệp còn lại, phần khác của `data/web-standard.json` | bot |
-| `n8n/dong-bo-link/code/*` | đồng bộ link |
+| `n8n/dong-bo-link/code/link.js`, `clip.js` | đồng bộ link, lấy sản phẩm |
+| `n8n/dong-bo-link/code/*` còn lại | đồng bộ link |
+| `n8n/san-pham-web/code/*` | lấy sản phẩm |
 | `n8n/content-dashboard/code/*` | cổng cùng tên |
 | `dashboard/*` | không đẩy n8n; gộp PR là Worker tự triển khai |
 
@@ -79,7 +82,8 @@ Thử sửa giá: so chuỗi sửa ngẫu nhiên với một phép tính độc 
 - Node Telegram bỏ trắng, không báo lỗi, khi cả bàn phím viết bằng một biểu thức. Vì vậy có tám node `TG: chọn mẫu 1…8`.
 - Tắt (Deactivate) một node thì dữ liệu vẫn đi xuyên qua. Muốn dừng tin gợi ý lịch thì tắt `Gợi ý: tính`, không tắt node đọc bảng.
 - Bảng so bản cũ và bản mới của workflow có thể in ra khóa còn ghi trong node cũ: luôn che `Bearer …`, `sk-…` trước khi in.
-- Trang sửa workflow có 435 node rất nặng, lệnh JavaScript dài trên trang đó hay quá giờ. Đọc và đẩy ở trang danh sách workflow.
+- Workflow con trả cho bên gọi dữ liệu của **node chạy sau cùng**, kể cả khi node đó ra 0 dòng. Thêm nhánh chạy song song là bên gọi có thể nhận về trống mà không báo lỗi (`/link` hỏng kiểu này lúc thử 25/12, test đơn vị không thấy). Việc mới phải tách bằng một node If ngay sau chỗ rẽ.
+- Trang sửa workflow có hơn 450 node rất nặng, lệnh JavaScript dài trên trang đó hay quá giờ. Đọc và đẩy ở trang danh sách workflow.
 - Tệp `workflow.json` 5 MB: đẩy nhánh lên GitHub rồi `fetch` từ raw.githubusercontent.com ngay trong tab n8n (chỉ được khi repo public; repo private thì chọn tệp bằng ô của script).
 - n8n vẽ node Switch cao thêm 32 cho mỗi ngả từ ngả thứ ba (đo trên 3.6.8).
 - 9router trả 503 cho một model trong khi model khác vẫn đạt: lỗi ở hạn mức hoặc tài khoản của model đó, không phải khóa. Khóa sai thì trả 401.

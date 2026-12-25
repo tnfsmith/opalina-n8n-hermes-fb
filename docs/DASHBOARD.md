@@ -177,10 +177,10 @@ Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboa
 - ✅ 23/12: lưu "số ngày trước dịp lễ" 8 trên web, lượt chạy theo lịch kế tiếp của bot đã dùng 8; bấm Về mặc định thì về 7. Màn Dọn dẹp đọc R2 thật trong dưới 8 giây: 75 tệp, 4 đang dùng, 71 trong hạn giữ, 0 hết hạn; đối chiếu tay với hai bảng thì khớp.
 - Chưa thử trên thật: đổi kênh, đổi giờ, đổi model rồi soạn bài (đã thử trong máy).
 
-## Đăng lại theo lịch
-Màn **Đăng lại** (`public/xoay.js`) tạo, sửa, tạm dừng, dừng hẳn lịch xoay vòng bài đã đăng; màn Lịch đăng hiện thêm các lượt dự kiến. `GET /api/xoay` đọc, `POST /api/xoay` với `lam` = `thu` (tính thử, không ghi), `bat`, `nhap` (lưu nháp), `doi`, `dung`, `chay`, `huy`, `them` và `khong` (bài mới của dịp, kèm `bai`), `the` (đổi thẻ sự kiện của một bài). Cổng quản lý tính bằng đúng `xoay.js` của bot; trang không tự tính. Cổng chỉ ghi bảng `content_xoay` và gỡ bài hẹn của lịch vừa dừng, không gọi Facebook.
+## Đăng lại FB (lịch đăng lại)
+Trước 25/12/2026 menu tên "Đăng lại". Đầu màn có thẻ **Màn này làm gì?** nói rõ: đăng lại lên Facebook Page Opalina Pearl, không lên website. Màn **Đăng lại FB** (`public/xoay.js`) tạo, sửa, tạm dừng, dừng hẳn lịch xoay vòng bài đã đăng; màn Lịch đăng hiện thêm các lượt dự kiến. `GET /api/xoay` đọc, `POST /api/xoay` với `lam` = `thu` (tính thử, không ghi), `bat`, `nhap` (lưu nháp), `doi`, `dung`, `chay`, `huy`, `them` và `khong` (bài mới của dịp, kèm `bai`), `the` (đổi thẻ sự kiện của một bài). Cổng quản lý tính bằng đúng `xoay.js` của bot; trang không tự tính. Cổng chỉ ghi bảng `content_xoay` và gỡ bài hẹn của lịch vừa dừng, không gọi Facebook.
 - Chống ghi đè: mỗi lịch có `rev` = `updated_ms`, cổng chỉ ghi khi còn khớp; D1 giữ chỗ theo `ma` + `rev`. Bấm hai lần vẫn một lịch.
-- **Gợi ý theo dịp và thẻ sự kiện:** Tổng quan và Đăng lại hiện lịch nháp bot gom, dịp chưa có lịch, bài mới chưa vào lịch. Bài viết và Kho mẫu lọc theo thẻ. Đổi thẻ chỉ ghi `meta_json.nhan` khi `updated_ms` còn khớp, không đổi `updated_ms`. Lần này đổi **ba** workflow: bot, cổng đọc, cổng quản lý; bảng `content_xoay` thêm cột `de_xuat` trước khi đẩy.
+- **Gợi ý theo dịp và thẻ sự kiện:** Tổng quan và Đăng lại FB hiện lịch nháp bot gom, dịp chưa có lịch, bài mới chưa vào lịch. Bài viết FB và Kho mẫu lọc theo thẻ. Đổi thẻ chỉ ghi `meta_json.nhan` khi `updated_ms` còn khớp, không đổi `updated_ms`. Lần này đổi **ba** workflow: bot, cổng đọc, cổng quản lý; bảng `content_xoay` thêm cột `de_xuat` trước khi đẩy.
 - **Ảnh, clip và lưới gợi ý:** mọi thẻ bài có nhãn Ảnh hoặc Clip (`nhanLoai`, `loaiBai` trong `app.js`). Thẻ clip hiện khung hình đầu, trình duyệt chỉ tải phần đầu tệp khi thẻ sắp hiện ra (`hinhClip`; khóa `clip` do cổng đọc trả). Lịch nháp, dịp chưa có lịch, bài mới và bài trong lịch dùng chung `luoiBai`: lớp `gridp`, chia trang bằng `phanTrang`. Cách xoay gửi trong `lich.xep`; cổng trả `bai` theo thứ tự đã xếp, trang bản cũ không gửi `xep` vẫn dùng được.
 - **Thứ tự bật:** 1) bot bằng `scripts/n8n-push.js` (tạo bảng `content_xoay` nếu chưa có), Publish; 2) `workflow-quan-ly.json` bằng `scripts/n8n-push-dashboard.js`, Publish; 3) merge PR để Worker triển khai. Trang mới gặp cổng cũ thì tự ẩn màn này. Cổng đọc, ra lệnh, soạn không đổi. Không cần khóa hay quy tắc Cloudflare mới.
 - **Quay lui:** tạm dừng các lịch đang chạy, rồi Publish lại bot `717f20d0` và cổng quản lý `ba74451b`. Bản cũ không đọc bảng `content_xoay` nên không lịch nào chạy nữa; dòng đã xếp sẵn thì hủy ở màn Lịch đăng. Bảng để nguyên.
@@ -219,11 +219,32 @@ POST /api/link → cổng quản lý, viec link-gan ┘ → "▶️ Opalina: Đ�
 - **Tắt:** bỏ Publish workflow đồng bộ link hoặc cổng quản lý thì màn này tự ẩn. n8n chỉ cho Publish cổng quản lý khi workflow đồng bộ link đang bật, nên bật workflow đó trước.
 - Kiểm: `dashboard/test/link.test.js`; cổng thật gọi workflow thật với Page giả: `scripts/may-thu/kb8.mjs`; bấm thử trên trình duyệt: `scripts/may-thu/xem-link.mjs` cùng `kb-link.cjs`.
 
+## Thẻ website ↔ Page
+Mỗi bài ở **Bài viết FB** (trước là "Bài viết") có thẻ 🌐 cho biết mẫu đó đã lên opalina.vn chưa; mỗi bài ở **Bài website** có thẻ 📄 cho biết mẫu đã đăng Page chưa. Bấm thẻ là mở bài bên kia. Hàng nút lọc: Mọi bài, Đã lên website, Chưa lên website (Bài website: Đã đăng Page, Chưa đăng Page).
+- Tính ở cổng đọc (`doc.js` gọi `lapCheo` trong `n8n/content-studio/code/cheo.js`), trả `lenWeb`, `lenFb` = `{ tt, id, link }`. Trang chỉ vẽ (`theLen`, `locLen` trong `public/san-pham.js`), không tự tính, nên bot và web luôn cùng kết quả.
+- `lenWeb.tt`: `co` đã bán trên web, `nhap` nháp WordPress, `soan` đang soạn bài web, `chua`. `lenFb.tt`: `co`, `hen`, `soan`, `chua`.
+- Bài clip đang trỏ nhầm sản phẩm thì xét theo mẫu của nó (`goc`, `product_ids`), sửa link ở màn Gắn link.
+
+## Tab Bài opalina.vn
+Bài website → **🛍 Bài opalina.vn**: sản phẩm đang bán mà chưa có bài trên Page, lấy ảnh về để soạn. Luật xếp nhóm và workflow: [SAN-PHAM-WEB.md](SAN-PHAM-WEB.md).
+```
+GET  /api/san-pham → cổng quản lý, viec sp-ds  ┐ Sản phẩm web? → Sản phẩm: gọi workflow (có chờ)
+POST /api/san-pham → cổng quản lý, viec sp-lay ┘ → "▶️ Opalina: Lấy sản phẩm opalina.vn về soạn bài FB" → Sản phẩm: trả lời
+```
+- **Soạn ngay ở đây:** lấy ảnh rồi mở màn Soạn bài mới của đúng bộ đó. **Đưa vào bot Telegram:** lấy ảnh rồi gửi menu soạn sang chat (cùng đường với nút Gửi sang Telegram).
+- Đọc khi mở tab, khi bản đọc cũ hơn 5 phút, khi bấm làm mới. Workflow tắt thì tab báo đang tắt, phần khác vẫn chạy.
+- Đường ghi đủ lớp bảo vệ như `POST /api/lenh`; sổ D1 ghi `act = sp-lay`.
+
+## Sửa lời bài trên Page
+Khung **Sửa lời bài trên Page** trong ngăn của bài đã đăng. `POST /api/loi-page` `{ bai, chu }` → cổng quản lý `loi-page` → workflow Đồng bộ link, `viec: 'loi'` ([DONG-BO-LINK.md](DONG-BO-LINK.md)). Hộp hỏi lại hiện nguyên lời mới trước khi gửi.
+
+Kiểm ba mục trên: `dashboard/test/san-pham.test.js`; cổng thật gọi workflow thật: `scripts/may-thu/kb13.mjs sp`.
+
 ## Hai cách xem danh sách
 Màn Bài website và Gắn link có nút **Danh sách** / **Lưới**. Danh sách: mỗi hàng một bài, ảnh 168×210, kèm giá, SKU, danh mục, số ảnh và clip. Lưới: số cột theo mục Số bài mỗi hàng trong Cài đặt. Mỗi màn nhớ lựa chọn riêng trên từng trình duyệt (`content.kieu.web`, `content.kieu.link`); mặc định là Danh sách.
 
 ## Phân trang
-Bài viết, Kho mẫu, Bài website, Gắn link và Dọn dẹp chia trang như telebot.opalina.vn: ô **Mỗi trang** 10/20/30 ở góc trên (mặc định 20, nhớ theo trình duyệt), dưới danh sách có ‹ Trang trước, ô chọn trang và Trang sau ›. Màn danh sách mới dùng lại `phanTrang(ds, trang, sang, donVi)` hoặc `luoi(…)` trong `public/app.js` và khai `trang: () => true` trong `MAN` để hiện ô Mỗi trang; danh sách giữ trong `loc["<khóa>.t"]` (số trang, từ 0), đổi bộ lọc thì đặt lại 0.
+Bài viết FB, Kho mẫu, Bài website, Gắn link và Dọn dẹp chia trang như telebot.opalina.vn: ô **Mỗi trang** 10/20/30 ở góc trên (mặc định 20, nhớ theo trình duyệt), dưới danh sách có ‹ Trang trước, ô chọn trang và Trang sau ›. Màn danh sách mới dùng lại `phanTrang(ds, trang, sang, donVi)` hoặc `luoi(…)` trong `public/app.js` và khai `trang: () => true` trong `MAN` để hiện ô Mỗi trang; danh sách giữ trong `loc["<khóa>.t"]` (số trang, từ 0), đổi bộ lọc thì đặt lại 0.
 - Tải cho Worker nằm ở ảnh: mỗi ảnh là một lượt gọi. Chỉ ảnh của trang đang xem được tải; thẻ không đổi thì lượt tự làm mới giữ nguyên, không gọi lại ảnh. Ảnh gốc `inbox/` trình duyệt giữ một ngày, bìa vẽ lại giữ 5 phút.
 - Danh sách chữ vẫn về một lần (`/api/ds`, khoảng 0,5 KB mỗi bài) để đếm số, tìm, lọc và vẽ lịch; sang trang không gọi Worker. Khi kho lên vài nghìn bài thì tính tới việc chia ở cổng đọc trên n8n.
 

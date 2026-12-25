@@ -36,7 +36,7 @@ const [web_label, web_cb] = st === 'web_posted' ? ['✅ Đã có trên web', soa
   : prods.length ? ['✅ Đã có trên web', soan] : ['🌐 Soạn bài website', soan];
 const ba = j.status === 'failed' ? ['🔁 Thử đăng lại', 'f'] : ['saved', 'posted'].includes(j.status) && !M.an ? ['🗑 Bỏ khỏi kho', 'kx'] : ['💾 Lưu vào kho', 'kl'];
 return { json: { chat_id: j.chat_id, draft_id: j.draft_id, goc, nhac: alerts, preview_key: previewKey, text: (head + chuBai).slice(0, 4000),
-  kb: dangSua ? (nP ? 'anh' : 'chu') : j.status === 'scheduled' ? 'hen' : 'kho', web_label, web_cb, prev_label: '↩️ Bản trước' + (M.ls.length ? ' (' + M.ls.length + ')' : ''), km_label: M.uk ? '💸 Đổi ưu đãi' : '💸 Giá, ưu đãi', kho_cb: 'k|' + goc + '|luu:0',
+  kb: dangSua ? (nP ? 'anh' : 'chu') : j.status === 'scheduled' ? 'hen' : j.status === 'posted' && /^\d{6,25}(_\d{6,25})?$/.test(j.fb_post_id || '') ? 'dang' : 'kho', lk_cb: 'lk|' + (j.fb_post_id || ''), web_label, web_cb, prev_label: '↩️ Bản trước' + (M.ls.length ? ' (' + M.ls.length + ')' : ''), km_label: M.uk ? '💸 Đổi ưu đãi' : '💸 Giá, ưu đãi', kho_cb: 'k|' + goc + '|luu:0',
   ba_label: ba[0], ba_cb: ba[1] + '|' + j.draft_id,
   dai_label: '🏷 Dải giảm giá: ' + (M.uk ? tenDai(j.image_mode, j.theme, M.ud) : 'chọn mẫu'),
   tt_label: '🎀 Trang trí: ' + (kieu || 'chọn kiểu'),

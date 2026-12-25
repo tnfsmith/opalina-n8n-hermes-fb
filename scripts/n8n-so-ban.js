@@ -1,15 +1,15 @@
 // Chỉ đọc, không ghi gì. Chạy trong tab n8n.ainextbrain.com đang đăng nhập (dán vào Console, hoặc eval qua trình duyệt của Claude).
-//   await soBan()            → bảy workflow của repo: mã bản nháp, mã bản đang chạy, node nào khác tệp workflow trên nhánh main
+//   await soBan()            → tám workflow của repo: mã bản nháp, mã bản đang chạy, node nào khác tệp workflow trên nhánh main
 //   await soBan('<sha>')     → như trên nhưng so với một commit hoặc nhánh khác (repo phải public)
 //   await soNhap('bot')      → so bản nháp với bản đang chạy trước khi Publish: node thêm, bỏ, đổi; dây nối; credential; mục phải giữ.
 //                              caiDat là cài đặt chung của workflow (múi giờ, thứ tự chạy): n8n không lưu theo bản, nên chỉ in ra để đọc.
-// Tên tắt: bot, link, doc, lenh, soan, quanly, dongbo.
+// Tên tắt: bot, link, doc, lenh, soan, quanly, dongbo, sanpham.
 (() => {
   const M = {
     bot: ['DCM19IahKqTTl0sT', 'n8n/content-studio/workflow.json'], link: ['utO9kmdXq4IIXo8x', 'n8n/dong-bo-link/workflow.json'],
     doc: ['AZl29nIQmdXptwSB', 'n8n/content-dashboard/workflow.json'], lenh: ['3kNg0DVbPRs2RBSh', 'n8n/content-dashboard/workflow-lenh.json'],
     soan: ['FhAdHHM8xEd4qTYg', 'n8n/content-dashboard/workflow-soan.json'], quanly: ['qRhQarKbq1RW53Bu', 'n8n/content-dashboard/workflow-quan-ly.json'],
-    dongbo: ['gHZTYEmTLHNa2Vze', 'n8n/content-dashboard/workflow-dong-bo.json'],
+    dongbo: ['gHZTYEmTLHNa2Vze', 'n8n/content-dashboard/workflow-dong-bo.json'], sanpham: ['htTwYK4uISsr7oqN', 'n8n/san-pham-web/workflow.json'],
   };
   const g = async p => { const r = await fetch('/rest/' + p, { credentials: 'include', headers: { 'browser-id': localStorage.getItem('n8n-browserId') } }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(p.split('?')[0] + ' → ' + r.status + ' ' + (j.message || '')); return j.data; };
   const banCu = (id, v) => g('workflow-history/workflow/' + id + '/version/' + v);

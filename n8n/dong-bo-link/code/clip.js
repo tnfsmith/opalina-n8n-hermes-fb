@@ -5,11 +5,15 @@ const CHUNG = new Set('bạc s925 xi bạch kim li ngọc trai biển nữ thiê
 const giaiMa = s => String(s || '').replace(/&#0?38;|&amp;/g, '&').replace(/&#8211;/g, '–').replace(/&#8217;/g, '’'), tu = s => String(s || '').toLowerCase().normalize('NFC').match(/[\p{L}\d]+/gu) || [], cat = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return [...s].length > n ? [...s].slice(0, n - 1).join('').trim() + '…' : s; };
 const loaiCua = s => { const t = chuanMon(s), than = t.replace(/#\S+/g, ' '), a = LOAI.filter(l => l[1].test(than)); return new Set((a.length ? a : LOAI.filter(l => l[2].test(t))).map(l => l[0])); };
 const tenGon = p => giaiMa(p.name).split(/ – | - /)[0].trim();
+// Page có 600 bài, web có gần 40 mẫu: tách từ một lần cho mỗi lời, mỗi tên rồi nhớ lại, không thì một lượt so mất gần nửa phút trên n8n thật.
+const nho = f => { const m = new Map(); return k => { let v = m.get(k); if (v === undefined) { if (m.size > 4000) m.clear(); v = f(k); m.set(k, v); } return v; }; };
+const loaiNho = nho(loaiCua), chuNho = nho(loi => { const co = tu(loi.replace(/https?:\/\/\S+/g, ' ')); return { co: new Set(co), cap: new Set(co.slice(1).map((w, i) => co[i] + ' ' + w)) }; }), tenNho = nho(name => { const ten = tu(giaiMa(name)); return { ten, co: new Set(ten), rieng: [...new Set(tu(tenGon({ name })).filter(w => !CHUNG.has(w) && !/^\d+$/.test(w)))], loai: loaiCua(giaiMa(name)) }; });
+const nangNho = new WeakMap(), nangCua = ds => { let f = nangNho.get(ds); if (!f) { const cs = ds.map(x => tenNho(String(x.name)).co); f = nho(w => Math.log((ds.length + 1) / (cs.filter(c => c.has(w)).length + 0.5))); nangNho.set(ds, f); } return f; };
 // Điểm giống 0…1 giữa lời bài và tên sản phẩm, từ hiếm nặng hơn. moTa: ghi chú lúc soạn; có nêu loại hàng thì tin ghi chú, vì lời bài hay nhắc món khác để phối đồ. rieng: từ riêng trong phần tên trước dấu gạch, không tính chất liệu và màu bạc. nguoc: cùng món nhưng khác màu (xà cừ trắng và xà cừ đen).
 function doGiong(loi, p, ds, moTa = '') {
-  const co = tu(String(loi || '').replace(/https?:\/\/\S+/g, ' ')), coS = new Set(co), ten = tu(giaiMa(p.name)), rieng = [...new Set(tu(tenGon(p)).filter(w => !CHUNG.has(w) && !/^\d+$/.test(w)))], nang = w => Math.log((ds.length + 1) / (ds.filter(x => tu(giaiMa(x.name)).includes(w)).length + 0.5));
-  const cap = (a, b) => co.some((w, i) => w === a && co[i + 1] === b), nguoc = ten.some((w, i) => i && MAU.has(w) && !cap(ten[i - 1], w) && [...MAU].some(m => m !== w && cap(ten[i - 1], m))), tong = rieng.reduce((s, w) => s + nang(w), 0), lm = loaiCua(moTa), lt = lm.size ? lm : loaiCua(loi), lp = loaiCua(giaiMa(p.name));
-  return { diem: tong ? rieng.filter(w => coS.has(w)).reduce((s, w) => s + nang(w), 0) / tong : 0, rieng: rieng.length > 0, nguoc, loai: !lt.size || [...lp].some(x => lt.has(x)) };
+  const chu = chuNho(String(loi || '')), { ten, rieng, loai: lp } = tenNho(String(p.name)), nang = nangCua(ds), cap = (a, b) => chu.cap.has(a + ' ' + b);
+  const nguoc = ten.some((w, i) => i && MAU.has(w) && !cap(ten[i - 1], w) && [...MAU].some(m => m !== w && cap(ten[i - 1], m))), tong = rieng.reduce((s, w) => s + nang(w), 0), lm = loaiNho(String(moTa || '')), lt = lm.size ? lm : loaiNho(String(loi || ''));
+  return { diem: tong ? rieng.filter(w => chu.co.has(w)).reduce((s, w) => s + nang(w), 0) / tong : 0, rieng: rieng.length > 0, nguoc, loai: !lt.size || [...lp].some(x => lt.has(x)) };
 }
 // Ghi chú nêu rõ mẫu có trên web mà sản phẩm đang gắn không trùng từ riêng nào: nhiều khả năng gắn nhầm (lắc tay cỏ bốn lá xà cừ trắng trỏ sang lắc tay đính bướm).
 const khacHan = (moTa, g, p, ds) => Boolean(moTa && g.rieng && doGiong(moTa, p, ds).diem === 0 && ds.some(x => x.id !== p.id && doGiong(moTa, x, ds).diem >= 0.25));

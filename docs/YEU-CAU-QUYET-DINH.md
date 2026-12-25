@@ -59,6 +59,9 @@ Gom từ các cuộc trao đổi 22 đến 25/12/2026, để phiên hoặc tài 
 | 25/12 14:50 | Sửa tiêu đề thì **nội dung mô tả bên trong cũng phải sửa theo cho khớp**, và khớp với bài đã đăng trên Page. Không để tiêu đề một đằng, nội dung một nẻo | RUNBOOK, `Web: soát lời` |
 | 25/12 18:55 | Cập nhật toàn bộ hiện trạng lên repo, có tiến độ và **prompt cụ thể** để Claude khác nhận việc làm tiếp mà không thiếu thông tin | BAN-GIAO.md, PROMPT-CLAUDE-TIEP-THEO.md |
 | 25/12 20:05 | **Sửa được tiêu đề và nội dung sản phẩm đang bán** ngay từ bot và web, thay cho vào WordPress. Mỗi lần ghi lên trang khách xem đều phải bấm xác nhận | PR #52, RUNBOOK mục đăng website |
+| 25/12 22:04 | Bot phải có **đủ lệnh `/` cho mọi chức năng**, nhất là liệt kê bài đã đăng lên website và lên Page để mở ra sửa | LENH-BOT.md, RUNBOOK §B |
+| 25/12 22:04 | Danh sách bài trên web phải có **thẻ nhận diện** đã lên website / đã lên Page, ở cả hai màn, để hiểu chéo nhau. Đổi tên menu: "Bài viết" → **"Bài viết FB"**, "Đăng lại" → **"Đăng lại FB"**, và mô tả rõ đăng lại kênh nào | DASHBOARD.md, mục Thẻ website ↔ Page |
+| 25/12 22:04 | Tab **"Bài opalina.vn"** trong Bài website: mẫu có trên opalina.vn mà chưa đăng Page, chưa có trong Bài viết FB, lấy về bot để soạn bài cho Page Opalina Pearl. Ưu tiên workflow n8n riêng, gọn, dễ bảo trì, không làm phình workflow lớn | SAN-PHAM-WEB.md |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 
@@ -73,4 +76,8 @@ Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày
 - Đồng bộ link: đổi cả bài đang hẹn giờ; giữ chữ "Website Opalina:", chỉ thay link; lỗi thì thử lại sau 15 phút, 2 giờ, 12 giờ; bài đã xóa khỏi Page thì chỉ đổi trong kho mẫu.
 - `/bo` luôn hỏi trước khi bỏ, vì lệnh nằm trong menu `/`, chạm là gửi ngay.
 - Màn Gắn link: mặc định chỉ hiện 3 tháng gần đây; số trên menu chỉ đếm bài nghi nhầm mẫu và bài có gợi ý. Màn Bài website mặc định xem dạng danh sách, ảnh 168×210.
+- "Bài từ website" hiểu là sản phẩm đang bán, không phải bài blog (opalina.vn có 5 bài blog).
+- Sửa bài đã đăng trên Page: chỉ sửa phần lời, luôn cho xem lại rồi mới bấm cập nhật; bài đã sửa tay trên Facebook thì không đè. Giá, kênh mua, hashtag, ảnh giữ nguyên.
+- Mẫu chỉ giống lời với một bài (không có link) thì xếp riêng nhóm "Có thể đã có bài", không tự coi là đã đăng.
+- Đăng ngay, hủy bài, gỡ lịch cố ý không có lệnh `/`, vì chạm vào lệnh là gửi liền.
 - Clip gửi riêng hoặc đăng tay: bot chỉ gợi ý mẫu, anh bấm mới sửa link; đăng mẫu mới xong bot hỏi tối đa 3 bài giống mẫu.
