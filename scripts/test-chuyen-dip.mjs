@@ -29,6 +29,10 @@ test('Giáng sinh sang Năm mới: bản nháp mới, bài cũ không đổi, gi
   assert.deepEqual([b.status, b.theme, b.draft_id, M.tu, M.cd, M.goc], ['review', 'newyear', j.draft_id, r.draft_id, 'Xmoi12345', 'D2612200900i5']); assert.deepEqual([M.ud.thu, M.ud.goc, M.ud.giam, M.ud.den || ''], [3e6, 429e4, 30, '']);
   assert.ok(M.the.includes('#NhanGarnet')); assert.ok(!M.the.some(t => /noel|giangsinh/i.test(t))); assert.match(b.caption, /3\.000\.000đ/); assert.doesNotMatch(b.caption, /noel|giáng sinh|25\/12/i); assert.ok(!b.fb_post_id && !b.permalink); assert.deepEqual(r, truoc);
 });
+test('Bìa ghép và ảnh dịp lễ của bài cũ không theo sang bài mới; ảnh gốc in dải giá thì dùng tiếp', () => {
+  const cu = { ...anh, edits: { 'v4_pair.thong_christmas_usale-1': 'edited/a.jpg', 'v3_event_christmas': 'edited/b.jpg', 'v3_original_usale-1': 'edited/c.jpg' } }, r = bai({ media_json: JSON.stringify([cu]) });
+  assert.deepEqual(soan(r, 'newyear', NAY).media[0].edits, { 'v3_original_usale-1': 'edited/c.jpg' }); assert.deepEqual(JSON.parse(r.media_json)[0].edits, cu.edits, 'bài cũ còn đủ bìa');
+});
 test('AI vẫn nhắc dịp cũ: nhờ sửa đúng câu đó; còn sót thì bỏ câu; bỏ không nổi thì không lưu bài', () => {
   const j = soan(bai(), 'newyear', NAY), sua = goi('Soát giọng', NAY, { 'Soạn: chuẩn bị': [{ ...j, model: 'm' }] }, [viet({ caption: LOI + '\n\nQuà Noel cho nàng đây.' })])[0]; assert.equal(sua.sua, true); assert.ok(sua.loi.some(x => /noel/i.test(x) && /Năm mới/.test(x)));
   assert.equal(goi('Soát giọng', NAY, { 'Soạn: chuẩn bị': [{ ...j, model: 'm' }] }, [viet({ caption: LOI })])[0].loi.filter(x => /còn nhắc/.test(x)).length, 0);

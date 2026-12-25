@@ -51,7 +51,7 @@ Nhiều phiên Claude hay cùng làm một lúc (tối 25/12 có ba phiên). Tr�
 | `danh-muc.js`, `dm_ten` trong `data/web-standard.json` | bot, cổng đọc, đồng bộ nguồn |
 | `tu-lieu.js`, `tu-lieu-web.js` | bot, cổng đọc |
 | `inbox.js` | bot, cổng đọc, cổng soạn |
-| `xoay.js`, `gio.js`, `don.js`, `97-don-thu-muc.js` | bot, cổng quản lý |
+| `xoay.js`, `chien-dich.js`, `gio.js`, `don.js`, `97-don-thu-muc.js` | bot, cổng quản lý |
 | `ban-sua.js` | bot, cổng đọc |
 | `sp-web.js` | bot, đồng bộ link |
 | `cheo.js` | bot, cổng đọc, lấy sản phẩm |
@@ -72,6 +72,8 @@ Test đơn vị không bắt được lỗi do chính n8n gây ra (ví dụ bàn
 - Biến môi trường: `N8N_LISTEN_ADDRESS=127.0.0.1`, `N8N_EXPRESSION_ENGINE=legacy` (isolated-vm không build được trong container). Tránh cổng 5679, n8n tự dùng.
 - Credential giả trỏ tới máy giả (Telegram có ô `baseUrl`).
 - Bật workflow xong chờ vài giây rồi mới gọi webhook.
+- `kb14` chạy cả chuỗi chuyển chiến dịch: cổng quản lý thật gọi bot, bot tự gọi mình viết từng bài, bật lịch, tới giờ đăng, 8h05 tự viết. `/webhook/tick` là lịch 5 phút, `/webhook/nhac` là 8h05. Kịch bản lấy dịp theo ngày thật, chạy được khi Giáng sinh vừa hết (tới 09/01/2027).
+- Bài kiểm tra có dịp lễ phải dùng đồng hồ giả. Sáng 26/12 sáu bài hỏng trên `main` chỉ vì Giáng sinh đã qua.
 
 Thử giọng văn với model thật mà không đụng dữ liệu: tạo workflow tạm trên n8n thật, gửi đề bài dựng từ mã node của bot, đọc kết quả rồi xóa workflow đó.
 

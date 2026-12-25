@@ -41,6 +41,8 @@ if (ran('Bài: đọc (viết lại)')) {
     const dip = dipLuc(cd.moi, now), kit = THEME_KIT[cd.moi]; if (!dip || !kit?.kieu) return stop('Dịp này chưa tới hoặc đã qua nên chưa viết. Chọn dịp đang diễn ra hoặc sắp tới trong 14 ngày.');
     cd.tenCu = THEME_KIT[cd.cu]?.name || ''; cd.tenMoi = kit.name; cd.tu = old.draft_id;
     const g = doiGhiChu(cu, cd.cu, cd.moi, { sp: rdJson(old.product_json, [])[0], now, dang: Number(old.updated_ms), den_moi: dip.starts_ms, tenMoi: tenDipXv(cd.moi) || kit.name, doi: cd.moi === 'double' ? ngayTrongTen(dip).replace('-', '.') : '' });
+    // Bìa ghép, ảnh dịp lễ đã dựng cho bài cũ không theo sang (Năm mới sang năm phải dựng lại, không lấy bìa của năm trước). Ảnh gốc in dải giá thì dùng tiếp được.
+    for (const m of media) if (m.edits) { m.edits = Object.fromEntries(Object.entries(m.edits).filter(([k]) => !/^v\d+_(pair|event)/.test(k))); if (!Object.keys(m.edits).length) delete m.edits; }
     notes = g.notes; cd.nhac = g.nhac; theme = cd.moi; if (!notes.some(hasBrief)) return stop('Bài cũ thiếu mô tả sản phẩm nên chưa viết được cho dịp mới. Mở bài, bấm ♻️ Dùng lại rồi gõ thêm mô tả.');
     cd.duoc = [...notes, ...rdJson(old.product_json, []).map(p => p.name)].join(' ');
     const d = new Date(now + 7 * 3600e3), p = v => String(v).padStart(2, '0'); draft_id = 'D' + p(d.getUTCFullYear() % 100) + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + p(d.getUTCHours()) + p(d.getUTCMinutes()) + 'c' + p(d.getUTCSeconds()) + p(Math.floor(now % 1000 / 10)); // cùng kiểu mã với ♻️ Dùng lại

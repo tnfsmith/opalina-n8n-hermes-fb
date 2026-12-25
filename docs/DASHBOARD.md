@@ -150,7 +150,7 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 ## Giai đoạn 5: Cài đặt và Dọn dẹp
 Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboard (cài đặt, dọn dẹp)", đường `opalina-dashboard-quan-ly`), dùng chung khóa với các cổng kia. Cổng tắt thì hai màn tự ẩn, bot vẫn dùng cài đặt đã lưu.
 
-**Cài đặt** sửa bảy mục của node Cấu hình: `kenh`, `linkTrongBai`, `postSlots`, `nguongGhiTien`, `modelViet` (Người viết bài Facebook), `modelWeb` (Người viết bài website), `occasionLeadDays`.
+**Cài đặt** sửa tám mục của node Cấu hình: `kenh`, `linkTrongBai`, `postSlots`, `nguongGhiTien`, `modelViet` (Người viết bài Facebook), `modelWeb` (Người viết bài website), `occasionLeadDays`, `chuyenDip` (Khi một dịp lớn kết thúc: `nhap`, `hoi`, `chay`; RUNBOOK §B3d).
 - Lưu vào bảng `content_config`, mỗi khóa một dòng. Bot, cổng đọc và cổng quản lý cùng gộp bằng `code/cai-dat.js`, nên web và Telegram luôn dùng một bộ.
 - **Đã lưu trên web thì web thắng node Cấu hình.** Sửa khóa đó trong node sẽ không thấy tác dụng cho tới khi bấm Về mặc định trên web.
 - Dòng sai luật, bảng trống, bảng mất: bot bỏ qua và dùng node Cấu hình. Riêng màn Cài đặt thì báo lỗi, không hiện mặc định giả làm cài đặt đang dùng.
@@ -185,6 +185,18 @@ Trước 25/12/2026 menu tên "Đăng lại". Đầu màn có thẻ **Màn này 
 - **Thứ tự bật:** 1) bot bằng `scripts/n8n-push.js` (tạo bảng `content_xoay` nếu chưa có), Publish; 2) `workflow-quan-ly.json` bằng `scripts/n8n-push-dashboard.js`, Publish; 3) merge PR để Worker triển khai. Trang mới gặp cổng cũ thì tự ẩn màn này. Cổng đọc, ra lệnh, soạn không đổi. Không cần khóa hay quy tắc Cloudflare mới.
 - **Quay lui:** tạm dừng các lịch đang chạy, rồi Publish lại bot `717f20d0` và cổng quản lý `ba74451b`. Bản cũ không đọc bảng `content_xoay` nên không lịch nào chạy nữa; dòng đã xếp sẵn thì hủy ở màn Lịch đăng. Bảng để nguyên.
 - **Nghiệm thu:** tạo lịch một giờ gần nhất với một bài, xem lượt lên Page đúng giờ và tin 🔁 trên Telegram; tạm dừng thì các lượt dự kiến ở màn Lịch đăng biến mất.
+
+### Chuyển chiến dịch cũ sang dịp mới (26/12/2026)
+Cách dùng và luật: RUNBOOK §B3d. Luật nằm ở `n8n/content-studio/code/chien-dich.js`, dùng chung cho bot và cổng quản lý.
+- `GET /api/xoay` trả thêm `nguon[].chuyen`: các dịp đích đang bán hoặc sắp tới, mỗi dịp có những chiến dịch cũ còn bài chuyển được. Cổng bản cũ không trả thì trang ẩn nút.
+- `POST /api/xoay` với `lam` = `chuyen` (`chat`, `tu` thẻ nguồn, `theme` dịp đích, `bai`, `che` = `nhap`/`chay`, `rev` = 0) và `thoi` (dừng viết tiếp). Cổng ghi lịch vào `content_xoay` rồi gọi bot viết bài đầu tiên (`Chuyển: gọi bot`, không chờ). Bot đang tắt thì lịch 5 phút làm tiếp khi bật lại.
+- Đang viết thì trang đọc lại mỗi 15 giây.
+- **Khớp với bot:** lịch đã kết thúc sửa được giờ, thời gian, bài rồi chạy lại (`doi`); lịch hết dịp không chạy lại được thì nút Chạy lại mờ đi, có ghi lý do và chỉ sang nút chuyển.
+
+### Bài viết FB: bài đăng 1 lần và bài đăng lại (26/12/2026)
+- Mỗi bài đã đăng có thẻ **Đăng 1 lần** hoặc **🔁 Đăng lại n lần**. Tab **🔁 Đăng lại FB** chỉ hiện bài đã lên Page từ 2 lần và bài đang có lịch đăng lại; tab Đã đăng có hàng nút lọc theo số lần.
+- Lượt đăng lại là một dòng riêng trong bảng (`D…x…`), trang gom về bài gốc nên số ở Bài viết FB và Đăng lại FB đếm cùng một cách: đếm mẫu, không đếm lượt. Trước đó Bài viết FB đếm cả lượt, nên Christmas2026 có 14 ở đây mà chỉ có 9 ở Đăng lại FB.
+- Mở bài thì thấy **Các lần đăng trên Page** (giờ, link từng lần), **Viết lại từ**, **Đã viết lại cho**. Cổng đọc trả `tu` (bài gốc của lượt đăng lại) và `cu` (bài cũ mà bài này viết lại từ đó).
 
 ## Số cột và đồng bộ nguồn bên ngoài
 **Số cột:** khóa `cotLuoi` = `{mo, dong}` (menu trái mở, đóng), mỗi giá trị 5, 6 hoặc 7, mặc định 5 và 6. `datCot` trong `app.js` đặt biến CSS `--cot`; mọi danh sách dùng lớp `.gridp` tự theo, không chia cột riêng. Thẻ không nhỏ hơn 128px nên khung hẹp tự bớt cột; dưới 700px luôn 2 cột.
