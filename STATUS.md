@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 26/12/2026 00:00 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05 25/12; đối chiếu lại n8n lúc 23:52, sau khi bật PR #54. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
+Cập nhật: 26/12/2026 00:10 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05 25/12; đối chiếu lại n8n lúc 23:52, sau khi bật PR #54. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -43,7 +43,7 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 | Đồng bộ link website → bài Facebook (docs/DONG-BO-LINK.md) | ✅ PR #40. Bot tự gọi ngay sau khi đăng 3248, bài ảnh và clip đều nhận link | | |
 | `/link` và màn **Gắn link** | ✅ PR #41, #42, #44. Anh đã chọn lại link cho clip xà cừ trắng (3239), `D2612220910i17` (3180). Clip xà cừ đen 21/12 trên Page (`1808301953801662`) nay đúng 3180 | Thử một clip đăng tay. Dòng cũ `D2612212307x6v` trong bảng vẫn gắn nhầm 2859, đã ẩn khỏi kho, bài đó không còn trong danh sách clip của Page | Anh Thái |
 | Danh sách lệnh `/` (docs/LENH-BOT.md) | ✅ PR #53, 34 lệnh: liệt kê bài trên Page, trên web, chưa đăng, bản nháp, bài lỗi; lệnh sửa giá, lời, ảnh, danh mục; `/menu` là bảng nút | Dán lại khối 34 lệnh vào BotFather để gõ `/` là hiện đủ. Chưa dán vẫn gõ tay được | Anh Thái |
-| **Sửa lời bài đã đăng ngay trên Page** (bot ✏️, web "Sửa lời trên Page") | ✅ PR #53. Hỏi, cho xem lại, bấm xác nhận mới sửa; giữ giá, kênh mua, hashtag, ảnh. Trên trang thật đã thử tới hộp xác nhận | Chưa sửa bài thật nào, chờ lời anh | Anh Thái |
+| **Sửa lời bài đã đăng ngay trên Page** (bot ✏️, web "Sửa lời trên Page") | ✅ PR #53. Hỏi, cho xem lại, bấm xác nhận mới sửa; giữ giá, kênh mua, hashtag, ảnh. Đã sửa thật từ web 26/12: clip `D2612251303i70V` thêm một ✨, xem trên Page thấy đúng, rồi trả về lời cũ, giống từng chữ | Chưa thử với bài ảnh, chưa thử từ Telegram | Anh Thái |
 | **Thẻ website ↔ Page** ở Bài viết FB và Bài website; lọc theo thẻ; bấm thẻ mở bài bên kia | ✅ PR #53. Đã bấm trên trang thật: thẻ, bộ lọc, mở bài hai chiều | | Anh Thái |
 | **Bài opalina.vn** (docs/SAN-PHAM-WEB.md): sản phẩm chưa có bài trên Page, đưa về bot để soạn | ✅ PR #53, #54, workflow riêng. Đã dùng thật từ web: nhẫn 1520 lấy 10 ảnh trong 18 giây, ra nháp `D2612252350i89` trong khoảng 1 phút; bông tai 1525 gửi sang Telegram, bộ #86 | Duyệt nháp nhẫn; soạn tiếp bộ #86 trên Telegram | Anh Thái |
 | Dashboard giai đoạn 1 đến 5 (docs/DASHBOARD.md) | ✅ Xem, sửa, hẹn giờ, soạn bài, bài website, cài đặt, dọn dẹp chỉ báo cáo. Hẹn giờ từ web đã lên Page 13:02 24/12 | Chưa thử: Đăng ngay từ web, Gửi sang Telegram, ảnh HEIC, clip gần 99 MB | Anh Thái |

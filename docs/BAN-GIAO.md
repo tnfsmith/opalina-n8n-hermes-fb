@@ -5,7 +5,7 @@ Dành cho Claude (hoặc người) nhận việc mà không thấy cuộc trao �
 Tin để dán cho Claude mới: [PROMPT-CLAUDE-TIEP-THEO.md](PROMPT-CLAUDE-TIEP-THEO.md).
 
 ## 1. Tóm tắt
-- Mọi việc anh Thái đã nhờ ở phần Content Studio đến 25/12 đều **đã làm xong và đang chạy**. Mới nhất: 34 lệnh `/`, sửa lời bài ngay trên Page, thẻ website ↔ Page, tab Bài opalina.vn (PR #53, bật 22:59 25/12; sửa sau khi thử trên trang thật ở PR #54, bật 23:48). Sửa lời bài trên Page và sửa sản phẩm đang bán (PR #52) **chưa thử trên bài, sản phẩm thật** (mục 7).
+- Mọi việc anh Thái đã nhờ ở phần Content Studio đến 25/12 đều **đã làm xong và đang chạy**. Mới nhất: 34 lệnh `/`, sửa lời bài ngay trên Page, thẻ website ↔ Page, tab Bài opalina.vn (PR #53, bật 22:59 25/12; sửa sau khi thử trên trang thật ở PR #54, bật 23:48). Sửa lời bài trên Page đã thử thật với một clip. Sửa sản phẩm đang bán (PR #52) **chưa thử trên sản phẩm thật** (mục 7).
 - Mã trên `main` trùng bản đang chạy của cả tám workflow (so từng node lúc 23:52 25/12), trừ sáu node của workflow đồng bộ nguồn chưa đẩy (mục 3).
 - Không có việc nào làm dở giữa chừng trên n8n: tám bản nháp đều trùng bản đang chạy.
 - Hơn hai ngày gần nhất bot chạy 570 lượt không lỗi, đồng bộ link không lỗi. Bot đã đăng 15 lượt lên Page (gồm 3 lượt đăng lại theo lịch; một bài sau đó đã xóa khỏi Page), opalina.vn có 5 sản phẩm do bot đăng (3180, 3223, 3233, 3239, 3248).
@@ -98,7 +98,7 @@ Lệnh build, test, cách đẩy và các bẫy: [KINH-NGHIEM.md](KINH-NGHIEM.md
 ## 7. Chưa thử thật
 Đã qua test và n8n thử với dịch vụ giả, chưa ai xác nhận trên thật. Lần dùng đầu nên xem kỹ.
 - Bấm **Đăng ngay** bài Facebook từ web (hẹn giờ từ web thì đã đạt).
-- **Sửa lời bài đã đăng trên Page**, từ bot và từ web. Facebook có thể không cho sửa vài loại bài; khi đó bot báo đúng lời Facebook và bài giữ nguyên.
+- **Sửa lời bài đã đăng trên Page** với bài ảnh, và từ bot Telegram. Với clip, từ web thì đã đạt 26/12. Facebook có thể không cho sửa vài loại bài; khi đó bot báo đúng lời Facebook và bài giữ nguyên.
 - 19 lệnh `/` mới và nút của mục sản phẩm opalina.vn, bấm trên Telegram thật. Trên web thì đã dùng thật 23:35 đến 23:52 25/12.
 - **Bản sửa của sản phẩm đang bán**: cập nhật tiêu đề, nội dung lên opalina.vn và lấy lại bản cũ.
 - Nút **Cập nhật lên opalina.vn** (ảnh, clip) và đổi danh mục với sản phẩm đang bán.
