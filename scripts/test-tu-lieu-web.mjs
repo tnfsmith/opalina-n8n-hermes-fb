@@ -364,6 +364,10 @@ test('Bản sửa: chỉ sửa nội dung thì tên, SEO tiêu đề và màu đ
  // Ghi rõ "kiểu …" thì tên đổi theo; AI nói màu khác thì theo AI
  const r=sua(cu,'kiểu Đính Bướm',{ly_do:[],mau:'màu hồng nhạt',canh_bao:''});assert.match(r.M.sua.P.name,/^Lắc Tay Đính Bướm /);assert.match(r.M.sua.P.short,/màu hồng nhạt/);
 });
+test('Bản sửa: tiêu đề dài vẫn cập nhật được, tiêu đề SEO cắt gọn trong 60 ký tự và luôn còn “| Opalina”',()=>{
+ const row=banHang('Lắc tay cỏ bốn lá xà cừ trắng bạc S925 xi bạch kim, ngọc trai biển 8 li, sale 30% 2tr450'), T='Lắc Tay Cỏ Bốn Lá Xà Cừ Trắng Sang Trọng Ngọc Trai Biển 8 Li – Bạc S925 Xi Bạch Kim', r=sua(row,'tiêu đề: '+T), P=r.M.sua.P;
+ assert.equal(P.name,T);assert.deepEqual(P.loi,[]);assert.ok(P.seo.title.length<=60,P.seo.title);assert.match(P.seo.title,/^Lắc Tay Cỏ Bốn Lá Xà Cừ Trắng Sang Trọng .* \| Opalina$/);
+});
 test('Bản sửa: bấm cập nhật thì WordPress chỉ nhận tên, nội dung, mô tả ngắn, SEO; đọc lại khớp mới ghi nhận và cất bản cũ',()=>{
  const row=sua(banHang(),'tiêu đề: '+TD), cu=PB(row), sp=spCua(cu), ma=row.M.sua.ma, dong={...row};for(const k of ['sl','cb','de','P','M','_bao'])delete dong[k];
  const o=luotSua('wn',ma,dong,sp);assert.equal(o.loi,'',o.loi);assert.match(o.reply,/^✅ Đã cập nhật tiêu đề, nội dung trên opalina\.vn\nMặt Dây Hoa/);assert.match(o.kenh,/opalina\.vn/);

@@ -5,7 +5,7 @@ Những chỗ đã vấp trong lúc dựng. Luật chính thức ở AGENTS.md; 
 ## Đẩy bản mới lên n8n đang chạy
 Đẩy qua trình duyệt anh Thái đã đăng nhập n8n: trình duyệt trong app Claude trên máy anh, hoặc tiện ích Claude trên Edge, Chrome. Không có khóa API n8n trong repo. Trình duyệt chưa đăng nhập n8n thì nhờ anh đăng nhập, không hỏi mật khẩu.
 
-Cách đã dùng cho mọi lần đẩy từ 24/12 (chạy JavaScript trong tab `https://n8n.ainextbrain.com/home/workflows`, đừng mở trang sửa workflow vì 417 node rất nặng):
+Cách đã dùng cho mọi lần đẩy từ 24/12 (chạy JavaScript trong tab `https://n8n.ainextbrain.com/home/workflows`, đừng mở trang sửa workflow vì 435 node rất nặng):
 
 1. **Xem trước khi đụng.** Nạp script so bản rồi chạy. Kết quả phải khớp `STATUS.md`; khác thì có người vừa sửa, dừng lại hỏi.
    ```js
@@ -52,6 +52,7 @@ Nhiều phiên Claude hay cùng làm một lúc (tối 25/12 có ba phiên). Tr�
 | `tu-lieu.js`, `tu-lieu-web.js` | bot, cổng đọc |
 | `inbox.js` | bot, cổng đọc, cổng soạn |
 | `xoay.js`, `gio.js`, `don.js`, `97-don-thu-muc.js` | bot, cổng quản lý |
+| `ban-sua.js` | bot, cổng đọc |
 | `sp-web.js` | bot, đồng bộ link |
 | `web-chuan.js`, `phan-loai.js`, `sua-bai.js`, các tệp còn lại, phần khác của `data/web-standard.json` | bot |
 | `n8n/dong-bo-link/code/*` | đồng bộ link |
@@ -62,7 +63,7 @@ Tệp khác trong `data/` (`theme-kit`, `occasions`, `occasions-them`, `lenh-web
 
 ## Chạy thử trong máy trước khi bật
 Test đơn vị không bắt được lỗi do chính n8n gây ra (ví dụ bàn phím Telegram bị bỏ trắng), nên thay đổi ở luồng bot phải chạy thử trên n8n trong máy:
-- **Bộ có sẵn:** `scripts/may-thu/` có máy giả cho Telegram, Facebook, R2, WordPress, model viết và các kịch bản; làm theo README trong đó. Ngày 25/12 đã chạy `kb9`, `kb10`, `kb11`, `kb-tieu-de`, `kb-web`; `kb2` đến `kb4`, `cong`, `xem`, `chup` chưa chạy lại từ 23/12.
+- **Bộ có sẵn:** `scripts/may-thu/` có máy giả cho Telegram, Facebook, R2, WordPress, model viết và các kịch bản; làm theo README trong đó. Ngày 25/12 đã chạy `kb1`, `kb5` đến `kb7`, `kb9` đến `kb12`, `kb-tieu-de`, `kb-web`, `kb-ban-sua`; `kb2` đến `kb4`, `cong`, `xem`, `chup` chưa chạy lại từ 23/12.
 - Node 24, n8n 2.50.18: `npm i n8n@2.50.18 --ignore-scripts`, rồi vào `node_modules/sqlite3` chạy `npx prebuild-install -r napi`.
 - **n8n thật đang là bản 3.6.8** (Docker, Node 26, Postgres; đọc 24/12/2026), máy thử vẫn là 2.50.18 vì npm chưa có bản 3.x. Thử trong máy đạt chưa chắc n8n thật chạy y hệt: bật xong phải thử một nút và xem lại lượt chạy.
 - Biến môi trường: `N8N_LISTEN_ADDRESS=127.0.0.1`, `N8N_EXPRESSION_ENGINE=legacy` (isolated-vm không build được trong container). Tránh cổng 5679, n8n tự dùng.
@@ -88,6 +89,7 @@ Thử sửa giá: so chuỗi sửa ngẫu nhiên với một phép tính độc 
 - Không đổi `updated_ms` của bài đã đăng: đó là giờ bài lên Page.
 - `data/occasions.json` phải giữ các dịp đã qua, từ 12/2026.
 - Ảnh gửi lại dùng chung một tệp R2, nên trùng tệp chưa chắc cùng bộ. Bài biết bộ của mình nhờ `meta_json.bo`.
+- Trước khi bật phần soạn bài web, chạy thử mã mới với đúng ghi chú của 5 sản phẩm đang bán (đọc bảng, chạy mã node trong tab n8n, không ghi). Mẫu đăng sớm như 3180 không có `product_json.hieu` nên tên dáng do AI đặt từng bị rơi khi soạn lại; dữ liệu giả không lộ ra.
 - Tiêu đề do anh đặt nằm ở dòng `tiêu đề: …` trong `notes` của bài web. Sửa ghi chú thì dựng lại cả mảng dòng, đừng cắt chèn: từng làm rơi dòng này.
 - Dòng `sync.*`, `thu:*` trong `content_config` là kết quả, không phải cài đặt.
 - Google trả chữ Việt dấu tách rời (NFD): chuẩn hóa trước khi so.

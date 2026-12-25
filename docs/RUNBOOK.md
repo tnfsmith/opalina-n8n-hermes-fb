@@ -174,7 +174,14 @@ build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại
 
 **Dùng:**
 - Nút 🌐 luôn có dưới bản nháp ảnh và bài trong kho, nhãn đổi theo tình trạng bài web (Soạn, còn thiếu tin, Xem, Cập nhật, Đã có trên web). Đổi giá ở bài Facebook xong, bấm **Cập nhật bài web** để bài web theo giá mới. Hoặc gửi `/web <ID nháp> <loại, đá thiên nhiên hay nhân tạo, mấy li, bạc S925 xi gì, giá (và mức giảm nếu có)>`.
-- ✏️ **Sửa tiêu đề**: bấm nút dưới bài web rồi gõ tên mới, hoặc gõ thẳng `tiêu đề: Mặt Dây Hoa Ngọc Trai Biển 8 Li – Bạc S925`. Trên web: ô Tiêu đề. Bot giữ đúng từng chữ, viết lại lời mô tả, kiểu dáng, SEO, đường dẫn cho khớp; giá, ảnh, danh mục, SKU giữ nguyên. Gõ sau đó `ngọc 7 li` thì số li trong tiêu đề đổi theo; đổi loại hay đổi đá thì bot dựng lại tiêu đề và báo. Trả lại cho bot tự đặt: `tiêu đề: tự đặt`. Sản phẩm đang bán thì sửa trong WordPress.
+- ✏️ **Sửa tiêu đề**: bấm nút dưới bài web rồi gõ tên mới, hoặc gõ thẳng `tiêu đề: Mặt Dây Hoa Ngọc Trai Biển 8 Li – Bạc S925`. Trên web: ô Tiêu đề. Bot giữ đúng từng chữ, viết lại lời mô tả, kiểu dáng, SEO, đường dẫn cho khớp; giá, ảnh, danh mục, SKU giữ nguyên. Gõ sau đó `ngọc 7 li` thì số li trong tiêu đề đổi theo; đổi loại hay đổi đá thì bot dựng lại tiêu đề và báo. Trả lại cho bot tự đặt: `tiêu đề: tự đặt`. Sản phẩm đang bán: xem dòng dưới.
+- 📝 **Sửa tiêu đề, nội dung sản phẩm đang bán** (mẫu do bot đăng): mở bài website của mẫu, bấm ✏️ Sửa tiêu đề hoặc 📝 Sửa nội dung rồi gõ điều cần sửa. Trên web: ô Tiêu đề và mục Sửa nội dung. Bot soạn **bản sửa riêng, khách chưa thấy gì**, rồi gửi tệp đặt bản đang bán cạnh bản sửa, phần đổi tô vàng.
+  - **✅ Cập nhật lên opalina.vn**: lúc này trang khách xem mới đổi. Mỗi lần đều phải bấm. ❌ bỏ bản sửa thì trang giữ nguyên.
+  - Chỉ tiêu đề, mô tả, mô tả ngắn và SEO đổi. Giá, SKU, tồn kho, phân loại, ảnh, danh mục, đường dẫn giữ nguyên; điều anh gõ mà làm đổi các phần đó thì bot nói rõ và chỉ sang WordPress.
+  - Chỉ sửa nội dung thì tiêu đề giữ đúng từng chữ. Muốn đổi tên thì ghi `tiêu đề: …`.
+  - Trang đã được sửa tay trong WordPress thì bot báo phần nào, nút đổi thành ⚠️ Vẫn cập nhật, thay phần sửa tay. Bản sửa tay cũng được cất lại.
+  - **↩️ Lấy lại bản cũ**: giữ 3 bản gần nhất, chọn bản, xem chỗ khác rồi bấm xác nhận.
+  - 33 mẫu không do bot đăng thì vẫn sửa trong WordPress.
 - Tên dáng ghi trong mô tả (`Mặt dây chuyền hoa`, `đính bướm`, `hình vỏ ốc`) được giữ nguyên, AI không đặt tên khác theo ảnh. Câu nào AI gọi sai dáng thì bot nhờ viết lại, vẫn sai thì bỏ câu và ghi ở Xem lại. Ghi chú không có tên dáng thì AI theo bài Facebook của mẫu, rồi mới tới ảnh.
 - Loại trang sức và danh mục bot tự nhận từ ghi chú, kể cả gõ đảo chữ (`dây mặt chuyền`), sai dấu (`dây truyền`, `bong tai`) hay gọi tắt (`lắc`, `vòng`, `mặt hoa`, `dây cổ`). Ghi chú không nêu thì lấy theo bài Facebook của mẫu đó và ghi rõ ở phần Xem lại. Danh mục theo loại; có ngọc trai thì thêm Ngọc Trai. Thêm cách gọi mới: khóa `gan` trong `data/web-standard.json`.
 - Thiếu dữ kiện thì bot hỏi; trả lời ngay tin "BÀI WEB …W" bằng một dòng. Giá viết kiểu 890k, 1tr250, 3tr6, 1.178.000 đều hiểu, theo luật ở mục B2.

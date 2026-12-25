@@ -20,7 +20,7 @@ Sửa code trong repo thì build lại, chạy lại `chay.mjs` rồi kịch b�
 
 **Chạy trong phiên Claude:** mở `gia.mjs` và `n8n start` bằng `setsid … & echo $! > gia.pid` (và `n8n.pid`) để không chết theo lệnh. Tắt thì chỉ tắt đúng hai tiến trình đó. Kịch bản nào cũng in ĐẠT hoặc HỎNG từng mục.
 
-**Thứ tự:** `kb2` đến `kb6` cần `kb1` chạy trước. `kb11` chạy ngay sau `chay.mjs` với `gia.mjs` vừa mở lại, và trước `kb10`: hai kịch bản đăng cùng một tên sản phẩm nên cái sau bị bot báo trùng, đúng luật. `kb-web.cjs` và `kb-tieu-de.cjs` mỗi cái cần `xem-web.mjs` vừa mở lại.
+**Thứ tự:** `kb2` đến `kb6` cần `kb1` chạy trước. `kb11` chạy ngay sau `chay.mjs` với `gia.mjs` vừa mở lại, và trước `kb10`: hai kịch bản đăng cùng một tên sản phẩm nên cái sau bị bot báo trùng, đúng luật. `kb-web.cjs`, `kb-tieu-de.cjs` và `kb-ban-sua.cjs` mỗi cái cần `xem-web.mjs` vừa mở lại.
 
 ## Tệp
 - `gia.mjs`: máy giả. `/_fb` đặt và đọc bài trên Page giả (bài có `cam` thì từ chối sửa). `/_s` trả những gì đã nhận, `/_hong` cho tệp có tên chứa chuỗi đó tải lỗi, `/_sua` sửa sản phẩm giả.
@@ -32,6 +32,7 @@ Sửa code trong repo thì build lại, chạy lại `chay.mjs` rồi kịch b�
 - `kb9`: người viết bài website: Hermes, model 9router, và model hỏng thì Hermes viết thay.
 - `kb11`: nút Sửa tiêu đề, gõ tiêu đề trên Telegram, AI viết sai dáng thì phải viết lại câu (đúng dữ liệu của D2612251303i70W). `go(chữ)` trong `thu.mjs` giả một tin gõ thẳng.
 - `kb-tieu-de.cjs`: ô Tiêu đề ở màn Bài website, chạy trên `xem-web.mjs` vừa mở lại.
+- `kb-ban-sua.cjs`: bản sửa của sản phẩm đang bán trên web, màn máy tính và điện thoại: soạn, xem hai bản, sửa tay xen vào, WordPress lỗi, cập nhật, lấy lại bản cũ.
 - `kb10`: nhận loại trang sức và danh mục từ ghi chú gõ đảo chữ (đúng dữ liệu của D2612251303i70), ra tới sản phẩm WordPress giả.
 - `kb12`: bản sửa của sản phẩm đang bán: soạn, sửa tay xen vào, cập nhật, WordPress lỗi (`/_put`), bấm hai nơi cùng lúc, lấy lại bản cũ. Chạy ngay sau `chay.mjs` với `gia.mjs` vừa mở lại.
 - `kb8`: màn Gắn link trên web: cổng quản lý thật gọi workflow đồng bộ link. Chạy ngay sau `chay.mjs`, hoặc sau khi khởi động lại `gia.mjs`.

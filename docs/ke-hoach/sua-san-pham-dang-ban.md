@@ -1,6 +1,6 @@
 # Việc giao: sửa tiêu đề và nội dung sản phẩm đang bán, ngay từ bot và web
 
-**Trạng thái: anh Thái đã giao, chưa bắt đầu.** Ghi 25/12/2026 20:15 (giờ VN). Người làm: Claude ở tài khoản khác.
+**Trạng thái: bước 1 đã xong và đang chạy (5 mẫu do bot đăng), PR #@PR. Chưa thử trên sản phẩm thật, chờ anh chọn mẫu.** Bước 2 (33 mẫu còn lại) chưa làm, chờ lời anh. Mô tả cách làm thật: AGENTS.md, DATA.md mục Bài website, `code/ban-sua.js`.
 
 Lời anh, 25/12/2026: "Ghi nhận việc này vào trong bàn giao để Claude tài khoản khác thực hiện", cho câu hỏi "Anh có muốn sửa được tiêu đề và nội dung của sản phẩm đang bán ngay từ bot và web không? Hiện phải sửa trong WordPress."
 
@@ -81,17 +81,17 @@ Không làm chung lần đầu. Đường soạn hiện bắt phải có bài Fa
 
 ## 7. Kiểm trước khi bật
 Test (`scripts/test-tu-lieu-web.mjs`, `dashboard/test/`) và kịch bản mới `scripts/may-thu/kb12.mjs` với WordPress giả:
-- [ ] Soạn bản sửa: WordPress giả không nhận lệnh ghi nào, `status` vẫn `web_posted`, `product_json` cũ còn nguyên.
-- [ ] Cập nhật: yêu cầu gửi đi chỉ có các trường ở mục 5; giá, SKU, tồn kho, đường dẫn, ảnh, danh mục, phân loại không đổi.
-- [ ] Tiêu đề giữ đúng từng chữ; nội dung, SEO không còn tên cũ; câu AI gọi sai dáng bị viết lại.
-- [ ] Trang thật đã bị sửa tay: bot báo và không ghi đè khi chưa được đồng ý.
-- [ ] WordPress lỗi giữa chừng: báo lỗi, bản sửa còn, trang đang bán không đổi, bấm lại được.
-- [ ] Bấm hai lần, hoặc bấm cả web và Telegram: chỉ ghi một lần.
-- [ ] Bỏ bản sửa, lấy lại bản cũ.
-- [ ] Ghi chú đổi giá, li, đá, size: có báo, không ghi sai lệch với phân loại.
-- [ ] Mẫu có phân loại (3223, 3248) và mẫu một giá (3180, 3233, 3239).
-- [ ] Ảnh, danh mục, gắn link, đăng mẫu mới vẫn chạy như cũ: `kb5`, `kb7`, `kb10`, `kb11`.
-- [ ] Trình duyệt: màn máy tính và điện thoại.
+- [x] Soạn bản sửa: WordPress giả không nhận lệnh ghi nào, `status` vẫn `web_posted`, `product_json` cũ còn nguyên.
+- [x] Cập nhật: yêu cầu gửi đi chỉ có các trường ở mục 5; giá, SKU, tồn kho, đường dẫn, ảnh, danh mục, phân loại không đổi.
+- [x] Tiêu đề giữ đúng từng chữ; nội dung, SEO không còn tên cũ; câu AI gọi sai dáng bị viết lại.
+- [x] Trang thật đã bị sửa tay: bot báo và không ghi đè khi chưa được đồng ý.
+- [x] WordPress lỗi giữa chừng: báo lỗi, bản sửa còn, trang đang bán không đổi, bấm lại được.
+- [x] Bấm hai lần, hoặc bấm cả web và Telegram: chỉ ghi một lần.
+- [x] Bỏ bản sửa, lấy lại bản cũ.
+- [x] Ghi chú đổi giá, li, đá, size: có báo, không ghi sai lệch với phân loại.
+- [x] Mẫu có phân loại (3223, 3248) và mẫu một giá (3180, 3233, 3239).
+- [x] Ảnh, danh mục, gắn link, đăng mẫu mới vẫn chạy như cũ: `kb5`, `kb7`, `kb10`, `kb11`.
+- [x] Trình duyệt: màn máy tính và điện thoại.
 
 Thử thật lần đầu: xin lời anh, chọn một mẫu, xem trang công khai sau khi đổi. Trang có thể còn bản cũ vài phút nếu web dùng bộ nhớ đệm; chưa kiểm việc này.
 
@@ -100,6 +100,12 @@ Không chặn việc bắt đầu, nhưng hỏi trước khi bật:
 1. Thử thật bằng mẫu nào trong 5 mẫu.
 2. Có cần gõ sửa thẳng từng đoạn nội dung không, hay ghi yêu cầu rồi bot viết lại như bài chưa đăng là đủ. Em đề xuất làm cách thứ hai trước.
 3. Có làm tiếp 33 mẫu còn lại không.
+
+## 8b. Khác với đề xuất ban đầu
+- `meta_json.sua` = `{ma, luc, P, notes, tay?, dodang?}`: không cần `nen`, vì trang thật được so thẳng với bản bot giữ, lúc soạn và ngay trước khi ghi.
+- `wn` chỉ chạy khi mã bản sửa trên nút còn đúng, nên nút cũ không đẩy nhầm bản mới chưa đọc.
+- WordPress trả lỗi thì bot vẫn đọc lại trang rồi mới kết luận. Ghi được một phần thì đánh dấu `dodang`, bấm lại là làm tiếp.
+- Dữ liệu thật của 5 mẫu lộ ra ba chỗ, đã sửa: 3180 không có `hieu` nên bị rơi tên dáng; màu ngọc quay về câu chuẩn; tiêu đề dài làm tiêu đề SEO mất chữ Opalina và khóa nút cập nhật.
 
 ## 9. Quay lui
 Publish lại bản bot, cổng đọc, cổng ra lệnh trước đó và Revert PR. Bản sửa đang chờ nằm trong `meta_json.sua`, bản bot cũ không đọc tới nên không ảnh hưởng. Sản phẩm đã cập nhật thì lấy lại bản cũ trước khi quay lui, vì bản bot cũ không có nút đó.

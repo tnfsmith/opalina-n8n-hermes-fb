@@ -256,7 +256,7 @@ function wBuild(f, ai, S, catalog = [], warn = []) {
     p(`Khám phá thêm bộ sưu tập <a href="/${cat.slug}/">${cat.link}</a>${/Opalina/.test(cat.link) ? '' : ' của Opalina'} để chọn cho mình món trang sức ưng ý nhất.`), `<p><em>${hash.join(' ')}</em></p>`].join('\n');
   // SEO
   const fit = (list, max) => list.find(x => x.length <= max) || list[list.length - 1].slice(0, max).replace(/\s+\S*$/, '');
-  const seoTitle = fit([J([ten, li, 'Bạc S925 | Opalina']), J([ten, 'Bạc S925 | Opalina']), ten + ' | Opalina'], 60);
+  const seoTitle = fit([J([ten, li, 'Bạc S925 | Opalina']), J([ten, 'Bạc S925 | Opalina']), fit([ten], 50).replace(/[\s,–—-]+$/, '') + ' | Opalina'], 60); // tên dài thì cắt bớt tên, luôn chừa chỗ cho “| Opalina”
   const bv = 'Bảo hành 12 tháng, freeship toàn quốc', bd = none ? '' : `, đính ${vien}`, kd = pearl || f.nguon === 'tunhien' ? ', kiểm định theo yêu cầu' : msn ? ', kiểm định GRA theo yêu cầu' : '';
   const seoDesc = fit([`${ten} ${bac}${bd}. ${bv}${kd}. Mua tại Opalina.`, `${ten} ${bac}${bd}. ${bv}. Mua tại Opalina.`, `${ten} bạc S925${bd}. ${bv}.`, `${ten} bạc S925. ${bv}. Mua tại Opalina.`], 160);
   const A = S.thuoc_tinh, attributes = [[A.chat_lieu, 'Bạc S925' + (f.xi ? ' ' + f.xi.toLowerCase() : '')], none ? 0 : [A.da_chu, stone], f.li ? [A.kich_thuoc, f.li + ' li'] : 0, nguon ? [A.nguon_goc, nguon] : 0, giac ? [A.giac_cat, giac] : 0].filter(Boolean).map(([id, o], position) => ({ id, position, visible: true, variation: false, options: [o] }));
