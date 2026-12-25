@@ -357,6 +357,13 @@ test('Bản sửa: giá, cỡ đá, loại đá, size, SKU, phân loại không 
  // Nhẫn nhiều size và sản phẩm một loại đều soạn được, không đụng phân loại
  for(const n of [NH+'\nsize 8-12',OC]){const x=banHang(n,{}),r=soan(x,'câu mở đầu nói về quà cưới',{mo:'Món quà cưới nhỏ xinh cho cô dâu trong ngày trọng đại.'},{...fbLa(n,''),'Web: trang đang bán':[spCua(PB(x))]});assert.ok(r.M?.sua,r.reply);assert.equal(r.product_json,x.product_json);assert.match(r.M.sua.P.html,/quà cưới/);assert.deepEqual(r.M.sua.P.loi,[]);}
 });
+test('Bản sửa: chỉ sửa nội dung thì tên, SEO tiêu đề và màu đá giữ đúng từng chữ, kể cả bài cũ chưa ghi tên dáng hay ý sửa có nhắc hoa, bướm',()=>{
+ // Bài cũ kiểu 3180: tên do AI đặt nhưng product_json chưa có "hieu", ghi chú không nhắc dáng
+ const AIC={kieu:'Cỏ Bốn Lá',mau:'màu trắng ngà',ly_do:[],canh_bao:''}, cu=banHang('Lắc tay xà cừ đen bạc S925 xi bạch kim, ngọc trai biển 8 li, sale 30% 2tr450',AIC), P=PB(cu);assert.match(P.name,/^Lắc Tay Cỏ Bốn Lá /);assert.match(P.seo.desc,/màu trắng ngà/);delete P.hieu;cu.product_json=JSON.stringify(P);
+ for(const y of ['câu mở đầu nói về quà tặng mẹ','thêm ý hợp với hoa cưới và cánh bướm']){const r=sua(cu,y,{mo:'Món quà nhỏ dành tặng mẹ, dịu dàng trong từng đường nét bạc.',ly_do:[],mau:'',canh_bao:''});assert.ok(r.M?.sua,r.reply);const N=r.M.sua.P;assert.equal(N.name,P.name,y);assert.equal(N.seo.title,P.seo.title,y);assert.equal(N.seo.keyword,P.seo.keyword,y);assert.match(N.seo.desc,/màu trắng ngà/,y);assert.match(N.short,/màu trắng ngà/,y);assert.doesNotMatch(r._bao,/Tiêu đề/,y);assert.ok(!N.tieu_de,y);assert.deepEqual(N.loi,[],y);assert.doesNotMatch(r.M.sua.notes,/tiêu đề:/,y);}
+ // Ghi rõ "kiểu …" thì tên đổi theo; AI nói màu khác thì theo AI
+ const r=sua(cu,'kiểu Đính Bướm',{ly_do:[],mau:'màu hồng nhạt',canh_bao:''});assert.match(r.M.sua.P.name,/^Lắc Tay Đính Bướm /);assert.match(r.M.sua.P.short,/màu hồng nhạt/);
+});
 test('Bản sửa: bấm cập nhật thì WordPress chỉ nhận tên, nội dung, mô tả ngắn, SEO; đọc lại khớp mới ghi nhận và cất bản cũ',()=>{
  const row=sua(banHang(),'tiêu đề: '+TD), cu=PB(row), sp=spCua(cu), ma=row.M.sua.ma, dong={...row};for(const k of ['sl','cb','de','P','M','_bao'])delete dong[k];
  const o=luotSua('wn',ma,dong,sp);assert.equal(o.loi,'',o.loi);assert.match(o.reply,/^✅ Đã cập nhật tiêu đề, nội dung trên opalina\.vn\nMặt Dây Hoa/);assert.match(o.kenh,/opalina\.vn/);

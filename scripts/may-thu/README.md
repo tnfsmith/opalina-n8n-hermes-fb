@@ -33,6 +33,7 @@ Sửa code trong repo thì build lại, chạy lại `chay.mjs` rồi kịch b�
 - `kb11`: nút Sửa tiêu đề, gõ tiêu đề trên Telegram, AI viết sai dáng thì phải viết lại câu (đúng dữ liệu của D2612251303i70W). `go(chữ)` trong `thu.mjs` giả một tin gõ thẳng.
 - `kb-tieu-de.cjs`: ô Tiêu đề ở màn Bài website, chạy trên `xem-web.mjs` vừa mở lại.
 - `kb10`: nhận loại trang sức và danh mục từ ghi chú gõ đảo chữ (đúng dữ liệu của D2612251303i70), ra tới sản phẩm WordPress giả.
+- `kb12`: bản sửa của sản phẩm đang bán: soạn, sửa tay xen vào, cập nhật, WordPress lỗi (`/_put`), bấm hai nơi cùng lúc, lấy lại bản cũ. Chạy ngay sau `chay.mjs` với `gia.mjs` vừa mở lại.
 - `kb8`: màn Gắn link trên web: cổng quản lý thật gọi workflow đồng bộ link. Chạy ngay sau `chay.mjs`, hoặc sau khi khởi động lại `gia.mjs`.
 - `xem-link.mjs`, `kb-link.cjs`: mở màn Bài website (danh sách, lưới) và Gắn link rồi bấm thử (cách chạy ghi ở đầu tệp).
 - `xem-web.mjs`, `kb-web.cjs`: mở màn Bài website với bot giả rồi bấm thử các nút lưu, sửa phân loại, soạn lại (cách chạy ghi ở đầu tệp).

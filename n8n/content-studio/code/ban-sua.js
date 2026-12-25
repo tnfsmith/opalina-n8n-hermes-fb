@@ -26,10 +26,12 @@ function bsKhacChu(cu, moi) {
   const d = (ten, a, b) => bsSach(a) === bsSach(b) ? '' : ten + ': ' + (bsSach(a) || 'chưa có') + ' → ' + (bsSach(b) || 'bỏ trống'), co = new Set(bsDoan(cu.html)), ds = bsDoan(moi.html), n = ds.filter(x => !co.has(x)).length, bot = bsKhac(cu, moi).includes('Nội dung');
   return [d('Tiêu đề', cu.name, moi.name), d('Mô tả ngắn', cu.short, moi.short), bot && 'Nội dung: ' + (n ? 'viết lại ' + n + '/' + ds.length + ' đoạn' : 'bớt hoặc đổi chỗ vài đoạn'), d('Tiêu đề SEO', cu.seo?.title, moi.seo?.title), d('Mô tả SEO', cu.seo?.desc, moi.seo?.desc), d('Từ khóa SEO', cu.seo?.keyword, moi.seo?.keyword)].filter(Boolean);
 }
+// Màu đá đang ghi trên trang (“8 li màu trắng ngà”): soạn bản sửa mà AI không nói màu thì giữ màu này, không quay về câu chuẩn.
+const bsMau = P => (/\sli ((?:màu|ánh) [^.,—]{2,50})[.,—]/iu.exec(bsSach(P?.seo?.desc) + '.') || [])[1]?.trim() || '';
 // Lời đang có của mẫu, đưa cho AI để chỉ đổi phần được yêu cầu.
 function bsLoiCu(P) {
   const muc = t => bsSach((String(P?.html || '').split('<h3>' + t)[1] || '').split('<h3>')[0].replace(/^[^<]*<\/h3>/, '')), ngan = (s, n) => s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s;
-  return [['mô tả ngắn', ngan(bsSach(P?.short), 300)], ['đoạn mở', ngan(bsDoan(P?.html)[0] || '', 400)], ['kiểu dáng', (bsDoan(P?.html).find(x => /^Kiểu dáng/.test(x)) || '').replace(/^Kiểu dáng\s*:\s*/, '')], ['phong thủy', ngan(muc('Phong thủy'), 260)], ['lý do nên chọn', ngan(muc('Vì sao nên chọn'), 400)]].filter(x => x[1]).map(([k, v]) => k + ': ' + v).join('\n');
+  return [['màu', bsMau(P)], ['mô tả ngắn', ngan(bsSach(P?.short), 300)], ['đoạn mở', ngan(bsDoan(P?.html)[0] || '', 400)], ['kiểu dáng', (bsDoan(P?.html).find(x => /^Kiểu dáng/.test(x)) || '').replace(/^Kiểu dáng\s*:\s*/, '')], ['phong thủy', ngan(muc('Phong thủy'), 260)], ['lý do nên chọn', ngan(muc('Vì sao nên chọn'), 400)]].filter(x => x[1]).map(([k, v]) => k + ': ' + v).join('\n');
 }
 // Sản phẩm bot sửa được lời bài: đã lên opalina.vn thật, có số sản phẩm.
 const bsDangBan = r => r?.status === 'web_posted' && /^[1-9]\d*$/.test(r.product_ids || '') && /^https:/.test(r.permalink || '');

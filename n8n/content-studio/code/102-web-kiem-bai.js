@@ -9,7 +9,7 @@ if (ai && vaDang) { let va = {}; try { va = JSON.parse(String(vaDang.choices?.[0
 const bai9 = (() => { try { return $('Web: bài 9router').isExecuted ? $('Web: bài 9router').first().json : null; } catch (e) { return null; } })(), nguoiViet = !ai ? '' : _model && bai9?._dung ? _model : 'Hermes';
 if (_model && !bai9?._dung) warn.push('Model ' + _model + ' chưa viết được (' + (bai9?._loi9 || 'không rõ') + ')' + (ai ? ', Hermes viết thay.' : '.'));
 if (!ai) warn.push('Hermes chưa trả lời được (' + String(res.error && (res.error.message || res.error) || res.message || 'không rõ').slice(0, 100) + '), bài dùng câu chuẩn có sẵn.');
-const media = JSON.parse(row.media_json).filter(m => m.kind !== 'video'), M = (() => { try { return JSON.parse(row.meta_json); } catch (e) { return {}; } })(), P0 = wBuild(f, ai, WEB, catalog, warn), P1 = M.pl ? datPl(P0, M.pl) : P0, Pban = _ban ? JSON.parse(row.product_json) : null,
+const media = JSON.parse(row.media_json).filter(m => m.kind !== 'video'), M = (() => { try { return JSON.parse(row.meta_json); } catch (e) { return {}; } })(), P0 = wBuild(f, _ban && !wPlain(ai?.mau || '') && bsMau(_ban.truoc) ? { ...(ai || {}), mau: bsMau(_ban.truoc) } : ai, WEB, catalog, warn), P1 = M.pl ? datPl(P0, M.pl) : P0, Pban = _ban ? JSON.parse(row.product_json) : null,
   // Bản sửa chỉ lấy lời bài vừa viết, mọi thông tin bán hàng theo sản phẩm đang bán.
   P = _ban ? { ...bsGhep(Pban, P1), hieu: { ...P1.hieu, sku: Pban.sku, ...(Pban.hieu || {}), kieu: P1.hieu.kieu, da: P1.hieu.da, dai: P1.hieu.dai } } : P1, c = wCheck(P, f, WEB, catalog, media.length);
 const note = wPlain(ai?.canh_bao || '').slice(0, 200); if (note.length > 5) c.nhac.unshift('AI nhìn ảnh thấy: ' + note);
@@ -25,7 +25,7 @@ c.nhac.push(...(_tepNhac || []));
 // Mấy câu bị bỏ vì gọi sai dáng: gom thành một lời nhắc.
 const boDang = warn.filter(t => /gọi dáng là/.test(t)); if (boDang.length) { for (const t of boDang) warn.splice(warn.indexOf(t), 1); warn.push('Bỏ ' + boDang.length + ' câu AI viết gọi sai dáng (' + [...new Set(boDang.map(t => t.match(/“[^”]+”/)[0]))].join(', ') + '), dùng câu chuẩn thay. Muốn lời riêng hơn thì soạn lại lần nữa.'); }
 if (_ban) {
-  if (f.viet_rieng) P.rieng = true;
+  if (f.viet_rieng) P.rieng = true; if (f.giu_ten) delete P.tieu_de;
   c.nhac = c.nhac.filter(t => !/^mức giảm|giá trọn bộ|^ghi chú là combo|^chỉ có 1 ảnh|^gần giống mẫu đang bán|^ghi chú (?:gọi tắt|không nêu)/.test(t));
   // Thông số viết trong bài phải khớp thuộc tính đang hiện trên trang sản phẩm.
   const tt = x => new Map((x.attributes || []).filter(a => a.id).map(a => [a.id, a.options.join(', ')])), dangCo = tt(Pban), lech = [...tt(P1)].filter(([k, v]) => k !== WEB.thuoc_tinh.giac_cat && dangCo.has(k) && dangCo.get(k) !== v).map(([k, v]) => dangCo.get(k) + ' → ' + v);
