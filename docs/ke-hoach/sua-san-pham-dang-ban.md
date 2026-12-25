@@ -75,7 +75,7 @@ Hai đường đã ghi được lên sản phẩm đang bán, chép theo cách l
 Không làm chung lần đầu. Đường soạn hiện bắt phải có bài Facebook của mẫu (`fb.draft_id`), mà các mẫu này không có, nên phải thêm bước lấy sản phẩm từ WordPress về thành một dòng bài web. Xong bước 1 thì báo anh, kèm đề xuất cho bước này. Với 2859 và 2740, soạn lại sẽ thay cả bố cục đang có, phải nói trước.
 
 ## 6. Thứ tự và đẩy
-1. Xem PR #48 trước. PR đó sửa `web-chuan.js`, cùng đường soạn lại. Đã gộp thì làm trên `main`; chưa thì hỏi anh, đừng làm chồng lên.
+1. PR #48 sửa `web-chuan.js`, cùng đường soạn lại, đã bật và gộp tối 25/12. Lấy `main` mới nhất rồi mới làm.
 2. Phải đẩy: bot, cổng đọc, cổng ra lệnh. Đồng bộ link, cổng soạn, quản lý, đồng bộ nguồn dự kiến không đổi. Xem `git diff --stat` các `workflow*.json` cho chắc.
 3. Bật bot trước, rồi cổng đọc, cổng ra lệnh, gộp PR sau cùng để nút trên web chỉ hiện khi bot đã hiểu lệnh. Cách bật: [KINH-NGHIEM.md](../KINH-NGHIEM.md).
 

@@ -1,18 +1,17 @@
 # Trạng thái
 
-Cập nhật: 25/12/2026 20:15 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
+Cập nhật: 25/12/2026 20:25 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05; đối chiếu lại n8n lúc 20:22, sau khi bật PR #48. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
-- Claude (phiên khác, nhánh `claude/project-thread-fn27dx`) | PR #48: soạn lại bài website, đá viền không đổi đá chủ; đã kiểm, **chưa bật**, chờ lời anh Thái | 25/12 16:00
-- Claude (nhánh `claude/project-thread-rbhqbl`) | Sửa tiêu đề và nội dung sản phẩm đang bán từ bot và web: [docs/ke-hoach/sua-san-pham-dang-ban.md](docs/ke-hoach/sua-san-pham-dang-ban.md); chưa bật, chờ PR #48 lên n8n trước | 25/12 20:20
+- Claude (nhánh `claude/project-thread-rbhqbl`) | Sửa tiêu đề và nội dung sản phẩm đang bán từ bot và web: [docs/ke-hoach/sua-san-pham-dang-ban.md](docs/ke-hoach/sua-san-pham-dang-ban.md); đang viết, chưa bật | 25/12 20:20
 
 ## Bản đang chạy
 Bản nháp và bản đang chạy trùng nhau ở cả bảy workflow. Mã khớp `main`, trừ đồng bộ nguồn.
 
 | Workflow | Đang chạy | Bật lúc | Bản trước |
 |---|---|---|---|
-| Bot Content Studio `DCM19IahKqTTl0sT` (417 node, `webReady: true`, `dryRunPost: false`) | **`03975955`** | 15:14 25/12 | `9ec4e67d` |
+| Bot Content Studio `DCM19IahKqTTl0sT` (417 node, `webReady: true`, `dryRunPost: false`) | **`18e789ca`** | 20:21 25/12 | `03975955` |
 | Đồng bộ link `utO9kmdXq4IIXo8x` (33 node) | **`e5c871dc`** | 13:49 25/12 | `8d1301f8` |
 | Cổng đọc `AZl29nIQmdXptwSB` (7 node) | **`410d37a0`** | 15:14 25/12 | `9688319e` |
 | Cổng ra lệnh `3kNg0DVbPRs2RBSh` (11 node) | **`4a84b680`** | 24/12 | `12e9199b` |
@@ -37,7 +36,7 @@ Bản nháp và bản đang chạy trùng nhau ở cả bảy workflow. Mã kh�
 | Đăng sản phẩm lên opalina.vn | ✅ Năm sản phẩm đã đăng: 3180, 3223, 3233, 3239, 3248 | Chưa thử: mẫu nhẫn nhiều size; Cập nhật lên opalina.vn với sản phẩm đang bán | Anh Thái |
 | **Sửa tiêu đề bài website** trên bot (✏️) và web; lời bài, SEO, đường dẫn viết lại theo tiêu đề; soát câu gọi sai dáng | ✅ PR #47. Đã xác nhận trên sản phẩm 3248: gõ trên Telegram, Hermes thật viết lại | Chưa thử thật ô Tiêu đề trên web. Sản phẩm đang bán vẫn sửa trong WordPress; đã giao làm trên bot và web, xem mục Việc đã giao | Claude |
 | Nhận loại trang sức, danh mục từ ghi chú gõ đảo chữ, sai dấu, gọi tắt; mặt dây chỉ có giá combo thì bán trọn bộ | ✅ PR #46. Đã xác nhận trên sản phẩm 3248: đủ hai danh mục, 2.100.000đ, hai chiều dài dây | | |
-| Bổ sung thông tin, soạn lại | ⚠️ Chạy được, còn hai chỗ hiểu sai: "có đá CZ viền quanh" đổi luôn đá chủ, "không đá" giữ số li cũ | PR #48 đã sửa, chưa bật | Anh Thái |
+| Bổ sung thông tin, soạn lại | ✅ PR #37, #48. Đã dò từng ô; "có đá CZ viền quanh" chỉ thêm viền, "không đá" bỏ luôn số li cũ | Chưa thử hai câu này với Hermes thật | Anh Thái |
 | Ảnh, clip, danh mục, phân loại, SKU của bài website | ✅ PR #28, #33, #37. Đã dùng thật từ web | Chưa thử: đổi danh mục sản phẩm đang bán; clip chạy đầu trên điện thoại | Anh Thái |
 | Đồng bộ link website → bài Facebook (docs/DONG-BO-LINK.md) | ✅ PR #40. Bot tự gọi ngay sau khi đăng 3248, bài ảnh và clip đều nhận link | | |
 | `/link` và màn **Gắn link** | ✅ PR #41, #42, #44. Anh đã chọn lại link cho clip xà cừ trắng (3239) và `D2612220910i17` (3180) | Clip xà cừ đen 21/12 (`D2612212307x6v`) còn trỏ 2859, mẫu đúng 3180; thử một clip đăng tay | Anh Thái |
