@@ -1,6 +1,6 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc mà không thấy cuộc trao đổi cũ. Cập nhật 25/12/2026 19:30 (giờ VN), sau khi đối chiếu lại n8n, GitHub, bảng dữ liệu và opalina.vn.
+Dành cho Claude (hoặc người) nhận việc mà không thấy cuộc trao đổi cũ. Cập nhật 25/12/2026 19:15 (giờ VN), sau khi đối chiếu lại n8n, GitHub, bảng dữ liệu và opalina.vn.
 
 Tin để dán cho Claude mới: [PROMPT-CLAUDE-TIEP-THEO.md](PROMPT-CLAUDE-TIEP-THEO.md).
 
@@ -100,6 +100,8 @@ Lệnh build, test, cách đẩy và các bẫy: [KINH-NGHIEM.md](KINH-NGHIEM.md
 **Quyền:** việc anh đã nhờ, kiểm đạt thì tự bật n8n và gộp PR rồi báo. Đăng Facebook, đăng sản phẩm, xóa dữ liệu, đổi `dryRunPost`: mỗi việc phải có lời anh. Đầy đủ ở `AGENTS.md`.
 
 ## 7. Chưa thử thật
+Đang chờ tới giờ: clip `D2612251303i70V` (mẫu 3248, link đã đúng) hẹn lên Page 20:00 25/12.
+
 Đã qua test và n8n thử với dịch vụ giả, chưa ai xác nhận trên thật. Lần dùng đầu nên xem kỹ.
 - Bấm **Đăng ngay** bài Facebook từ web (hẹn giờ từ web thì đã đạt).
 - Nút **Cập nhật lên opalina.vn** và đổi danh mục với sản phẩm đang bán.

@@ -1,6 +1,6 @@
 # Tin để dán cho Claude tiếp theo
 
-Chép nguyên khối dưới đây làm tin đầu tiên trong phiên mới. Dòng cuối thay bằng việc anh muốn làm; chưa có việc thì để nguyên. Cập nhật 25/12/2026 19:30 (giờ VN).
+Chép nguyên khối dưới đây làm tin đầu tiên trong phiên mới. Dòng cuối thay bằng việc anh muốn làm; chưa có việc thì để nguyên. Cập nhật 25/12/2026 19:15 (giờ VN).
 
 ```text
 Em nhận bàn giao dự án Opalina: bot Telegram @opalinacontent_bot soạn và đăng bài lên Facebook Page Opalina PEARL, đăng sản phẩm lên opalina.vn, cùng dashboard content.opalina.vn. Trả lời anh bằng tiếng Việt, ngắn, dễ hiểu, gọi "anh", xưng "em".
