@@ -32,13 +32,13 @@ Gõ `/xoay` hoặc “đăng ngày 2 lần 8h sáng 18h chiều” để bot t�
 Gõ `/don` để xem kho R2 và hai bảng đang giữ gì: đang dùng, trong hạn giữ, hết hạn, trùng. Bản hiện tại chỉ báo cáo, không xóa. Gửi lại ảnh hoặc clip cũ thì bot dùng file đã có, không lưu thêm. Luật: [`docs/DON-KHO.md`](docs/DON-KHO.md).
 
 ## Đăng sản phẩm mới lên opalina.vn
-Mẫu chưa có trên web: bấm 🌐 Soạn bài website dưới bản nháp, hoặc `/web <ID nháp> <thông tin>`. Bot tự dựng tên, SKU, đường dẫn, danh mục, thẻ, phân loại (size nhẫn, mặt/dây/combo), thông số, ý nghĩa, phong thủy, FAQ, SEO Rank Math theo 33 bài đang bán; thiếu dữ kiện thì hỏi; gửi tệp HTML đọc trọn bài. Bấm ✅ Đăng lên web: ảnh gốc lên thư viện, sản phẩm tạo ở nháp, đủ mới công khai, bài Facebook đang chờ được gắn giá và link. Cài đặt: [RUNBOOK §H](docs/RUNBOOK.md#h-đăng-sản-phẩm-lên-website).
+Mẫu chưa có trên web: bấm 🌐 Soạn bài website dưới bản nháp, hoặc `/web <ID nháp> <thông tin>`. Bot tự dựng tên, SKU, đường dẫn, danh mục, thẻ, phân loại (size nhẫn, mặt/dây/combo), thông số, ý nghĩa, phong thủy, FAQ, SEO Rank Math theo 33 bài đang bán; thiếu dữ kiện thì hỏi; gửi tệp HTML đọc trọn bài. Sửa được tiêu đề (✏️), lời bài viết lại theo tiêu đề. Bấm ✅ Đăng lên web: ảnh gốc lên thư viện, sản phẩm tạo ở nháp, đủ mới công khai, bài Facebook đang chờ được gắn giá và link. Cài đặt: [RUNBOOK §H](docs/RUNBOOK.md#h-đăng-sản-phẩm-lên-website).
 
 ## Album Telegram có cả ảnh và video
 Một album, một menu: **Chỉ bài ảnh**, **Chỉ video**, **Tách hai bài · duyệt riêng**. Tách tạo hai ID và hai caption, không tự đăng. Chỉ sửa ảnh bìa; các ảnh khác giữ gốc. Clip dùng `/videos`, không chuyển album thành Reel. Bài đã đăng muốn đăng lại thì ♻️ Dùng lại. Chi tiết: [Sổ tay](docs/RUNBOOK.md#b-dùng-hằng-ngày) và [trạng thái](STATUS.md).
 
 ## Đọc theo thứ tự
-Mới nhận việc: đọc [`docs/BAN-GIAO.md`](docs/BAN-GIAO.md) trước, rồi [`docs/YEU-CAU-QUYET-DINH.md`](docs/YEU-CAU-QUYET-DINH.md) (anh Thái muốn gì, đã chốt gì).
+Mới nhận việc: đọc [`docs/BAN-GIAO.md`](docs/BAN-GIAO.md) trước (tin để dán cho Claude mới: [`docs/PROMPT-CLAUDE-TIEP-THEO.md`](docs/PROMPT-CLAUDE-TIEP-THEO.md)), rồi [`docs/YEU-CAU-QUYET-DINH.md`](docs/YEU-CAU-QUYET-DINH.md) (anh Thái muốn gì, đã chốt gì).
 1. [`docs/PLAN.md`](docs/PLAN.md) – kiến trúc, quyết định, các giai đoạn, tiêu chí nghiệm thu.
 2. [`AGENTS.md`](AGENTS.md) – luật cho agent khác: sửa ở đâu, build/đẩy thế nào, điều cấm.
 3. [`STATUS.md`](STATUS.md) – đang ở đâu, việc còn lại, việc chỉ anh Thái làm.
@@ -49,7 +49,7 @@ Mới nhận việc: đọc [`docs/BAN-GIAO.md`](docs/BAN-GIAO.md) trước, r�
 8. [`docs/DIP-LE.md`](docs/DIP-LE.md) – phong tục, thói quen mua, kiểu trang trí từng dịp, kèm nguồn.
 9. [`docs/DASHBOARD.md`](docs/DASHBOARD.md) – dashboard content.opalina.vn: cách chạy, bảo mật, cài đặt.
 10. [`docs/KINH-NGHIEM.md`](docs/KINH-NGHIEM.md) – đẩy n8n an toàn, dựng máy thử, các bẫy đã gặp.
-11. [`docs/ke-hoach/`](docs/ke-hoach/) – bản lưu hai kế hoạch anh Thái đã duyệt: dashboard và dọn rác.
+11. [`docs/ke-hoach/`](docs/ke-hoach/) – hai kế hoạch anh Thái đã duyệt (dashboard, dọn rác) và [việc đang giao](docs/ke-hoach/sua-san-pham-dang-ban.md): sửa sản phẩm đang bán từ bot và web.
 12. [`docs/WORKFLOW-NODES.md`](docs/WORKFLOW-NODES.md) – danh sách node (sinh tự động).
 13. [`docs/DONG-BO-LINK.md`](docs/DONG-BO-LINK.md) – workflow gắn link sản phẩm vào bài đã đăng trên Page.
 14. [`docs/LENH-BOT.md`](docs/LENH-BOT.md) – danh sách lệnh hiện khi gõ `/`, khối dán vào BotFather.
@@ -80,12 +80,14 @@ Mới nhận việc: đọc [`docs/BAN-GIAO.md`](docs/BAN-GIAO.md) trước, r�
 | `scripts/gen-web-skill.mjs`, `scripts/gen-fb-skill.mjs` | Sinh tài liệu skill web; chép đề bài viết content và bộ trang trí vào skill |
 | `scripts/gen-logo.mjs`, `scripts/gen-cover-font.py` | Sinh logo; sinh nét chữ cho bìa |
 | `scripts/may-thu/` | n8n chạy tại chỗ với mọi dịch vụ giả, để thử luồng bot trước khi bật |
-| `scripts/n8n-push.js` | Dán vào Console tab n8n để tạo/cập nhật workflow từ `workflow.json` |
+| `scripts/n8n-push.js`, `scripts/n8n-push-dashboard.js` | Đẩy bản nháp của bot, của các cổng dashboard (chạy trong tab n8n) |
+| `scripts/n8n-so-ban.js` | Chỉ đọc: so bản đang chạy với repo, so bản nháp trước khi bật |
 
 ## Lệnh hay dùng
 ```bash
-node n8n/content-studio/build.mjs && node n8n/dong-bo-link/build.mjs && node scripts/gen-lenh-bot.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs   # sau mỗi lần sửa code/data
+node n8n/content-studio/build.mjs && node n8n/content-dashboard/build.mjs && node n8n/dong-bo-link/build.mjs && node scripts/gen-lenh-bot.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs   # sau mỗi lần sửa code/data
 node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs scripts/test-tu-lieu-web.mjs scripts/test-xoay.mjs scripts/test-nguoi-nhan.mjs scripts/test-dong-bo-link.mjs   # kiểm tra offline sau build
+(cd dashboard && npm ci && npm test)   # test dashboard, Worker thật chạy trong máy với dịch vụ giả
 node scripts/gen-occasions.mjs ../telebot-shop > data/occasions.json   # khi telebot đổi lịch, hoặc đầu mỗi năm
 grep -rnE 'EAA[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9._-]{20,}|sk-[A-Za-z0-9]{20,}' . --exclude-dir=.git   # phải rỗng trước khi commit
 ```

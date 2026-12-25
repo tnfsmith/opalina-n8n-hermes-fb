@@ -6,17 +6,19 @@
 - Workflow CSKH `AdVljr01b4n7vC8U` thuộc repo `tnfsmith/opalina-fb-cskh` và luật `AGENTS.md` ở đó. Repo này **không sửa** workflow CSKH; chỉ dùng chung Data Table `fb_pages` (đọc token Page) và `fb_watch_posts` (thêm bài mới đăng).
 
 ## Trước khi làm
-1. `git pull`, đọc `STATUS.md` (Đang giữ việc, Việc còn lại) và cuối `CHANGELOG.md`.
+1. `git pull`, đọc `STATUS.md` (Đang giữ việc, Bản đang chạy, Từng phần) và cuối `CHANGELOG.md`; xem PR đang mở trên GitHub.
 2. Nhận việc: thêm dòng vào "Đang giữ việc" (agent, phần, giờ VN), commit `claim: …`, push.
-3. Mở workflow n8n, so `versionId` với dòng cuối CHANGELOG. Khác thì có người sửa tay: so lại trước khi đẩy đè.
+3. Trong tab n8n chạy `scripts/n8n-so-ban.js`, `await soBan()` (chỉ đọc), so với bảng Bản đang chạy ở `STATUS.md`. Khác thì có người hoặc phiên khác vừa sửa: tìm hiểu trước, không đẩy đè.
 
 ## Trong khi làm
 - Tên node là khóa (code gọi `$('Cấu hình')`, `$('TG: đọc nút')`…). Đổi tên phải sửa mọi chỗ gọi trong code/*.js và build.mjs.
-- Mỗi thay đổi hành vi phải chạy **Chạy thử bằng tay** (giả lập tin Telegram, chạy tới bản nháp, không đăng) và xem execution không có node đỏ ngoài 2 node Telegram gửi (chat "test" không tồn tại).
+- Mỗi thay đổi hành vi phải chạy trên n8n thử (`scripts/may-thu/`, dịch vụ giả) bằng đúng dữ liệu của bài bị lỗi. **Chạy thử bằng tay** trên n8n thật để lại dòng chat `test` trong bảng, chỉ dùng khi n8n thử không làm được.
 - Không bấm nút đăng thật, không đặt `dryRunPost: false → true` hay ngược lại khi chưa có lời anh Thái. Muốn thử đăng: `dryRunPost: true`.
 - Không ghi token, khóa API, cookie, mật khẩu vào code, ghi chú n8n, repo, issue, tin nhắn. Token Page nằm trong Data Table `fb_pages`; khóa 9router nằm trong credential "9router Opalina (IP LAN)" (loại OpenAI, Base URL là IP LAN). Node gọi 9router chỉ gắn credential này, không ghi header Authorization (test kiểm).
 - Ảnh: không bao giờ đổi prompt theo hướng cho phép model sửa sản phẩm (đổi màu, thêm đá, đổi kim loại). Giữ luật "keep the jewelry EXACTLY identical".
 - Bài website: khung, SKU, SEO nằm ở `data/web-standard.json` + `code/web-chuan.js`. Sửa xong chạy `node scripts/gen-web-skill.mjs` để skill `opalina-web-product` khớp. Sản phẩm luôn tạo ở nháp, chỉ công khai khi đủ ảnh, phân loại, SEO; không xóa sản phẩm trên web.
+- Bài website, đọc ghi chú (`wFacts` trong `code/web-chuan.js`): dòng sau thắng dòng trước. Loại trang sức nhận theo thứ tự: tên đúng (`tim`) → cách gọi tắt (`gan`) → bài Facebook của mẫu; hai cách sau phải ghi ở Xem lại. Có ngọc trai thì thêm danh mục Ngọc Trai. Đã đủ thông tin thì không hỏi lại.
+- Tiêu đề bài website (anh Thái 25/12): tiêu đề anh đặt là dòng `tiêu đề: …` trong `notes`, giữ đúng từng chữ. Tên dáng ghi trong mô tả thì AI không được đặt tên khác. Tiêu đề, lời mô tả, SEO, đường dẫn phải khớp nhau: sửa tiêu đề là soạn lại cả bài, rồi qua `Web: soát lời`. Không làm đường sửa riêng mỗi tiêu đề. Sản phẩm đang bán (`web_posted`): hiện chưa sửa được từ bot; việc này đã giao, làm theo docs/ke-hoach/sua-san-pham-dang-ban.md.
 - Bìa: mọi ảnh bìa phải có logo Opalina (`data/logo.json`, sinh bằng `scripts/gen-logo.mjs`). Bìa ghép/dịp lễ là ảnh thêm, ảnh gốc vẫn đăng đủ. Prompt ảnh trong `code/41-anh-chuan-bi.js` và skill `opalina-event-visual` phải giống nhau (test kiểm).
 - Giá và ưu đãi: mọi chỗ đọc giá phải đi qua `code/uu-dai.js` (luật số 2, anh Thái chốt 14:58 22/12: số tiền gõ là giá khách trả, phần trăm gõ là phần trăm in ra, giá gốc tính ngược; `3tr 30%` = 3.000.000đ, giá gốc 4.290.000đ, giảm 30%. **Không bao giờ in phần trăm khác số anh gõ.** 14:59: tiết kiệm từ `nguongGhiTien` trở lên thì in to số tiền, ít hơn in to phần trăm). Đổi công thức thì tăng `LUAT_GIA` để bài cũ được tính lại. Không in giá hay nhãn lên ảnh sản phẩm, không nhờ model vẽ chữ.
 - Caption luôn dựng bằng `dungBai` từ `meta_json`, không cắt ghép chuỗi caption. Thao tác nào cũng kết thúc ở `Xem trước: chuẩn bị` để bản nháp luôn đủ menu.
@@ -42,9 +44,9 @@
 
 ## Sau khi làm
 1. `node n8n/content-studio/build.mjs && node n8n/content-dashboard/build.mjs && node n8n/dong-bo-link/build.mjs && node scripts/gen-lenh-bot.mjs && node scripts/gen-node-doc.mjs && node scripts/gen-fb-skill.mjs && node scripts/gen-web-skill.mjs`, rồi `node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs scripts/test-tu-lieu-web.mjs scripts/test-xoay.mjs scripts/test-nguoi-nhan.mjs scripts/test-dong-bo-link.mjs`.
-2. Đẩy lên n8n (`scripts/n8n-push.js`, `csPush('DCM19IahKqTTl0sT')`), chạy thử, ghi `versionId` mới.
+2. Push commit, đẩy bản nháp lên n8n, `await soNhap('bot')`, bật, `await soBan()`: từng bước ở docs/KINH-NGHIEM.md. Đổi tệp dùng chung thì đẩy đủ các workflow trong bảng ở đó.
 3. Lệnh grep bí mật trong README phải rỗng.
-4. Cập nhật `STATUS.md` (bỏ dòng giữ việc), thêm mục `CHANGELOG.md` (giờ VN, agent, đổi gì, vì sao, đã kiểm thế nào, versionId), commit `<phần>: <việc>`, push.
+4. Cập nhật `STATUS.md` (bỏ dòng giữ việc), bảng mã bản trong `docs/BAN-GIAO.md` và `docs/PROMPT-CLAUDE-TIEP-THEO.md`, thêm mục `CHANGELOG.md` (giờ VN, agent, đổi gì, vì sao, đã kiểm thế nào, versionId), commit `<phần>: <việc>`, push.
 
 ## Chỉ anh Thái làm hoặc phải có lời anh
 - Tạo bot Telegram, tạo/sửa credential (Telegram, 9router, R2, Cloudflare, Facebook, WordPress), tạo mật khẩu ứng dụng WordPress.

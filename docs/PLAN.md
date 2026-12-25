@@ -1,6 +1,6 @@
 # Kế hoạch triển khai Content Studio (Page Opalina PEARL)
 
-Cập nhật 21/12/2026. Người quyết: anh Lê Quốc Thái. Người dựng giai đoạn 1: Claude (claude.ai, phiên Content Studio).
+Viết 21/12/2026, cập nhật tiến độ 25/12/2026. Người quyết: anh Lê Quốc Thái. Đây là kế hoạch và lý do ban đầu; đang ở đâu thì xem [BAN-GIAO.md](BAN-GIAO.md).
 
 ## 1. Mục tiêu
 - Mỗi ngày có bài trên Page Opalina PEARL mà chủ shop chỉ tốn 1–2 phút: gửi ảnh/video + vài chữ, bấm duyệt.
@@ -23,10 +23,12 @@ Cập nhật 21/12/2026. Người quyết: anh Lê Quốc Thái. Người dựng
 | Logo trên ảnh | **Đã làm 22/12**: đóng PNG logo bằng code, không nhờ AI vẽ (trước đó: chưa làm, giai đoạn 3) | Anh yêu cầu không thiết kế quá mức; chữ do AI vẽ hay sai. Nếu làm sẽ chèn PNG logo bằng công cụ xác định, không bằng AI |
 
 ## 3. Kiến trúc
-Xem sơ đồ trong README. Workflow `DCM19IahKqTTl0sT`, số node theo [danh sách sinh từ build](WORKFLOW-NODES.md), 4 trigger:
+Xem sơ đồ trong README. Workflow `DCM19IahKqTTl0sT`, số node theo [danh sách sinh từ build](WORKFLOW-NODES.md), 6 trigger:
 - `TG: nhận tin (bot Content)` — tin nhắn và nút bấm.
 - `Lịch: đăng bài đến giờ (5 phút)` — đăng bài `scheduled` tới giờ, mỗi lượt 1 bài.
 - `Lịch: nhắc dịp lễ (8h05)` — nhắc dịp bắt đầu trong ≤ 3 ngày (mỗi dịp 1 lần).
+- `Lịch: rà kho (9h thứ Hai)` — báo cáo kho ảnh, không xóa.
+- `Dash: nhận lệnh` — cổng ra lệnh và cổng soạn bài của dashboard gọi vào.
 - `Chạy thử bằng tay` — giả lập tin có ảnh, chạy tới bản nháp.
 
 Trạng thái bản nháp: `review → scheduled → posting → posted | failed`, hoặc `cancelled`. `posting` được ghi **trước** khi gọi Facebook để lượt lịch sau không đăng lại.
@@ -43,12 +45,13 @@ Một `chat_id + media_group` có một menu. Không mặc định ưu tiên vid
 - [x] Skill Hermes `opalina-fb-content`, `opalina-event-visual` + `install.sh`.
 - [x] Chạy thử bằng tay 2 lần (dây chuyền bướm ngọc trai: ảnh nhẹ; nhẫn Garnet: Giáng sinh) — xem CHANGELOG.
 - [x] **Anh:** tạo bot + credential Telegram, điền `allowedUserIds`, cài skill, Publish. `notifyChatIds` là kênh báo từ 24/12.
-- [x] Đăng thật: năm bài lên Page từ 21 đến 23/12/2026.
+- [x] Đăng thật: 15 lượt lên Page từ 21 đến 25/12/2026, gồm 3 lượt đăng lại theo lịch.
 - [ ] Xem comment dưới bài mới có được CSKH nhận không.
 
 ### Giai đoạn 2 — ổn định (sau 1–2 tuần dùng)
-- Chuyển khóa 9router từ header node sang credential Header Auth (cùng việc ở repo CSKH, việc 2).
-- Error workflow chung: node lỗi → Telegram.
+- [x] Khóa 9router vào credential n8n, cho cả CSKH (24/12/2026).
+- [x] Mọi tin báo của bot vào một kênh Telegram riêng (24/12/2026).
+- Error workflow chung: node lỗi → Telegram. Mới đề xuất, cần lời anh.
 - Báo cáo tuần: số bài, giờ đăng, reach/engagement (`/{post}/insights`), comment nhận được.
 - Gợi ý chủ động: mỗi sáng nếu hôm qua không có bài thì nhắc; trong mùa dịp gợi ý 3 mẫu hợp dịp (dùng cách chấm điểm của telebot `src/autoplan.js`) và ảnh có sẵn trên opalina.vn để anh chỉ bấm duyệt.
 - Dọn `content_inbox` cũ và file thừa trên R2: báo cáo `/don` đã có, bước xóa chờ duyệt (docs/DON-KHO.md).
@@ -56,6 +59,8 @@ Một `chat_id + media_group` có một menu. Không mặc định ưu tiên vid
 ### Giai đoạn 3 — mở rộng
 - [x] Logo/khung thương hiệu chèn xác định cho mọi ảnh bìa; bìa ghép 3 kiểu × 18 dịp (22/12/2026).
 - [x] Giá và nhãn ưu đãi trên bìa và bài, kênh mua hàng cấu hình được, kho mẫu, bản trước, hẹn giờ tùy ý (22/12/2026).
+- [x] Dashboard content.opalina.vn, đăng lại theo lịch, đồng bộ link website sang bài Facebook, sửa tiêu đề bài website (22 đến 25/12/2026).
+- Sửa tiêu đề và nội dung sản phẩm đang bán từ bot và web: **đã giao 25/12/2026**, chưa làm. [ke-hoach/sua-san-pham-dang-ban.md](ke-hoach/sua-san-pham-dang-ban.md).
 - [x] Đăng sản phẩm mới lên opalina.vn từ Telegram theo khung bài chuẩn (22/12/2026). Danh mục Lắc Tay (id 21) đã nối 23/12/2026.
 - Reels (video dọc 9:16, 3–90 giây) qua `/video_reels`; Instagram nếu Page nối IG.
 - Đăng song song Zalo OA / kênh Telegram khuyến mãi của telebot (`promo_channel`).

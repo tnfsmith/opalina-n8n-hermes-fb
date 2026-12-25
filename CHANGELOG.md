@@ -539,6 +539,22 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Kiểm: 214 test bot (3 test mới), 83 test dashboard; n8n thử `kb10` 6 mục với đúng ghi chú của bài, tới lúc WordPress giả nhận hai danh mục 37 và 23; `kb9` 7 mục. So 15 ghi chú thật cũ: chỉ khác một chỗ là mặt dây vỏ ốc có thêm Ngọc Trai.
 - Quay lui: Publish lại năm bản trước và Revert PR #46.
 
+## 25/12/2026 20:15 VN — Claude · ghi việc giao: sửa sản phẩm đang bán từ bot và web (chỉ tài liệu)
+**Vì sao:** anh Thái nhờ ghi việc này vào bàn giao để Claude ở tài khoản khác làm.
+- Mới: `docs/ke-hoach/sua-san-pham-dang-ban.md`. Có kết quả cần đạt, chỗ mã đang chặn, đề xuất, danh sách kiểm, điều phải hỏi anh.
+- Đã đọc để viết: 5 mẫu do bot đăng có chữ trên trang thật trùng bản bot giữ; 33 mẫu còn lại bot chưa có dữ liệu.
+- Clip `D2612251303i70V` lên Page 20:02 với đúng link sản phẩm 3248.
+- Chưa sửa mã, chưa đụng n8n hay WordPress.
+
+## 25/12/2026 19:15 VN — Claude · cập nhật bộ bàn giao (chỉ tài liệu và một script chỉ đọc)
+Hai mục bàn giao này đặt trước mục 15:20 để PR #48 gộp vào cuối tệp không bị vướng; mục cuối tệp vẫn là lần bật n8n mới nhất.
+**Vì sao:** anh Thái nhờ đưa toàn bộ hiện trạng lên repo, kèm tiến độ và prompt để Claude khác làm tiếp.
+- Viết lại `docs/BAN-GIAO.md`, `STATUS.md` theo số liệu đọc lại lúc 19:05: mã bản, bài đã đăng, link, lịch đăng lại, sản phẩm trên web, PR đang mở.
+- Mới: `docs/PROMPT-CLAUDE-TIEP-THEO.md` (tin để dán), `scripts/n8n-so-ban.js` (so bản đang chạy với repo, so bản nháp trước khi bật; không ghi gì).
+- `docs/KINH-NGHIEM.md`: cách đẩy và bật từng bước, bảng "Sửa tệp nào thì đẩy lại đâu" dò lại từ workflow đã build. Sửa các câu cũ ở AGENTS, README, RUNBOOK, DASHBOARD, DATA, PLAN, YEU-CAU-QUYET-DINH.
+- Kết quả so: `main` trùng bản đang chạy ở cả bảy workflow, trừ sáu node của đồng bộ nguồn chưa đẩy. n8n không đổi gì.
+- Đã xác nhận trên bài thật: sản phẩm 3248 (tiêu đề, hai danh mục, trọn bộ), bot tự gắn link sau khi đăng, ba lượt đăng lại Giáng sinh.
+
 ## 25/12/2026 15:20 VN — Claude · sửa tiêu đề bài website, nội dung viết theo tiêu đề (PR #47)
 **Vì sao:** ghi chú là "Mặt dây chuyền hoa" mà bài web tự đổi thành "Mặt Dây Cành Lá". Ghi chú không có dòng "kiểu …" nên bot để AI nhìn ảnh đặt tên. Anh gõ "Sửa tiêu đề lại là …" cũng không có tác dụng vì tiêu đề do code dựng. Anh dặn thêm: sửa tiêu đề thì lời mô tả bên trong cũng phải đúng theo.
 - **Tiêu đề:** nút ✏️ Sửa tiêu đề trên bot, ô Tiêu đề trên web, hoặc gõ `tiêu đề: …`, `sửa tiêu đề lại là "…"`, `đổi tên sản phẩm thành …`. Giữ đúng từng chữ. Lưu là soạn lại cả bài: lời mô tả, kiểu dáng, SEO, từ khóa, đường dẫn, chữ mô tả ảnh.

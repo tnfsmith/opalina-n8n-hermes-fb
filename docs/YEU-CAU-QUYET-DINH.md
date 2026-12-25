@@ -1,6 +1,6 @@
 # Cách làm việc và những gì anh Thái đã chốt
 
-Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài khoản khác không phải hỏi lại. Mục "Claude tự chọn" là điều anh chưa có ý kiến: đổi được, và nên nói với anh khi đụng tới.
+Gom từ các cuộc trao đổi 22 đến 25/12/2026, để phiên hoặc tài khoản khác không phải hỏi lại. Mục "Claude tự chọn" là điều anh chưa có ý kiến: đổi được, và nên nói với anh khi đụng tới.
 
 ## Cách làm việc anh muốn
 - **Làm giúp, đừng giao việc kỹ thuật.** Anh không muốn dán script vào Console hay đọc hướng dẫn nhiều bước. Việc gì làm được qua trình duyệt anh đã đăng nhập thì làm luôn. Riêng khóa và mật khẩu anh tự dán.
@@ -8,7 +8,8 @@ Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài kho
 - **Bot không hỏi lại điều đã được trả lời**, không bắt nhớ lệnh. Nhiều thứ đang chờ thì hiện menu nút; lệnh chỉ là gợi ý.
 - **Câu ví dụ phải chạy đúng.** Anh hay chép nguyên văn câu mẫu để gõ cho bot, nên thử từng câu trước khi gửi.
 - **Mỗi lần đổi skill**, gửi kèm lệnh cập nhật để anh dán vào máy Hermes (RUNBOOK §A bước 3).
-- **Xin phép một lần cho mỗi yêu cầu**, gộp cả bật lên n8n và gộp PR vào cùng câu hỏi. Câu anh hay chọn: "Bật và gộp ngay".
+- **Việc đã nhờ thì làm tới cùng**: kiểm đạt thì tự bật n8n, gộp PR rồi báo, không hỏi lại (anh dặn 24/12). Việc chưa nhờ, kể cả lỗi tự thấy: báo trước, anh quyết rồi mới sửa.
+- **Sửa triệt để**: sửa một chỗ thì kiểm luôn các chỗ liên quan (tiêu đề và nội dung, bot và web), không để nơi đúng nơi sai.
 - Anh có lúc tự mở n8n và bấm Publish, nên mã bản có thể khác ghi chép.
 
 ## Đã chốt
@@ -56,6 +57,8 @@ Gom từ các cuộc trao đổi 22 và 23/12/2026, để phiên hoặc tài kho
 | 25/12 13:25 | Bot phải **tự nhận ra loại trang sức và danh mục** từ thông tin anh gõ, đúng danh mục trên opalina.vn: mặt dây có ngọc trai thì vào Dây Chuyền & Mặt Dây và Ngọc Trai. Đã đủ thông tin thì không hỏi lại | RUNBOOK, mục đăng website |
 | 25/12 14:45 | Sửa được **tiêu đề bài website** trên cả bot Telegram và content.opalina.vn. Tiêu đề giữ đúng chữ anh ghi, ví dụ "Mặt dây chuyền hoa" không được đổi thành "Mặt Dây Cành Lá" | RUNBOOK, mục đăng website |
 | 25/12 14:50 | Sửa tiêu đề thì **nội dung mô tả bên trong cũng phải sửa theo cho khớp**, và khớp với bài đã đăng trên Page. Không để tiêu đề một đằng, nội dung một nẻo | RUNBOOK, `Web: soát lời` |
+| 25/12 18:55 | Cập nhật toàn bộ hiện trạng lên repo, có tiến độ và **prompt cụ thể** để Claude khác nhận việc làm tiếp mà không thiếu thông tin | BAN-GIAO.md, PROMPT-CLAUDE-TIEP-THEO.md |
+| 25/12 20:05 | **Sửa được tiêu đề và nội dung sản phẩm đang bán** ngay từ bot và web, thay cho vào WordPress. Giao cho Claude ở tài khoản khác làm | ke-hoach/sua-san-pham-dang-ban.md |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 
