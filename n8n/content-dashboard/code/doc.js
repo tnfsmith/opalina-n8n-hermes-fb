@@ -37,7 +37,8 @@ function gonBai(r) {
 }
 // Các thẻ chọn được cho một bài: dịp quanh ngày bài lên và dịp trong 12 tháng tới.
 const dsThe = (t, nay) => [...new Map(OCC.filter(o => o.kind !== 'manual' && o.ends_ms > Math.min(t, nay) - 60 * NGAY_MS && o.starts_ms < nay + 365 * NGAY_MS).map(o => [theCuaDip(o), { ma: theCuaDip(o), ten: tenThe(theCuaDip(o)) }])).values()];
-const gon = r => laBaiWeb(r) ? gonWeb(r) : gonBai(r), luc = Date.now();
+// Chéo giữa hai màn: bài Facebook có lenWeb (mẫu này đã lên opalina.vn chưa), bài website có lenFb (đã lên Page chưa). Cùng hàm với danh sách của bot (cheo.js).
+const cheo = lapCheo(rows), gon = r => laBaiWeb(r) ? { ...gonWeb(r), lenFb: cheo.fb(r) } : { ...gonBai(r), lenWeb: cheo.web(r) }, luc = Date.now();
 
 if (q.viec === 'ds') return [{ json: { ok: true, luc, bai: rows.map(gon).sort((a, b) => b.sua - a.sua) } }];
 

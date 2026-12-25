@@ -14,6 +14,9 @@ const hoi=(dau='',text=m.text)=>{
 };
 if (m.kind==='menu') return hoi();
 
+// Vừa bấm "Sửa lời trên Page": câu gõ tiếp theo là lời mới của bài đó, kể cả khi trong câu có số, giá hay ngày. Gửi ảnh mới sau đó thì thôi.
+const F0=all.find(r=>r.kind==='focus'); if (chu && F0?.media_group==='lp' && now-F0.created_ms<GIO && !m.ref && !m.tra && !ds.some(x=>x.luc>Number(F0.created_ms))) return [{json:{...m,act:'revise',nut:'lp',draft_id:String(F0.text),arg:'',brief:m.text}}];
+
 // ===== Tin này nói rõ bộ nào? =====
 const daSoan=id=>String(all.find(r=>String(r.id)===String(id))?.used_by||'').match(/^(?:busy:)?(D\w+)$/);
 let b=null, text=m.text, ro=''; // ro = số bộ được nói rõ
@@ -40,6 +43,13 @@ const F=all.find(r=>r.kind==='focus'), choMoi=Math.max(0,...ds.map(x=>x.luc)), b
 const moNhat=bai.filter(r=>r.status==='review' && !r.fb_post_id).sort((a,b)=>b.updated_ms-a.updated_ms)[0];
 // Chưa có dòng focus (bài soạn trước khi có tính năng này, hoặc bộ vừa chọn đã xong): lấy bản nháp mới sửa nhất trong 24 giờ.
 const mo=boNho ? null : F && !/^\d+$/.test(F.text) ? {id:String(F.text||''),t:Number(F.created_ms)||0,viec:String(F.media_group||'')} : moNhat && now-moNhat.updated_ms<24*GIO ? {id:moNhat.draft_id,t:moNhat.updated_ms,viec:''} : null;
+// Lệnh /gia, /trangtri, /tieude…: làm trên bài đang mở, chưa mở bài nào hợp với việc đó thì hiện danh sách để bấm chọn (140-danh-sach.js).
+if (m.kind==='lenhbai') {
+  const web=/^(?:wt|nd|wm|wc)$/.test(m.lenh), id=mo?.id && now-mo.t<24*GIO ? web ? mo.id.replace(/W$/i,'')+'W' : mo.id : '', r=id && bai.find(x=>x.draft_id===id), hop=r && (web ? r.status==='web_posted' || ['web_review','web_draft','web_failed'].includes(r.status) : r.status==='review' && !r.fb_post_id);
+  if (!hop) return [{json:{...m,act:'revise',nut:'ds',draft_id:m.lenh,arg:'0',brief:''}}];
+  if (m.con) return [{json:{...m,act:'revise',nut:'w',draft_id:id,arg:'',brief:m.lenh==='wt' ? laTieuDe(m.con) : m.con}}];
+  return [{json:{...m,act:'revise',nut:m.lenh==='nd' ? 'wt' : m.lenh,draft_id:id,arg:m.lenh==='nd' ? 'nd' : '',brief:''}}];
+}
 if (!b && mo?.id && chu && !(choMoi>mo.t)) {
   const web=/W$/i.test(mo.id), gan=now-mo.t<3*GIO, row=bai.find(r=>r.draft_id===mo.id), moTa=hasBrief(text);
   const pct=mo.viec.match(/^km:p(\d{1,2})$/)?.[1], hoiTd=web && mo.viec==='wt' && now-mo.t<GIO, brief=hoiTd ? laTieuDe(text) : themPct(text,pct), gia=docDongGia(brief);

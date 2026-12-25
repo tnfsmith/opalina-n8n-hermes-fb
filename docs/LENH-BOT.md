@@ -12,20 +12,39 @@ Telegram giữ danh sách lệnh ở phía Telegram, không nằm trong workflow
 4. Mở lại khung chat với bot, gõ `/`. Chưa thấy thì đóng hẳn Telegram rồi mở lại.
 
 ```text
+menu - Bảng nút mở mọi chức năng
 cho - Mẫu đang chờ: chưa soạn, chưa duyệt, chưa đăng
-kho - Kho mẫu: bài đã lưu, đã đăng, dùng lại
+chuafb - Sản phẩm opalina.vn chưa đăng Page, lấy về soạn bài
+baifb - Bài đã đăng trên Page: mở để sửa lời, đổi link, dùng lại
+baiweb - Sản phẩm đã đăng lên opalina.vn: mở để sửa
+chuaweb - Bài trên Page chưa có trên website
+nhap - Bản nháp Facebook và website chưa đăng
 lich - Bài đang hẹn giờ
-xoay - Lịch đăng lại bài cũ theo vòng
-tulieu - Bộ ảnh, clip: phần nào đã đăng, phần nào chưa
-the - Bài theo sự kiện: Noel, Tết, ngày đôi
+loi - Bài đăng lỗi hoặc quá giờ hẹn
+kho - Kho mẫu: bài đã lưu, đã đăng, dùng lại
+gia - Đổi giá, ưu đãi của bài đang mở
+vietlai - Viết lại bài đang mở theo giọng khác
+trangtri - Đổi kiểu trang trí ảnh của bài đang mở
+dai - Đổi dải giảm giá trên bìa
+hengio - Hẹn ngày giờ đăng cho bài đang mở
+luu - Lưu bản nháp vào kho mẫu
+bantruoc - Quay về bản trước của một bài nháp
 web - Soạn bài website cho một mẫu
+tieude - Sửa tiêu đề bài website
+noidung - Sửa nội dung bài website
+anhweb - Chọn ảnh, clip cho bài website
+danhmuc - Đổi danh mục bài website
 link - Gắn link sản phẩm vào clip, bài đã đăng trên Page
+xoay - Lịch đăng lại bài cũ theo vòng
+the - Bài theo sự kiện: Noel, Tết, ngày đôi
+tulieu - Bộ ảnh, clip: phần nào đã đăng, phần nào chưa
 mota - Ghi mô tả, giá cho một bộ ảnh đang chờ
 sua - Sửa thông tin một bài nháp
 xem - Mở lại một bài kèm đủ nút
 dip - Bài tiếp theo trang trí theo dịp sắp tới
 bo - Bỏ bộ ảnh chưa dùng (hỏi lại trước khi bỏ)
 don - Rà kho: ảnh nào còn dùng, cái nào dọn được
+caidat - Xem cài đặt bot đang dùng
 help - Hướng dẫn đầy đủ
 ```
 

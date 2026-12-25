@@ -1,0 +1,4 @@
+// Ghi lời mới vào kho để dùng lại, đăng lại đúng chữ đang có trên Page. Lời cũ cất trong meta (tối đa 5 bản). updated_ms giữ nguyên vì đó là giờ bài lên Page.
+const b = $input.first().json; if (!['xong', 'du', 'cho'].includes(b.viec)) return [{ json: { ...b, ghi: false } }];
+const r = $('Bài: đọc').all().map(i => i.json).find(x => x.draft_id === b.draft_id && x.chat_id === b.chat_id), M = docJson(r.meta_json, {}), cu = { t: $('Cấu hình').first().json.now, than: M.than, the: M.the, ud: M.ud, uk: M.uk, cau: M.cau, giong: M.giong, n: r.notes, th: r.theme, im: r.image_mode, pi: r.product_ids, pj: r.product_json };
+return [{ json: { ...b, ghi: M.than !== b.moi, caption: r.caption.split(M.than).join(b.moi), meta_json: JSON.stringify({ ...M, than: b.moi, sua_page: $('Cấu hình').first().json.now, ls: [...(Array.isArray(M.ls) ? M.ls : []), cu].slice(-5) }) } }];
