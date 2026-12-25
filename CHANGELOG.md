@@ -538,3 +538,14 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Publish 13:49: bot `9ec4e67d` (trước `90f25411`), đồng bộ link `e5c871dc` (trước `8d1301f8`), cổng đọc `9688319e` (trước `3574d625`), cổng soạn `dbd2e74d` (trước `9662811a`), cổng quản lý `95484fe1` (trước `a24d4208`). Chỉ đổi mã trong node; credential, người dùng, kênh báo, `dryRunPost` giữ nguyên.
 - Kiểm: 214 test bot (3 test mới), 83 test dashboard; n8n thử `kb10` 6 mục với đúng ghi chú của bài, tới lúc WordPress giả nhận hai danh mục 37 và 23; `kb9` 7 mục. So 15 ghi chú thật cũ: chỉ khác một chỗ là mặt dây vỏ ốc có thêm Ngọc Trai.
 - Quay lui: Publish lại năm bản trước và Revert PR #46.
+
+## 25/12/2026 15:20 VN — Claude · sửa tiêu đề bài website, nội dung viết theo tiêu đề (PR #47)
+**Vì sao:** ghi chú là "Mặt dây chuyền hoa" mà bài web tự đổi thành "Mặt Dây Cành Lá". Ghi chú không có dòng "kiểu …" nên bot để AI nhìn ảnh đặt tên. Anh gõ "Sửa tiêu đề lại là …" cũng không có tác dụng vì tiêu đề do code dựng. Anh dặn thêm: sửa tiêu đề thì lời mô tả bên trong cũng phải đúng theo.
+- **Tiêu đề:** nút ✏️ Sửa tiêu đề trên bot, ô Tiêu đề trên web, hoặc gõ `tiêu đề: …`, `sửa tiêu đề lại là "…"`, `đổi tên sản phẩm thành …`. Giữ đúng từng chữ. Lưu là soạn lại cả bài: lời mô tả, kiểu dáng, SEO, từ khóa, đường dẫn, chữ mô tả ảnh.
+- **Tên dáng:** đọc từ câu tả mẫu ("chuyền hoa", "đính bướm", "hình vỏ ốc"). Có rồi thì AI không được đặt tên khác.
+- **Soát lời:** hai lớp. Đề bài cho AI ghi rõ tên đã chốt và kèm phần tả mẫu trong bài Facebook đã đăng. Sau khi AI viết, node `Web: soát lời` tìm câu gọi sai dáng hoặc nhắc tên cũ, `Hermes: sửa câu sai dáng` viết lại đúng những câu đó; vẫn sai thì bỏ câu, dùng câu chuẩn và ghi ở Xem lại.
+- Thông tin gõ sau tiêu đề mà khác tiêu đề: số li, lớp xi sửa ngay trong tiêu đề; đổi loại hoặc đá thì bot dựng lại tiêu đề và báo.
+- Sản phẩm đang bán: chưa sửa từ bot và web, vẫn chỉ sang WordPress.
+- Publish 15:14: bot `03975955` (417 node, trước `9ec4e67d`), cổng đọc `410d37a0` (trước `9688319e`). Năm node mới, dây nối đổi ở đoạn viết bài web. Credential, người dùng, kênh báo, `dryRunPost` giữ nguyên.
+- Kiểm: 217 test bot (3 test mới), 83 test dashboard; n8n thử `kb11` 8 mục với đúng dữ liệu của `D2612251303i70W`, `kb9`, `kb10`; `kb-tieu-de.cjs` 12 mục trên trình duyệt. Hermes thật chưa soạn bài nào theo đường mới.
+- Quay lui: Publish lại hai bản trước và Revert PR #47.
