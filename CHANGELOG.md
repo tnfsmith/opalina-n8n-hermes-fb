@@ -539,7 +539,7 @@ Theo yêu cầu của anh Thái lúc 21:25 (mục 3 và mục 5: làm xong thì 
 - Kiểm: 214 test bot (3 test mới), 83 test dashboard; n8n thử `kb10` 6 mục với đúng ghi chú của bài, tới lúc WordPress giả nhận hai danh mục 37 và 23; `kb9` 7 mục. So 15 ghi chú thật cũ: chỉ khác một chỗ là mặt dây vỏ ốc có thêm Ngọc Trai.
 - Quay lui: Publish lại năm bản trước và Revert PR #46.
 
-## 25/12/2026 19:30 VN — Claude · cập nhật bộ bàn giao (chỉ tài liệu và một script chỉ đọc)
+## 25/12/2026 19:15 VN — Claude · cập nhật bộ bàn giao (chỉ tài liệu và một script chỉ đọc)
 Mục này đặt trước mục 15:20 để PR #48 gộp vào cuối tệp không bị vướng; mục cuối tệp vẫn là lần bật n8n mới nhất.
 **Vì sao:** anh Thái nhờ đưa toàn bộ hiện trạng lên repo, kèm tiến độ và prompt để Claude khác làm tiếp.
 - Viết lại `docs/BAN-GIAO.md`, `STATUS.md` theo số liệu đọc lại lúc 19:05: mã bản, bài đã đăng, link, lịch đăng lại, sản phẩm trên web, PR đang mở.

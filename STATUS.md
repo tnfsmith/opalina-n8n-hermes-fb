@@ -1,6 +1,6 @@
 # Trạng thái
 
-Cập nhật: 25/12/2026 19:30 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
+Cập nhật: 25/12/2026 19:15 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
@@ -27,7 +27,7 @@ Bản nháp và bản đang chạy trùng nhau ở cả bảy workflow. Mã kh�
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Bot soạn, duyệt, hẹn giờ, đăng Facebook | ✅ Đăng thật 14 lượt từ 21/12 đến 25/12, gồm 3 lượt đăng lại theo lịch | Hai bản nháp chờ duyệt: `D2612241220i65V`, `D2612221404c4284` | Anh Thái |
+| Bot soạn, duyệt, hẹn giờ, đăng Facebook | ✅ Đăng thật 14 lượt từ 21/12 đến 25/12, gồm 3 lượt đăng lại theo lịch. Clip `D2612251303i70V` hẹn 20:00 25/12 | Hai bản nháp chờ duyệt: `D2612241220i65V`, `D2612221404c4284` | Anh Thái |
 | Giá, combo, ưu đãi; gõ thẳng vào bài đang mở; kênh mua; kho mẫu | ✅ Luật giá số 2 (RUNBOOK §B2–B4) | Nháp combo soạn trước 14:05 23/12: gõ `/xem` kèm mã bài để tính lại | Anh Thái |
 | Bìa ghép, logo, dải ưu đãi | ✅ 3 bố cục × 20 dịp × 82 kiểu trang trí, 12 mẫu dải giá, vẽ bằng mã, không đè sản phẩm | | |
 | Bot hiểu số bộ, menu mẫu đang chờ; ảnh và clip lưu riêng, `/tulieu` | ✅ PR #15, #20 | Các bộ cũ hơn bộ #49 còn phần chưa đăng, xem bằng `/tulieu` | Anh Thái |
