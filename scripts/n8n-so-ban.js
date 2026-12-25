@@ -16,8 +16,10 @@
   const xep = o => Array.isArray(o) ? o.map(xep) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).sort().map(k => [k, xep(o[k])]).filter(([, v]) => v !== undefined && !(v && typeof v === 'object' && !Object.keys(v).length))) : o;
   const chuoi = o => JSON.stringify(xep(o ?? {})), theoTen = ds => Object.fromEntries(ds.map(n => [n.name, n]));
   const khac = (a, b, lay) => Object.keys(a).filter(k => b[k] && chuoi(lay(a[k])) !== chuoi(lay(b[k])));
+  // Mã bảng và mã workflow con do script đẩy điền lúc đẩy, trong repo là chỗ giữ, nên không tính là khác. Node Cấu hình luôn khác repo vì người dùng, kênh báo chỉ ghi trên n8n.
+  const thamSo = n => { const { dataTableId, workflowId, ...p } = n.parameters; return p; };
   const soHai = (cu, moi) => { const a = theoTen(cu.nodes), b = theoTen(moi.nodes);
-    return { them: Object.keys(b).filter(k => !a[k]), bo: Object.keys(a).filter(k => !b[k]), doiMa: khac(b, a, n => n.parameters), doiTat: khac(b, a, n => ({ t: !!n.disabled })), dayNoi: chuoi(cu.connections) !== chuoi(moi.connections) ? 'khác' : 'giống' }; };
+    return { them: Object.keys(b).filter(k => !a[k]), bo: Object.keys(a).filter(k => !b[k]), doiMa: khac(b, a, thamSo), doiTat: khac(b, a, n => ({ t: !!n.disabled })), dayNoi: chuoi(cu.connections) !== chuoi(moi.connections) ? 'khác' : 'giống' }; };
   window.soBan = async (ref = 'main') => { const ra = {};
     for (const [ten, [id, tep]] of Object.entries(M)) {
       const w = await g('workflows/' + id), r = await fetch('https://raw.githubusercontent.com/tnfsmith/opalina-n8n-hermes-fb/' + ref + '/' + tep, { cache: 'no-store' });
