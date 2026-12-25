@@ -1,22 +1,23 @@
 # Trạng thái
 
-Cập nhật: 25/12/2026 21:00 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05; đối chiếu lại n8n lúc 20:55, sau khi bật PR #52. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
+Cập nhật: 25/12/2026 23:05 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05; đối chiếu lại n8n lúc 22:59, sau khi bật PR #53. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
-- Claude (thread "Liên kết bài Facebook và website") | lệnh `/` của bot, thẻ web ↔ Page trên dashboard, tab "Bài opalina.vn" và workflow riêng `n8n/san-pham-web/` | 22:05 25/12
+Không có ai đang giữ.
 
 ## Bản đang chạy
-Bản nháp và bản đang chạy trùng nhau ở cả bảy workflow. Mã khớp `main`, trừ đồng bộ nguồn.
+Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớp `main`, trừ đồng bộ nguồn.
 
 | Workflow | Đang chạy | Bật lúc | Bản trước |
 |---|---|---|---|
-| Bot Content Studio `DCM19IahKqTTl0sT` (435 node, `webReady: true`, `dryRunPost: false`) | **`90c7ad26`** | 20:52 25/12 | `18e789ca` |
-| Đồng bộ link `utO9kmdXq4IIXo8x` (33 node) | **`e5c871dc`** | 13:49 25/12 | `8d1301f8` |
-| Cổng đọc `AZl29nIQmdXptwSB` (7 node) | **`5d1d1972`** | 20:52 25/12 | `410d37a0` |
+| Bot Content Studio `DCM19IahKqTTl0sT` (455 node, `webReady: true`, `dryRunPost: false`) | **`b4a93944`** | 22:59 25/12 | `90c7ad26` |
+| Đồng bộ link `utO9kmdXq4IIXo8x` (48 node; thêm nhánh sửa lời bài trên Page) | **`320c0d96`** | 22:59 25/12 | `e5c871dc` |
+| Lấy sản phẩm opalina.vn `htTwYK4uISsr7oqN` (26 node, mới) | **`5b39996c`** | 22:59 25/12 | chưa có |
+| Cổng đọc `AZl29nIQmdXptwSB` (7 node) | **`e8483249`** | 22:59 25/12 | `5d1d1972` |
 | Cổng ra lệnh `3kNg0DVbPRs2RBSh` (11 node) | **`11ec1d0b`** | 20:52 25/12 | `4a84b680` |
-| Cổng soạn `FhAdHHM8xEd4qTYg` (15 node) | **`dbd2e74d`** | 13:49 25/12 | `9662811a` |
-| Cổng quản lý `qRhQarKbq1RW53Bu` (33 node) | **`95484fe1`** | 13:49 25/12 | `a24d4208` |
+| Cổng soạn `FhAdHHM8xEd4qTYg` (15 node) | **`f48cd3ea`** | 22:59 25/12 | `dbd2e74d` |
+| Cổng quản lý `qRhQarKbq1RW53Bu` (36 node) | **`640f7ecf`** | 22:59 25/12 | `95484fe1` |
 | Đồng bộ nguồn `gHZTYEmTLHNa2Vze` (18 node) | **`586f3fd8`** | 24/12 | `89a28817` |
 
 - Đồng bộ nguồn: `main` có thêm phần ghi lý do khi nguồn báo lỗi (PR #39) và luật kiểm `modelWeb`, sáu node chưa đẩy. Không gấp.
@@ -40,8 +41,11 @@ Bản nháp và bản đang chạy trùng nhau ở cả bảy workflow. Mã kh�
 | Bổ sung thông tin, soạn lại | ✅ PR #37, #48. Đã dò từng ô; "có đá CZ viền quanh" chỉ thêm viền, "không đá" bỏ luôn số li cũ | Chưa thử hai câu này với Hermes thật | Anh Thái |
 | Ảnh, clip, danh mục, phân loại, SKU của bài website | ✅ PR #28, #33, #37. Đã dùng thật từ web | Chưa thử: đổi danh mục sản phẩm đang bán; clip chạy đầu trên điện thoại | Anh Thái |
 | Đồng bộ link website → bài Facebook (docs/DONG-BO-LINK.md) | ✅ PR #40. Bot tự gọi ngay sau khi đăng 3248, bài ảnh và clip đều nhận link | | |
-| `/link` và màn **Gắn link** | ✅ PR #41, #42, #44. Anh đã chọn lại link cho clip xà cừ trắng (3239) và `D2612220910i17` (3180) | Clip xà cừ đen 21/12 (`D2612212307x6v`) còn trỏ 2859, mẫu đúng 3180; thử một clip đăng tay | Anh Thái |
-| Danh sách lệnh `/` (docs/LENH-BOT.md) | ✅ Anh đặt 14 lệnh ở BotFather 24/12 | Dán lại khối mới, 15 lệnh, thêm `/link` | Anh Thái |
+| `/link` và màn **Gắn link** | ✅ PR #41, #42, #44. Anh đã chọn lại link cho clip xà cừ trắng (3239), `D2612220910i17` (3180) và clip xà cừ đen 21/12 `D2612212307x6v` (nay đúng 3180) | Thử một clip đăng tay | Anh Thái |
+| Danh sách lệnh `/` (docs/LENH-BOT.md) | ✅ PR #53, 34 lệnh: liệt kê bài trên Page, trên web, chưa đăng, bản nháp, bài lỗi; lệnh sửa giá, lời, ảnh, danh mục; `/menu` là bảng nút | Dán lại khối 34 lệnh vào BotFather để gõ `/` là hiện đủ. Chưa dán vẫn gõ tay được | Anh Thái |
+| **Sửa lời bài đã đăng ngay trên Page** (bot ✏️, web "Sửa lời trên Page") | ✅ PR #53. Hỏi, cho xem lại, bấm xác nhận mới sửa; giữ giá, kênh mua, hashtag, ảnh | Chưa sửa bài thật nào | Anh Thái |
+| **Thẻ website ↔ Page** ở Bài viết FB và Bài website; lọc theo thẻ; bấm thẻ mở bài bên kia | ✅ PR #53 | Chưa bấm trên trang thật | Anh Thái |
+| **Bài opalina.vn** (docs/SAN-PHAM-WEB.md): sản phẩm chưa có bài trên Page, đưa về bot để soạn | ✅ PR #53, workflow riêng. Chạy với dữ liệu thật, chỉ đọc: 8/38 sản phẩm chưa có bài, 24 mẫu có thể đã có bài | Chưa lấy mẫu thật nào về bot | Anh Thái |
 | Dashboard giai đoạn 1 đến 5 (docs/DASHBOARD.md) | ✅ Xem, sửa, hẹn giờ, soạn bài, bài website, cài đặt, dọn dẹp chỉ báo cáo. Hẹn giờ từ web đã lên Page 13:02 24/12 | Chưa thử: Đăng ngay từ web, Gửi sang Telegram, ảnh HEIC, clip gần 99 MB | Anh Thái |
 | Xem danh sách hoặc lưới; số cột; khung sửa kéo được | ✅ PR #26, #33, #42 | | |
 | Người viết bài Facebook (`modelViet`) | ⚠️ `cx/gpt-6.3-astra` bị 9router trả **503** từ 11:26 24/12, cùng `cx/gpt-6.2-astra`, `cx/gpt-6.1-sol`. Hermes viết thay nên vẫn ra bài. Thử đạt: `cx/gpt-6-luna`, `cx/gpt-5.6-luna`, `cc/claude-sonnet-5-6`, `cc/claude-opus-5-6`, `cskh-chat`, `Hermes-models` | Xem hạn mức trong 9router hoặc đổi model ở màn Cài đặt | Anh Thái |
@@ -57,7 +61,7 @@ Bản nháp và bản đang chạy trùng nhau ở cả bảy workflow. Mã kh�
 | Workflow báo lỗi chung | Chưa làm, mới đề xuất | Cần lời anh | Anh Thái |
 
 ## Kiểm lần cuối
-25/12: 225 test bot, 87 test dashboard đạt; n8n thử `kb1`, `kb5`, `kb6`, `kb7`, `kb10`, `kb11`, `kb12` và trình duyệt `kb-ban-sua`, `kb-tieu-de`, `kb-web` đạt.
+25/12: 251 test bot, 95 test dashboard đạt; n8n thử `kb6`, `kb7`, `kb8`, `kb10`, `kb11`, `kb12`, `kb13` đạt.
 
 ## Ghi chú cho mọi agent
 - Nhiều phiên Claude cùng làm. Trước khi đẩy n8n: xem mục Đang giữ việc, PR đang mở, chạy `scripts/n8n-so-ban.js`.

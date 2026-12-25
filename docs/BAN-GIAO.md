@@ -1,24 +1,25 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc mà không thấy cuộc trao đổi cũ. Cập nhật 25/12/2026 21:00 (giờ VN). Đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05, đối chiếu lại n8n lúc 20:55 sau khi bật PR #52.
+Dành cho Claude (hoặc người) nhận việc mà không thấy cuộc trao đổi cũ. Cập nhật 25/12/2026 23:05 (giờ VN). Đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05, đối chiếu lại n8n lúc 22:59 sau khi bật PR #53.
 
 Tin để dán cho Claude mới: [PROMPT-CLAUDE-TIEP-THEO.md](PROMPT-CLAUDE-TIEP-THEO.md).
 
 ## 1. Tóm tắt
-- Mọi việc anh Thái đã nhờ ở phần Content Studio đến 25/12 đều **đã làm xong và đang chạy**. Mới nhất: sửa tiêu đề, nội dung sản phẩm đang bán từ bot và web (PR #52, bật 20:52 25/12). Việc này **chưa thử trên sản phẩm thật**, chờ anh chọn mẫu (mục 8).
-- Mã trên `main` trùng bản đang chạy của cả bảy workflow (so từng node lúc 20:55 25/12), trừ sáu node của workflow đồng bộ nguồn chưa đẩy (mục 3).
-- Không có việc nào làm dở giữa chừng trên n8n: bảy bản nháp đều trùng bản đang chạy.
+- Mọi việc anh Thái đã nhờ ở phần Content Studio đến 25/12 đều **đã làm xong và đang chạy**. Mới nhất: 34 lệnh `/`, sửa lời bài ngay trên Page, thẻ website ↔ Page, tab Bài opalina.vn (PR #53, bật 22:59 25/12). Việc này và việc sửa sản phẩm đang bán (PR #52) **chưa thử trên bài, sản phẩm thật** (mục 7).
+- Mã trên `main` trùng bản đang chạy của cả tám workflow (so từng node lúc 22:59 25/12), trừ sáu node của workflow đồng bộ nguồn chưa đẩy (mục 3).
+- Không có việc nào làm dở giữa chừng trên n8n: tám bản nháp đều trùng bản đang chạy.
 - Hơn hai ngày gần nhất bot chạy 570 lượt không lỗi, đồng bộ link không lỗi. Bot đã đăng 15 lượt lên Page (gồm 3 lượt đăng lại theo lịch; một bài sau đó đã xóa khỏi Page), opalina.vn có 5 sản phẩm do bot đăng (3180, 3223, 3233, 3239, 3248).
 
 ## 2. Bản đang chạy
 | Tên tắt | Workflow | Đang chạy | Bản trước | Node |
 |---|---|---|---|---|
-| `bot` | Content Studio `DCM19IahKqTTl0sT` | `90c7ad26` | `18e789ca` | 435 |
-| `link` | Đồng bộ link `utO9kmdXq4IIXo8x` | `e5c871dc` | `8d1301f8` | 33 |
-| `doc` | Cổng đọc `AZl29nIQmdXptwSB` | `5d1d1972` | `410d37a0` | 7 |
+| `bot` | Content Studio `DCM19IahKqTTl0sT` | `b4a93944` | `90c7ad26` | 455 |
+| `link` | Đồng bộ link `utO9kmdXq4IIXo8x` | `320c0d96` | `e5c871dc` | 48 |
+| `sanpham` | Lấy sản phẩm opalina.vn `htTwYK4uISsr7oqN` | `5b39996c` | mới tạo | 26 |
+| `doc` | Cổng đọc `AZl29nIQmdXptwSB` | `e8483249` | `5d1d1972` | 7 |
 | `lenh` | Cổng ra lệnh `3kNg0DVbPRs2RBSh` | `11ec1d0b` | `4a84b680` | 11 |
-| `soan` | Cổng soạn `FhAdHHM8xEd4qTYg` | `dbd2e74d` | `9662811a` | 15 |
-| `quanly` | Cổng quản lý `qRhQarKbq1RW53Bu` | `95484fe1` | `a24d4208` | 33 |
+| `soan` | Cổng soạn `FhAdHHM8xEd4qTYg` | `f48cd3ea` | `dbd2e74d` | 15 |
+| `quanly` | Cổng quản lý `qRhQarKbq1RW53Bu` | `640f7ecf` | `95484fe1` | 36 |
 | `dongbo` | Đồng bộ nguồn `gHZTYEmTLHNa2Vze` | `586f3fd8` | `89a28817` | 18 |
 
 Kiểm lại bất cứ lúc nào bằng `scripts/n8n-so-ban.js` (chỉ đọc, cách chạy ở [KINH-NGHIEM.md](KINH-NGHIEM.md)). Worker `opalina-content` đang chạy mã của `main`.
@@ -40,7 +41,7 @@ Bước 1 (5 mẫu do bot đăng) đã chạy, PR #52. Cách dùng: RUNBOOK mụ
 | 21–22/12 | Bot soạn, duyệt, đăng Facebook; logo và bìa ghép; luật giá số 2; 82 kiểu trang trí; kho mẫu; đăng sản phẩm lên opalina.vn; `/don` chỉ báo cáo; dashboard giai đoạn 1, 2 | #1–#8 |
 | 23/12 | Dashboard giai đoạn 3, 4, 5; hiểu số bộ, giá combo; 12 mẫu dải giá; ảnh và clip lưu riêng; đăng lại theo lịch; giọng người tặng; gợi ý lịch theo dịp, thẻ sự kiện; đồng bộ nguồn; bài web gom đủ ảnh, clip; danh mục Lắc Tay | #9–#32 |
 | 24/12 | Khung sửa rộng, chọn danh mục; khóa 9router vào credential; mọi tin báo vào kênh Telegram; giãn node; lưu nhiều phần cùng lúc, sửa phân loại, SKU; đồng bộ link sang bài Facebook; lệnh `/`, `/link`; màn Gắn link; xem danh sách hoặc lưới; người viết bài website | #33–#45 |
-| 25/12 | Nhận loại trang sức và danh mục từ ghi chú gõ đảo chữ (#46). Sửa tiêu đề bài website, lời bài viết theo tiêu đề (#47). Thêm đá viền không đổi đá chủ (#48). Sửa tiêu đề, nội dung sản phẩm đang bán từ bot và web (#52) | #46–#48, #52 |
+| 25/12 | Nhận loại trang sức và danh mục từ ghi chú gõ đảo chữ (#46). Sửa tiêu đề bài website, lời bài viết theo tiêu đề (#47). Thêm đá viền không đổi đá chủ (#48). Sửa tiêu đề, nội dung sản phẩm đang bán từ bot và web (#52). 34 lệnh `/`, sửa lời bài trên Page, thẻ website ↔ Page, tab Bài opalina.vn (#53) | #46–#48, #52, #53 |
 
 Chi tiết từng lần: `CHANGELOG.md`. Anh đã chốt gì: [YEU-CAU-QUYET-DINH.md](YEU-CAU-QUYET-DINH.md).
 
@@ -58,6 +59,7 @@ Chi tiết từng lần: `CHANGELOG.md`. Anh đã chốt gì: [YEU-CAU-QUYET-DIN
 | Bot Telegram soạn và đăng bài lên Page Opalina PEARL, đăng sản phẩm lên opalina.vn | n8n `DCM19IahKqTTl0sT`, mã ở `n8n/content-studio/` |
 | Dashboard https://content.opalina.vn | Worker `opalina-content`, mã ở `dashboard/`, tự triển khai từ `main` |
 | Workflow gắn link sản phẩm vào bài đã đăng trên Page | n8n `utO9kmdXq4IIXo8x`, mã ở `n8n/dong-bo-link/`, [DONG-BO-LINK.md](DONG-BO-LINK.md) |
+| Workflow lấy sản phẩm opalina.vn chưa có bài trên Page về bot | n8n `htTwYK4uISsr7oqN`, mã ở `n8n/san-pham-web/`, [SAN-PHAM-WEB.md](SAN-PHAM-WEB.md) |
 | Năm workflow phục vụ dashboard: đọc, ra lệnh, soạn bài, quản lý, đồng bộ nguồn | `n8n/content-dashboard/`, [DASHBOARD.md](DASHBOARD.md) |
 | Ba skill Hermes, profile `opalina_cskh` (model bên trong do anh Thái tự quản) | `hermes/skills/`, cài bằng `hermes/install.sh` |
 | Dữ liệu bài | Data Table trong n8n, ảnh và clip trong R2 `opalina-media`, [DATA.md](DATA.md) |
@@ -74,6 +76,9 @@ Muốn sửa phần nào thì bắt đầu từ đây:
 | Node, dây nối | `n8n/content-studio/build.mjs`; danh sách node ở [WORKFLOW-NODES.md](WORKFLOW-NODES.md) |
 | Màn Bài website, nút, khung bên phải trên web | `dashboard/public/web.js`, `nut.js`, `app.js` |
 | Gợi ý link cho clip | `n8n/dong-bo-link/code/clip.js` |
+| Sửa lời bài đã đăng trên Page | `n8n/dong-bo-link/` nhánh sau `Sửa lời bài?` |
+| Sản phẩm nào chưa có bài trên Page | `n8n/san-pham-web/code/sp.js` |
+| Lệnh `/` của bot | `data/lenh-bot.json`, rồi chạy `scripts/gen-lenh-bot.mjs` |
 
 Liên quan nhưng không thuộc repo này: `tnfsmith/telebot-shop` (shop, bot bán hàng, nguồn lịch dịp) và `tnfsmith/opalina-fb-cskh` (bot trả lời bình luận). Không sửa hai chỗ này khi anh chưa nhờ.
 
@@ -86,13 +91,16 @@ Liên quan nhưng không thuộc repo này: `tnfsmith/telebot-shop` (shop, bot b
 6. Cập nhật `STATUS.md`, `CHANGELOG.md`, mục 2 ở trên. Anh chốt điều mới thì thêm vào YEU-CAU-QUYET-DINH.
 7. Báo anh Thái ngắn: đã chạy gì, anh cần làm gì.
 
-Lệnh build, test, cách đẩy và các bẫy: [KINH-NGHIEM.md](KINH-NGHIEM.md). Kết quả test hiện tại trên `main`: 225 test bot, 87 test dashboard, đều đạt.
+Lệnh build, test, cách đẩy và các bẫy: [KINH-NGHIEM.md](KINH-NGHIEM.md). Kết quả test hiện tại trên `main`: 251 test bot, 95 test dashboard, đều đạt.
 
 **Quyền:** việc anh đã nhờ, kiểm đạt thì tự bật n8n và gộp PR rồi báo. Đăng Facebook, đăng sản phẩm, xóa dữ liệu, đổi `dryRunPost`: mỗi việc phải có lời anh. Đầy đủ ở `AGENTS.md`.
 
 ## 7. Chưa thử thật
 Đã qua test và n8n thử với dịch vụ giả, chưa ai xác nhận trên thật. Lần dùng đầu nên xem kỹ.
 - Bấm **Đăng ngay** bài Facebook từ web (hẹn giờ từ web thì đã đạt).
+- **Sửa lời bài đã đăng trên Page**, từ bot và từ web. Facebook có thể không cho sửa vài loại bài; khi đó bot báo đúng lời Facebook và bài giữ nguyên.
+- **Bài opalina.vn**: lấy ảnh một mẫu về bot rồi soạn. Danh sách thì đã chạy với dữ liệu thật.
+- 19 lệnh `/` mới gõ trên Telegram thật; thẻ, bộ lọc mới trên content.opalina.vn.
 - **Bản sửa của sản phẩm đang bán**: cập nhật tiêu đề, nội dung lên opalina.vn và lấy lại bản cũ.
 - Nút **Cập nhật lên opalina.vn** (ảnh, clip) và đổi danh mục với sản phẩm đang bán.
 - Sản phẩm website có nhiều size (nhẫn).
@@ -112,8 +120,7 @@ Lệnh build, test, cách đẩy và các bẫy: [KINH-NGHIEM.md](KINH-NGHIEM.md
 - **Dữ liệu chạy thử:** 9 dòng chat `test` trong `content_posts`, ảnh thử trên R2, workflow lưu trữ `EX3xnNtK1ksEWNZJ`, hai bảng Zalo v7.1 cũ (khuyến nghị xuất bảng "acceptance ledger" rồi xóa, giữ "turn ledger"), khoảng 24 nhánh `claude/*` đã gộp trên GitHub. Chưa có lời cho xóa.
 
 **Anh tự làm**
-- **Dán lại danh sách lệnh** vào BotFather: [LENH-BOT.md](LENH-BOT.md), 15 lệnh, thêm `/link`. Chưa rõ anh đã dán chưa.
-- **Clip lắc tay xà cừ đen 21/12** (`D2612212307x6v`, clip Facebook `1808301953801662`) vẫn trỏ sang sản phẩm 2859 (dây chuyền đính bướm). Mẫu đúng là 3180: gõ `/link` hoặc vào màn Gắn link.
+- **Dán lại danh sách lệnh** vào BotFather: [LENH-BOT.md](LENH-BOT.md), 34 lệnh. Trong lúc chưa dán, gõ `/menu` là có bảng nút.
 - **Hai bản nháp Facebook** chờ duyệt: `D2612241220i65V` (3233), `D2612221404c4284` (3180).
 - **Mặt dây 1547:** 5 li 335.000đ rẻ hơn 4 li 345.000đ. **Mặt dây 1535:** một phân loại trống (số 2310, giá 0).
 - **Mặt Dây Vỏ Ốc 3223** đang ở danh mục Lắc Tay do anh chọn tay, chưa có Ngọc Trai.
