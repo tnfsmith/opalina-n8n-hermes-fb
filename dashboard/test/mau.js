@@ -1,5 +1,6 @@
 // Dữ liệu mẫu và cách chạy node "Dựng kết quả" của workflow đọc, không cần n8n.
 import fs from "node:fs";
+import { chay as chaySanPham } from "../../scripts/gia-san-pham.mjs";
 const wf = JSON.parse(fs.readFileSync(new URL("../../n8n/content-dashboard/workflow.json", import.meta.url)));
 const code = t => wf.nodes.find(n => n.name === t).parameters.jsCode;
 export const cfg = new Function(code("Cấu hình của bot"))()[0].json;
@@ -30,11 +31,12 @@ export function chaySoan(body, tt) {
 // Cổng quản lý: chạy đúng mã node Xét và Dọn: danh sách; bảng content_config giả nằm ở tt.caiDat, tệp trên R2 ở tt.tepR2.
 const wfQL = JSON.parse(fs.readFileSync(new URL("../../n8n/content-dashboard/workflow-quan-ly.json", import.meta.url))), codeQL = t => wfQL.nodes.find(n => n.name === t).parameters.jsCode;
 export const cfgQL = new Function(codeQL("Cấu hình của bot"))()[0].json;
-export function chayQuanLy(body, tt) {
+export async function chayQuanLy(body, tt) {
   const ra = { "Cổng quản lý": [{ body }], "Cấu hình của bot": [cfgQL], "Cài đặt: đọc": tt.caiDat.length ? tt.caiDat : [{}], "Dọn: đọc bài": tt.rows.length ? tt.rows : [{}], "Dọn: đọc tư liệu": tt.tuLieu.length ? tt.tuLieu : [{}] };
   const $ = k => ({ isExecuted: k in ra, first: () => ({ json: ra[k][0] }), all: () => ra[k].map(json => ({ json })) }); ra["Cấu hình"] = [new Function("$", codeQL("Cấu hình"))($)[0].json];
   const x = new Function("$", codeQL("Xét"))($)[0].json;
   if (x._link) { const j = tt.linkTat ? {} : chayLink(x._link, tt); return new Function("$input", codeQL("Link: trả lời"))({ first: () => ({ json: j }) })[0].json; }
+  if (x._sp) { const j = tt.spTat ? {} : await chaySanPham(x._sp, { rows: tt.rows, inbox: tt.tuLieu, kho: tt.khoSp ??= [], clip: tt.clip, feed: tt.feed, fbLoi: tt.fbLoi, ...(tt.spGia ? { sp: tt.spGia } : {}), taiLoi: tt.taiLoi }); return new Function("$input", codeQL("Sản phẩm: trả lời"))({ first: () => ({ json: j || {} }) })[0].json; }
   if (x._xoay) { // như chuỗi node "Xoay: …": thêm mới, hoặc sửa có điều kiện theo mốc, rồi gỡ bài đã hẹn của lịch vừa dừng
     ra["Xoay: đọc lịch"] = tt.lich.length ? tt.lich : [{}]; ra["Xoay: đọc bài"] = tt.rows.length ? tt.rows : [{}]; const k = new Function("$", codeQL("Xoay: xét"))($)[0].json; if (k._the) { const r = tt.rows.find(r => r.draft_id === k._the.draft_id && r.updated_ms === k._the.rev); if (!r) return { ok: false, luc: Date.now(), loi: "ban_moi" }; r.meta_json = k._the.meta_json; return k.tra; } if (!k._luu) return k.tra;
     const i = tt.lich.findIndex(r => r.ma === k.ghi.ma && (k._moi || r.updated_ms === k.rev)); if (tt.chenXoay) { tt.chenXoay = false; return { ok: false, luc: Date.now(), loi: "lich_moi" }; } if (k._moi && i < 0) tt.lich.push({ ...k.ghi }); else if (i < 0) return { ok: false, luc: Date.now(), loi: "lich_moi" }; else tt.lich[i] = { ...tt.lich[i], ...k.ghi };
@@ -78,7 +80,12 @@ export const rowsMau = [
 const wfLink = JSON.parse(fs.readFileSync(new URL("../../n8n/dong-bo-link/workflow.json", import.meta.url))), codeLink = t => wfLink.nodes.find(n => n.name === t).parameters.jsCode;
 export function chayLink(goi, tt) {
   const ra = { "Bot gọi": [goi], "Bài: đọc": tt.rows }, items = a => ({ all: () => a.map(json => ({ json })), first: () => ({ json: a[0] }) }), $ = k => ({ isExecuted: k in ra, ...items(ra[k] || []) }), chay = (t, vao = []) => (ra[t] = new Function("$", "$input", codeLink(t))($, items(vao)).map(i => i.json));
-  if (!chay("Cấu hình").length) return {}; const dang = tt.rows.find(r => r.fb_post_id && r.fb_post_id === goi.fb_id), v = tt.clip.find(x => x.id === goi.fb_id) || dang && { id: dang.fb_post_id, description: dang.caption }, doc = b => v ? { id: v.id, [b.truong]: v.description } : { error: { message: "(#100) Object does not exist", code: 100 } };
+  if (!chay("Cấu hình").length) return {};
+  if (ra["Cấu hình"][0].route === "loi") { // nhánh "Lời: …": đọc Page, thay khối lời, đọc lại, ghi kho
+    const [b] = chay("Lời: tìm bài", tt.rows); if (!b.doc) return chay("Lời: trả lời")[0]; const t = (tt.trang ??= {}), chuPage = () => t[b.fb_id] ?? tt.rows.find(r => r.fb_post_id === b.fb_id).caption, doc = () => [{ id: b.fb_id, [b.truong]: chuPage() }];
+    let [k] = chay("Lời: so với Page", doc()); if (k.viec === "sua") { ra["Lời: FB sửa"] = [tt.fbCam ? { error: { message: tt.fbCam } } : { success: true }]; if (!tt.fbCam) t[b.fb_id] = k.chu; [k] = chay("Lời: kiểm bài đã sửa", doc()); }
+    const [g] = chay("Lời: ghi gì?", [k]); if (g.ghi) { const r = tt.rows.find(r => r.draft_id === g.draft_id && r.updated_ms === g.rev); Object.assign(r, { caption: g.caption, meta_json: g.meta_json, updated_ms: g.updated_ms }); } return chay("Lời: trả lời")[0];
+  } const dang = tt.rows.find(r => r.fb_post_id && r.fb_post_id === goi.fb_id), v = tt.clip.find(x => x.id === goi.fb_id) || dang && { id: dang.fb_post_id, description: dang.caption }, doc = b => v ? { id: v.id, [b.truong]: v.description } : { error: { message: "(#100) Object does not exist", code: 100 } };
   if (ra["Cấu hình"][0].route !== "gan") { chay("Clip: cần xem?", tt.rows); ra["FB: clip trên Page"] = [tt.fbLoi ? { error: { message: tt.fbLoi } } : { data: tt.clip }]; chay("Clip: soạn tin", tt.spWeb); return chay("Trả lời bot")[0]; }
   chay("Tìm bài cần gắn link", tt.rows); chay("Kiểm sản phẩm", ra["Tìm bài cần gắn link"].map(b => { const p = tt.spWeb.find(x => x.id === b.product_id); return p ? { ...p, status: "publish", price: "1000000", regular_price: "" } : { code: "woocommerce_rest_product_invalid_id" }; }));
   let kq = ra["Kiểm sản phẩm"]; if (kq[0].viec !== "loi") {

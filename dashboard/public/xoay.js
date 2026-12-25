@@ -1,4 +1,4 @@
-// Màn Đăng lại: lịch xoay vòng các bài đã đăng. Trang không tự tính lượt: cổng trên n8n tính bằng đúng xoay.js của bot, trang chỉ giúp chọn và hiện kết quả.
+// Màn Đăng lại FB: lịch xoay vòng các bài đã đăng. Trang không tự tính lượt: cổng trên n8n tính bằng đúng xoay.js của bot, trang chỉ giúp chọn và hiện kết quả.
 // Dùng chung hàm của app.js, nut.js, quan-ly.js; ngoài hàm chỉ có hằng và biến trạng thái.
 "use strict";
 const XO = { biet: false, mo: false, lich: [], nguon: [], gioDang: [], loi: "", t: {}, moDs: {} }, TT_LICH = { nhap: ["Bản nháp", "prepare"], chay: ["Đang chạy", "done"], dung: ["Tạm dừng", "unpaid"], xong: ["Đã xong", "cancelled"], huy: ["Đã dừng", "cancelled"] };
@@ -85,9 +85,16 @@ function theLich(x) {
       !x.hong && x.tt !== "chay" && el("button", { type: "button", class: "primary", disabled: tat, onclick: async () => { if (await hoiLai("Chạy tiếp lịch “" + x.ten + "”?", "Chạy tiếp", [el("p", {}, "Bot tự đăng lên Facebook theo lịch, không hỏi lại từng bài."), x.sap.length > 0 && dsLuot(x.chat, x.sap, 6, false)])) doiTrangThai(x, "chay", "Lịch đang chạy."); } }, x.tt === "dung" ? "Chạy tiếp" : "Chạy lại"),
       con && el("button", { type: "button", disabled: tat, onclick: () => moLich(x) }, "Sửa lịch"), con && el("button", { type: "button", class: "xau", disabled: tat, onclick: async () => { if (await hoiLai("Dừng hẳn lịch “" + x.ten + "”?", "Dừng hẳn", el("p", {}, "Các bài đã lên Facebook vẫn giữ nguyên. Bot không đăng thêm bài nào của lịch này."), { xau: true })) doiTrangThai(x, "huy", "Đã dừng hẳn lịch."); } }, "Dừng hẳn")));
 }
+// Nói rõ đăng lại ở kênh nào và chạy ra sao, luôn hiện ở đầu màn.
+const gioiThieuXoay = () => el("section", { class: "card gioi-thieu" }, el("h2", {}, "Màn này làm gì?"), el("dl", {}, [
+  ["Đăng lại lên đâu", "Facebook, Page Opalina Pearl. Không đăng lên website opalina.vn hay kênh nào khác."],
+  ["Đăng lại cái gì", "Bài ảnh và clip đã từng đăng trên Page này. Tới giờ, bot đăng thành một bài mới, giữ nguyên lời, ảnh và giá; bài cũ trên Page vẫn còn."],
+  ["Để làm gì", "Giữ Page đều bài mỗi ngày mà không phải soạn mới, và đẩy lại bài của dịp lễ đang tới."],
+  ["Cách dùng", "Bấm Tạo lịch đăng lại, chọn bài, chọn giờ (ví dụ 08:00 và 18:00) và chạy trong bao lâu. Xem trước các lượt rồi bấm Bật lịch. Lịch nháp chưa bật thì chưa đăng gì."],
+  ["Bot tự bỏ qua", "Bài đã hết ưu đãi, hết dịp, mẫu hết hàng hoặc giá trên website đã đổi. Tạm dừng hay sửa lịch lúc nào cũng được."]].flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)])));
 function dungDs() {
   const c = $("nguoi").value, ds = XO.lich.filter(x => !c || x.chat === c), con = ds.filter(x => ["chay", "dung"].includes(x.tt)), nhap = ds.filter(x => x.tt === "nhap"), cu = ds.filter(x => !con.includes(x) && !nhap.includes(x)), chua = dipChua();
-  return el("div", { class: "ds-lich", "data-nguoi": c }, el("div", { class: "actions" }, el("button", { type: "button", class: "primary", disabled: dangXoay || !XO.nguon.length, onclick: () => moLich() }, "Tạo lịch đăng lại"), dangXoay && el("span", { class: "muted" }, "Đang lưu…")),
+  return el("div", { class: "ds-lich", "data-nguoi": c }, gioiThieuXoay(), el("div", { class: "actions" }, el("button", { type: "button", class: "primary", disabled: dangXoay || !XO.nguon.length, onclick: () => moLich() }, "Tạo lịch đăng lại"), dangXoay && el("span", { class: "muted" }, "Đang lưu…")),
     !XO.nguon.length ? trong("Chưa có bài nào đã đăng. Đăng bài đầu tiên xong thì tạo lịch được ở đây.") : [nhap.map(theLich), chua.map(theDip), con.map(theLich)], XO.nguon.length > 0 && !con.length && !nhap.length && !chua.length && trong("Chưa có lịch nào đang chạy. Chọn bài đã đăng, giờ đăng và thời gian, bot sẽ tự đăng xoay vòng."),
     nhomThe(), cu.length > 0 && el("details", { class: "box" }, el("summary", {}, "Lịch cũ · " + cu.length), cu.map(theLich)));
 }

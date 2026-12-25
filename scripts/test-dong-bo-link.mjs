@@ -108,7 +108,7 @@ test('Workflow: đủ dây, không đè node, không xóa, chỉ ghi khi dòng c
  assert.ok(W.nodes.every(n=>!/delete|DELETE/.test(n.parameters.operation||n.parameters.method||'')));
  const g=P['Bài: ghi link'];assert.deepEqual(g.filters.conditions.map(c=>c.keyName),['draft_id','chat_id','status','updated_ms']);assert.deepEqual(Object.keys(g.columns.value).sort(),['caption','meta_json','product_ids','product_json','updated_ms']);
  const den=new Set(Object.values(W.connections).flatMap(o=>o.main.flat().map(c=>c.node)));for(const n of W.nodes)if(!/Trigger|stickyNote/.test(n.type))assert.ok(den.has(n.name),n.name+' chưa nối');
- for(const n of W.nodes)if(n.type.endsWith('httpRequest')&&n.parameters.method==='POST')assert.equal(n.name,'FB: sửa bài');
+ for(const n of W.nodes)if(n.type.endsWith('httpRequest')&&n.parameters.method==='POST')assert.ok(['FB: sửa bài','Lời: FB sửa'].includes(n.name),n.name);
 });
 test('Bot gọi workflow này ngay sau khi đăng web xong, không chờ, không kèm khóa',()=>{
  const n=B.nodes.find(x=>x.name==='Gọi: đồng bộ link bài Facebook');assert.ok(B.connections['Web: xong hẳn?'].main[0].some(c=>c.node===n.name));assert.equal(n.parameters.options.waitForSubWorkflow,false);assert.equal(n.onError,'continueRegularOutput');assert.deepEqual(Object.keys(n.parameters.workflowInputs.value),['draft_id','product_ids','permalink']);

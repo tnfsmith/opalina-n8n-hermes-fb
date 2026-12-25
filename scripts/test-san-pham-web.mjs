@@ -3,25 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-const root = new URL('../', import.meta.url), doc = f => fs.readFileSync(new URL(f, root), 'utf8'), wf = JSON.parse(doc('n8n/san-pham-web/workflow.json')), nut = t => wf.nodes.find(n => n.name === t);
-const W = 'https://opalina.vn/san-pham/', NAY = Date.now(), CHAT = '7';
-export const SP = [[3248, 'Mặt Dây Hoa Ngọc Trai Biển 8 Li – Bạc S925', 'mat-hoa'], [3233, 'Lắc Tay Đính Bướm Ngọc Trai Biển 8 Li – Bạc S925 Xi Bạch Kim', 'lac-buom'], [3180, 'Lắc Tay Cỏ Bốn Lá Xà Cừ Đen Ngọc Trai Biển 8 Li – Bạc S925 Xi Bạch Kim', 'co-den'], [2859, 'Dây Chuyền Đính Bướm Ngọc Trai Biển 8 Li – Bạc S925 Sắc Hồng', 'day-buom'], [1523, 'Nhẫn Trái Tim Garnet &#8211; Bạc S925', 'nhan'], [1520, 'Bông Tai Citrine Giọt Nước – Bạc S925', 'bong']].map(([id, name, s], i) => ({ id, name, permalink: W + s + '/', images: Array.from({ length: i === 3 ? 12 : 2 }, (_, k) => ({ id: id * 10 + k, src: 'https://opalina.vn/wp-content/uploads/2026/12/' + s + '-' + k + '.jpg', thumbnail: 'https://opalina.vn/wp-content/uploads/2026/12/' + s + '-' + k + '-600x600.jpg' })), prices: { price: '2100000', regular_price: '3000000', price_range: null, currency_minor_unit: 0 }, is_in_stock: true }));
-const bai = (draft_id, status, o = {}) => ({ draft_id, chat_id: CHAT, status, product_ids: '', product_json: '[]', notes: '', caption: '', media_json: '[]', fb_post_id: '', permalink: '', updated_ms: NAY - 864e5, ...o, meta_json: JSON.stringify({ goc: draft_id.replace(/[VW]$/, ''), ...o.meta }) });
-// Chạy đúng mã trong từng node theo đúng thứ tự. taiLoi: ảnh nào tải hỏng; bảng giả nằm ở tt.inbox.
-async function chay(goi, tt, tay = false) {
-  const ra = {}, bin = {}, items = (ds, b = []) => ds.map((json, i) => ({ json, ...(b[i] ? { binary: { data: { x: b[i] } } } : {}) })), $ = k => { if (!(k in ra)) { if (!nut(k)) throw new Error('Không có node ' + k); return { isExecuted: false, all: () => { throw new Error('chưa chạy ' + k); }, first: () => { throw new Error('chưa chạy ' + k); } }; } const a = items(ra[k], bin[k]); return { isExecuted: true, all: () => a, first: () => a[0] }; };
-  const code = async (t, vao = [], b = []) => { const a = items(vao, b), r = await new (async () => {}).constructor('$', '$input', '$execution', nut(t).parameters.jsCode).call({ helpers: { getBinaryDataBuffer: async i => a[i].binary.data.x } }, $, { all: () => a, first: () => a[0] }, { mode: tay ? 'test' : 'integrated' }); ra[t] = r.map(i => i.json); bin[t] = r.map(i => i.binary?.data.x); return ra[t]; };
-  if (tay) ra['Xem trước (không ghi)'] = [{}]; else ra['Bot gọi'] = [goi]; if (!(await code('Cấu hình')).length) return undefined;
-  ra['Bài: đọc'] = tt.rows.length ? tt.rows : [{}]; ra['Tư liệu: đọc'] = tt.inbox.length ? tt.inbox.map(r => ({ ...r })) : [{}];
-  if (ra['Cấu hình'][0].route !== 'lay') { ra['FB: clip trên Page'] = [tt.fbLoi ? { error: { message: tt.fbLoi } } : { data: tt.clip || [] }]; ra['FB: bài trên Page'] = tt.fbLoi ? [{ error: { message: tt.fbLoi } }] : [{ data: tt.feed || [] }]; }
-  await code('Xét', tt.sp || SP); const x = ra['Xét'][0]; if (x.viec === 'tra') return (await code('Trả lời', [x]))[0];
-  const JPG = u => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.from(u)]); await code('Ảnh: danh sách', [x]); const anh = ra['Ảnh: danh sách'].map(a => tt.taiLoi?.test(a.url) ? null : tt.khongAnh?.test(a.url) ? Buffer.from('<html>') : JPG(a.url));
-  await code('Ảnh: kiểm', anh.map(b => b ? {} : { error: 'x' }), anh); if (ra['Ảnh: kiểm'][0].trong) return (await code('Trả lời'))[0];
-  const ma = ra['Ảnh: kiểm'].map(a => ({ ...a, ma_file: 'md5-' + a.msg_id.slice(-2) + '-' + a.r2_key.split('sp')[1] })); await code('Ảnh: có sẵn chưa?', ma, bin['Ảnh: kiểm']); const can = ra['Ảnh: có sẵn chưa?'].filter(a => !a.co_san);
-  if (can.length) ra['R2: lưu ảnh'] = can.map(a => tt.khoLoi ? { error: 'R2 từ chối' } : (tt.kho.push(a.r2_key), { success: true }));
-  await code('Tư liệu: dựng dòng'); if (!ra['Tư liệu: dựng dòng'][0].trong) ra['Tư liệu: ghi'] = ra['Tư liệu: dựng dòng'].map(d => { let r = tt.inbox.find(r => r.msg_id === d.msg_id); if (r) Object.assign(r, d); else tt.inbox.push(r = { id: tt.inbox.length + 1, ...d }); return r; });
-  return (await code('Trả lời'))[0];
-}
+import { CHAT, NAY, SP, W, bai, chay, doc, nut, root, wf } from './gia-san-pham.mjs';
 const moi = o => ({ rows: [], inbox: [], kho: [], ...o }), ds = async tt => Object.fromEntries((await chay({ viec: 'dsweb', web: '1' }, tt)).sp.map(x => [x.id, x]));
 
 test('Danh sách: mẫu đã có bài, bản nháp, hẹn giờ thì không còn là "chưa đăng"', async () => {
@@ -39,8 +21,12 @@ test('Clip gắn nhầm mẫu không làm sản phẩm bị nhầm là đã đă
 test('Bài đăng tay trên Page: có link sản phẩm thì tính là đã đăng, chỉ giống chữ thì để riêng cho anh xem', async () => {
   const feed = [{ id: '5_1', message: 'Quà cho nàng\nXem: ' + W + 'nhan/', created_time: '2026-11-02T02:00:00+0000', permalink_url: 'https://www.facebook.com/5/posts/1' }, { id: '5_2', message: 'Bông tai citrine giọt nước, nhẹ như nắng sớm. Bạc S925.', created_time: '2026-10-02T02:00:00+0000', permalink_url: 'https://www.facebook.com/5/posts/2' }, { id: '5_3', message: 'Chúc cả nhà cuối tuần vui vẻ' }, { id: '5_4' }];
   const tt = moi({ feed }), x = await ds(tt); assert.equal(x[1523].tt, 'co'); assert.equal(x[1523].fb, 'https://www.facebook.com/5/posts/1'); assert.equal(x[1520].tt, 'nghi'); assert.equal(x[1520].fb, 'https://www.facebook.com/5/posts/2'); assert.ok(x[1520].fbTen && x[1520].fbLuc); assert.equal(x[3233].tt, 'chua');
-  const m = await chay({ viec: 'menu', chat_id: CHAT, trang: 0 }, tt); assert.match(m.reply, /4\/6 sản phẩm chưa có bài nào, thêm 1 mẫu có thể đã đăng tay/); const nhan = m.ban_phim.rows.map(r => r.row.buttons[0]); assert.equal(nhan.length, 5); assert.match(nhan.at(-1).text, /^⚠️ Bông Tai Citrine.* · 2\.100\.000đ$/); assert.equal(nhan[0].additionalFields.callback_data, 'sp|3248');
+  const m = await chay({ viec: 'menu', chat_id: CHAT, trang: 0 }, tt); assert.match(m.reply, /4\/6 sản phẩm chưa có bài nào, thêm 1 mẫu có thể đã có bài/); const nhan = m.ban_phim.rows.map(r => r.row.buttons[0]); assert.equal(nhan.length, 5); assert.match(nhan.at(-1).text, /^⚠️ Bông Tai Citrine.* · 2\.100\.000đ$/); assert.equal(nhan[0].additionalFields.callback_data, 'sp|3248');
   const t = await chay({ viec: 'mau', chat_id: CHAT, product_id: '1520' }, tt); assert.match(t.reply, /⚠️ Trên Page có bài giống mẫu này.*posts\/2/); assert.deepEqual(t.ban_phim.rows.map(r => r.row.buttons[0].additionalFields.callback_data), ['sp|1520|lay', 'sp||0']);
+});
+test('Bản nháp trong bot chưa gắn sản phẩm mà giống một mẫu: xếp vào "có thể đã có bài", kèm nút mở bài đó', async () => {
+  const tt = moi({ rows: [bai('D21', 'review', { notes: 'bông tai citrine giọt nước bạc S925', caption: 'Bông tai citrine giọt nước, nhẹ như nắng sớm.' }), bai('D22', 'cancelled', { notes: 'nhẫn trái tim garnet bạc S925' })] }), x = await ds(tt); assert.deepEqual([x[1520].tt, x[1520].bai, x[1520].fb, x[1523].tt], ['nghi', 'D21', '', 'chua']);
+  const t = await chay({ viec: 'mau', chat_id: CHAT, product_id: '1520' }, tt); assert.match(t.reply, /Trong bot có bài chưa đăng giống mẫu này/); assert.equal(t.ban_phim.rows[0].row.buttons[0].additionalFields.callback_data, 'v|D21');
 });
 test('Menu bot: mỗi trang tối đa 8 hàng nút, lật hết trang là đủ mọi mẫu, nút không quá 64 byte', async () => {
   const nhieu = Array.from({ length: 23 }, (_, i) => ({ ...SP[0], id: 1000 + i, name: 'Mẫu ' + String.fromCharCode(65 + i) + ' – Bạc S925', permalink: W + 'm' + i + '/' })), tt = moi({ sp: nhieu }), thay = new Set();

@@ -7,7 +7,7 @@ if (q.viec === 'tim') { // cùng luật với bot (15-file-co-san.js): dòng nà
 }
 const lenh = $('Lệnh: đọc').all().map(i => i.json).filter(l => l.ma_lenh && Object.hasOwn(SOAN.lenh, l.act)).sort((a, b) => so(b.created_ms) - so(a.created_ms)).map(l => {
   const treo = l.trang_thai === 'cho' && luc - so(l.created_ms) > SOAN.lenh[l.act].phut * 60e3;
-  return { ma: l.ma_lenh, act: l.act, arg: l.arg || '', viec: SOAN.lenh[l.act].ten, bo: String(l.draft_id).replace(/^B/, ''), ten: l.ten || '', tt: treo ? 'mat' : l.trang_thai, chu: treo ? 'Quá lâu chưa có kết quả, lượt chạy có thể đã hỏng. Xem mục Bài viết trước khi soạn lại.' : String(l.ket_qua || ''), bai: l.bai_moi || '', luc: so(l.created_ms), xong: so(l.updated_ms) };
+  return { ma: l.ma_lenh, act: l.act, arg: l.arg || '', viec: SOAN.lenh[l.act].ten, bo: String(l.draft_id).replace(/^B/, ''), ten: l.ten || '', tt: treo ? 'mat' : l.trang_thai, chu: treo ? 'Quá lâu chưa có kết quả, lượt chạy có thể đã hỏng. Xem mục Bài viết FB trước khi soạn lại.' : String(l.ket_qua || ''), bai: l.bai_moi || '', luc: so(l.created_ms), xong: so(l.updated_ms) };
 });
 const dangLam = id => lenh.some(l => l.bo === String(id) && l.tt === 'cho');
 const chats = [...new Set(kho.map(r => String(r.chat_id)))];

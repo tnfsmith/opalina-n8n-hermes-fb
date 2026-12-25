@@ -1,5 +1,5 @@
 // ==== sp.js: sản phẩm opalina.vn nào chưa đăng lên Page, và bộ ảnh lấy từ sản phẩm. Cần cheo.js, link.js, clip.js ====
-// tt: chua = chưa có bài nào · nghi = chưa có bài trong bảng, nhưng trên Page có bài đăng tay giống mẫu này · lay = đã lấy về bot, chưa soạn · soan = có bản nháp · hen = đang hẹn giờ · co = đã đăng.
+// tt: chua = chưa có bài nào · nghi = chưa có bài nào gắn đúng sản phẩm, nhưng trên Page hoặc trong bot có bài giống mẫu này · lay = đã lấy về bot, chưa soạn · soan = có bản nháp · hen = đang hẹn giờ · co = đã đăng.
 const spGia = p => { const m = 10 ** (Number(p.prices?.currency_minor_unit) || 0), rng = p.prices?.price_range, so = v => Math.round(Number(v) / m) || 0, gia = so(rng?.min_amount || p.prices?.price), goc = so(p.prices?.regular_price); return { gia, goc: goc > gia && !rng ? goc : 0, tu: !!rng && rng.min_amount !== rng.max_amount }; };
 const spTien = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.') + 'đ', spGiaChu = x => x.gia ? (x.tu ? 'từ ' : '') + spTien(x.gia) + (x.goc ? ' (giá gốc ' + spTien(x.goc) + ')' : '') : 'chưa có giá';
 const spAnh = p => (p.images || []).filter(a => /^https:\/\/(?:www\.)?opalina\.vn\/.+\.(?:jpe?g|png|webp)$/i.test(a?.src || '') && Number(a.id) > 0);
@@ -19,26 +19,28 @@ function dsSanPham({ products, rows, inbox = [], videos = [], posts = [], site, 
     const r = cuaBot.get(b.id), la = lechFb.has(b.id) || lechChu.has(k), ids = la ? [] : [...new Set((b.chu.match(/https?:\/\/(?:www\.)?opalina\.vn\/san-pham\/[\w\-./%]+/gi) || []).map(u => theoLink.get(gonLink(u))).filter(Boolean))];
     if (ids.length) { for (const id of ids) if (!ro.has(id) || ro.get(id).luc < b.luc) ro.set(id, b); } else if (!r || la || !cheoSp(r).length) chuaRo.push({ ...b, moTa: r?.notes || '' });
   }
-  // Bài đăng tay không có link: chỉ nghi cho mẫu giống nhất, để anh tự xem, không tự kết luận.
+  // Bản nháp, bài hẹn giờ trong bot chưa gắn sản phẩm web nào cũng so chữ như bài đăng tay.
+  for (const r of rows) if (r.chat_id !== 'test' && !/W$/i.test(r.draft_id || '') && ['review', 'scheduled', 'posting', 'failed'].includes(r.status) && !r.fb_post_id && !cheoSp(r).length) chuaRo.push({ id: r.draft_id, chu: String(r.caption || ''), moTa: r.notes || '', luc: Number(r.updated_ms) || 0, fb: '', bai: r.draft_id });
+  // Bài không có link: chỉ nghi cho mẫu giống nhất, để anh tự xem, không tự kết luận.
   const nghi = new Map();
   for (const b of chuaRo) { const g = products.map(p => ({ p, g: doGiong(b.chu + '\n' + b.moTa, p, products, b.moTa) })).filter(x => dungLa(x.g)), cao = Math.max(0, ...g.map(x => x.g.diem)); for (const x of g) if (x.g.diem === cao && (!nghi.has(x.p.id) || nghi.get(x.p.id).diem < cao)) nghi.set(x.p.id, { ...b, diem: cao }); }
   const bo = spBo(inbox, chat);
   return products.map(p => {
     const c = cheo.sp(p.id, lechBai), tren = ro.get(p.id), n = nghi.get(p.id), b = bo.get(p.id), tt = c.tt === 'co' || tren ? 'co' : c.tt !== 'chua' ? c.tt : b ? 'lay' : n ? 'nghi' : 'chua', xem = tt === 'nghi' ? n : tt === 'co' && c.tt !== 'co' ? tren : null;
-    return { id: p.id, ten: tenGon(p), day: giaiMa(p.name), link: p.permalink, anh: p.images?.[0]?.thumbnail || p.images?.[0]?.src || '', nAnh: spAnh(p).length, ...spGia(p), con: p.is_in_stock !== false, tt, bai: ['co', 'hen', 'soan'].includes(c.tt) ? c.id : '', fb: xem?.fb || c.link || '', fbTen: xem ? tenBai(xem.chu, xem.moTa) : '', fbLuc: xem?.luc || 0, bo: tt === 'lay' ? String(b.id) : '', chat: tt === 'lay' ? b.chat : '' };
+    return { id: p.id, ten: tenGon(p), day: giaiMa(p.name), link: p.permalink, anh: p.images?.[0]?.thumbnail || p.images?.[0]?.src || '', nAnh: spAnh(p).length, ...spGia(p), con: p.is_in_stock !== false, tt, bai: ['co', 'hen', 'soan'].includes(c.tt) ? c.id : xem?.bai || '', fb: xem?.fb || c.link || '', fbTen: xem ? tenBai(xem.chu, xem.moTa) : '', fbLuc: xem?.luc || 0, bo: tt === 'lay' ? String(b.id) : '', chat: tt === 'lay' ? b.chat : '' };
   }).sort((a, b) => b.id - a.id);
 }
-const SP_TT = { chua: 'chưa đăng Page', nghi: 'có thể đã đăng tay', lay: 'đã lấy về bot, chưa soạn', soan: 'đang có bản nháp', hen: 'đang hẹn giờ', co: 'đã có trên Page' };
-// Bot: danh sách sản phẩm chưa đăng, mỗi trang 7 mẫu. Mẫu có thể đã đăng tay đứng sau, có dấu ⚠️.
+const SP_TT = { chua: 'chưa đăng Page', nghi: 'có thể đã có bài', lay: 'đã lấy về bot, chưa soạn', soan: 'đang có bản nháp', hen: 'đang hẹn giờ', co: 'đã có trên Page' };
+// Bot: danh sách sản phẩm chưa đăng, mỗi trang 7 mẫu. Mẫu có thể đã có bài đứng sau, có dấu ⚠️.
 function menuSp(ds, trang = 0) {
   const chua = ds.filter(x => ['chua', 'lay'].includes(x.tt)), nghi = ds.filter(x => x.tt === 'nghi'), het = [...chua, ...nghi], moi = 7, so = Math.max(1, Math.ceil(het.length / moi)), tr = Math.min(Math.max(0, trang | 0), so - 1);
   if (!het.length) return { reply: '✅ Mọi sản phẩm trên opalina.vn đều đã có bài trên Page hoặc bản nháp trong bot.' };
-  return { reply: '🛍 SẢN PHẨM OPALINA.VN CHƯA ĐĂNG LÊN PAGE\n' + chua.length + '/' + ds.length + ' sản phẩm chưa có bài nào' + (nghi.length ? ', thêm ' + nghi.length + ' mẫu có thể đã đăng tay (⚠️)' : '') + '.\n👇 Bấm mẫu muốn làm: bot cho xem giá, link, rồi lấy ảnh về để soạn bài.',
+  return { reply: '🛍 SẢN PHẨM OPALINA.VN CHƯA ĐĂNG LÊN PAGE\n' + chua.length + '/' + ds.length + ' sản phẩm chưa có bài nào' + (nghi.length ? ', thêm ' + nghi.length + ' mẫu có thể đã có bài (⚠️)' : '') + '.\n👇 Bấm mẫu muốn làm: bot cho xem giá, link, rồi lấy ảnh về để soạn bài.',
     ban_phim: { rows: [...het.slice(tr * moi, (tr + 1) * moi).map(x => nut((x.tt === 'nghi' ? '⚠️ ' : x.tt === 'lay' ? '📥 ' : '') + cat(x.ten, 40) + ' · ' + (x.gia ? spTien(x.gia) : 'chưa có giá'), 'sp|' + x.id)), ...(so > 1 ? [nut(tr + 1 < so ? '▶️ Xem tiếp (' + (tr + 2) + '/' + so + ')' : '⏮ Về đầu danh sách', 'sp||' + (tr + 1) % so)] : [])] } };
 }
 function theSp(x) {
   if (!x) return { reply: 'Không thấy sản phẩm này trên opalina.vn, có thể đã ẩn. Gõ /chuafb để mở lại danh sách.' };
-  const co = ['co', 'hen', 'soan'].includes(x.tt), ghi = { nghi: '⚠️ Trên Page có bài giống mẫu này, anh xem thử: ' + x.fb, co: '✅ Đã đăng Page' + (x.fb ? ': ' + x.fb : ''), hen: '🗓 Mẫu này đang có bài hẹn giờ.', soan: '📝 Mẫu này đang có bản nháp trong bot.', lay: '📥 Đã lấy ảnh về bot, chưa soạn.' }[x.tt] || '🆕 Chưa có bài nào trên Page.';
+  const co = ['co', 'hen', 'soan'].includes(x.tt), ghi = { nghi: x.bai ? '⚠️ Trong bot có bài chưa đăng giống mẫu này, bấm mở xem thử.' : '⚠️ Trên Page có bài giống mẫu này, anh xem thử: ' + x.fb, co: '✅ Đã đăng Page' + (x.fb ? ': ' + x.fb : ''), hen: '🗓 Mẫu này đang có bài hẹn giờ.', soan: '📝 Mẫu này đang có bản nháp trong bot.', lay: '📥 Đã lấy ảnh về bot, chưa soạn.' }[x.tt] || '🆕 Chưa có bài nào trên Page.';
   return { reply: '🛍 ' + x.day + '\n💰 ' + spGiaChu(x) + (x.con ? '' : ' · ĐANG HẾT HÀNG') + '\n🖼 ' + x.nAnh + ' ảnh trên web\n🔗 ' + x.link + '\n' + ghi, ban_phim: { rows: [...(x.bai ? [nut('👁 Mở bài đang có', 'v|' + x.bai)] : []), ...(x.nAnh ? [nut(co ? '♻️ Vẫn lấy ảnh, soạn bài mới' : '✍️ Lấy ảnh về và soạn bài', 'sp|' + x.id + '|lay')] : []), nut('⬅️ Danh sách chưa đăng', 'sp||0')] } };
 }
 // Một lần lấy = ảnh của sản phẩm (tối đa maxPhotos) và một dòng tên kèm link. Bấm hai lần liền nhau ra cùng số tin (msg_id) nên vẫn chỉ có một bộ.
