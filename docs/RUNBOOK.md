@@ -16,7 +16,7 @@
    hermes -p opalina_cskh skills list | grep opalina
    grep -m1 -H version ~/.hermes/profiles/opalina_cskh/skills/opalina/*/SKILL.md
    ```
-   Đúng khi dòng cuối ra `opalina-event-visual` 2.2.0, `opalina-fb-content` 3.2.0, `opalina-web-product` 1.4.2. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
+   Đúng khi dòng cuối ra `opalina-event-visual` 2.2.0, `opalina-fb-content` 3.2.0, `opalina-web-product` 1.4.3. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
 4. **Publish** workflow. Kiểm: nhắn `/start` → bot trả lời hướng dẫn.
 5. R2: không đặt lifecycle xóa theo tuổi file (ảnh cũ vẫn được ♻️ dùng lại). Xem mục B5.
 
@@ -49,6 +49,7 @@
 | `1tr6 30% + dây 550k 30%`, `nhẫn 1tr 30% + bông tai 800k 20%` | **combo**: mỗi món giảm riêng, bài và bìa in tổng: trọn bộ 2.150.000đ, giá gốc 3.076.000đ, giảm 926.000đ, rồi tới từng món |
 | `1.600k`, `1t6`, `1 triệu 6`, `550 nghìn`, `mặt dây 1600 30% + dây 550 30%`, `2tr3 -> 1tr6` | gõ tắt kiểu nào cũng ra cùng con số; số trần chỉ được hiểu là nghìn khi đứng cạnh tên món và đi với % hoặc với một món khác đã có giá |
 | `combo mặt dây + dây bạc 2tr150 30%`, `set nhẫn và bông tai 1tr8` | một giá cho cả bộ |
+| Bài website của mặt dây chỉ có giá combo | bán trọn bộ đúng giá đó, khách chọn dây 42 hay 45 cm; bot không hỏi tách giá. Muốn bán riêng: gõ `mặt dây 1tr6 30% + dây 550k 30%` |
 | `mặt dây + dây bạc 2tr150 30%` (một giá, không có chữ combo) | bot nói đang hiểu là giá sợi dây và chỉ cách gõ `combo 2tr150 30%` |
 | Đang mở bài combo: `dây 600`, `mặt dây 1tr7 20%`, `dây 40%`, `trọn bộ 2tr`, `bỏ dây` | đổi đúng món đó, đổi giá cả bộ, hoặc chỉ còn bán mặt dây |
 | Đang mở bài combo: `dây 600, trọn bộ 2tr`, `trọn bộ 2tr (dây 600)`, `mặt 1tr7, combo 2tr` | sửa giá món đó rồi đặt giá cả bộ, giữ đủ các món và mức giảm: 2.000.000đ, giá gốc cộng từ từng món |
@@ -173,6 +174,7 @@ build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại
 
 **Dùng:**
 - Nút 🌐 luôn có dưới bản nháp ảnh và bài trong kho, nhãn đổi theo tình trạng bài web (Soạn, còn thiếu tin, Xem, Cập nhật, Đã có trên web). Đổi giá ở bài Facebook xong, bấm **Cập nhật bài web** để bài web theo giá mới. Hoặc gửi `/web <ID nháp> <loại, đá thiên nhiên hay nhân tạo, mấy li, bạc S925 xi gì, giá (và mức giảm nếu có)>`.
+- Loại trang sức và danh mục bot tự nhận từ ghi chú, kể cả gõ đảo chữ (`dây mặt chuyền`), sai dấu (`dây truyền`, `bong tai`) hay gọi tắt (`lắc`, `vòng`, `mặt hoa`, `dây cổ`). Ghi chú không nêu thì lấy theo bài Facebook của mẫu đó và ghi rõ ở phần Xem lại. Danh mục theo loại; có ngọc trai thì thêm Ngọc Trai. Thêm cách gọi mới: khóa `gan` trong `data/web-standard.json`.
 - Thiếu dữ kiện thì bot hỏi; trả lời ngay tin "BÀI WEB …W" bằng một dòng. Giá viết kiểu 890k, 1tr250, 3tr6, 1.178.000 đều hiểu, theo luật ở mục B2.
 - Bot gửi tệp HTML đọc trọn bài + tin tóm tắt (tên, SKU, giá, phân loại, SEO, lỗi, nhắc). Có ⛔ thì nút đăng bị khóa tới khi sửa.
 - 🗂 **Ảnh, clip**: bot tự gom ảnh gốc, ảnh đã trang trí và clip của cùng một mẫu, kể cả khi chúng nằm ở nhiều bài Facebook hoặc clip gửi chung chưa đăng. Bấm nút là thấy bảng ảnh đánh số và nút cùng số: ✅ đang chọn, ⬜ đã bỏ, 🆕 mới có, ⭐ ảnh chính. Không tự chọn ảnh trang trí in giá khác giá web, ưu đãi đã hết hạn, dịp đã qua; mẫu chỉ giống tên thì để anh tự thêm. Tối đa 14 ảnh, 3 clip.
