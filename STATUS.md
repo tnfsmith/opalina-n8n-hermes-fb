@@ -4,7 +4,7 @@ Cập nhật: 25/12/2026 21:00 (giờ VN), Claude. Đã đối chiếu n8n, GitH
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
-Không có ai đang giữ.
+- Claude (thread "Liên kết bài Facebook và website") | lệnh `/` của bot, thẻ web ↔ Page trên dashboard, tab "Bài opalina.vn" và workflow riêng `n8n/san-pham-web/` | 22:05 25/12
 
 ## Bản đang chạy
 Bản nháp và bản đang chạy trùng nhau ở cả bảy workflow. Mã khớp `main`, trừ đồng bộ nguồn.
