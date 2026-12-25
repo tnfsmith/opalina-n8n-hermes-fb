@@ -23,9 +23,12 @@ const b = ran('TG: đọc nút') ? $('TG: đọc nút').first().json : {chat_id:
 const stop = (reply, mixed=false, anchor='') => [{json:{empty:true,chat_id:b.chat_id,reply,mixed,anchor}}];
 const maNhap = id => { const d = new Date(now + 7 * 3600e3), p = v => String(v).padStart(2, '0'); return 'D' + String(d.getUTCFullYear()).slice(2) + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + p(d.getUTCHours()) + p(d.getUTCMinutes()) + 'i' + id; };
 const tl = b.act === 'tc' && ran('Tư liệu: xử lý') ? $('Tư liệu: xử lý').first().json.soan : null, cach = tl ? tl.cach : b.arg;
+// cd|<bài cũ>|<dịp mới>[:<mã lịch>:<thứ tự>]: đọc bài cũ ở bất kỳ trạng thái nào, viết ra một bản nháp MỚI cho dịp mới. Giá, ưu đãi, người nhận, ảnh, clip lấy nguyên (chuyen-dip.js).
+let cd = null;
 if (ran('Bài: đọc (viết lại)')) {
   old = $('Bài: đọc (viết lại)').first().json || {};
-  if (!old.draft_id || old.chat_id !== b.chat_id || old.status !== 'review' || old.fb_post_id)
+  if (b.act === 'cd' && old.draft_id && old.chat_id === b.chat_id && !/^web_/.test(old.status)) { const [moi, lich = '', thu = '0'] = String(b.arg || '').split(':'); cd = { moi, lich, thu: Number(thu) || 0, cu: dipCuaThe(theBai(old))?.theme || dipCuaBai(old) }; }
+  if (!cd && (!old.draft_id || old.chat_id !== b.chat_id || old.status !== 'review' || old.fb_post_id))
     return stop('Chỉ viết lại bản nháp đang chờ duyệt. Bài đã hẹn giờ hoặc đã đăng: gửi /xem '+(old.draft_id || '<ID>')+' để gỡ lịch hoặc dùng lại.');
   chat_id = old.chat_id; draft_id = old.draft_id;
   try { media = JSON.parse(old.media_json); } catch { return stop('Không đọc được tư liệu bản nháp.'); }
@@ -34,6 +37,14 @@ if (ran('Bài: đọc (viết lại)')) {
   const giaCu = moi.some(s=>{ const d=docDongGia(s); return d && !(d.le && !d.thu); }) ? '' : dongUuDai(docUuDai(cu));
   notes = moi.length && hasBrief(b.brief) ? [giaCu,...moi].filter(Boolean) : [...cu,...moi];
   theme = old.theme || '';
+  if (cd) {
+    const dip = dipLuc(cd.moi, now), kit = THEME_KIT[cd.moi]; if (!dip || !kit?.kieu) return stop('Dịp này chưa tới hoặc đã qua nên chưa viết. Chọn dịp đang diễn ra hoặc sắp tới trong 14 ngày.');
+    cd.tenCu = THEME_KIT[cd.cu]?.name || ''; cd.tenMoi = kit.name; cd.tu = old.draft_id;
+    const g = doiGhiChu(cu, cd.cu, cd.moi, { sp: rdJson(old.product_json, [])[0], now, dang: Number(old.updated_ms), den_moi: dip.starts_ms, tenMoi: tenDipXv(cd.moi) || kit.name, doi: cd.moi === 'double' ? ngayTrongTen(dip).replace('-', '.') : '' });
+    notes = g.notes; cd.nhac = g.nhac; theme = cd.moi; if (!notes.some(hasBrief)) return stop('Bài cũ thiếu mô tả sản phẩm nên chưa viết được cho dịp mới. Mở bài, bấm ♻️ Dùng lại rồi gõ thêm mô tả.');
+    cd.duoc = [...notes, ...rdJson(old.product_json, []).map(p => p.name)].join(' ');
+    const d = new Date(now + 7 * 3600e3), p = v => String(v).padStart(2, '0'); draft_id = 'D' + p(d.getUTCFullYear() % 100) + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + p(d.getUTCHours()) + p(d.getUTCMinutes()) + 'c' + p(d.getUTCSeconds()) + p(Math.floor(now % 1000 / 10)); // cùng kiểu mã với ♻️ Dùng lại
+  }
 } else if (tl) {
   // Phần còn lại của bộ ảnh + clip đã lưu riêng (18-tu-lieu.js). Khóa trên dòng tư liệu của chính phần đó, nên bấm hai lần chỉ soạn một bài.
   chat_id = b.chat_id;
@@ -59,10 +70,10 @@ if (!Array.isArray(media)) return stop('Không đọc được tư liệu bản 
 const allPhotos = media.filter(m=>m.kind==='photo'), clips = media.filter(m=>m.kind==='video');
 const mixed = !!(allPhotos.length && clips.length);
 if (media.length && !notes.some(hasBrief)) return stop(old ? 'Bổ sung bằng /sua '+draft_id+' <mô tả sản phẩm>' : briefQuestion(anchor.id));
-const [style,requestedTheme]=old ? (b.arg || 'auto').split(':') : ['auto'];
+const [style,requestedTheme]=cd ? ['event',cd.moi] : old ? (b.arg || 'auto').split(':') : ['auto'];
 if (!Object.hasOwn(styles,style)) return stop('Phong cách không hợp lệ.');
 // Lần viết thứ mấy, để đổi tình huống. Kho bản trước chỉ giữ 5 bản nên từ đó trở đi lấy thêm mốc sửa gần nhất.
-const soBan=old ? docMeta(old).ls.length : 0, luotViet=old ? soBan+1+(soBan>=5 ? Number(old.updated_ms)%7 : 0) : 0;
+const soBan=old ? docMeta(old).ls.length : 0, luotViet=cd ? cd.thu+1 : old ? soBan+1+(soBan>=5 ? Number(old.updated_ms)%7 : 0) : 0;
 // Người nhận: nút vừa bấm, lời vừa gõ, giọng đang có của bản nháp, rồi tới ghi chú (nguoi-nhan.js). nn = '' thì viết giọng thường.
 const nn=chonNguoiNhan(style, old ? docMeta(old).giong : '', old ? b.brief : '', notes.join('\n'));
 if (allPhotos.length > cfg.maxPhotos ) return stop('Mỗi bộ tối đa '+cfg.maxPhotos+' ảnh. Dùng /bo rồi gửi lại.');
@@ -149,10 +160,11 @@ const avoidPair=/không (?:ghép|gộp)|bìa đơn|chỉ (?:trang trí|chỉnh) 
 const wantsPair=pairOK && !avoidPair && /(?:ghép|gộp|kết hợp|phối)\s+(?:\S+\s+){0,6}?(?:ảnh|hình|bìa|cover|hai|2|lại)|(?:làm|tạo|dựng|thiết kế)\s+(?:\S+\s+){0,3}?(?:bìa|cover)(?!\s*đơn)/i.test(lenh);
 const rucRo=/rực rỡ|lung linh|(?:kiểu|style|phong cách|bìa)\s+lễ hội/i.test(lenh) && !/(?:viết|giọng|câu|chữ)[^.,\n]{0,20}(?:rực rỡ|lung linh)/i.test(lenh), tapChi=/(?:kiểu|style|phong cách|bìa)\s+tạp chí/i.test(lenh);
 const pairStyle=tapChi?'pair_tapchi':rucRo?'pair_lehoi':'pair', cuMode=tach(old?.image_mode), doiBia=wantsPair || nhoSua && (!!tri || rucRo || tapChi || /ảnh gốc|bìa/i.test(lenh));
-const boCuc=!photos.length?'none': old && !['daily','event'].includes(style) && (!b.brief || nhoSua && !doiBia) ? cuMode.bo :
+const boCuc=!photos.length?'none': cd ? (/^(pair|event)/.test(cuMode.bo) ? cuMode.bo : pairOK && !avoidPair ? 'pair' : 'event') : old && !['daily','event'].includes(style) && (!b.brief || nhoSua && !doiBia) ? cuMode.bo :
   /giữ (?:nguyên )?ảnh gốc/i.test(lenh)?'original':(pairOK && !avoidPair && (wantsPair || isPair(cuMode.bo) || nhoSua && (tri || rucRo || tapChi)) ? (rucRo || tapChi || !isPair(cuMode.bo) ? pairStyle : cuMode.bo) : occ || tri ? 'event':'light');
 // Kiểu trang trí: kiểu được nêu tên, không thì giữ kiểu cũ của bản nháp nếu còn hợp dịp, bài mới thì mỗi bài một kiểu (kieu.js).
-const kieu=tri ? tri.ma : /^(pair|event)/.test(cuMode.bo) && (occ?.theme || 'light')===(old.theme || 'light') ? cuMode.ma : 'auto';
+// Chuyển cả chiến dịch thì mỗi bài một kiểu trang trí của dịp mới, đi lần lượt theo thứ tự bài.
+const kieu=cd ? (cd.lich ? kieuCua(cd.moi)[cd.thu % kieuCua(cd.moi).length].ma : 'auto') : tri ? tri.ma : /^(pair|event)/.test(cuMode.bo) && (occ?.theme || 'light')===(old.theme || 'light') ? cuMode.ma : 'auto';
 // Mẫu dải ưu đãi: nêu trong ghi chú ("dải trong suốt"), không thì giữ mẫu đã chọn của bản nháp, bài mới thì tự chọn theo dịp.
 const daiGhi=lenh.split(/[\n.,;+]+/).map(timDai).filter(x=>x && x!=='menu').pop(), dai=daiGhi==='auto' ? '' : daiGhi || cuMode.dai;
 const image_mode=datKieu(boCuc==='none' ? boCuc : ganDai(boCuc,dai), occ?.theme || 'light', draft_id, kieu);
@@ -193,6 +205,7 @@ const tenDip = occ ? THEME_KIT[occ.theme]?.name || occ.label || occ.theme : '';
 const user = [
   'Góc viết: '+styles[nn || style],
   nn ? 'NGƯỜI NHẬN ĐÃ CHỐT: '+NGUOI_NHAN[nn].nhan+'. Ghi chú hay bài cũ có nhắc người nhận khác thì bỏ qua người đó.\nTình huống gợi ý, chọn MỘT cái hợp món đồ và dịp nhất rồi kể theo cách riêng, không chép lại: '+tinhHuong(nn,draft_id,luotViet).map((t,i)=>(i+1)+') '+t).join('; ')+'.' : '',
+  cd ? 'CHUYỂN DỊP: mẫu này ' + (cd.tenCu ? 'vừa chạy bài dịp ' + cd.tenCu : 'đã có một bài trước') + ', nay viết bài MỚI cho dịp ' + tenDip + '. Giữ nguyên món hàng, thông số, giá, ưu đãi, người nhận. Câu mở, cảnh kể, lý do nên mua hôm nay đều phải là chuyện của dịp ' + tenDip + ', người đọc không nhận ra bài này từng viết cho dịp khác.' + (tuCu(cd.cu, cd.moi, 'ten').length ? ' Cấm nhắc tên dịp cũ, ngày của dịp cũ và hình ảnh chỉ có ở dịp cũ' + (cd.cu === 'christmas' ? ' (Noel, Giáng sinh, đêm 24, cây thông, quả châu, tuần lộc, ông già tuyết)' : '') + ', cả trong hashtag.' : '') : '',
   'Ưu tiên giọng và dịp được chọn hiện tại hơn bài cũ. Nếu bỏ lễ, không nhắc đến bất cứ dịp nào dù có trong ghi chú trước.',
   nn ? 'Hoàn cảnh, xưng hô chủ shop nêu thì theo đúng. Không nêu tuổi, thu nhập.' : 'Đối tượng: ưu tiên người nhận và hoàn cảnh chủ shop nêu. Chưa rõ thì chọn một người đọc phù hợp, có lý do từ chi tiết sản phẩm. Không nêu tuổi, thu nhập hoặc mặc định giới tính.',
   'Tư liệu từ chủ shop: ' + (notes.length ? notes.join(' | ') : '(không có chữ, chỉ có ảnh)') + (b.brief && old ? '\nĐIỀU CHỦ SHOP VỪA YÊU CẦU, làm đúng: ' + String(b.brief).slice(0, 500) : ''),
@@ -204,14 +217,14 @@ const user = [
   (sure ? 'Sản phẩm (đã khớp chắc):' : scored.length ? 'Sản phẩm có thể khớp:' : 'Danh mục opalina.vn (chọn mẫu khớp ảnh):'),
   ...shortlist.map(pLine),
   ...(!nn && (styleRefs.length || references.length) ? ['THƯ VIỆN GIỌNG OPALINA.VN — chỉ tham khảo nhịp câu, tuyệt đối không dùng làm dữ kiện:',...styleRefs,...references] : []),
-  old && docMeta(old).than ? 'Bài trước (' + (b.brief ? 'sửa theo yêu cầu trên, câu mở vẫn nên mới' : 'viết bản KHÁC hẳn câu mở đầu và cách diễn đạt') + (nn && docMeta(old).giong !== nn ? ', bài này còn giọng khác nên chỉ lấy dữ kiện, không giữ giọng' : nn ? ', kể chuyện khác' : '') + '): ' + docMeta(old).than.slice(0, 700) : ''
+  old && docMeta(old).than ? 'Bài trước (' + (cd ? 'viết cho dịp cũ, CHỈ để biết dữ kiện về món hàng; không giữ câu mở, câu chuyện, hình ảnh nào của bài này' : b.brief ? 'sửa theo yêu cầu trên, câu mở vẫn nên mới' : 'viết bản KHÁC hẳn câu mở đầu và cách diễn đạt') + (nn && docMeta(old).giong !== nn ? ', bài này còn giọng khác nên chỉ lấy dữ kiện, không giữ giọng' : nn ? ', kể chuyện khác' : '') + '): ' + docMeta(old).than.slice(0, 700) : ''
 ].filter(Boolean).join('\n');
 
 return [{ json: {
   empty: false, anchor:anchor?.id, anchor_state:anchor?.used_by || '', split_video:split ? clips[0] : null,
   // Gửi chung ảnh và clip (hoặc nhiều clip): từng phần được lưu riêng ngay lúc bắt đầu soạn, kể cả phần chưa chọn (tu-lieu.js).
   luu_rieng: old || tl || chat_id === 'test' ? [] : dongPhan(chat_id, anchor.id, rows), nhieu_phan: !!tl || !old && dongPhan(chat_id, anchor.id, rows).length > 1, goc: tl?.goc || '', bo: tl ? tl.neo : !old && dongPhan(chat_id, anchor.id, rows).length > 1 ? String(anchor.id) : '',
-  revision:old?.updated_ms, chat_id, draft_id, rewrite: !!old, notes: notes.join('\n'), media, theme: occ ? occ.theme : (theme === 'light' ? 'light' : ''),
+  revision:cd ? null : old?.updated_ms, cd: cd ? { tu: cd.tu, lich: cd.lich, cu: cd.cu, moi: cd.moi, tenCu: cd.tenCu, tenMoi: cd.tenMoi, duoc: cd.duoc, nhac: cd.nhac } : null, chat_id, draft_id, rewrite: !!old, notes: notes.join('\n'), media, theme: occ ? occ.theme : (theme === 'light' ? 'light' : ''),
   occasion: occ ? { theme: occ.theme, title: occ.title || occ.label || '', pitch: occ.pitch || '' } : null,
   old_meta:old ? docMeta(old) : null, old_row:old ? { updated_ms:old.updated_ms, notes:old.notes, theme:old.theme, image_mode:old.image_mode, product_ids:old.product_ids, product_json:old.product_json } : null, model: String(cfg.modelViet || ''),
   image_mode, kieu, style:nn || style, allowPair:!avoidPair && (!old || !!b.brief || style==='event'), vision_keys, needVision, cover_key: allPhotos[0]?.key || '', used_keys: rows.map(r => r.msg_id),

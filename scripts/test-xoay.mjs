@@ -15,9 +15,11 @@ const LUAT=Number(nodes['Xoay: chọn bài'].jsCode.match(/const LUAT_GIA = (\d+
 const bai=(draft_id,dang,o={})=>{const {meta={},...r}=o;return{id:++so,draft_id,chat_id:chat,status:'posted',theme:'christmas',image_mode:'pair',product_ids:'',product_json:'[]',caption:'Lời bài '+draft_id,media_json:JSON.stringify([{key:'inbox/2026/12/'+draft_id+'.jpg',kind:'photo'}]),notes:'nhẫn '+draft_id+' bạc S925\n3tr 30%',schedule_ms:0,fb_post_id:'1_'+draft_id,permalink:'https://www.facebook.com/1_'+draft_id,error:'',attempts:1,created_ms:at(dang)-H,updated_ms:at(dang),meta_json:JSON.stringify({v:1,goc:draft_id,than:'x',the:['#Opalina'],ud:{...ud(),luat:LUAT},uk:'k',cau:'',giong:'auto',ls:[],...meta}),...r};};
 const BA=()=>[bai('D1a','2026-12-20T09:00'),bai('D1b','2026-12-21T09:00'),bai('D1c','2026-12-22T09:00')];
 
+// Gỡ bài đã hẹn, đúng biểu thức trong node: bản đăng lại thì hủy, bản nháp của dịp mới thì về lại bản nháp.
+const goHen=(tt,draft_id)=>{const v=nodes['Xoay: gỡ bài hẹn'].columns.value,status=new Function('$json','return '+v.status.slice(3,-2))({draft_id}),p=tt.posts.find(p=>p.draft_id===draft_id&&p.status==='scheduled');if(p)Object.assign(p,{status,schedule_ms:v.schedule_ms,updated_ms:NAY});};
 // ---- Máy giả: hai bảng, chạy đúng mã của làn 5 phút theo đúng thứ tự node ----
 function may(posts){
- const tt={posts:[...posts],lich:[],tin:[],fb:[],web:[]};
+ const tt={posts:[...posts],lich:[],tin:[],fb:[],web:[],viec:[],viet:[]};
  const sua=(bang,khop,moi)=>{const r=bang.find(x=>Object.entries(khop).every(([k,v])=>x[k]===v));if(r)Object.assign(r,moi);return r;};
  tt.dang=(hong=false)=>{ // làn đăng bài đến giờ
   const [r]=goi('Đăng: chọn bài',{},tt.posts.filter(p=>p.status==='scheduled'));if(!r||r._skip)return;
@@ -31,21 +33,35 @@ function may(posts){
   const [c]=goi('Xoay: chọn bài',{'Xoay: tới lượt?':[v],'Xoay: đọc bài của lịch':tt.posts},tt.web);if(dut==='truoc')return;
   if(!sua(tt.lich,{ma:c.ma,updated_ms:c.rev,trang_thai:'chay'},c.dong))return 'trượt';if(dut==='giua')return;
   if(c.bai){const cu=tt.posts.findIndex(p=>p.draft_id===c.bai.draft_id);if(cu<0)tt.posts.push({...c.bai,id:++so});else tt.posts[cu]={...c.bai,id:tt.posts[cu].id};}
-  if(c.go)sua(tt.posts,{draft_id:c.go,status:'scheduled'},{status:'cancelled',updated_ms:NAY});if(c.reply)tt.tin.push(c.reply);
+  if(c.nhap){const{rev,draft_id,...m}=c.nhap;sua(tt.posts,{draft_id,status:'review',updated_ms:rev},{...m,status:'scheduled',error:'',updated_ms:NAY});}
+  if(c.go)goHen(tt,c.go);if(c.reply)tt.tin.push(c.reply);
  };
  tt.toi=(den,o={})=>{for(;NAY<=at(den);NAY+=5*60e3){tt.dang(o.hong);tt.xoay(o);}};
  tt.goiY=({hongGhi}={})=>{ // làn gợi ý: có bài mới lên Page thì tính, lưu, rồi mới nhắn
   const moi=tt.posts.filter(p=>p.status==='posted'&&p.updated_ms>NAY-11*60e3);if(!goi('Gợi ý: có bài mới?',{},moi).length)return [];return tt.sang({hongGhi});
  };
  tt.sang=({hongGhi}={})=>{ // 8h05 mỗi sáng: tính luôn
-  const v=goi('Gợi ý: tính',{'Gợi ý: đọc lịch':tt.lich.length?tt.lich.map(r=>({...r})):[{}]},tt.posts.filter(p=>p.status==='posted').map(p=>({...p}))),luu=[];
+  const v=goi('Gợi ý: tính',{'Gợi ý: đọc lịch':tt.lich.length?tt.lich.map(r=>({...r})):[{}]},tt.posts.map(p=>({...p}))),luu=[];
   for(const x of v)if(x.ghi&&!hongGhi){if(x.moi){assert.ok(!tt.lich.some(r=>r.ma===x.ghi.ma));tt.lich.push({...x.ghi});luu.push(x.ghi);}else if(sua(tt.lich,{ma:x.ghi.ma,updated_ms:x.rev},x.ghi))luu.push(x.ghi);}
   return luu.length?goi('Gợi ý: tin',{'Gợi ý: tính':v},luu).map(j=>{const b=j.ban_phim?.rows.map(r=>r.row.buttons[0])||[];for(const n of b)assert.ok(Buffer.byteLength(n.additionalFields.callback_data)<=64);return {chu:j.reply,nut:b.map(n=>n.text),cb:b.map(n=>n.additionalFields.callback_data)};}):[];
  };
+ // Làn chuyển chiến dịch: một bước = đọc lịch, đọc bài, tính, lưu có điều kiện, rồi gọi viết bài kế.
+ tt.buoc=(v={ma:'',xong:'',ly:''})=>{
+  const lich=tt.lich.length?tt.lich.map(r=>({...r})):[{}],[c]=goi('Chuyển: chọn lịch',{'Chuyển: việc gì?':[v]},lich);if(!c)return null;
+  const [j]=goi('Chuyển: tính',{'Chuyển: việc gì?':[v],'Chuyển: chọn lịch':[c],'Chuyển: đọc lịch':lich},tt.posts.map(p=>({...p})));if(!j)return null;
+  if(!sua(tt.lich,{ma:j.ma,updated_ms:j.rev},j.dong))return 'trượt';if(j.viec)tt.viet.push(j.viec);if(j.tin){tt.tin.push(j.tin.reply);for(const [,cb] of j.tin.nut)assert.ok(Buffer.byteLength(cb)<=64);}return j;
+ };
+ // Bot viết xong một bài: thêm bản nháp mới, bài cũ giữ nguyên. hong = lý do không viết được.
+ tt.vietXong=(w,{hong='',bia='pair.phaohoa'}={})=>{
+  assert.match(w.arg,/^[a-z0-9]{2,20}:X[a-z0-9]{6,12}:\d{1,2}$/);assert.equal(w.act,'cd');const cu=tt.posts.find(p=>p.draft_id===w.id),[theme,lich]=w.arg.split(':');assert.equal(w.rev,cu.updated_ms);const M=JSON.parse(cu.meta_json);NAY+=2*60e3;
+  if(!hong)tt.posts.push({...cu,id:++so,draft_id:'Dm'+w.id,status:'review',theme,image_mode:cu.image_mode==='none'?'none':bia,caption:'Lời mới '+w.id,schedule_ms:0,fb_post_id:'',permalink:'',attempts:0,created_ms:NAY,updated_ms:NAY,meta_json:JSON.stringify({...M,tu:w.id,cd:lich,ls:[]})});
+  return tt.buoc({ma:lich,xong:w.id,ly:hong});
+ };
+ tt.vietHet=(o={})=>{let n=0;while(tt.viet.length){assert.ok(++n<60);tt.vietXong(tt.viet.shift(),typeof o==='function'?o(n):o);}return n;};
  tt.dangMoi=(id,o={})=>{tt.posts.push({...bai(id,'2026-12-01T00:00',o),created_ms:NAY-H,updated_ms:NAY});};
  tt.bam=(arg,ma='',brief='')=>{ // bấm nút hoặc gõ trên Telegram
   const b={chat_id:chat,user_id:'7',act:'xv',draft_id:ma,arg,brief},[j]=goi('Xoay: xử lý',{'TG: đọc nút':[b],'Cấu hình':[{...cfg,cq:{message:{message_id:99}}}],'Xoay: đọc lịch':tt.lich.length?tt.lich.map(r=>({...r})):[{}]},tt.posts.map(p=>({...p})));
-  if(j.ghi){if(j.moi){assert.ok(!tt.lich.some(r=>r.ma===j.ghi.ma));tt.lich.push({...j.ghi});}else assert.ok(sua(tt.lich,{ma:j.ghi.ma,updated_ms:j.rev},j.ghi),'mốc sửa phải khớp');for(const id of j.go)sua(tt.posts,{draft_id:id,status:'scheduled'},{status:'cancelled'});}
+  if(j.ghi){if(j.moi){assert.ok(!tt.lich.some(r=>r.ma===j.ghi.ma));tt.lich.push({...j.ghi});}else assert.ok(sua(tt.lich,{ma:j.ghi.ma,updated_ms:j.rev},j.ghi),'mốc sửa phải khớp');for(const id of j.go)goHen(tt,id);if(j.goi)tt.viec.push({ma:j.goi,xong:'',ly:''});}
   const nut=j.tin.ban_phim.rows.map(r=>r.row.buttons);assert.ok(nut.length<=8&&nut.every(b=>b.length===1),'mỗi hàng một nút, tối đa 8');for(const [n] of nut){assert.ok(Buffer.byteLength(n.additionalFields.callback_data)<=64,n.additionalFields.callback_data);assert.ok(n.text);}assert.ok(j.tin.reply.length<4096);
   return {...j,chu:j.tin.reply,nut:nut.map(([n])=>n.text),cb:nut.map(([n])=>n.additionalFields.callback_data)};
  };
@@ -64,7 +80,7 @@ test('Đúng giờ, xoay đủ vòng, dừng khi hết dịp, mỗi lượt ch�
  NAY=at('2026-12-23T18:30');const tt=may(BA());let j=go(tt,'Đăng ngày 2 lần 8h sáng 18h chiều');j=tt.bam('bat',ma(j,'bat'));assert.match(j.chu,/Đã bật lịch\. Lượt đầu: 08:00 24\/12/);assert.match(j.chu,/đang chạy/);
  tt.toi('2026-12-28T12:00');
  assert.deepEqual(tt.fb.map(f=>gioVN(f.t)+' '+f.tu),['12-24 08:00 D1a','12-24 18:00 D1b','12-25 08:00 D1c','12-25 18:00 D1a']);
- assert.equal(tt.lich[0].trang_thai,'xong');assert.match(tt.tin.at(-1),/đã xong, đăng lại 4 lượt/);assert.match(tt.tin[0],/🔁 Đã đăng lại, lượt 1 .*\n.*\nLượt tới: 18:00 24\/12 · ảnh · nhẫn D1b/);assert.match(tt.tin[3],/lượt cuối/);
+ assert.equal(tt.lich[0].trang_thai,'xong');assert.match(tt.tin.at(-1),/đã xong, đăng 4 lượt\. Muốn luôn có bài cho Năm mới/);assert.match(tt.tin[0],/🔁 Đã đăng lại, lượt 1 .*\n.*\nLượt tới: 18:00 24\/12 · ảnh · nhẫn D1b/);assert.match(tt.tin[3],/lượt cuối/);
  assert.equal(new Set(tt.posts.map(p=>p.draft_id)).size,tt.posts.length);assert.equal(tt.fb[0].caption,'Lời bài D1a\n\n#Christmas2026','giữ nguyên lời đã duyệt, chỉ thêm hashtag sự kiện');
  const m=JSON.parse(tt.posts.find(p=>p.draft_id===tt.fb[0].id).meta_json);assert.equal(m.goc,'D1a');assert.match(tt.fb[0].id,/^D2612240800x[a-z0-9]+0$/);
 });
@@ -270,4 +286,62 @@ test('Hashtag có ở bản xem trước, trên web, ở bài đăng mới và b
  const [d]=goi('Đăng: chọn bài',{'Bài: đọc (đăng)':[nhap],'TG: đọc nút':[{chat_id:chat,act:'p'}]},[nhap]);assert.equal(d.caption,mong);assert.equal(nodes['Đăng: khóa bài'].columns.value.caption,'={{ $json.caption }}');
  // hẹn từ Giáng sinh sang năm mới, bài không trang trí: hashtag theo ngày lên Page
  const [h]=(NAY=at('2026-12-28T08:02'),goi('Đăng: chọn bài',{},[{...nhap,theme:'light',status:'scheduled',schedule_ms:at('2026-12-28T08:00')}]));assert.match(h.caption,/#Opalina #NewYear2027 #NhanBac$/);
+});
+
+// ---- Chuyển chiến dịch cũ sang dịp mới (chien-dich.js) ----
+const NOEL=()=>[bai('D1a','2026-12-20T09:00'),bai('D1b','2026-12-21T09:00',{image_mode:'none',media_json:JSON.stringify([{key:'inbox/2026/12/b.mp4',kind:'video'}])}),bai('D1c','2026-12-22T09:00')], lichNm=tt=>tt.lich.find(r=>r.theme==='newyear'), dxNm=tt=>JSON.parse(lichNm(tt).de_xuat).chuyen;
+test('Hết Giáng sinh: chuyển cả chiến dịch sang Năm mới thành bản nháp, bài cũ không đổi, bật lịch thì bản nháp lên Page lần đầu rồi mới xoay vòng',()=>{
+ NAY=at('2026-12-26T09:00');const cu=NOEL(),tt=may(structuredClone(cu));let j=tt.bam('m');assert.ok(j.cb.includes('xv||cd'),j.nut.join());
+ j=tt.bam('cd');assert.deepEqual(j.nut.slice(0,1),['🗂 Christmas2026 · 3 bài · đã kết thúc']);assert.equal(tt.lich.length,0,'mới xem thì chưa ghi gì');
+ j=tt.bam('cd:Christmas2026');assert.match(j.chu,/Christmas2026 sang NewYear2027/);assert.match(j.chu,/3 bài sẽ được viết lại cho dịp Năm mới/);assert.equal(tt.viec.length,0);const m=ma(j,'cv:nhap');
+ j=tt.bam('cc:0:D1c',m);assert.match(j.chu,/Đang chọn 2\/3 bài/);j=tt.bam('cc:0:D1c',m);assert.match(j.chu,/Đang chọn 3\/3 bài/);
+ j=tt.bam('cv:nhap',m);assert.match(j.chu,/xong 0\/3/);assert.deepEqual(tt.viec,[{ma:m,xong:'',ly:''}]);assert.ok(j.cb.includes('xv|'+m+'|ct'));assert.match(tt.bam('cv:chay',m).chu,/Đang viết rồi/);
+ tt.buoc(tt.viec.shift());assert.deepEqual(tt.viet.map(w=>w.id),['D1a']);assert.match(tt.bam('v',m).chu,/đang viết ảnh · nhẫn D1a/);assert.equal(tt.vietHet(),3);
+ assert.equal(tt.tin.length,1);assert.match(tt.tin[0],/✅ Đã chuyển 3\/3 bài Christmas2026 sang NewYear2027/);assert.match(tt.tin[0],/Chưa bài nào lên Facebook/);assert.equal(tt.fb.length,0);
+ const x=lichNm(tt);assert.equal(x.trang_thai,'nhap');assert.deepEqual(JSON.parse(x.bai).sort(),['DmD1a','DmD1b','DmD1c']);assert.equal(tt.buoc(),null,'xong rồi thì tick không làm gì');
+ for(const p of cu)assert.deepEqual({...tt.posts.find(q=>q.draft_id===p.draft_id),id:0},{...p,id:0},'bài cũ giữ nguyên từng cột');
+ j=tt.bam('v',m);assert.match(j.chu,/🆕 ảnh · nhẫn D1a/);assert.match(j.chu,/Đã chuyển 3\/3 bài/);j=tt.bam('bat',m);assert.match(j.chu,/Đã bật lịch/);
+ const truoc=tt.tin.length;tt.toi('2026-12-28T20:00');assert.deepEqual(tt.fb.map(f=>f.id.startsWith('Dm')?f.id:'lại '+f.tu),['DmD1a','DmD1b','DmD1c','lại DmD1a','lại DmD1b']);
+ assert.match(tt.tin[truoc],/🆕 Đã đăng bài mới, lượt 1 /);assert.match(tt.tin.at(-1),/🔁 Đã đăng lại, lượt 5 /);assert.match(tt.fb[0].caption,/#NewYear2027/);assert.doesNotMatch(tt.fb[0].caption,/Christmas/);
+ assert.equal(new Set(tt.posts.map(p=>p.draft_id)).size,tt.posts.length);assert.ok(tt.posts.filter(p=>/^Dm/.test(p.draft_id)).every(p=>p.status==='posted'));
+ assert.match(tt.bam('cd:Christmas2026:newyear').chu,/Không còn bài nào của Christmas2026/,'đã chuyển hết thì không chuyển trùng');
+});
+test('Viết xong thì chạy luôn: chỉ bật sau khi anh chọn và sau khi viết hết; bài hỏng viết lại một lần, bìa chưa trang trí được thì để riêng',()=>{
+ NAY=at('2026-12-26T09:00');const tt=may(NOEL()),m=ma(tt.bam('cd:Christmas2026:newyear'),'cv:chay');tt.bam('cv:chay',m);tt.buoc(tt.viec.shift());
+ const lan=[];while(tt.viet.length){const w=tt.viet.shift();lan.push(w.id);assert.equal(lichNm(tt).trang_thai,'nhap','chưa viết hết thì chưa chạy');tt.vietXong(w,w.id==='D1a'?{hong:'Model viết lỗi'}:w.id==='D1c'?{bia:'original'}:{});}
+ assert.deepEqual(lan,['D1a','D1b','D1c','D1a']);assert.equal(lichNm(tt).trang_thai,'chay');assert.deepEqual(JSON.parse(lichNm(tt).bai),['DmD1b'],'bài hỏng và bài bìa gốc không tự vào lịch');
+ assert.match(tt.tin.at(-1),/Đã chuyển 2\/3 bài/);assert.match(tt.tin.at(-1),/Chưa viết được “nhẫn D1a[^”]*”: Model viết lỗi/);assert.match(tt.tin.at(-1),/1 bài bìa chưa trang trí được \(DmD1c\)/);assert.match(tt.tin.at(-1),/Lịch đang chạy/);
+ sua2(tt,'DmD1c',{image_mode:'pair.ly'});const j=tt.bam('v',m);assert.match(j.chu,/1 bài mới của dịp này chưa có trong lịch/,'làm lại bìa xong thì được mời vào lịch');tt.bam('t:*',m);assert.deepEqual(JSON.parse(lichNm(tt).bai).sort(),['DmD1b','DmD1c']);
+ const h=may(NOEL()),mh=ma(h.bam('cd:Christmas2026'),'cv:chay');h.bam('cv:chay',mh);h.buoc(h.viec.shift());h.vietHet({hong:'9router tắt'});assert.equal(lichNm(h).trang_thai,'nhap','không viết được bài nào thì không bật lịch');assert.match(h.tin.at(-1),/Đã chuyển 0\/3/);
+ assert.match(h.bam('cd:Christmas2026:newyear').chu,/3 bài sẽ được viết lại/,'thử lại được');
+});
+const sua2=(tt,id,moi)=>Object.assign(tt.posts.find(p=>p.draft_id===id),moi,{updated_ms:NAY});
+test('Chuyển chiến dịch: chạy chồng, đứt giữa chừng, dừng giữa chừng đều không viết trùng và không kẹt',()=>{
+ NAY=at('2026-12-26T09:00');const tt=may(NOEL()),m=ma(tt.bam('cd:Christmas2026'),'cv:nhap');tt.bam('cv:nhap',m);
+ // hai lượt cùng đọc một bản lịch: chỉ một lượt ghi được
+ const lich=tt.lich.map(r=>({...r})),v={ma:m,xong:'',ly:''},[c]=goi('Chuyển: chọn lịch',{'Chuyển: việc gì?':[v]},lich),[b]=goi('Chuyển: tính',{'Chuyển: việc gì?':[v],'Chuyển: chọn lịch':[c],'Chuyển: đọc lịch':lich},tt.posts);tt.buoc(v);assert.notEqual(tt.lich[0].updated_ms,b.rev);assert.equal(tt.viet.length,1);
+ assert.equal(tt.buoc(),null,'đang viết thì tick không gọi thêm');NAY+=5*60e3;assert.equal(tt.buoc(),null);assert.equal(tt.viet.length,1);
+ // máy tắt giữa lúc viết: 20 phút sau tick bỏ qua bài kẹt, viết bài kế, bài kẹt về cuối
+ tt.viet=[];NAY+=20*60e3;tt.buoc();assert.deepEqual(tt.viet.map(w=>w.id),['D1b']);assert.deepEqual(dxNm(tt).cho,['D1b','D1c','D1a']);
+ // viết xong nhưng không gọi được bài kế: tick thấy bản nháp đã có thì đi tiếp ngay, không viết lại
+ const w=tt.viet.shift(),goiKe=tt.buoc;tt.buoc=()=>null;tt.vietXong(w);tt.buoc=goiKe;NAY+=5*60e3;tt.buoc();assert.deepEqual(tt.viet.map(w=>w.id),['D1c']);
+ // dừng: bài đã viết còn nguyên, bài chưa viết thì thôi, bài đang viết xong sau đó không kéo thêm bài nào
+ const j=tt.bam('ct',m);assert.match(j.chu,/Đã dừng\. 1 bài đã viết/);tt.vietXong(tt.viet.shift());assert.equal(tt.viet.length,0);assert.equal(tt.buoc(),null);assert.equal(tt.tin.length,0);assert.equal(lichNm(tt).trang_thai,'nhap');
+ assert.match(tt.bam('v',m).chu,/Lịch|LỊCH/);assert.equal(tt.fb.length,0);
+});
+test('Bản nháp đang tới lượt mà tạm dừng, đổi giờ hay máy tắt: về lại bản nháp, không mất bài, không đăng trễ',()=>{
+ const mo=()=>{NAY=at('2026-12-26T09:00');const tt=may(NOEL()),m=ma(tt.bam('cd:Christmas2026'),'cv:chay');tt.bam('cv:chay',m);tt.buoc(tt.viec.shift());tt.vietHet();tt.toi('2026-12-26T17:52');const p=tt.posts.find(p=>p.status==='scheduled');assert.equal(p.draft_id,'DmD1a');assert.equal(gioVN(p.schedule_ms),'12-26 18:00');return [tt,m,p];};
+ let [tt,m,p]=mo();tt.bam('dung',m);assert.equal(p.status,'review');assert.equal(p.schedule_ms,0);tt.toi('2026-12-26T19:00');assert.equal(tt.fb.length,0);tt.bam('chay',m);tt.toi('2026-12-27T09:00');assert.deepEqual(tt.fb.map(f=>f.id),['DmD1a'],'chạy tiếp thì đúng bài đó lên trước');
+ [tt,m,p]=mo();NAY=at('2026-12-26T21:00');tt.dang();assert.equal(tt.fb.length,0,'trễ quá 2 giờ thì không đăng');tt.xoay();assert.equal(p.status,'review');assert.match(tt.tin.at(-1),/lỡ lượt 18:00/);tt.toi('2026-12-28T09:00');assert.deepEqual(tt.fb.map(f=>f.id),['DmD1b','DmD1c','DmD1a'],'bài lỡ được đăng ở vòng sau');
+ // anh tự gỡ lịch rồi hẹn giờ khác cho đúng bản nháp đó: lịch không gỡ giờ anh đặt
+ [tt,m,p]=mo();Object.assign(p,{status:'scheduled',schedule_ms:at('2026-12-29T10:00'),updated_ms:NAY});tt.bam('dung',m);assert.equal(p.status,'scheduled');assert.match(tt.bam('b:0',m).chu,/đã hẹn đăng riêng lúc 10:00 29\/12/);
+});
+test('Sáng hôm sau dịp lớn kết thúc: tự viết bản nháp, chỉ hỏi, hoặc chạy luôn theo Cài đặt; mỗi dịp một lần; không đụng dịp khác',()=>{
+ const sang=(cach,o={})=>{NAY=at(o.luc||'2026-12-26T08:05');const tt=may(o.posts||NOEL());if(o.lich)tt.lich.push(...o.lich);cfg.chuyenDip=cach;const t=tt.sang();delete cfg.chuyenDip;return [tt,t];};
+ let [tt,t]=sang('nhap');assert.equal(t.length,1);assert.match(t[0].chu,/Giáng sinh đã kết thúc, Năm mới đang diễn ra/);assert.match(t[0].chu,/Bot đang viết lại 3 bài/);assert.match(t[0].chu,/chưa đăng gì cho tới khi anh bấm bật lịch/);tt.buoc();assert.equal(tt.viet.length,1,'tick 5 phút bắt đầu viết');tt.vietHet();assert.equal(lichNm(tt).trang_thai,'nhap');assert.deepEqual(tt.sang(),[],'không hỏi hay viết lại lần nữa');tt.toi('2026-12-28T08:00');assert.equal(tt.fb.length,0,'chưa bấm bật thì không đăng');
+ [tt,t]=sang('hoi');assert.match(t[0].chu,/Viết lại 3 bài Christmas2026 cho NewYear2027\?/);assert.equal(tt.buoc(),null,'chưa chọn thì chưa viết');assert.deepEqual(tt.sang(),[]);const m=t[0].cb[0].split('|')[1];tt.bam('ct',m);assert.deepEqual(tt.sang(),[],'đã thôi thì không hỏi lại');
+ [tt,t]=sang('chay');tt.buoc();tt.vietHet();assert.equal(lichNm(tt).trang_thai,'chay');
+ assert.equal(sang('nhap',{luc:'2026-12-25T08:05'})[1].filter(t=>/kết thúc/.test(t.chu)).length,0,'dịp cũ còn chạy thì thôi');
+ [tt,t]=sang('nhap',{luc:'2026-12-31T08:05'});assert.match(t[0].chu,/\?/,'quá 3 ngày thì chỉ hỏi');assert.equal(tt.buoc(),null);
+ assert.deepEqual(sang('nhap',{posts:NOEL().slice(0,1)})[1],[],'một bài thì không gợi ý');
 });

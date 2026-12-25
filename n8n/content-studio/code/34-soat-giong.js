@@ -5,6 +5,7 @@ const chu = String(goc.choices?.[0]?.message?.content || '');
 let out = null; try { out = JSON.parse(chu.match(/\{[\s\S]*\}/)[0]); } catch (e) {}
 const loi = !out || !String(out.caption || '').trim() ? [] : [
   ...soatGiong(out.caption, j.style).map(x => (j.split_video ? 'caption: ' : '') + x),
+  ...(j.cd ? conDipCu([out.caption, out.uu_dai].join('\n'), j.cd.cu, j.cd.moi, j.cd.duoc).slice(0, 4).map(x => 'còn nhắc “' + x + '” của dịp ' + (j.cd.tenCu || 'cũ') + ', bài này là cho dịp ' + j.cd.tenMoi + ': đổi cả câu sang chuyện của dịp mới') : []),
   ...(j.split_video && out.video_caption ? soatGiong(out.video_caption, j.style).map(x => 'video_caption: ' + x) : []),
   ...(Object.hasOwn(NGUOI_NHAN, j.style) && lanGiongTang(out.uu_dai) ? ['uu_dai: “' + String(out.uu_dai).slice(0, 90) + '” lẫn lời người tặng, phải là Opalina nói với người mua'] : []),
 ];

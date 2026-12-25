@@ -60,16 +60,20 @@ function copy(raw,video) {
 const unaccent = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
 let tags = (Array.isArray(out.hashtags) ? out.hashtags : []).map(t => '#' + unaccent(t).replace(/^#+/, '').replace(/[^A-Za-z0-9_]/g, '')).filter(t => t.length > 2);
 if (!tags.some(t => /^#opalina$/i.test(t))) tags.unshift('#Opalina');
+if (j.cd) tags = tags.filter(t => !theDipCu(t, j.cd.cu, j.cd.moi));
 tags = [...new Set(tags)].slice(0,5);
 for (const tag of ['#OpalinaPearl','#TrangSuc']) if (tags.length<3 && !tags.includes(tag)) tags.push(tag);
-if (j.rewrite && (src==='mẫu' || !String(out.caption).trim())) return [{json:{_reject:true,chat_id:j.chat_id,reply:'Chưa viết lại được. Bản cũ vẫn giữ nguyên, anh thử lại sau nhé.'}}];
-let cau = ud.ma ? sach(out.uu_dai).replace(/\s+/g,' ').trim() : ''; if (cau.length > 160 || Object.hasOwn(NGUOI_NHAN, j.style) && lanGiongTang(cau) || BAN.some(r=>r.test(cau))) cau = '';
+// Bài chuyển dịp: bỏ câu còn nhắc dịp cũ; bỏ xong mà bài cụt thì không lưu, để lượt sau viết lại.
+const loiCd = !j.cd ? '' : src === 'mẫu' ? warn[0] : (() => { const r = boCauDipCu(out.caption, j.cd.cu, j.cd.moi, j.cd.duoc); if (!r) return 'Bài viết ra vẫn còn nhắc ' + (j.cd.tenCu || 'dịp cũ') + ' (' + conDipCu(out.caption, j.cd.cu, j.cd.moi, j.cd.duoc).slice(0, 3).join(', ') + ').'; out.caption = r.chu; if (r.bo.length) warn.push('Đã bỏ câu còn nhắc dịp cũ: “' + r.bo[0].slice(0, 80) + '”.'); return ''; })();
+if (j.rewrite && (src==='mẫu' || !String(out.caption).trim() || loiCd)) return [{json:{_reject:true,chat_id:j.chat_id,reply:j.cd ? 'Chưa viết được bài cho dịp ' + j.cd.tenMoi + '. ' + loiCd.replace(', dùng bài mẫu.', '.') + ' Bài cũ không đổi gì.' : 'Chưa viết lại được. Bản cũ vẫn giữ nguyên, anh thử lại sau nhé.'}}];
+if (j.cd) warn.push('Bản nháp mới, viết lại từ ' + j.cd.tu + ' cho dịp ' + j.cd.tenMoi + '. Bài cũ vẫn giữ nguyên.', ...j.cd.nhac);
+let cau = ud.ma ? sach(out.uu_dai).replace(/\s+/g,' ').trim() : ''; if (cau.length > 160 || j.cd && conDipCu(cau, j.cd.cu, j.cd.moi, j.cd.duoc).length || Object.hasOwn(NGUOI_NHAN, j.style) && lanGiongTang(cau) || BAN.some(r=>r.test(cau))) cau = '';
 
 const image_mode = autoPair && !/^pair/.test(j.image_mode) ? datKieu(ganDai('pair', maDai(j.image_mode)), j.theme || 'light', j.draft_id, tach(j.image_mode).ma || j.kieu || 'auto') : j.image_mode;
 const row = { draft_id: j.draft_id, chat_id: j.chat_id, status: 'review', theme: j.theme || '', image_mode,
   product_ids: ids.join(','), product_json: JSON.stringify(prods.map(p => ({ id: p.id, name: p.name, price: p.price, regular: p.regular || 0, range: !!p.range, link: p.link }))), notes: ghiChu };
 const { nhac, ...udGon } = ud, cu = j.old_meta;
-const meta = { v: 1, goc: cu?.goc || j.goc || j.draft_id, than: copy(out.caption, j.media[0]?.kind==='video'), the: tags, ud: ud.ma || ud.thu || ud.an ? udGon : null, uk: khoaUuDai(ud), cau, giong: j.style || 'auto', ls: cu ? themBan(cu, j.old_row) : [], ...(cu?.tu ? { tu: cu.tu } : {}), ...(cu?.bo || j.bo ? { bo: cu?.bo || j.bo } : {}) };
+const meta = { v: 1, goc: cu?.goc || j.goc || j.cd?.tu || j.draft_id, than: copy(out.caption, j.media[0]?.kind==='video'), the: tags, ud: ud.ma || ud.thu || ud.an ? udGon : null, uk: khoaUuDai(ud), cau, giong: j.style || 'auto', ls: cu && !j.cd ? themBan(cu, j.old_row) : [], ...(j.cd ? { tu: j.cd.tu, ...(j.cd.lich ? { cd: j.cd.lich } : {}) } : { ...(cu?.tu ? { tu: cu.tu } : {}), ...(cu?.cd ? { cd: cu.cd } : {}) }), ...(cu?.bo || j.bo ? { bo: cu?.bo || j.bo } : {}) };
 let videoText = '', videoMeta = '';
 if (j.split_video) { const m = { ...meta, than: copy(out.video_caption === out.caption ? '' : out.video_caption, true) }; videoText = dungBai(m, row, cfg); videoMeta = JSON.stringify(m); }
 

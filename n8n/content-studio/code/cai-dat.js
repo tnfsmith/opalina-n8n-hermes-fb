@@ -37,6 +37,7 @@ const LUAT_CAI_DAT = {
   nguongGhiTien: v => nguyen(v, 5e4, 1e8) ? '' : 'Mức tiền từ 50.000đ đến 100.000.000đ.',
   modelViet: luatModel, modelWeb: luatModel,
   occasionLeadDays: v => nguyen(v, 0, 60) ? '' : 'Số ngày từ 0 đến 60.',
+  chuyenDip: v => ['hoi', 'nhap', 'chay'].includes(v) ? '' : 'Chọn một trong ba cách chuyển chiến dịch.',
   cotLuoi: v => du(v, ['mo', 'dong']) && nguyen(v.mo, 5, 7) && nguyen(v.dong, 5, 7) ? '' : 'Mỗi hàng 5, 6 hoặc 7 bài.',
   dongBo: v => du(v, NGUON_NGOAI) && NGUON_NGOAI.every(k => CHU_KY.includes(v[k])) ? '' : 'Chọn bao lâu kiểm tra một lần cho từng nguồn.',
 };

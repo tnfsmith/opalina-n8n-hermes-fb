@@ -1,5 +1,5 @@
 // Cấu hình Content Studio. Sửa ở đây, không sửa rải rác trong node khác.
-// Các khóa kenh, linkTrongBai, postSlots, nguongGhiTien, modelViet, modelWeb, occasionLeadDays chỉnh được trên content.opalina.vn, mục Cài đặt. Khóa nào đã lưu trên web thì giá trị ở đây chỉ là mặc định.
+// Các khóa kenh, linkTrongBai, postSlots, nguongGhiTien, modelViet, modelWeb, occasionLeadDays, chuyenDip chỉnh được trên content.opalina.vn, mục Cài đặt. Khóa nào đã lưu trên web thì giá trị ở đây chỉ là mặc định.
 // Không ghi token/khóa vào đây: token Page lấy từ Data Table fb_pages, khóa model nằm trong credential/node HTTP.
 const CFG = {
   pageId: '585501644649938',            // Opalina PEARL
@@ -35,6 +35,7 @@ const CFG = {
   // Model viết bài sản phẩm trên website, gọi thẳng 9router. '' = Hermes (profile opalina_cskh) viết. Model này lỗi thì Hermes viết thay.
   modelWeb: '',
   occasionLeadDays: 7,                  // dịp bắt đầu trong N ngày tới thì nút 🎨 dùng dịp đó
+  chuyenDip: 'nhap',                    // dịp lớn vừa hết, dịp lớn mới đang chạy: 'nhap' tự viết lại bài cũ thành bản nháp cho dịp mới · 'chay' viết xong thì chạy lịch luôn · 'hoi' chỉ hỏi trên Telegram
   dryRunPost: false,                    // true: nút Đăng chỉ giả lập (không gọi Facebook, không ghi WordPress), để thử
   webReady: false,                      // true khi đã gắn credential WordPress; scripts/n8n-push.js tự bật khi tìm thấy credential
   site: 'https://opalina.vn',
@@ -48,7 +49,7 @@ const CFG = {
 };
 const ran = n => { try { return $(n).isExecuted; } catch (e) { return false; } };
 let route = 'test', payload = {};
-if (ran('Dash: nhận lệnh')) { route = 'btn'; payload = { dash: $('Dash: nhận lệnh').first().json }; } // lệnh từ content.opalina.vn đi chung đường với nút Telegram
+if (ran('Dash: nhận lệnh')) { const dash = $('Dash: nhận lệnh').first().json; route = dash.act === 'chuyen' ? 'chuyen' : 'btn'; payload = { dash }; } // lệnh từ content.opalina.vn đi chung đường với nút Telegram; 'chuyen' = web vừa mở một lượt chuyển chiến dịch
 else if (ran('TG: nhận tin (bot Content)')) {
   const u = $('TG: nhận tin (bot Content)').first().json || {};
   if (u.callback_query) { route = 'btn'; payload = { cq: u.callback_query }; }
