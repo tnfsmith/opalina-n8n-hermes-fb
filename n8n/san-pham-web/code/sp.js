@@ -12,6 +12,8 @@ function spBo(inbox, chat) { // số sản phẩm → bộ đang chờ soạn tr
 const chuanChu = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 160);
 function dsSanPham({ products, rows, inbox = [], videos = [], posts = [], site, chat = '' }) {
   const cheo = lapCheo(rows), bai = dsBai({ videos, rows, products, site }), lech = bai.filter(b => b.tt === 'lech'), lechFb = new Set(lech.map(b => b.fb_id)), lechChu = new Set(lech.map(b => chuanChu(b.chu))), lechBai = new Set(rows.filter(r => lechFb.has(r.fb_post_id)).map(r => r.draft_id)); // bài gắn nhầm mẫu không được tính cho sản phẩm nó đang trỏ tới
+  // Bài trong bảng mà ghi chú nói rõ là mẫu khác (lắc tay xà cừ đen lại gắn dây chuyền đính bướm) cũng không tính.
+  const theoId = new Map(products.map(p => [String(p.id), p])); for (const r of rows) { const p = !/W$/i.test(r.draft_id || '') && r.notes && theoId.get(cheoSp(r)[0]); if (!p || cheoSp(r).length > 1) continue; const g = doGiong(r.caption + '\n' + r.notes, p, products, r.notes); if (!g.loai || g.nguoc || khacHan(r.notes, g, p, products)) lechBai.add(r.draft_id); }
   const theoLink = new Map(products.map(p => [gonLink(p.permalink), p.id])), cuaBot = new Map(rows.filter(r => r.fb_post_id && !/W$/i.test(r.draft_id)).map(r => [r.fb_post_id, r])), ro = new Map(), chuaRo = [], da = new Set();
   const page = [...posts.filter(x => x?.id && x.message).map(x => ({ id: String(x.id), chu: String(x.message), luc: Date.parse(String(x.created_time || '').replace(/([+-]\d\d)(\d\d)$/, '$1:$2')) || 0, fb: /^https:\/\//.test(x.permalink_url || '') ? x.permalink_url : 'https://www.facebook.com/' + x.id })), ...bai.map(b => ({ id: b.fb_id, chu: b.chu, luc: b.luc, fb: xemBai(b) }))];
   for (const b of page) {
@@ -36,7 +38,7 @@ function menuSp(ds, trang = 0) {
   const chua = ds.filter(x => ['chua', 'lay'].includes(x.tt)), nghi = ds.filter(x => x.tt === 'nghi'), het = [...chua, ...nghi], moi = 7, so = Math.max(1, Math.ceil(het.length / moi)), tr = Math.min(Math.max(0, trang | 0), so - 1);
   if (!het.length) return { reply: '✅ Mọi sản phẩm trên opalina.vn đều đã có bài trên Page hoặc bản nháp trong bot.' };
   return { reply: '🛍 SẢN PHẨM OPALINA.VN CHƯA ĐĂNG LÊN PAGE\n' + chua.length + '/' + ds.length + ' sản phẩm chưa có bài nào' + (nghi.length ? ', thêm ' + nghi.length + ' mẫu có thể đã có bài (⚠️)' : '') + '.\n👇 Bấm mẫu muốn làm: bot cho xem giá, link, rồi lấy ảnh về để soạn bài.',
-    ban_phim: { rows: [...het.slice(tr * moi, (tr + 1) * moi).map(x => nut((x.tt === 'nghi' ? '⚠️ ' : x.tt === 'lay' ? '📥 ' : '') + cat(x.ten, 40) + ' · ' + (x.gia ? spTien(x.gia) : 'chưa có giá'), 'sp|' + x.id)), ...(so > 1 ? [nut(tr + 1 < so ? '▶️ Xem tiếp (' + (tr + 2) + '/' + so + ')' : '⏮ Về đầu danh sách', 'sp||' + (tr + 1) % so)] : [])] } };
+    ban_phim: { rows: [...het.slice(tr * moi, (tr + 1) * moi).map(x => nut((x.tt === 'nghi' ? '⚠️ ' : x.tt === 'lay' ? '📥 ' : '') + cat(x.ten, 40) + ' · ' + (x.gia ? spTien(x.gia) : 'chưa có giá'), 'sp|' + x.id + (x.tt === 'nghi' ? '|n' : ''))), ...(so > 1 ? [nut(tr + 1 < so ? '▶️ Xem tiếp (' + (tr + 2) + '/' + so + ')' : '⏮ Về đầu danh sách', 'sp||' + (tr + 1) % so)] : [])] } };
 }
 function theSp(x) {
   if (!x) return { reply: 'Không thấy sản phẩm này trên opalina.vn, có thể đã ẩn. Gõ /chuafb để mở lại danh sách.' };

@@ -17,6 +17,7 @@ test('Clip gắn nhầm mẫu không làm sản phẩm bị nhầm là đã đă
   const clip = { id: '1808301953801662', description: 'Vẻ huyền bí từ xà cừ đen.\nLắc tay bạc S925 cỏ bốn lá.\n🛍 Website Opalina: ' + W + 'day-buom/\n#Opalina', created_time: '2026-12-22T12:00:00+0000' };
   const row = bai('D2612212307x6v', 'posted', { fb_post_id: clip.id, product_ids: '2859', product_json: JSON.stringify([{ id: 2859, link: W + 'day-buom/' }]), notes: 'lắc tay cỏ bốn lá xà cừ đen bạc S925', caption: clip.description });
   const x = await ds(moi({ rows: [row], clip: [clip], feed: [{ id: '9_9', message: clip.description, created_time: clip.created_time, permalink_url: 'https://www.facebook.com/reel/1' }] })); assert.equal(x[2859].tt, 'chua'); assert.notEqual(x[3233].tt, 'co');
+  const y = await ds(moi({ rows: [row] })); assert.equal(y[2859].tt, 'chua', 'clip không nằm trong 100 clip mới nhất thì vẫn nhận ra nhờ ghi chú'); assert.equal((await ds(moi({ rows: [{ ...row, notes: 'dây chuyền đính bướm bạc S925' }] })))[2859].tt, 'co');
 });
 test('Bài đăng tay trên Page: có link sản phẩm thì tính là đã đăng, chỉ giống chữ thì để riêng cho anh xem', async () => {
   const feed = [{ id: '5_1', message: 'Quà cho nàng\nXem: ' + W + 'nhan/', created_time: '2026-11-02T02:00:00+0000', permalink_url: 'https://www.facebook.com/5/posts/1' }, { id: '5_2', message: 'Bông tai citrine giọt nước, nhẹ như nắng sớm. Bạc S925.', created_time: '2026-10-02T02:00:00+0000', permalink_url: 'https://www.facebook.com/5/posts/2' }, { id: '5_3', message: 'Chúc cả nhà cuối tuần vui vẻ' }, { id: '5_4' }];

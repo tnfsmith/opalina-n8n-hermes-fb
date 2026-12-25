@@ -642,7 +642,9 @@ jsNode('Bảng: cài đặt', [X(7), Y(47)], '145-cai-dat-dang-dung.js'); C('B�
 // Bot chỉ chuyển lời. So với Page, tải ảnh, ghi bộ mới đều nằm ở workflow riêng (n8n/san-pham-web); workflow đó tắt hay hỏng thì phần còn lại của bot vẫn chạy.
 jsNode('SP: đọc nút', [X(6), Y(48)], '141-san-pham-doc-nut.js'); C('Nút gì?', 'SP: đọc nút', 22);
 const goiCon = (name, pos, wf, vao) => N(name, 'n8n-nodes-base.executeWorkflow', 1.3, pos, { source: 'database', workflowId: { __rl: true, mode: 'id', value: wf }, workflowInputs: { mappingMode: 'defineBelow', value: Object.fromEntries(vao.map(([k]) => [k, `={{ $json.${k} }}`])), matchingColumns: [], attemptToConvertTypes: false, convertFieldsToString: false, schema: vao.map(([id, type]) => ({ id, displayName: id, required: false, defaultMatch: false, display: true, canBeUsedToMatch: true, type, removed: false })) }, mode: 'once', options: { waitForSubWorkflow: true } }, { onError: 'continueRegularOutput', alwaysOutputData: true });
-goiCon('SP: gọi workflow', [X(7), Y(48)], '__WF_SAN_PHAM_WEB__', [['viec', 'string'], ['chat_id', 'string'], ['product_id', 'string'], ['trang', 'number']]); C('SP: đọc nút', 'SP: gọi workflow');
+goiCon('SP: gọi workflow', [X(7), Y(48)], '__WF_SAN_PHAM_WEB__', [['viec', 'string'], ['chat_id', 'string'], ['product_id', 'string'], ['xem_page', 'string'], ['trang', 'number']]); C('SP: đọc nút', 'SP: gọi workflow');
+IF('SP: báo chờ?', [X(7), Y(47.2)], '={{ $json.bao }}'); C('SP: đọc nút', 'SP: báo chờ?');
+tgSend('TG: báo đang so sản phẩm', [X(8), Y(47.2)], CHAT, "={{ '⏳ Đang so sản phẩm trên opalina.vn với bài trên Page, khoảng 15 giây…' }}"); C('SP: báo chờ?', 'TG: báo đang so sản phẩm');
 jsNode('SP: tin', [X(8), Y(48)], '142-san-pham-tin.js'); C('SP: gọi workflow', 'SP: tin');
 IF('SP: có bộ ảnh?', [X(9), Y(48)], '={{ !!$json.bo }}'); C('SP: tin', 'SP: có bộ ảnh?'); C('SP: có bộ ảnh?', 'Bộ: đọc tư liệu'); C('SP: có bộ ảnh?', 'Trả lời: loại nào?', 1);
 

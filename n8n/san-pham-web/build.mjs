@@ -26,7 +26,7 @@ js('Cấu hình', 1, 0, '01-cau-hinh'); C('Bot gọi', 'Cấu hình'); C('Xem tr
 docBang('Bài: đọc', 2, 0, bang('QM4qP8onotrKcV9j', 'content_posts')); C('Cấu hình', 'Bài: đọc');
 docBang('Tư liệu: đọc', 3, 0, INBOX); C('Bài: đọc', 'Tư liệu: đọc');
 // Lấy ảnh thì không cần hỏi Facebook; liệt kê mới cần so với bài trên Page.
-neu('Cần xem Page?', 4, 0, `={{ ${CFG}.route !== 'lay' }}`); C('Tư liệu: đọc', 'Cần xem Page?');
+neu('Cần xem Page?', 4, 0, `={{ ${CFG}.route !== 'lay' && (${CFG}.route !== 'mau' || ${CFG}.goi.xem_page === '1') }}`); C('Tư liệu: đọc', 'Cần xem Page?');
 docBang('Page: lấy token', 5, -1, bang('q4nyA0Hw0I5zHTXI', 'fb_pages'), [{ keyName: 'page_id', condition: 'eq', keyValue: `={{ ${CFG}.pageId }}` }]); C('Cần xem Page?', 'Page: lấy token');
 lay('FB: clip trên Page', 6, -1, PAGE + "videos' }}", [['access_token', TOKEN], ['fields', 'id,description,created_time,published'], ['limit', '100']]); C('Page: lấy token', 'FB: clip trên Page');
 // Tối đa 5 trang, mỗi trang 100 bài mới nhất.

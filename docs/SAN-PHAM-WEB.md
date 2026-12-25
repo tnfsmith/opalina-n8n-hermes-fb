@@ -19,7 +19,7 @@ Không đăng bài, không sửa Page, không sửa sản phẩm trên web, khô
 ## Vì sao là workflow riêng
 - Bot đã hơn 450 node. Phần này đọc Facebook, đọc website, tải ảnh; hỏng thì chỉ hỏng ở đây.
 - Tắt workflow này thì `/chuafb` và tab báo đang tắt, mọi phần khác vẫn chạy.
-- Bot chỉ thêm ba node đứng trước và sau node gọi (`SP: đọc nút`, `SP: gọi workflow`, `SP: tin`). Cổng quản lý của web gọi cùng workflow.
+- Bot chỉ có vài node đứng trước và sau node gọi (`SP: …`). Cổng quản lý của web gọi cùng workflow.
 
 ## Một sản phẩm được xếp thế nào
 | `tt` | Nghĩa | Hiện ở |
@@ -35,6 +35,10 @@ Căn cứ, theo thứ tự (`code/sp.js`):
 2. Bài và clip trên Page có ghi link `opalina.vn/san-pham/…` (đọc 500 bài và 100 clip mới nhất). Clip bị màn Gắn link báo nghi nhầm mẫu thì **không** tính cho sản phẩm nó đang trỏ tới.
 3. So lời bài bằng `doGiong` của `clip.js`: chỉ ra `nghi`, không bao giờ tự kết luận là đã đăng.
 
+Bài trong bảng mà ghi chú lúc soạn nói rõ là mẫu khác với sản phẩm đang gắn thì không được tính.
+
+Một lượt đọc danh sách mất khoảng 15 giây, phần lớn là chờ Facebook trả 500 bài. Gõ `/chuafb` thì bot gửi tin "Đang so…" trước.
+
 Facebook không trả lời thì danh sách vẫn hiện, kèm dòng báo là chưa so được với bài đăng tay.
 
 ## Lúc lấy một mẫu
@@ -46,11 +50,11 @@ Facebook không trả lời thì danh sách vẫn hiện, kèm dòng báo là ch
 Khóa R2 chỉ nằm ở `content_inbox.r2_key`, `raKho` đã đếm chỗ này nên `/don` không cần khai thêm.
 
 ## Gọi workflow này
-Đầu vào `{ viec, chat_id, product_id, trang, web }`. Bốn việc:
+Đầu vào `{ viec, chat_id, product_id, trang, xem_page, web }`. Bốn việc:
 | `viec` | Trả về |
 |---|---|
 | `menu` | `{ chat_id, reply, ban_phim }`, mỗi trang 7 mẫu |
-| `mau` | Thẻ một sản phẩm, cùng dạng trên |
+| `mau` | Thẻ một sản phẩm, cùng dạng trên. Không đọc Facebook cho nhanh, trừ khi `xem_page` = `1` (mẫu ⚠️, cần link bài giống nó) |
 | `lay` | `{ ok: true, bo, ten, anh, thieu }` hoặc `{ ok: false, loi }`: `khong_co`, `khong_anh`, `dang_ban`, `tai_anh`, `web_loi`, `chat_la` |
 | `dsweb` | `{ ok, loi, sp: [...] }`, không có token hay mã chat của người khác |
 

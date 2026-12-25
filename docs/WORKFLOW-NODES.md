@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (452 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (455 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -370,8 +370,10 @@ Nguồn: `n8n/content-studio/workflow.json` (452 node). Tên node là khóa: cod
 | TG: bảng chức năng | telegram | đọc/xử lý |  |
 | Bảng: xem cài đặt? | if | đọc/xử lý | Bảng: cài đặt (nhánh 0), Dash? TG: bảng chức năng (nhánh 1) |
 | Bảng: cài đặt | code | đọc/xử lý | Trả lời: loại nào? |
-| SP: đọc nút | code | đọc/xử lý | SP: gọi workflow |
+| SP: đọc nút | code | đọc/xử lý | SP: gọi workflow, SP: báo chờ? |
 | SP: gọi workflow | executeWorkflow | đọc/xử lý | SP: tin |
+| SP: báo chờ? | if | đọc/xử lý | Dash? TG: báo đang so sản phẩm |
+| TG: báo đang so sản phẩm | telegram | ghi |  |
 | SP: tin | code | đọc/xử lý | SP: có bộ ảnh? |
 | SP: có bộ ảnh? | if | đọc/xử lý | Bộ: đọc tư liệu (nhánh 0), Trả lời: loại nào? (nhánh 1) |
 | Lời: đọc bài | dataTable | đọc/xử lý | Lời: xét |
@@ -452,6 +454,7 @@ Nguồn: `n8n/content-studio/workflow.json` (452 node). Tên node là khóa: cod
 | Dash? TG: báo đăng lỗi | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: báo đăng lỗi (nhánh 1) |
 | Dash? Xoay: mấy nút? | if | đọc/xử lý | Dash: kết quả (nhánh 0), Xoay: mấy nút? (nhánh 1) |
 | Dash? TG: bảng chức năng | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: bảng chức năng (nhánh 1) |
+| Dash? TG: báo đang so sản phẩm | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: báo đang so sản phẩm (nhánh 1) |
 | Dash? Danh mục: đi đâu? | if | đọc/xử lý | Dash: kết quả (nhánh 0), Danh mục: đi đâu? (nhánh 1) |
 | Kênh báo: tin | code | đọc/xử lý | TG: kênh báo |
 | TG: kênh báo | telegram | ghi |  |
