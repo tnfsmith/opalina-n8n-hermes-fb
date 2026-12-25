@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {deNhau} from '../n8n/content-studio/sap-xep.mjs';
 const doc=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'),wf=f=>JSON.parse(doc(f)),W=wf('n8n/dong-bo-link/workflow.json'),B=wf('n8n/content-studio/workflow.json');
-const P=Object.fromEntries(W.nodes.map(n=>[n.name,n.parameters])),L=new Function(doc('n8n/dong-bo-link/code/link.js')+doc('n8n/dong-bo-link/code/clip.js')+';return{doiLink,ganLink,timBai,gocCua,HOAN,LAN_CUOI,doGiong,dungLa,dsBai,menuBai,menuMau,hoiClip,loaiCua,choWeb}')();
+const P=Object.fromEntries(W.nodes.map(n=>[n.name,n.parameters])),L=new Function(doc('n8n/dong-bo-link/code/link.js')+doc('n8n/content-studio/code/uu-dai.js').match(/\/\/ ---- ten-mon[^]*?\/\/ ---- hết ten-mon ----\n/)[0]+doc('n8n/dong-bo-link/code/clip.js')+';return{doiLink,ganLink,timBai,gocCua,HOAN,LAN_CUOI,doGiong,dungLa,dsBai,menuBai,menuMau,hoiClip,loaiCua,choWeb}')();
 const items=r=>({all:()=>r.map(json=>({json})),first:()=>({json:r[0]})});
 const chay=(ten,ctx,vao=[],nut=P)=>new Function('$','$input',nut[ten].jsCode)(k=>({isExecuted:k in ctx,...items(ctx[k]||[])}),items(vao)).map(i=>i.json);
 const site='https://opalina.vn',buom=site+'/san-pham/lac-tay-dinh-buom/',co=site+'/san-pham/lac-tay-co-bon-la/',D={site,moi:buom};
@@ -151,7 +151,7 @@ test('Chọn sản phẩm: mẫu giống nhất lên đầu có ⭐, khác màu 
 test('Gợi ý không dựa vào chữ "đính", "vòng cổ tay" không phải vòng cổ; bài đã gắn khác hẳn ghi chú thì báo nghi nhầm',()=>{
  const notes='Lắc tay bạc S925 xi bạch kim đính xà cừ trắng - ngọc trai biển 8li giá 3tr6 30%',loi=TRANG+'\n💌 Lấy thước dây quấn một vòng cổ tay, nhắn số đo cho Opalina.\nCổ tay phối thêm dây chuyền càng xinh.';
  const bai=(chu,n=notes)=>L.dsBai({videos:[],rows:[r('D60','D60',{fb_post_id:'585501644649938_60',caption:chu,notes:n})],products:SP,site})[0],goiY=b=>L.choWeb([b],SP,[]).bai[0].goiY;
- assert.deepEqual([...L.loaiCua('quấn một vòng cổ tay, chiếc lắc')],['tay']);assert.deepEqual([...L.loaiCua('Mặt dây chuyền garnet')],['mat']);assert.deepEqual([...L.loaiCua('vòng cổ ngọc trai')],['co']);assert.deepEqual([...L.loaiCua('Lên tai sáng rõ')],['tai']);
+ assert.deepEqual([...L.loaiCua('quấn một vòng cổ tay, chiếc lắc')],['tay']);assert.deepEqual([...L.loaiCua('Mặt dây chuyền garnet')],['mat']);assert.deepEqual([...L.loaiCua('vòng cổ ngọc trai')],['co']);assert.deepEqual([...L.loaiCua('Lên tai sáng rõ')],['tai']);assert.deepEqual([...L.loaiCua('Dây mặt chuyền hoa bạc S925')],['mat']);assert.deepEqual([...L.loaiCua('dây truyền bướm')],['co']);
  assert.deepEqual(goiY(bai(loi)),[],'mẫu xà cừ trắng chưa có trên web thì không gợi ý mẫu nào');assert.ok(nutTin(L.menuMau(bai(loi),SP)).every(n=>!n[0].startsWith('⭐')));
  assert.deepEqual(goiY(bai(loi.replace('trắng như sữa','đen óng ánh'),notes.replace('trắng','đen'))),[3180]);assert.deepEqual(goiY(bai('Đôi khuyên ngọc trai đính sao','')),[]);assert.deepEqual(goiY(bai('Viên trai biển kết hợp bạc hồng cực kỳ hài hòa','')),[],'màu bạc không phải đặc điểm mẫu');
  const gan=(id,n)=>bai(loi.replace(site,lk(id)),n).tt;assert.equal(gan(3233),'lech','khác hẳn ghi chú');assert.equal(gan(3180),'lech','khác màu');assert.equal(gan(2859),'lech','khác loại');assert.equal(gan(3233,'Lắc tay bạc đính bướm ngọc trai 8li'),'co');assert.equal(gan(3233,'lắc tay 2tr6 giảm 30%'),'co','ghi chú không nêu mẫu thì không đoán');assert.equal(bai(TRANG.replace(site,lk(3233)),'').tt,'co','không có ghi chú thì không đoán');

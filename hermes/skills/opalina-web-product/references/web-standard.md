@@ -186,6 +186,7 @@ Ruby (RUB), Sapphire (SAP), Peridot (PER), Aquamarine (AQU), Opal (OPA), Emerald
 - tai: Bông tai có nặng tai không? Chốt có chắc không?
 - nhan: Làm sao chọn đúng size nhẫn?
 - matday: Sản phẩm có kèm sợi dây chuyền không?
+- matdaybo: Sản phẩm có kèm sợi dây chuyền không?
 - daychuyen: Sản phẩm đã có sẵn dây chuyền chưa hay chỉ có phần mặt?
 - lactay: Làm sao chọn đúng size lắc tay?
 - baohanh: Chính sách bảo hành và đổi trả như thế nào?

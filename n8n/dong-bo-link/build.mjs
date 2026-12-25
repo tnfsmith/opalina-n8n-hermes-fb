@@ -7,7 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { gianNode } from '../content-studio/sap-xep.mjs';
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.resolve(here, '../..');
-const code = f => fs.readFileSync(path.join(here, 'code', f + '.js'), 'utf8'), LINK = code('link'), CLIP = code('clip'), SP = fs.readFileSync(path.join(root, 'n8n/content-studio/code/sp-web.js'), 'utf8');
+const code = f => fs.readFileSync(path.join(here, 'code', f + '.js'), 'utf8'), LINK = code('link'), TEN_MON = fs.readFileSync(path.join(root, 'n8n/content-studio/code/uu-dai.js'), 'utf8').match(/\/\/ ---- ten-mon[^]*?\/\/ ---- hết ten-mon ----\n/)[0], CLIP = TEN_MON + code('clip'), SP = fs.readFileSync(path.join(root, 'n8n/content-studio/code/sp-web.js'), 'utf8');
 const uid = name => crypto.createHash('md5').update('dbl:' + name).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5');
 export const TEN = '▶️ Opalina: Đồng bộ link website → bài Facebook';
 const nodes = [], conns = {}, X = c => 240 * c, Y = r => 160 * r;

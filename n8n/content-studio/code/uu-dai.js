@@ -20,6 +20,31 @@ const inTo = u => !(u.tiet_kiem > 0) ? '' : !u.giam || u.bot && !u.pct || u.tiet
 // Số tiền trong câu: [{v, nhan}] theo thứ tự xuất hiện. nhan: goc | ban | gia | bot (số tiền được giảm) | day (giá sợi dây) | bo (không phải giá bán)
 // "mặt dây … 1tr6 + dây bạc xi bạch kim 550k": món đứng riêng bắt đầu bằng chữ dây. "Mặt dây 1tr6", "mặt kèm dây 2tr" thì vẫn là giá của mặt.
 const DAU_DAY = /^[^\p{L}\d]*(?:(?:kèm|cộng|thêm|riêng|giá|và|với|phần|còn|có|bán|sale)\s+)*(?:dây|sợi)(?!\s+(?:chuyền|cổ|đeo))/u;
+// ---- ten-mon: tên món gõ đảo chữ, thiếu dấu hoặc sai chính tả → tên đúng, để loại hàng, giá, danh mục và link đọc ra như nhau (anh Thái, 13:25 ngày 25/12/2026) ----
+// "Dây mặt chuyền hoa" → "Mặt dây chuyền hoa", "dây truyền" → "dây chuyền", "bong tai ngọc trai" → "bông tai ngọc trai". Chỉ đổi khi chắc: "mặt truyền thống", "hoa tại shop", "nhân tạo", "điểm nhấn ngọc trai" giữ nguyên.
+// Mỗi dòng: [mẫu so trên chữ đã bỏ dấu, tên đúng, điều kiện trên chữ gốc]. Câu gõ hoàn toàn không dấu thì chỉ sửa thứ tự chữ, vẫn để không dấu.
+const boDau = s => String(s || '').replace(/[\u00c0-\u1ef9]/g, c => c.normalize('NFD')[0]).replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+const DA_LIEU = 'garnet|bac|vang|ngoc|da|moissanite|citrine|topaz|amethyst|cz|ruby|sapphire|opal|peridot|thach anh|xa cu|nu|nam|cuoi|cau hon|dinh|tron|free|solitaire';
+const CHUYEN = '(?:chuyen(?! (?:dong|dung|mau|sang|nghiep|doi|sac))|truyen(?! (?:thong|tay|cam)))', DAU_MON = '(?<=^|[\\n+,;:(–-]\\s?|(?:combo|set|cap|doi|chiec|mau) )';
+const SUA_TEN = [
+  ['day mat (?:day )?' + CHUYEN, 'mặt dây chuyền', /^d[âăa]y\s+m[ặăạâa]t/],
+  ['mat (?:day )?' + CHUYEN, 'mặt dây chuyền', /^m[ặăạâa]t\s+(?:d[âăậa]y|chuy[êềểễệe]n|truy[êềểễệe]n)/],
+  ['(?<=^|\\n)day mat(?! xich)', 'mặt dây', /^d[âăa]y\s+m[ặăạâ]t$/], // chỉ ở đầu dòng: "dây mặt hoa …"
+  ['mat day', 'mặt dây', /^m[ặăạâa]t\s+d[âăậa]y$/],
+  ['day ' + CHUYEN, 'dây chuyền', /^d[âăa]y\s/],
+  ['bong tai', 'bông tai', /^b[ôo]ng\s+tai$/], ['kh(?:uy|o)en tai', 'khuyên tai', /^(?:khuy[êe]n|khoen)\s+tai$/],
+  ['lac tay', 'lắc tay', /^l[ắăâấặạáa]c\s+t[aâ]y$/], ['vong tay', 'vòng tay', /^v[òo]ng\s+tay$/], ['vong co', 'vòng cổ', /^(?:vòng\s+c[ổô]|vong\s+c[ổôo])$/],
+  ['ngoc (?:trai|chai) bien', 'ngọc trai biển', /^ng[ọo]c\s+(?:trai|chai|trại)\s+bi[êểe]n$/], ['ngoc (?:trai|chai)', 'ngọc trai', /^ng[ọo]c\s+(?:trai|chai|trại)$/], ['xa cu', 'xà cừ', /^x[àa]\s+c[ừưu]$/],
+  [DAU_MON + 'nhang?(?= (?:' + DA_LIEU + ')(?![\\p{L}]))', 'nhẫn', /^nh[ẩaâăãẫ]ng?$/], ['nhang?', 'nhẫn', /^nhẩng?$/],
+].map(([m, ten, dk]) => [new RegExp('(?<![\\p{L}#])(?:' + m.replace(/ /g, '[^\\S\\n]+') + ')(?![\\p{L}])', 'gu'), ten, dk]);
+function chuanMon(tho) {
+  let t = String(tho || '').normalize('NFC'); const tron = !/[\u00c0-\u1ef9]/.test(t);
+  for (const [m, ten, dk] of SUA_TEN) for (const k of [...boDau(t).matchAll(m)].reverse()) {
+    const cu = t.slice(k.index, k.index + k[0].length); if (!dk.test(cu.toLowerCase()) || cu.toLowerCase() === ten) continue;
+    const moi = tron ? boDau(ten) : ten; t = t.slice(0, k.index) + (cu[0] === cu[0].toUpperCase() && cu[0] !== cu[0].toLowerCase() ? moi[0].toUpperCase() + moi.slice(1) : moi) + t.slice(k.index + cu.length); }
+  return t;
+}
+// ---- hết ten-mon ----
 // Tên món trang sức, xếp theo loại để biết "dây 600k" là sửa món nào trong combo.
 const MON = [['mat', 'mặt (?:dây|đá)|mặt'], ['day', 'dây(?! (?:chuyền|cổ|đeo))|sợi'], ['co', 'dây (?:chuyền|cổ|đeo)|vòng cổ|chuỗi|kiềng'], ['nhan', 'nhẫn'], ['tai', 'bông(?: tai)?|hoa tai|khuyên(?: tai)?'], ['tay', 'lắc(?: tay| chân)?|vòng(?: tay| chân)?'], ['khac', 'charm|cài áo|trâm']];
 const MON_RE = '(?:' + MON.map(x => x[1]).join('|') + ')(?![\\p{L}])', CO_MON = new RegExp('(?<![\\p{L}])' + MON_RE, 'u');
@@ -37,7 +62,7 @@ const CHI_MON_SO = new RegExp('^(\\s*(?:(?:giá|đổi|sửa)\\s+)*' + MON_RE + 
 const CHU_BO = 'combo|com bo|trọn bộ|nguyên bộ|cả bộ|bộ(?! sưu)|set|tổng|tất cả|mua chung|cả (?:2|3|4|hai|ba|bốn)|(?:2|3|hai|ba) món', CO_BO = new RegExp('(?<![\\p{L}])(?:' + CHU_BO + ')(?![\\p{L}])|=', 'u');
 const MON_SO_TRAN = new RegExp('((?<![\\p{L}])' + MON_RE + '(?:\\s+bạc)?(?:\\s*:\\s*|\\s+)(?:(?:còn|lên|xuống|thành|là|giá)\\s+)*)([1-9]\\d{1,2}0)(?=\\s*(?:$|[;·|()“”"`\'\\n=–]|[-,./](?!\\d)|(?:thì|mà|hoặc)(?![\\p{L}])|(?:' + CHU_BO + ')(?![\\p{L}])))', 'gu');
 function chuanGia(raw) {
-  let t = String(raw || '').toLowerCase().normalize('NFC')
+  let t = chuanMon(raw).toLowerCase()
     .replace(/(?<![\p{L}\d.,/#-])(\d{1,3})t(\d{1,3})(?![\p{L}\d])/gu, '$1tr$2').replace(/(\d\s*(?:triệu|trieu|tr|củ)\s*\d{1,3})\s*(?:nghìn|ngàn|nghin|ngan)(?![\p{L}\d])/gu, '$1').replace(/(\d)\s*(?:nghìn|ngàn|nghin|ngan)(?![\p{L}])/gu, '$1k').replace(/(?<![\d.,])(\d{1,2})[.,](\d{3})\s*k(?![\p{L}\d])/gu, '$1$2k');
   if (/->|→|➡|–>|=>/.test(t)) { // mũi tên chỉ xuống giá thấp hơn là giá bán, chỉ lên giá cao hơn là giá cả bộ
     const cac = wMoney(t); for (let i = cac.length - 1; i > 0; i--) { const a = cac[i - 1], b = cac[i], giua = t.slice(a.den, b.tu), m = /(?:->|→|➡\ufe0f?|–>|=>)\s*$/u.exec(giua); if (m) t = t.slice(0, a.den + m.index) + (b.v < a.v ? ' còn ' : ' = ') + t.slice(b.tu); }
@@ -206,7 +231,7 @@ function noiGiaXuongDong(cac) {
 }
 function dongGhiChu(notes) {
   const ra = []; let trongCombo = false;
-  for (const tho of noiGiaXuongDong((Array.isArray(notes) ? notes.join('\n') : String(notes || '')).split('\n').map(s => s.trim()).filter(Boolean))) {
+  for (const tho of noiGiaXuongDong((Array.isArray(notes) ? notes.join('\n') : String(notes || '')).split('\n').map(s => chuanMon(s).trim()).filter(Boolean))) {
     const d = tho.trim(); if (!d) continue; const t = d.toLowerCase().normalize('NFC'), gia = wMoney(chuanGia(t)).length > 0 || trongCombo && wMoney(chuanGia('combo + ' + t)).length > 0, truoc = ra[ra.length - 1];
     const danhSach = trongCombo && gia && new RegExp('^(?:[-*•▪️\\s]|\\d[.)])*' + MON_RE, 'u').test(t);
     if (truoc !== undefined && gia && (/^[+&]/.test(d) || /[+&]\s*$/.test(truoc) || danhSach)) { ra[ra.length - 1] = truoc.replace(/\s*[+&:]\s*$/, '') + (danhSach && !wMoney(truoc.toLowerCase()).length ? ' ' : ' + ') + d.replace(/^(?:[-*•▪️+&\s]|\d[.)]\s)+/u, ''); continue; }
@@ -347,7 +372,7 @@ function dongUuDai(u) {
 // Ghép dòng vừa gõ vào ưu đãi đang có: chỉ gõ "3tr" thì giữ phần trăm cũ, chỉ gõ "40%" thì giữ giá cũ, chỉ gõ "flash sale" thì giữ cả hai.
 // moTa: ghi chú của bài. Dòng tả món (không có giá) cho biết bài bán món gì, để "dây 600" trong bài mặt dây không thành giá của mặt dây.
 function docGop(cu, dong, sp = null, moTa = '') {
-  const moi = String(dong || '').split('\n').map(s => s.trim()).filter(Boolean), ta = String(moTa || '').split('\n').map(s => s.trim()).filter(l => l && !docDongGia(l) && CO_MON.test(l.toLowerCase().normalize('NFC')));
+  moTa = chuanMon(moTa); const moi = String(dong || '').split('\n').map(s => s.trim()).filter(Boolean), ta = String(moTa || '').split('\n').map(s => s.trim()).filter(l => l && !docDongGia(l) && CO_MON.test(l.toLowerCase().normalize('NFC')));
   // Giá đang có là của món nào thì ghi kèm tên món đó, để "bông tai 800k" không đè lên giá chiếc nhẫn.
   const co = String(moTa || '').split('\n').map(l => l.toLowerCase().normalize('NFC')).find(l => CO_MON.test(l) && !BAN_LE.test(l)), ten = cu?.thu && !cu.mon && !cu.kem && !cu.combo && !cu.bo && !cu.tuWeb && !cu.an && co ? tenMon(co).toLowerCase() : '';
   const bo = l => { const x = docDongGia(l); return x?.thu && x.caBo && !x.mon && !x.mot && !x.kem && !x.loai ? 1 : 0; }; // "trọn bộ 2tr" xuống dòng "dây 600" trong cùng một tin: giá cả bộ xét sau cùng
@@ -378,7 +403,7 @@ function chiUuDai(text, boMon = false) {
   return left.replace(/\s+/g, '').length <= 3;
 }
 // Câu gõ có nêu đúng loại trang sức của bài đang mở không ("mặt dây 1tr7" với bài mặt dây): khác loại thì là mẫu mới, không đổi giá bài đang mở.
-const cungMon = (notes, text) => { const k = s => s === 'co' ? 'day' : s, x = k(loaiMon(String(text || '').toLowerCase().normalize('NFC'))); return !x || [...String(notes || '').toLowerCase().normalize('NFC').matchAll(new RegExp('(?<![\\p{L}])' + MON_RE, 'gu'))].some(m => k(loaiMon(m[0])) === x); };
+const cungMon = (notes, text) => { const k = s => s === 'co' ? 'day' : s, x = k(loaiMon(chuanMon(text).toLowerCase())); return !x || [...chuanMon(notes).toLowerCase().matchAll(new RegExp('(?<![\\p{L}])' + MON_RE, 'gu'))].some(m => k(loaiMon(m[0])) === x); };
 // Gõ lại cả câu mô tả kèm giá mới ("Mặt dây hình vỏ ốc … 1tr6 30% + dây … 550k 30%"): mọi chữ tả món đều có sẵn trong ghi chú của bài thì vẫn là bài đó, chỉ đổi giá. Thêm một chữ lạ ("hình bướm") là mẫu khác.
 const CHU_CHUNG = new Set('mặt dây sợi nhẫn bông tai hoa khuyên lắc tay chân vòng cổ chuỗi kiềng charm bạc vàng xi bạch kim s925 925 ngọc trai đá nữ nam'.split(' ')), CHU_GIA = new Set('và với kèm cùng cộng combo set bộ trọn nguyên cả đôi món giá gốc còn chỉ bán lẻ sale off giảm hot flash ưu đãi khuyến mãi km deal đến hết ngày cho mỗi đều đ k tr là có the em anh nhé nha ạ'.split(' '));
 function cungMau(notes, text) {
