@@ -37,6 +37,6 @@ const dm = M.dm || [];
 // Soạn lại thì báo đúng những gì đã đổi so với bản trước, và dòng nào không làm đổi thông tin nào.
 const cu = (() => { try { return JSON.parse($('Web: đọc bài web').first().json.product_json); } catch (e) { return null; } })(), khac = wKhac(cu, P);
 const _bao = !cu?.name ? '' : khac.length ? 'Đã đổi:\n• ' + khac.join('\n• ') + (_doiTd || cu.name !== P.name ? '\nLời bài, thông số, SEO, đường dẫn đã viết lại theo tiêu đề này.' : '') : _doiTd && !yeuCau.length ? 'Tiêu đề đang đúng như vừa ghi, lời bài đã viết lại theo tiêu đề.' : yeuCau.length ? 'Thông tin sản phẩm không đổi. Dòng vừa ghi chỉ được AI dùng khi viết lời: “' + yeuCau.join('; ').slice(0, 200) + '”.' : 'Thông tin giữ nguyên, AI chỉ viết lại phần lời.';
-if (_ban) { const luc = Date.now(), k2 = bsKhacChu(Pban, P), sua = { ma: luc.toString(36), luc, P: bsLoi(P), notes: _ban.notes, ...(_ban.tay ? { tay: _ban.tay } : {}) };
+if (_ban) { const luc = Date.now(), k2 = bsKhacChu(Pban, P), sua = { ma: luc.toString(36), luc, P: bsLoi(P), notes: _ban.notes, ...(_ban.tay ? { tay: _ban.tay } : {}), ...(_ban.dodang ? { dodang: true } : {}) };
   return [{ json: { ...row, _bao: k2.length ? 'Khác bản đang bán:\n• ' + k2.join('\n• ') : 'Bản sửa không khác gì bản đang bán.', meta_json: JSON.stringify({ ...M, sua }), updated_ms: luc } }]; }
 return [{ json: { ...row, _bao, status: 'web_review', caption: P.name, product_json: JSON.stringify(dm.length ? datDm(P, dm) : P), updated_ms: Date.now() } }];

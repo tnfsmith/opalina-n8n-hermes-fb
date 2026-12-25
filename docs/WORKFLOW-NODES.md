@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (417 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (435 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -79,7 +79,7 @@ Nguồn: `n8n/content-studio/workflow.json` (417 node). Tên node là khóa: cod
 | Chọn mẫu: ghi | dataTable | đọc/xử lý | TG: đọc nút |
 | TG: đáp nút | telegram | ghi | Nút gì? |
 | Cần đáp nút? | if | đọc/xử lý | TG: đáp nút (nhánh 0), Nút gì? (nhánh 1) |
-| Nút gì? | switch | đọc/xử lý | Soạn: tư liệu của chat (nhánh 0), Bài: đọc (viết lại) (nhánh 1), Bài: đọc (đổi ảnh) (nhánh 2), Bài: đọc (đăng) (nhánh 3), Bài: đọc (lịch/hủy) (nhánh 4), Bỏ tư liệu: lấy tư liệu (nhánh 5), Web: đọc bài web (nhánh 6), Web: đọc bài (đăng) (nhánh 7), Sửa: đọc bài (nhánh 8), Kho: đọc bài (nhánh 9), Kho: đọc bản cần lưu (nhánh 10), Web: đọc để xem (nhánh 11), Bộ: đọc tư liệu (nhánh 12), Chọn mẫu: tin (nhánh 13), Tư liệu: đọc dòng của chat (nhánh 14), Xoay: đọc lịch (nhánh 15), Tệp: đọc bài (nhánh 16), Danh mục: đọc bài (nhánh 17), Link: đọc nút (nhánh 18), Tiêu đề: đọc bài (nhánh 19) |
+| Nút gì? | switch | đọc/xử lý | Soạn: tư liệu của chat (nhánh 0), Bài: đọc (viết lại) (nhánh 1), Bài: đọc (đổi ảnh) (nhánh 2), Bài: đọc (đăng) (nhánh 3), Bài: đọc (lịch/hủy) (nhánh 4), Bỏ tư liệu: lấy tư liệu (nhánh 5), Web: đọc bài web (nhánh 6), Web: đọc bài (đăng) (nhánh 7), Sửa: đọc bài (nhánh 8), Kho: đọc bài (nhánh 9), Kho: đọc bản cần lưu (nhánh 10), Web: đọc để xem (nhánh 11), Bộ: đọc tư liệu (nhánh 12), Chọn mẫu: tin (nhánh 13), Tư liệu: đọc dòng của chat (nhánh 14), Xoay: đọc lịch (nhánh 15), Tệp: đọc bài (nhánh 16), Danh mục: đọc bài (nhánh 17), Link: đọc nút (nhánh 18), Tiêu đề: đọc bài (nhánh 19), Bản sửa: đọc bài (nhánh 20) |
 | Chọn mẫu: tin | code | đọc/xử lý | Trả lời: loại nào? |
 | Bộ: đọc tư liệu | dataTable | đọc/xử lý | Bộ: dựng menu |
 | Bộ: dựng menu | code | đọc/xử lý | Bộ: gửi được? |
@@ -196,7 +196,9 @@ Nguồn: `n8n/content-studio/workflow.json` (417 node). Tên node là khóa: cod
 | Web: đọc bài FB | dataTable | đọc/xử lý | Web: đọc mọi bài |
 | Web: đọc mọi bài | dataTable | đọc/xử lý | Web: đọc tư liệu |
 | Web: đọc tư liệu | dataTable | đọc/xử lý | Web: sản phẩm hiện có |
-| Web: sản phẩm hiện có | httpRequest | đọc/xử lý | Web: chuẩn bị |
+| Web: sản phẩm hiện có | httpRequest | đọc/xử lý | Web: đang bán? |
+| Web: đang bán? | if | đọc/xử lý | Web: trang đang bán (nhánh 0), Web: chuẩn bị (nhánh 1) |
+| Web: trang đang bán | httpRequest | đọc/xử lý | Web: chuẩn bị |
 | Web: chuẩn bị | code | đọc/xử lý | Web: đủ thông tin? |
 | Web: đủ thông tin? | switch | đọc/xử lý | Web: hai ảnh (nhánh 0), Web: bài mới? (nhánh 1), Trả lời: loại nào? (nhánh 2) |
 | Web: hai ảnh | code | đọc/xử lý | R2: ảnh nhận mẫu (web) |
@@ -217,8 +219,10 @@ Nguồn: `n8n/content-studio/workflow.json` (417 node). Tên node là khóa: cod
 | Web: còn thiếu? | if | đọc/xử lý | Dash? TG: hỏi thông tin web (nhánh 0), Nhớ: bài đang mở? (nhánh 0), Web: xem trước (nhánh 1) |
 | TG: hỏi thông tin web | telegram | đọc/xử lý |  |
 | Web: xem trước | code | đọc/xử lý | Dash? TG: gửi tệp bài web, Nhớ: bài đang mở? |
-| TG: gửi tệp bài web | telegram | ghi | Dash? TG: duyệt bài web |
+| TG: gửi tệp bài web | telegram | ghi | Web: là bản sửa? |
 | TG: duyệt bài web | telegram | đọc/xử lý |  |
+| Web: là bản sửa? | if | đọc/xử lý | Dash? TG: duyệt bản sửa (nhánh 0), Dash? TG: duyệt bài web (nhánh 1) |
+| TG: duyệt bản sửa | telegram | đọc/xử lý |  |
 | Web: đọc để xem | dataTable | đọc/xử lý | Web: mở bài đã soạn |
 | Web: mở bài đã soạn | code | đọc/xử lý | Web: mở được? |
 | Web: mở được? | if | đọc/xử lý | Web: xem trước (nhánh 0), Trả lời: loại nào? (nhánh 1) |
@@ -381,6 +385,19 @@ Nguồn: `n8n/content-studio/workflow.json` (417 node). Tên node là khóa: cod
 | TG: sửa danh mục 4 | telegram | đọc/xử lý |  |
 | TG: danh mục 5 | telegram | đọc/xử lý |  |
 | TG: sửa danh mục 5 | telegram | đọc/xử lý |  |
+| Bản sửa: đọc bài | dataTable | đọc/xử lý | Bản sửa: trang đang bán |
+| Bản sửa: trang đang bán | httpRequest | đọc/xử lý | Bản sửa: xử lý |
+| Bản sửa: xử lý | code | đọc/xử lý | Bản sửa: cần ghi? |
+| Bản sửa: cần ghi? | if | đọc/xử lý | Bản sửa: ghi (nhánh 0), Bản sửa: đã khóa (nhánh 1) |
+| Bản sửa: ghi | dataTable | đọc/xử lý | Bản sửa: đã khóa |
+| Bản sửa: đã khóa | code | đọc/xử lý | Bản sửa: lên web? |
+| Bản sửa: lên web? | if | đọc/xử lý | WP: cập nhật lời bài (nhánh 0), Bản sửa: kết quả (nhánh 1) |
+| WP: cập nhật lời bài | httpRequest | đọc/xử lý | WP: đọc lại lời bài |
+| WP: đọc lại lời bài | httpRequest | đọc/xử lý | Bản sửa: đã lên web |
+| Bản sửa: đã lên web | code | đọc/xử lý | Bản sửa: lưu kết quả |
+| Bản sửa: lưu kết quả | dataTable | đọc/xử lý | Bản sửa: kết quả |
+| Bản sửa: kết quả | code | đọc/xử lý | Trả lời: loại nào?, Bản sửa: báo kênh |
+| Bản sửa: báo kênh | code | đọc/xử lý | Kênh báo: tin |
 | Nhắc web: việc gì? | code | đọc/xử lý | Nhắc web: đọc bài |
 | Nhắc web: đọc bài | dataTable | đọc/xử lý | Nhắc web: đọc tư liệu |
 | Nhắc web: đọc tư liệu | dataTable | đọc/xử lý | Nhắc web: tính |
@@ -409,8 +426,9 @@ Nguồn: `n8n/content-studio/workflow.json` (417 node). Tên node là khóa: cod
 | Dash? TG: menu kho | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: menu kho (nhánh 1) |
 | Dash? TG: trả lời + hai nút | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: trả lời + hai nút (nhánh 1) |
 | Dash? TG: hỏi thông tin web | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: hỏi thông tin web (nhánh 1) |
-| Dash? TG: gửi tệp bài web | if | đọc/xử lý | Dash? TG: duyệt bài web (nhánh 0), TG: gửi tệp bài web (nhánh 1) |
+| Dash? TG: gửi tệp bài web | if | đọc/xử lý | Web: là bản sửa? (nhánh 0), TG: gửi tệp bài web (nhánh 1) |
 | Dash? TG: duyệt bài web | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: duyệt bài web (nhánh 1) |
+| Dash? TG: duyệt bản sửa | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: duyệt bản sửa (nhánh 1) |
 | Dash? TG: bài web còn bước | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: bài web còn bước (nhánh 1) |
 | Dash? TG: bảng ảnh | if | đọc/xử lý | Tệp: bảng nút (nhánh 0), TG: bảng ảnh (nhánh 1) |
 | Dash? Tệp: mấy hàng? | if | đọc/xử lý | Dash: kết quả (nhánh 0), Tệp: mấy hàng? (nhánh 1) |

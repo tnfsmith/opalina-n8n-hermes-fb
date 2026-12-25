@@ -1,5 +1,6 @@
 // ==== ban-sua.js: bản sửa tiêu đề, nội dung của sản phẩm đang bán (dùng chung cho bot và cổng đọc) ====
-// Bản đang bán = product_json, notes. Bản sửa nằm riêng ở meta_json.sua = { ma, luc, P, notes, tay? }; P chỉ gồm các trường lời bài (BS_LOI). status vẫn là web_posted.
+// Bản đang bán = product_json, notes. Bản sửa nằm riêng ở meta_json.sua = { ma, luc, P, notes, tay?, dodang? }; P chỉ gồm các trường lời bài (BS_LOI). status vẫn là web_posted.
+// dodang = lần cập nhật trước WordPress mới nhận một phần (trang đang ở đúng trạng thái tay.that), bấm cập nhật lần nữa là làm tiếp.
 // tay = { dau, muc, that }: trang thật khác bản bot giữ, tức có người sửa tay trong WordPress; that = lời bài thật đang có trên trang.
 // meta_json.cuBan = các bản đã bị thay, mới trước, tối đa BS_GIU: { ma, luc, P, notes, that? }. meta_json.khoaLoi = lúc bắt đầu ghi lên web, để hai lượt bấm không cùng ghi.
 const BS_LOI = ['name', 'ten', 'short', 'html', 'seo', 'alt', 'hieu', 'tieu_de', 'goi_y', 'nguoi_viet', 'loi', 'nhac', 'giong', 'rieng'], BS_GIU = 3, BS_KHOA = 5 * 60e3;

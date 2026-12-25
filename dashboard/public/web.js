@@ -3,7 +3,8 @@
 let batWeb = false; // cổng lệnh đã nhận lệnh bài website, và phần này không bị khóa tay trên Cloudflare
 const webMo = b => ["web_review", "web_draft", "web_failed"].includes(b.tt) || b.tt === "web_posting" && ket(b); // web_posting quá 15 phút là lượt chạy đã hỏng, cho bấm tiếp
 // Thẻ bài website: một hàng ảnh lớn, hoặc một ô lưới. Bài web gom cả ảnh lẫn clip nên không ghi nhãn Ảnh, Clip ở góc hình.
-const nhacWeb = b => [b.chuaLen && "Ảnh, clip mới chưa lên web", b.soLoi > 0 && b.soLoi + " điểm chặn đăng"].filter(Boolean).join(" · ");
+const webBan = b => b.tt === "web_posted" && b.suaDuoc; // sản phẩm đang bán trên opalina.vn: sửa lời bài qua bản sửa riêng, xem lại rồi mới cập nhật
+const nhacWeb = b => [b.coSua && "Có bản sửa chưa lên web", b.chuaLen && "Ảnh, clip mới chưa lên web", b.soLoi > 0 && b.soLoi + " điểm chặn đăng"].filter(Boolean).join(" · ");
 const theWebHang = b => el("a", { class: "row", href: lienKet(b.id) }, hinh(b.anh), el("span", { class: "row-chu" }, el("b", {}, b.ten), b.gia && el("span", { class: "row-gia" }, b.gia), el("small", {}, [b.sku && "SKU " + b.sku, b.danhMuc].filter(Boolean).join(" · ")), el("small", {}, b.tep), nhacWeb(b) && el("small", { class: "ly" }, nhacWeb(b)), el("small", {}, thoiDiem(b))), chip(b));
 const theWebLuoi = b => el("a", { class: "p", href: lienKet(b.id) }, hinh(b.anh), el("span", { class: "p-body" }, el("b", {}, b.ten), el("span", { class: "muted" }, giaGon(b)), chip(b), el("small", { class: "muted" }, [b.sku, b.tep].filter(Boolean).join(" · ")), nhacWeb(b) && el("small", { class: "ly" }, nhacWeb(b)), el("small", { class: "muted" }, thoiDiem(b))));
 const linkNhap = b => /^\d+$/.test(b.wp || "") ? "https://opalina.vn/wp-admin/post.php?post=" + b.wp + "&action=edit" : "";
@@ -84,18 +85,47 @@ const DAU_TD = "tiêu đề: ", TD_DAI = [6, 120], gonTd = s => s.replace(/["“
 const loiTd = t => t.length < TD_DAI[0] ? "Tiêu đề ngắn quá, ghi đủ loại trang sức và đặc điểm." : t.length > TD_DAI[1] ? "Tiêu đề dài " + t.length + " ký tự, rút còn dưới " + TD_DAI[1] + "." : "";
 function hopTieuDe(b, khoa) {
   const P = b.sanPham; if (!P) return null;
-  if (!(bat && batWeb && webMo(b))) return b.tt === "web_posted" && linkNhap(b) ? el("section", { class: "box", id: "hop-td" }, el("h3", {}, "Tiêu đề"), el("p", { class: "note" }, "Sản phẩm đang bán thì sửa tiêu đề và lời bài trong WordPress. ", ngoai(linkNhap(b), "Mở trong WordPress"))) : null;
-  const goc = b.ten, chu0 = coNho(b, "td") ?? goc, dem = el("span", { class: "muted" }), sai = el("p", { class: "tep-nhac", role: "status" });
+  const ban = webBan(b); if (!(bat && batWeb && (webMo(b) || ban))) return null;
+  const goc = b.banSua?.ten || b.ten, chu0 = coNho(b, "td") ?? goc, dem = el("span", { class: "muted" }), sai = el("p", { class: "tep-nhac", role: "status" });
   const o = el("textarea", { name: "tieu-de", rows: "2", maxlength: "200", spellcheck: "false", "aria-label": "Tiêu đề sản phẩm", oninput: () => soat(), onkeydown: ev => { if (ev.key === "Enter") { ev.preventDefault(); if (!nutLuu.disabled) nutLuu.click(); } } }); o.value = chu0;
-  const nutLuu = el("button", { type: "button", onclick: () => { const t = gonTd(o.value), l = loiTd(t); if (l) return bao(l, true); lam(b, "w", "", DAU_TD + t); } }, "Lưu tiêu đề, viết lại lời bài"), nutBo = el("button", { type: "button", onclick: () => { o.value = goc; soat(); } }, "Bỏ thay đổi");
+  const nutLuu = el("button", { type: "button", onclick: () => { const t = gonTd(o.value), l = loiTd(t); if (l) return bao(l, true); lam(b, "w", "", DAU_TD + t); } }, ban ? "Soạn bản sửa theo tiêu đề này" : "Lưu tiêu đề, viết lại lời bài"), nutBo = el("button", { type: "button", onclick: () => { o.value = goc; soat(); } }, "Bỏ thay đổi");
   function soat() {
-    const t = gonTd(o.value), doi = t !== goc, l = doi ? loiTd(t) : ""; nhoPhan(b, "td", doi ? { v: o.value, ten: "tiêu đề", lenh: l ? null : { act: "w", arg: "", chu: DAU_TD + t } } : null);
+    const t = gonTd(o.value), doi = t !== goc, l = doi ? loiTd(t) : ""; nhoPhan(b, "td", doi ? { v: o.value, ten: "tiêu đề", rieng: ban, lenh: l ? null : { act: "w", arg: "", chu: DAU_TD + t } } : null);
     dem.textContent = t.length + "/" + TD_DAI[1]; sai.textContent = l; sai.hidden = !l; nutLuu.disabled = !doi; nutLuu.className = doi && !l ? "primary" : ""; nutBo.hidden = !doi;
   }
   soat();
   return el("section", { class: "box", id: "hop-td" }, el("h3", {}, "Tiêu đề"), el("fieldset", { class: "thao-tac", disabled: khoa }, el("div", { class: "o-td" }, o), sai, el("div", { class: "actions" }, nutLuu, nutBo, dem),
-    el("p", { class: "note" }, "Bot giữ đúng từng chữ. Lưu xong, lời mô tả, kiểu dáng, SEO và đường dẫn được viết lại cho khớp tiêu đề, mất khoảng một phút. Giá, ảnh, danh mục giữ nguyên.", b.tt === "web_draft" && " Xong thì bấm Cập nhật nháp WordPress để bản trong WordPress đổi theo."),
-    P.tieuDe && el("p", { class: "note" }, "Tiêu đề này do người dùng đặt. ", el("button", { type: "button", class: "link", onclick: () => lam(b, "w", "", DAU_TD + "tự đặt") }, "Để bot tự đặt lại")), nutChung(b)));
+    el("p", { class: "note" }, ban ? "Bot giữ đúng từng chữ và viết lại lời bài, SEO cho khớp, mất khoảng một phút. Trang đang bán chưa đổi: soạn xong anh xem hai bản cạnh nhau rồi mới cập nhật. Giá, SKU, ảnh, đường dẫn giữ nguyên." : "Bot giữ đúng từng chữ. Lưu xong, lời mô tả, kiểu dáng, SEO và đường dẫn được viết lại cho khớp tiêu đề, mất khoảng một phút. Giá, ảnh, danh mục giữ nguyên.", b.tt === "web_draft" && " Xong thì bấm Cập nhật nháp WordPress để bản trong WordPress đổi theo."),
+    (b.banSua || P).tieuDe && el("p", { class: "note" }, "Tiêu đề này do người dùng đặt. ", el("button", { type: "button", class: "link", onclick: () => lam(b, "w", "", DAU_TD + "tự đặt") }, "Để bot tự đặt lại")), nutChung(b)));
+}
+
+// ===== Bản sửa của sản phẩm đang bán =====
+// Soạn (lệnh w) chỉ tạo bản sửa cất riêng. wn cập nhật lên opalina.vn, wh bỏ bản sửa, wr lấy lại bản cũ. Bot tự đọc lại trang thật trước khi ghi, có người sửa tay thì dừng và báo.
+const DOI_GI = "Chỉ đổi tiêu đề, nội dung, mô tả ngắn và SEO. Giá, SKU, tồn kho, phân loại, ảnh, danh mục, đường dẫn giữ nguyên.";
+const khungBan = (b, ban, ten, lop = "") => el("iframe", { class: lop, src: "/api/bai/" + b.id + "/web?ban=" + ban, title: ten + " của " + b.ten, loading: "lazy" });
+function hopSuaLoi(b, khoa) {
+  if (!(bat && batWeb && webBan(b) && b.sanPham)) return null;
+  const y = el("textarea", { name: "yeu-cau", rows: "3", maxlength: "800", "aria-label": "Điều cần sửa", placeholder: "Ví dụ: câu mở đầu nói về quà tặng mẹ · tả kỹ hơn phần viền đá · bỏ ý nói về phong cách cổ điển" }), k = el("input", { name: "kieu", autocomplete: "off", placeholder: (b.banSua?.kieu || b.sanPham.hieu?.kieu) ? "đang là " + (b.banSua?.kieu || b.sanPham.hieu.kieu) : "ví dụ: trái tim" });
+  const h = mo("Sửa nội dung", el("label", {}, "Muốn sửa gì", y), el("label", {}, "Kiểu dáng (nếu muốn đổi)", k), el("div", { class: "actions" }, el("button", { type: "button", class: "primary", onclick: () => { const kieu = k.value.trim().replace(/^kiểu\s+/i, ""), chu = [kieu && "kiểu " + kieu, y.value.trim()].filter(Boolean).join("\n"); if (!chu) { bao("Ghi điều cần sửa.", true); return y.focus(); } lam(b, "w", "", chu); } }, b.banSua ? "Soạn tiếp trên bản sửa" : "Soạn bản sửa"), el("span", { class: "muted" }, "Mất khoảng một phút.")),
+    el("p", { class: "note" }, "Trang đang bán chưa đổi, soạn xong anh xem hai bản cạnh nhau rồi mới cập nhật. Giá, cỡ đá, size, phân loại, SKU thì sửa trong WordPress. ", linkNhap(b) && ngoai(linkNhap(b), "Mở trong WordPress"))); h.id = "hop-sua-loi"; h.querySelector("fieldset").disabled = Boolean(khoa); return h;
+}
+function hopBanSua(b, khoa) {
+  const S = b.banSua; if (!S) return null;
+  const sua = bat && batWeb, chan = S.loi.length > 0, tay = S.tay && !S.dodang, canhTay = tay && el("div", { class: "box alert" }, el("p", {}, "Trang đang bán đã được sửa tay trong WordPress: " + S.tay.muc.join(", ") + ". Cập nhật sẽ thay phần sửa tay đó. Bản đang có được cất lại để lấy lại khi cần."));
+  const dsKhac = () => S.khac.length ? el("ul", { class: "ds-khac" }, S.khac.map(t => el("li", {}, t))) : el("p", {}, "Bản sửa không khác gì bản đang bán.");
+  const cap = async () => { if (await hoiLai("Cập nhật lên opalina.vn?", "Cập nhật", [el("p", { class: "note" }, "Khách thấy ngay sau khi bot làm xong. " + DOI_GI), canhTay, dsKhac(), khungBan(b, "sua", "Bản sửa", "thap")], { tich: tay ? "Đã đọc, đồng ý thay phần sửa tay trong WordPress" : "" })) lam(b, "wn", S.ma + (S.tay ? "." + S.tay.dau : "")); };
+  return el("section", { class: "box", id: "hop-ban-sua" }, el("h3", {}, "Bản sửa chờ duyệt · soạn lúc " + luc(S.luc)), el("p", { class: "note" }, S.dodang ? "Lần cập nhật trước WordPress mới nhận một phần. Bấm cập nhật lần nữa để làm tiếp, hoặc lấy lại bản cũ ở mục bên dưới." : "Khách chưa thấy bản này. Trang trên opalina.vn chỉ đổi khi bấm Cập nhật lên opalina.vn."), canhTay,
+    chan && el("div", { class: "box bad" }, el("h3", {}, "Chưa cập nhật được vì"), el("ul", {}, S.loi.map(t => el("li", {}, t)))), S.nhac.length > 0 && el("div", { class: "box alert" }, el("h3", {}, "Nên xem lại"), el("ul", {}, S.nhac.map(t => el("li", {}, t)))),
+    el("h4", {}, "Khác bản đang bán"), dsKhac(),
+    el("div", { class: "hai-ban" }, el("div", {}, el("h4", {}, "Bản sửa (phần đổi tô vàng)"), khungBan(b, "sua", "Bản sửa")), el("div", {}, el("h4", {}, "Đang bán"), khungBan(b, "dang", "Bản đang bán"))),
+    S.nguoiViet && el("p", { class: "note" }, "Người viết: " + S.nguoiViet),
+    sua && el("fieldset", { class: "thao-tac", disabled: Boolean(khoa) }, el("div", { class: "actions" }, el("button", { type: "button", class: "primary", disabled: chan || !S.khac.length, title: chan ? "Còn điểm chưa đạt" : null, onclick: cap }, "Cập nhật lên opalina.vn"), el("button", { type: "button", onclick: () => lam(b, "w") }, "Soạn lại"),
+      el("button", { type: "button", class: "xau", onclick: async () => { if (await hoiLai("Bỏ bản sửa này?", "Bỏ bản sửa", el("p", {}, S.dodang ? "Trang đang bán giữ phần đã ghi lần trước. Muốn trả về như cũ thì dùng mục Bản cũ." : "Trang đang bán giữ nguyên."), { xau: true })) lam(b, "wh", S.ma); } }, "Bỏ bản sửa"))));
+}
+function hopCuBan(b) {
+  if (!b.cuBan?.length || !(bat && batWeb)) return null;
+  const lay = async x => { if (await hoiLai("Lấy lại bản cũ này?", "Lấy lại trên opalina.vn", [el("p", { class: "note" }, "Khách thấy ngay sau khi bot làm xong. " + DOI_GI + " Bản đang có được cất lại."), el("p", {}, "Đã thay lúc " + luc(x.luc)), x.khac.length ? el("ul", { class: "ds-khac" }, x.khac.map(t => el("li", {}, t))) : el("p", {}, "Bản này giống bản bot đang giữ."), khungBan(b, x.ma, "Bản cũ", "thap")])) lam(b, "wr", x.ma + ".ok"); };
+  return mo("Bản cũ · " + b.cuBan.length + " bản", el("p", { class: "note" }, "Mỗi lần cập nhật lời bài, bản trước được cất lại ở đây, tối đa 3 bản gần nhất."), b.cuBan.map(x => el("div", { class: "hang-cu" }, el("span", {}, el("b", {}, x.ten), el("small", { class: "muted" }, "Đã thay lúc " + luc(x.luc))), el("button", { type: "button", class: "small", onclick: () => lay(x) }, "Lấy lại bản này"))));
 }
 
 // ===== Ảnh, clip lên website =====
@@ -106,7 +136,7 @@ const clipMo = ds => ds[0]?.kind === "video" && ds.some(x => x.kind === "photo")
 // Đổi từ hai phần trở lên mà chưa lưu: hiện thêm một nút lưu hết, bot làm lần lượt từng phần.
 function nutChung(b) {
   const o = el("div", { class: "actions luu-het" }), dang = b.tt === "web_posted", ve = () => {
-    const p = phanChua(), ten = p.map(x => x.ten).join(" + "); o.hidden = p.length < 2;
+    const p = phanChua().filter(x => !x.rieng), ten = p.map(x => x.ten).join(" + "); o.hidden = p.length < 2;
     o.replaceChildren(...(p.length < 2 ? [] : [el("button", { type: "button", class: "primary", disabled: p.some(x => !x.lenh), onclick: async () => { if (!dang || await hoiLai("Cập nhật lên opalina.vn?", "Cập nhật", el("p", {}, "Sẽ đổi " + ten + " của " + b.ten + ". Khách thấy ngay sau khi bot làm xong. Giá, lời bài và tồn kho giữ nguyên."))) luuHet(b); } }, (dang ? "Cập nhật cả " : "Lưu cả ") + ten)]));
   };
   nhoPhan.nghe.add(ve); ve(); return o;
