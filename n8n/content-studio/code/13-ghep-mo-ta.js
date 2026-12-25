@@ -42,11 +42,11 @@ const moNhat=bai.filter(r=>r.status==='review' && !r.fb_post_id).sort((a,b)=>b.u
 const mo=boNho ? null : F && !/^\d+$/.test(F.text) ? {id:String(F.text||''),t:Number(F.created_ms)||0,viec:String(F.media_group||'')} : moNhat && now-moNhat.updated_ms<24*GIO ? {id:moNhat.draft_id,t:moNhat.updated_ms,viec:''} : null;
 if (!b && mo?.id && chu && !(choMoi>mo.t)) {
   const web=/W$/i.test(mo.id), gan=now-mo.t<3*GIO, row=bai.find(r=>r.draft_id===mo.id), moTa=hasBrief(text);
-  const pct=mo.viec.match(/^km:p(\d{1,2})$/)?.[1], brief=themPct(text,pct), gia=docDongGia(brief);
+  const pct=mo.viec.match(/^km:p(\d{1,2})$/)?.[1], hoiTd=web && mo.viec==='wt' && now-mo.t<GIO, brief=hoiTd ? laTieuDe(text) : themPct(text,pct), gia=docDongGia(brief);
   let [act,arg]=nutSua(mo.id,brief,now); if (act==='km' && !chiUuDai(brief) && !cungMon(row?.notes,brief)) [act,arg]=['r','auto']; // "nhẫn 1tr 30%" khi đang mở bài mặt dây: mẫu khác
   const doi=/(?<![\p{L}])(?:viết|đổi|sửa|thêm|bớt|bỏ|xóa|xoá|gọn|ngắn|dài|vui|buồn|giọng|câu|chữ|nhắc|nhấn|nói|bìa|ảnh|trang trí|rực rỡ|lung linh|sang trọng|tinh tế|nhẹ nhàng|dịp|quà|tặng|hashtag|emoji|icon|lại|hơn|phong cách|nội dung|người yêu|bạn gái|bạn trai|vợ|chồng|mẹ|đồng nghiệp|tiêu đề|mở bài|kết bài|lễ hội|tạp chí)(?![\p{L}])/iu.test(text);
   // Bài website: bot vừa hỏi thông tin thì nhận mọi câu; vừa cho xem thì chỉ nhận câu có giá, thông số hoặc nói rõ muốn sửa.
-  if (web) act=gan && !docNgayGio(text,now) && (mo.viec==='web' || gia || moTa || doi || /thiên nhiên|nhân tạo|nuôi cấy|\d\s*(?:li|ly|mm)(?![\p{L}])|(?<![\p{L}])(?:bạc|xi|màu|đá|viên)(?![\p{L}])/iu.test(text)) ? 'w' : '';
+  if (web) act=gan && !docNgayGio(text,now) && (mo.viec==='web' || hoiTd || gia || moTa || doi || /thiên nhiên|nhân tạo|nuôi cấy|\d\s*(?:li|ly|mm)(?![\p{L}])|(?<![\p{L}])(?:bạc|xi|màu|đá|viên)(?![\p{L}])/iu.test(text)) ? 'w' : '';
   else if (act==='r') {
     // Vừa mở menu 💸 mà câu trả lời có kèm tên mẫu: chỉ lấy phần giá, không thay mô tả của bài.
     if (/^km/.test(mo.viec) && gan && moTa && gia && (gia.thu || gia.pct)) act='km';

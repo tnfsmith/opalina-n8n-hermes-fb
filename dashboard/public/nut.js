@@ -2,13 +2,13 @@
 // Dùng chung el, api, bao, D, DIP… của app.js; tệp này nạp trước nên ngoài hàm chỉ có hằng, không gọi gì của app.js.
 "use strict";
 let bat = false, dangSua = null; // cổng lệnh có mở không; hàm trả true khi ô lời bài có chữ chưa lưu
-// Phần đã đổi mà chưa lưu của bài website đang mở: tep (ảnh, clip), dm (danh mục), pl (phân loại, SKU). Mỗi phần { v: lựa chọn, ten, lenh: { act, arg, chu } }.
+// Phần đã đổi mà chưa lưu của bài website đang mở: td (tiêu đề), tep (ảnh, clip), dm (danh mục), pl (phân loại, SKU). Mỗi phần { v: lựa chọn, ten, lenh: { act, arg, chu } }.
 // Nhớ qua các lần vẽ lại, nên lưu phần này không làm mất phần kia; lưu hỏng thì lựa chọn vẫn còn đó để bấm lại.
 const CHUA = { id: "" }, PHAN_LENH = { wm: "tep", wu: "tep", wc: "dm", wk: "pl" }; let XEP = [];
 const nhoPhan = (b, phan, v) => { if (CHUA.id !== b.id) boNho(b.id); if (v) CHUA[phan] = v; else delete CHUA[phan]; for (const f of nhoPhan.nghe) f(); }, coNho = (b, phan) => CHUA.id === b.id ? CHUA[phan]?.v : undefined;
 nhoPhan.nghe = new Set();
 function boNho(id = "") { for (const k of Object.keys(CHUA)) delete CHUA[k]; CHUA.id = id; XEP = []; }
-const phanChua = () => ["tep", "dm", "pl"].filter(k => CHUA[k]).map(k => CHUA[k]), cauChua = () => { const p = phanChua(); return p.length ? "Chưa lưu: " + p.map(x => x.ten).join(", ") + ". Bấm Lưu hoặc Bỏ thay đổi ở phần đó trước." : ""; };
+const phanChua = () => ["td", "tep", "dm", "pl"].filter(k => CHUA[k]).map(k => CHUA[k]), cauChua = () => { const p = phanChua(); return p.length ? "Chưa lưu: " + p.map(x => x.ten).join(", ") + ". Bấm Lưu hoặc Bỏ thay đổi ở phần đó trước." : ""; };
 const CHAY = new Map(); // mã lệnh → { id, ten, viec, luc }
 async function hoiCong() { try { const { bat: v, web: w = false } = await api("lenh"); if (v !== bat || w !== batWeb) { bat = v; batWeb = w; $("vai-tro").textContent = v ? "Nội dung" : "Nội dung · chỉ xem"; if (man === "huong-dan") ve(); if (dangMo) moBai(dangMo, true); } } catch {} }
 
@@ -35,7 +35,7 @@ async function xongLenh(l, k) {
   const ok = k.tt === "xong", dong1 = k.chu.split("\n").find(Boolean) || "";
   bao(ok ? (["p", "f", "s", "x", "kl", "kx", "w", "wp", "wd", "wx", "wm", "wu", "wc", "wk"].includes(k.act) ? dong1 : "Xong: " + l.viec) : (k.tt === "mat" ? "Chưa rõ kết quả: " : "Chưa làm được: ") + (dong1 || l.viec), !ok);
   const noi = XEP[0]?.id === l.id && XEP[0].sau === k.act ? XEP.shift() : null; if (!ok) XEP = [];
-  if (ok && CHUA.id === l.id && PHAN_LENH[k.act]) delete CHUA[PHAN_LENH[k.act]];
+  if (ok && CHUA.id === l.id && (PHAN_LENH[k.act] || k.act === "w")) delete CHUA[PHAN_LENH[k.act] || "td"]; // tiêu đề đi bằng lệnh soạn lại vì lời bài phải viết theo
   await tai(true);
   if (dangMo !== l.id) return;
   if (ok && k.act === "w" && k.bai && k.bai !== l.id) { location.hash = "#/web/" + k.bai; return; }
@@ -51,7 +51,7 @@ async function luuHet(b) {
 function conSua() { const d = dangSua?.() ? "Lời bài đang sửa chưa lưu. Bấm Lưu lời bài hoặc Bỏ sửa trước." : cauChua(); if (d) bao(d, true); return Boolean(d); }
 // Gửi một lệnh. rev là mốc sửa của bản đang hiện: bài đã đổi ở Telegram thì cổng từ chối thay vì ghi đè.
 async function lam(b, act, arg = "", chu = "") {
-  const luu = act === "sl" || Boolean(PHAN_LENH[act]); if (!luu && conSua()) return; // lưu từng phần không đụng phần khác nên không cần chặn
+  const luu = act === "sl" || Boolean(PHAN_LENH[act]) || act === "w" && chu.startsWith(DAU_TD); if (!luu && conSua()) return; // lưu từng phần không đụng phần khác nên không cần chặn
   const khung = $("ngan"); for (const n of khung.querySelectorAll(".thao-tac")) n.disabled = true;
   const ma = maMoi(), viec = VIEC[act] || act;
   try { await gui("lenh", { ma, act, id: b.id, arg, chu, rev: b.sua }); dangSua = null; bao("Đã nhận: " + viec + "."); theo(ma, { id: b.id, ten: b.ten, viec, luc: Date.now() }); }

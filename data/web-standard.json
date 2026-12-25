@@ -734,6 +734,27 @@
    "dang": "Xuyên tâm (through-drilled) — viên ngọc xoay chuyển linh hoạt"
   }
  ],
+ "dang": {
+  "hoa": ["(?<!tinh |hào |tài |phồn |vinh )hoa(?! (?:tai|văn|mỹ|hậu|tiết|tuyết))"],
+  "la": ["(?<!bốn |4 |ba |3 |hoa )lá(?! (?:thư|số|chắn|bùa))|nguyệt quế", "lá"],
+  "co-bon-la": ["cỏ (?:bốn|4|ba|3) lá|(?:bốn|4) lá"],
+  "buom": ["bướm|hồ điệp"],
+  "no": ["nơ"],
+  "tim": ["(?:hình|dáng|viền) (?:trái )?tim|trái tim (?:bạc|nhỏ|xinh)", "tim"],
+  "oc-so": ["vỏ ốc|vỏ sò|con ốc|con sò|xoắn ốc|sò điệp"],
+  "giot-nuoc": ["giọt nước|giọt lệ"],
+  "sao": ["ngôi sao|hình sao|cánh sao"],
+  "trang": ["vầng trăng|trăng khuyết|trăng non|mặt trăng"],
+  "tuyet": ["(?:bông|hoa|tinh thể) tuyết"],
+  "long-vu": ["lông vũ"],
+  "thien-nga": ["thiên nga"],
+  "vuong-mien": ["vương miện"],
+  "vo-cuc": ["vô cực"],
+  "chia-khoa": ["chìa khóa|ổ khóa"],
+  "ca": ["đuôi cá|con cá|cá heo"],
+  "canh-thien-than": ["thiên thần"],
+  "cay-thong": ["cây thông"]
+ },
  "da_khac": [
   [
    "RUB",
