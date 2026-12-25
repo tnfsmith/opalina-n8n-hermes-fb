@@ -5,9 +5,7 @@ Cập nhật: 25/12/2026 20:15 (giờ VN), Claude. Đã đối chiếu n8n, GitH
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
 - Claude (phiên khác, nhánh `claude/project-thread-fn27dx`) | PR #48: soạn lại bài website, đá viền không đổi đá chủ; đã kiểm, **chưa bật**, chờ lời anh Thái | 25/12 16:00
-
-## Việc đã giao, chưa ai nhận
-- **Sửa tiêu đề và nội dung sản phẩm đang bán từ bot và web** (anh Thái giao 25/12, cho Claude ở tài khoản khác): [docs/ke-hoach/sua-san-pham-dang-ban.md](docs/ke-hoach/sua-san-pham-dang-ban.md). Ai nhận thì chuyển dòng này lên Đang giữ việc.
+- Claude (nhánh `claude/project-thread-rbhqbl`) | Sửa tiêu đề và nội dung sản phẩm đang bán từ bot và web: [docs/ke-hoach/sua-san-pham-dang-ban.md](docs/ke-hoach/sua-san-pham-dang-ban.md); chưa bật, chờ PR #48 lên n8n trước | 25/12 20:20
 
 ## Bản đang chạy
 Bản nháp và bản đang chạy trùng nhau ở cả bảy workflow. Mã khớp `main`, trừ đồng bộ nguồn.
