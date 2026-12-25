@@ -1031,6 +1031,40 @@
    "onError": "continueRegularOutput"
   },
   {
+   "id": "4817b009-ef38-f6b4-2f27-1ea533841bdd",
+   "name": "Sửa lời bài?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    576,
+    640
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "4817b009-ef38-f6b4-2f27-1ea533841bdd",
+       "leftValue": "={{ $('Cấu hình').first().json.route === 'loi' }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
    "id": "0d5c8018-22a0-e7f7-9807-76fd98327a76",
    "name": "Lời: tìm bài",
    "type": "n8n-nodes-base.code",
@@ -1610,7 +1644,7 @@
    "parameters": {
     "width": 544,
     "height": 560,
-    "content": "## Đồng bộ link website → bài Facebook\n\n**Làm gì:** sản phẩm vừa công khai trên opalina.vn thì các bài cùng mẫu trên Page Opalina PEARL đổi dòng `🛍 Website Opalina: https://opalina.vn` thành link sản phẩm. Bài đang hẹn giờ cũng được đổi trước khi lên Page.\n\n**Chạy khi nào**\n- **Bot gọi:** ngay sau khi đăng web xong, và khi gõ `/link` trong bot để chọn sản phẩm cho clip gửi riêng, clip đăng tay, bài trỏ nhầm mẫu.\n- **Lịch 5 phút:** bắt các trường hợp còn lại, như bấm Đăng tay trong WordPress.\n- **Bấm Execute trong n8n:** luôn chỉ là xem trước. Mở node `So link` để xem bài nào sẽ đổi; không sửa bài, không ghi bảng, không gửi tin.\n\n**Giới hạn:** Facebook chỉ cho sửa bài ảnh do chính app này đăng. Facebook từ chối thì bot đưa link để dán tay.\n\n**Dùng lại, không tạo khóa mới:** bảng `content_posts`, token Page trong `fb_pages`, credential WordPress và bot Telegram.\n\nMã nguồn: repo `opalina-n8n-hermes-fb`, thư mục `n8n/dong-bo-link`, tài liệu `docs/DONG-BO-LINK.md`. Sửa ở repo rồi đẩy lên.\n"
+    "content": "## Đồng bộ link website → bài Facebook\n\n**Làm gì:** sản phẩm vừa công khai trên opalina.vn thì các bài cùng mẫu trên Page Opalina PEARL đổi dòng `🛍 Website Opalina: https://opalina.vn` thành link sản phẩm. Bài đang hẹn giờ cũng được đổi trước khi lên Page.\n\n**Chạy khi nào**\n- **Bot gọi:** ngay sau khi đăng web xong, và khi gõ `/link` trong bot để chọn sản phẩm cho clip gửi riêng, clip đăng tay, bài trỏ nhầm mẫu.\n- **Sửa lời bài đã đăng:** nút ✏️ trong bot, khung Sửa lời bài trên Page trên web. Chỉ chạy khi anh bấm xác nhận, chỉ thay phần lời.\n- **Lịch 5 phút:** bắt các trường hợp còn lại, như bấm Đăng tay trong WordPress.\n- **Bấm Execute trong n8n:** luôn chỉ là xem trước. Mở node `So link` để xem bài nào sẽ đổi; không sửa bài, không ghi bảng, không gửi tin.\n\n**Giới hạn:** Facebook chỉ cho sửa bài ảnh do chính app này đăng. Facebook từ chối thì bot đưa link để dán tay.\n\n**Dùng lại, không tạo khóa mới:** bảng `content_posts`, token Page trong `fb_pages`, credential WordPress và bot Telegram.\n\nMã nguồn: repo `opalina-n8n-hermes-fb`, thư mục `n8n/dong-bo-link`, tài liệu `docs/DONG-BO-LINK.md`. Sửa ở repo rồi đẩy lên.\n"
    }
   }
  ],
@@ -1659,8 +1693,15 @@
     ]
    ]
   },
-  "Bài: đọc": {
+  "Sửa lời bài?": {
    "main": [
+    [
+     {
+      "node": "Lời: tìm bài",
+      "type": "main",
+      "index": 0
+     }
+    ],
     [
      {
       "node": "Tìm bài cần gắn link",
@@ -1669,11 +1710,6 @@
      },
      {
       "node": "Clip: cần xem?",
-      "type": "main",
-      "index": 0
-     },
-     {
-      "node": "Lời: tìm bài",
       "type": "main",
       "index": 0
      }
@@ -1971,6 +2007,17 @@
     [
      {
       "node": "Trả lời bot",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bài: đọc": {
+   "main": [
+    [
+     {
+      "node": "Sửa lời bài?",
       "type": "main",
       "index": 0
      }

@@ -27,7 +27,7 @@ N('Lịch: rà lại (5 phút)', 'scheduleTrigger', 1.2, 0, 1, { rule: { interva
 N('Xem trước (không sửa)', 'manualTrigger', 1, 0, 2, {});
 js('Cấu hình', 1, 1, '01-cau-hinh'); for (const t of ['Bot gọi', 'Lịch: rà lại (5 phút)', 'Xem trước (không sửa)']) C(t, 'Cấu hình');
 N('Bài: đọc', 'dataTable', 1, 2, 1, { operation: 'get', dataTableId: POSTS, matchType: 'allConditions', filters: { conditions: [] }, returnAll: true }, { executeOnce: true, alwaysOutputData: true }); C('Cấu hình', 'Bài: đọc');
-js('Tìm bài cần gắn link', 3, 1, '02-tim-bai', LINK); C('Bài: đọc', 'Tìm bài cần gắn link');
+js('Tìm bài cần gắn link', 3, 1, '02-tim-bai', LINK); C('Sửa lời bài?', 'Tìm bài cần gắn link', 1);
 N('WP: xem sản phẩm', 'httpRequest', 4.2, 4, 1, { method: 'GET', url: "={{ 'https://opalina.vn/wp-json/wc/v3/products/' + $json.product_id }}", authentication: 'predefinedCredentialType', nodeCredentialType: 'wordpressApi', sendQuery: true, queryParameters: { parameters: [{ name: '_fields', value: 'id,name,status,permalink,price,regular_price' }] }, options: { timeout: 60000, response: { response: { neverError: true } } } }, DI_TIEP); C('Tìm bài cần gắn link', 'WP: xem sản phẩm');
 js('Kiểm sản phẩm', 5, 1, '03-kiem-san-pham'); C('WP: xem sản phẩm', 'Kiểm sản phẩm');
 const dk = (name, l, r) => ({ conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'strict', version: 2 }, conditions: [{ id: uid(name + r), leftValue: l, rightValue: r, operator: { type: 'string', operation: 'equals' } }], combinator: 'and' } });
@@ -53,7 +53,7 @@ N('TG: kênh báo', 'telegram', 1.2, 21, 1, TIN, { onError: 'continueRegularOutp
 N('Trả lời bot', 'code', 2, 20, 3, { jsCode: code('11-tra-loi-bot') }); C('Bài: ghi link', 'Trả lời bot');
 
 // ===== Clip và bài chưa có link: danh sách để bot hiện nút (/link), và câu hỏi sau khi một mẫu vừa lên web =====
-js('Clip: cần xem?', 3, 3, '09-can-xem-clip'); C('Bài: đọc', 'Clip: cần xem?');
+js('Clip: cần xem?', 3, 3, '09-can-xem-clip'); C('Sửa lời bài?', 'Clip: cần xem?', 1);
 N('Clip: lấy token', 'dataTable', 1, 4, 3, { ...TOKEN_PAGE }, { executeOnce: true, alwaysOutputData: true }); C('Clip: cần xem?', 'Clip: lấy token');
 N('FB: clip trên Page', 'httpRequest', 4.2, 5, 3, { method: 'GET', url: `={{ 'https://graph.facebook.com/' + ${CFG}.graphVersion + '/' + ${CFG}.pageId + '/videos' }}`, sendQuery: true, queryParameters: { parameters: [{ name: 'access_token', value: '={{ $json.access_token }}' }, { name: 'fields', value: 'id,description,created_time,published,picture,format{width,height,picture}' }, { name: 'limit', value: '100' }] }, options: { timeout: 60000, response: { response: { neverError: true } } } }, { ...DI_TIEP, executeOnce: true }); C('Clip: lấy token', 'FB: clip trên Page');
 N('Web: sản phẩm', 'httpRequest', 4.2, 6, 3, { url: 'https://opalina.vn/wp-json/wc/store/v1/products', sendQuery: true, queryParameters: { parameters: [{ name: 'per_page', value: '100' }, { name: '_fields', value: 'id,name,permalink,images,prices' }] }, options: { timeout: 30000, response: { response: { neverError: true } } } }, { ...DI_TIEP, executeOnce: true }); C('FB: clip trên Page', 'Web: sản phẩm');
@@ -64,7 +64,9 @@ N('TG: hỏi clip', 'telegram', 1.2, 9, 2.6, { ...TIN, replyMarkup: 'inlineKeybo
 // ===== Sửa lời một bài đã đăng (viec "loi"): đọc Page → thay đúng khối lời → đọc lại → ghi kho. Nhánh riêng, không đụng luồng link =====
 const LOI = LINK + code('loi'), dung = (name, c, r, l) => N(name, 'if', 2.2, c, r, { conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: uid(name), leftValue: l, rightValue: true, operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, options: {} });
 const L1 = "$('Lời: tìm bài').first().json", fbLoi = (name, c, r, method, them) => N(name, 'httpRequest', 4.2, c, r, { method, url: `={{ 'https://graph.facebook.com/' + ${CFG}.graphVersion + '/' + ${L1}.fb_id }}`, sendQuery: true, queryParameters: { parameters: [{ name: 'access_token', value: "={{ $('Lời: lấy token').first().json.access_token }}" }, ...(method === 'GET' ? [{ name: 'fields', value: `={{ 'id,' + ${L1}.truong }}` }] : [])] }, ...them, options: { timeout: 60000, response: { response: { neverError: true } } } }, { ...DI_TIEP, executeOnce: true });
-js('Lời: tìm bài', 3, 5, '12-loi-tim-bai', LOI); C('Bài: đọc', 'Lời: tìm bài');
+// n8n trả cho bên gọi dữ liệu của node chạy SAU CÙNG. Nhánh sửa lời phải tách hẳn bằng cửa này: để nó chạy chung (dù không có việc) là /link và màn Gắn link nhận về trống.
+dung('Sửa lời bài?', 2, 3.2, `={{ ${CFG}.route === 'loi' }}`); C('Bài: đọc', 'Sửa lời bài?');
+js('Lời: tìm bài', 3, 5, '12-loi-tim-bai', LOI); C('Sửa lời bài?', 'Lời: tìm bài');
 dung('Lời: có bài?', 4, 5, '={{ $json.doc }}'); C('Lời: tìm bài', 'Lời: có bài?');
 N('Lời: lấy token', 'dataTable', 1, 5, 4.6, { ...TOKEN_PAGE }, { executeOnce: true, alwaysOutputData: true }); C('Lời: có bài?', 'Lời: lấy token');
 fbLoi('Lời: FB đọc', 6, 4.6, 'GET', {}); C('Lời: lấy token', 'Lời: FB đọc');

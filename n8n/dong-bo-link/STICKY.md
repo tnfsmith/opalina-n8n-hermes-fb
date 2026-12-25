@@ -4,6 +4,7 @@
 
 **Chạy khi nào**
 - **Bot gọi:** ngay sau khi đăng web xong, và khi gõ `/link` trong bot để chọn sản phẩm cho clip gửi riêng, clip đăng tay, bài trỏ nhầm mẫu.
+- **Sửa lời bài đã đăng:** nút ✏️ trong bot, khung Sửa lời bài trên Page trên web. Chỉ chạy khi anh bấm xác nhận, chỉ thay phần lời.
 - **Lịch 5 phút:** bắt các trường hợp còn lại, như bấm Đăng tay trong WordPress.
 - **Bấm Execute trong n8n:** luôn chỉ là xem trước. Mở node `So link` để xem bài nào sẽ đổi; không sửa bài, không ghi bảng, không gửi tin.
 

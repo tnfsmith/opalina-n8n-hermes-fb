@@ -48,4 +48,13 @@ caidat - Xem cài đặt bot đang dùng
 help - Hướng dẫn đầy đủ
 ```
 
-Danh sách mới thay hẳn danh sách cũ. Chạm vào một lệnh là Telegram gửi ngay, không chờ gõ thêm, nên lệnh nào trong đây cũng chạy được khi đứng một mình và không lệnh nào xóa ngay thứ gì. Vẫn gõ tay kèm chữ phía sau được như trước, ví dụ `/kho lắc tay`, `/web 49`, `/bo 49`.
+Danh sách mới thay hẳn danh sách cũ. Chạm vào một lệnh là Telegram gửi ngay, không chờ gõ thêm, nên lệnh nào trong đây cũng chạy được khi đứng một mình và không lệnh nào xóa ngay thứ gì. Vẫn gõ tay kèm chữ phía sau được như trước, ví dụ `/kho lắc tay`, `/baifb lắc tay`, `/web 49`, `/bo 49`.
+
+## Lệnh chạy cho bài nào
+
+- **Danh sách** (`/baifb`, `/baiweb`, `/chuaweb`, `/chuafb`, `/nhap`, `/lich`, `/loi`, `/kho`): mỗi bài một nút, bấm là mở bài đó kèm đủ việc làm được. Bài đã lên Page có nút **✏️ Sửa lời trên Page**, **🔗** đổi link, **♻️** dùng lại, **🌐** soạn bài website.
+- **Việc cho một bài** (`/gia`, `/vietlai`, `/trangtri`, `/dai`, `/hengio`, `/tieude`, `/noidung`, `/anhweb`, `/danhmuc`): đang mở bài nào thì làm cho bài đó, chưa mở thì bot hiện danh sách để chọn. `/luu`, `/bantruoc` luôn hỏi bài nào.
+
+## Việc cố ý không có lệnh
+
+Chạm vào lệnh là gửi ngay, nên các việc này chỉ có nút trong bài, để không bấm nhầm: đăng ngay lên Page, đăng hoặc cập nhật lên opalina.vn, hủy bài, gỡ lịch, bật lịch đăng lại. Đổi kiểu ảnh (ảnh gốc, bìa ghép…) nằm trong bản nháp vì phải nhìn ảnh mới chọn được.

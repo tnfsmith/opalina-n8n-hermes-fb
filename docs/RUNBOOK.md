@@ -33,7 +33,9 @@
    - **Viết lại** / đổi ảnh chỉ dành cho `review`. Muốn đăng lại bài đã đăng: ♻️ Dùng lại (mục B3). Nháp cũ lẫn ảnh và video: hủy rồi gửi lại album.
 4. Đăng xong bot gửi link bài. Comment dưới bài được luồng CSKH trả lời (bài tự vào `fb_watch_posts`).
 - Theo dịp: gửi `/dip christmas` (mã: tet, thantai, valentine, women83, reunify, mother, thattich, vulan, national, midautumn, women2010, teacher, culture, double, blackfriday, thanksgiving, thanks, christmas, newyear) **trước** khi gửi ảnh. `/dip tat` để bỏ. `/dip` không mã = dịp gần nhất.
-- Gõ `/` để hiện danh sách lệnh. Danh sách đặt ở BotFather, cách dán: [LENH-BOT.md](LENH-BOT.md).
+- Gõ `/` để hiện danh sách lệnh. Danh sách đặt ở BotFather, cách dán: [LENH-BOT.md](LENH-BOT.md). `/menu` mở bảng nút của mọi chức năng, dùng được cả khi chưa dán.
+- Xem bài đã đăng để sửa: `/baifb` (trên Page), `/baiweb` (trên opalina.vn), `/chuaweb` (Page có mà web chưa có), `/chuafb` (web có mà Page chưa có), `/loi` (đăng lỗi, quá giờ). Gõ thêm chữ để tìm, ví dụ `/baifb lắc tay`. Mỗi bài một nút, bấm là mở kèm đủ việc làm được.
+- Lệnh cho một bài (`/gia`, `/vietlai`, `/trangtri`, `/dai`, `/hengio`…): đang mở bài nào thì làm bài đó; chưa mở thì bot hiện danh sách để chọn.
 - `/bo` luôn hỏi trước khi bỏ, kể cả khi chỉ còn một bộ; `/bo #23` hoặc nút Bỏ chỉ bỏ đúng bộ đó. Ghi chú gửi trước chỉ ghép với bộ kế tiếp trong 30 phút.
 - Chữ gõ vào chat thuộc mẫu nào, theo thứ tự: số bộ trong câu → tin hoặc ảnh được bấm trả lời → bản nháp đang mở → bộ vừa chọn → bộ duy nhất đang chờ (hoặc duy nhất còn thiếu mô tả) → menu để bấm. Bộ vừa chọn đã đủ mô tả mà còn bộ khác chưa có thì một mô tả mới cũng ra menu, không đoán.
 - `/cho` (hoặc gõ “danh sách chờ”, `/mota` trống, `/xem` trống) mở menu: bộ ảnh, bài Facebook chờ duyệt, bài website còn dở. Quá 8 mẫu có nút Xem tiếp.
@@ -98,7 +100,7 @@ Bấm **🎀 Trang trí** dưới bản nháp để chọn 1 trong 6 kiểu, ho�
 - **Thẻ sự kiện**: bài nào cũng tự có một thẻ (`Christmas2026`, `NewYear2027`, `Tet2027`, `2-2-2027`, `20-10-2027`…). `/the` xem các nhóm, `/the Tet2027` hoặc `#Tet2027` lọc kho. Đổi thẻ: trên web, mở bài, mục Thông tin.
 - **Hashtag sự kiện**: bài lên Facebook tự có hashtag theo thẻ, ngay sau `#Opalina`: `#Christmas2026`, `#Tet2027`. Facebook không nhận dấu gạch ngang và hashtag toàn số, nên `2-2-2027` thành `#Sale2_2_2027`, `20-10-2027` thành `#Ngay20_10_2027`. Bài đăng lại lấy hashtag theo ngày đăng lại. Đặt thẻ “Không thuộc sự kiện” thì không có. Bài đã lên Facebook từ trước không bị sửa.
 - **Cách xoay vòng** (nút 🔀, hoặc gõ “ảnh clip xen kẽ”, “2 ảnh 2 clip”, “cũ nhất trước”, “ngẫu nhiên” kèm giờ đăng): mỗi vòng mỗi bài đăng đúng một lần, bài lâu chưa đăng lên trước, bài vừa đăng không bị đăng lại sớm. Trên web bấm mũi tên ở Thứ tự xoay vòng là chuyển sang **Tự xếp**.
-- Gõ “đăng ngày 2 lần 8h sáng 18h chiều”, “xoay vòng bài Noel 8h 20h trong 5 ngày”, hoặc `/xoay`. Có nút **🔁 Lịch đăng lại** trong `/kho`; trên web là màn **Đăng lại**. Hai nơi cùng một danh sách lịch.
+- Gõ “đăng ngày 2 lần 8h sáng 18h chiều”, “xoay vòng bài Noel 8h 20h trong 5 ngày”, hoặc `/xoay`. Có nút **🔁 Lịch đăng lại** trong `/kho`; trên web là màn **Đăng lại FB**. Hai nơi cùng một danh sách lịch.
 - Bot tự chọn dịp đang có nhiều bài đã đăng nhất và tích sẵn bài của dịp đó (mẫu đăng nhiều lần chỉ lấy bản mới nhất). Đổi giờ, thời gian, dịp, từng bài bằng nút rồi bấm **▶️ BẬT LỊCH**. Chưa bấm thì chưa đăng gì.
 - Thời gian: đến hết dịp, trong 1 đến 60 ngày, hoặc đến một ngày. Mỗi ngày tối đa 6 giờ, cách nhau từ 30 phút; tối đa 40 bài.
 - Bài đăng lại giữ nguyên bìa, giá, lời văn. Tới lượt, bot kiểm lại và bỏ qua bài đã hết ưu đãi, hết dịp, hết hàng trên web, đã bỏ khỏi kho, hoặc bìa in giá mà web đã đổi giá; lấy bài kế tiếp và nhắn lý do một lần.
@@ -116,6 +118,12 @@ Mở node **Cấu hình** trên n8n, mục `kenh`. Mỗi dòng một kênh: `bat
 **Clip gửi riêng, clip đăng tay, bài trỏ nhầm mẫu:** gõ `/link`, bấm bài, bấm sản phẩm. Vừa đăng mẫu mới lên web mà trên Page có clip giống mẫu đó thì bot tự hỏi, bấm ✅ là xong. Facebook không cho sửa bài nào thì bot đưa link để dán tay.
 
 Xem bài nào sẽ đổi mà chưa sửa: mở workflow "Đồng bộ link website → bài Facebook" trên n8n, bấm Execute, xem node `So link`. Chi tiết: [DONG-BO-LINK.md](DONG-BO-LINK.md).
+
+### B4c. Sửa lời bài đã đăng trên Page
+`/baifb` → bấm bài → **✏️ Sửa lời trên Page** → gõ lời mới → xem lại → **✅ Cập nhật lên Page**. Trên web: Bài viết FB → mở bài → **Sửa lời bài trên Page**. Dòng giá, kênh mua, hashtag, ảnh giữ nguyên. Bài anh đã sửa tay trên Facebook thì bot không đè, chỉ đưa link.
+
+### B4d. Lấy sản phẩm từ opalina.vn về soạn bài Page
+`/chuafb`, hoặc trên web: Bài website → **🛍 Bài opalina.vn**. Bấm mẫu, bot lấy ảnh, tên, link về thành một bộ rồi soạn như thường. Mẫu ⚠️ là có bài giống mẫu đó, xem thử trước khi soạn. Chi tiết: [SAN-PHAM-WEB.md](SAN-PHAM-WEB.md).
 
 ### B5. Rà kho ảnh (/don)
 Gõ `/don`: bot đếm kho ảnh và hai bảng, chia ra **đang dùng**, **trong hạn giữ**, **hết hạn giữ**, file trùng, nháp bỏ quên và bài thiếu file. Bản này chỉ báo cáo, không xóa gì. 9:00 thứ Hai bot tự gửi báo cáo cho `notifyChatIds` nếu có thứ cần xem.
@@ -142,6 +150,7 @@ Thử đăng không lên Facebook: đặt `dryRunPost: true` trong Cấu hình.
 | Gõ giá mà bot nói "Chưa có bài nào đang mở" | Chat chưa mở bài nào từ lúc cập nhật và không có nháp trong 24 giờ | `/kho`, bấm 👁 Xem bài hoặc ♻️ Dùng lại, rồi gõ lại |
 | Bot áp chữ vừa gõ vào nhầm bài | Bài đang mở là bài bot hiện ra gần nhất | Bấm ↩️ Bản trước ở bài bị đổi; `/xem <ID>` bài cần sửa rồi gõ lại, hoặc bấm trả lời đúng tin bản nháp |
 | Đăng web rồi mà bài trên Page vẫn ghi trang chủ | Workflow `utO9kmdXq4IIXo8x` có đang Publish? Kênh báo có tin 🔗 không? Bài có phải do bot đăng? | Chờ lượt rà 5 phút. Vẫn chưa đổi thì gõ `/link` và chọn đúng sản phẩm cho bài đó |
+| `/chuafb` hoặc tab Bài opalina.vn báo kiểm tra workflow | Workflow "Lấy sản phẩm opalina.vn về soạn bài FB" có đang Publish? | Publish lại; bot và phần khác của web không phụ thuộc workflow này |
 | Gõ `/` không hiện danh sách | Đã dán lệnh ở BotFather chưa | [LENH-BOT.md](LENH-BOT.md), dán xong đóng hẳn Telegram rồi mở lại |
 | Execution đỏ ở `Nhớ: ghi` | Ghi dòng "bài đang mở" lỗi | Không ảnh hưởng bài; bấm trả lời tin bản nháp vẫn sửa được |
 
@@ -160,7 +169,7 @@ build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại
 - Giọng/luật bài: lời nhắc trong `code/30-soan-chuan-bi.js` + guardrails `code/32-kiem-bai.js`; sửa xong chạy `node scripts/gen-fb-skill.mjs` để skill `opalina-fb-content` khớp.
 
 ## G. Kiểm thử và xử lý album
-- `node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs scripts/test-tu-lieu-web.mjs scripts/test-xoay.mjs scripts/test-nguoi-nhan.mjs scripts/test-dong-bo-link.mjs`. Kiểm tra case 2 ảnh + 1 clip, callback cũ, ảnh thiếu, giá/link và trạng thái đã đóng. Không gọi Facebook trong test.
+- `node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node --test scripts/test-*.mjs`. Kiểm tra case 2 ảnh + 1 clip, callback cũ, ảnh thiếu, giá/link và trạng thái đã đóng. Không gọi Facebook trong test.
 - Không dùng `$getWorkflowStaticData` làm khóa album. `content_inbox` giữ chỗ trước khi tải. Kiểm `chat_id`, `media_group`, `msg_id`, `used_by`. Video chậm: đợi hết `uploading`; bấm khi chưa đủ thì gửi lại đúng album. Kẹt `uploading` quá 10 phút tính là lỗi tải. Nếu lỗi tải, bấm nút trên tin báo lỗi. Không gộp hai album khác ID.
 - Nếu `busy:D…` treo: kiểm tra execution đã dừng và `content_posts` theo cả `D…` và `D…V`. Nếu đã có nháp thì không chạy lại. Nếu không có nháp và không còn execution, quản trị mới trả dòng neo về `menu` và dùng nút cũ. Tương tự với `uploading` bị ngắt: xác minh rồi đánh `dropped` cho cả bộ lỗi trước khi gửi lại.
 - Cập nhật workflow đã Publish bằng Public API: `PUT /api/v1/workflows/DCM19IahKqTTl0sT?publishIfActive=false` để lưu **draft**. Không bỏ tham số: server tự republish theo mặc định. Đọc lại `versionId`, `activeVersionId`, kiểm cấu hình đang chạy, credential, lịch, webhook và `dryRunPost`. Chỉ Publish theo AGENTS.md.
