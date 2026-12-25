@@ -18,6 +18,10 @@ node kb1.mjs
 ```
 Sửa code trong repo thì build lại, chạy lại `chay.mjs` rồi kịch bản.
 
+**Chạy trong phiên Claude:** mở `gia.mjs` và `n8n start` bằng `setsid … & echo $! > gia.pid` (và `n8n.pid`) để không chết theo lệnh. Tắt thì chỉ tắt đúng hai tiến trình đó. Kịch bản nào cũng in ĐẠT hoặc HỎNG từng mục.
+
+**Thứ tự:** `kb2` đến `kb6` cần `kb1` chạy trước. `kb11` chạy ngay sau `chay.mjs` với `gia.mjs` vừa mở lại, và trước `kb10`: hai kịch bản đăng cùng một tên sản phẩm nên cái sau bị bot báo trùng, đúng luật. `kb-web.cjs` và `kb-tieu-de.cjs` mỗi cái cần `xem-web.mjs` vừa mở lại.
+
 ## Tệp
 - `gia.mjs`: máy giả. `/_fb` đặt và đọc bài trên Page giả (bài có `cam` thì từ chối sửa). `/_s` trả những gì đã nhận, `/_hong` cho tệp có tên chứa chuỗi đó tải lỗi, `/_sua` sửa sản phẩm giả.
 - `chay.mjs`: thay địa chỉ thật bằng máy giả, đổi trigger Telegram và lệnh dashboard thành webhook, tắt lịch chạy.

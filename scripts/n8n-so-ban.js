@@ -1,7 +1,8 @@
 // Chỉ đọc, không ghi gì. Chạy trong tab n8n.ainextbrain.com đang đăng nhập (dán vào Console, hoặc eval qua trình duyệt của Claude).
 //   await soBan()            → bảy workflow của repo: mã bản nháp, mã bản đang chạy, node nào khác tệp workflow trên nhánh main
 //   await soBan('<sha>')     → như trên nhưng so với một commit hoặc nhánh khác (repo phải public)
-//   await soNhap('bot')      → so bản nháp với bản đang chạy trước khi Publish: node thêm, bỏ, đổi; dây nối; credential; mục phải giữ
+//   await soNhap('bot')      → so bản nháp với bản đang chạy trước khi Publish: node thêm, bỏ, đổi; dây nối; credential; mục phải giữ.
+//                              caiDat là cài đặt chung của workflow (múi giờ, thứ tự chạy): n8n không lưu theo bản, nên chỉ in ra để đọc.
 // Tên tắt: bot, link, doc, lenh, soan, quanly, dongbo.
 (() => {
   const M = {
@@ -31,5 +32,5 @@
   const muc = (w, k) => { const n = w.nodes.find(x => x.name === 'Cấu hình'), s = n ? Object.values(n.parameters).filter(v => typeof v === 'string').join('\n') : ''; return (s.match(new RegExp('(?:^|[\\s,{])' + k + '\\s*:\\s*(\\[[^\\]]*\\]|[^,\\n]*)')) || [])[1]; };
   window.soNhap = async ten => { const [id] = M[ten] || [ten], w = await g('workflows/' + id); if (w.versionId === w.activeVersionId) return 'Bản nháp trùng bản đang chạy ' + w.versionId.slice(0, 8);
     const c = await banCu(id, w.activeVersionId);
-    return { dangChay: w.activeVersionId.slice(0, 8), nhap: w.versionId, ...soHai(c, w), doiCredential: khac(theoTen(w.nodes), theoTen(c.nodes), n => n.credentials), thieuCredential: w.nodes.filter(n => !n.disabled && n.parameters.nodeCredentialType && !Object.keys(n.credentials || {}).length).map(n => n.name), caiDat: chuoi(w.settings) === chuoi(c.settings ?? w.settings) ? 'giống' : 'khác', giu: Object.fromEntries(GIU.map(k => [k, muc(w, k) === muc(c, k) ? 'giống' : 'KHÁC'])) }; };
+    return { dangChay: w.activeVersionId.slice(0, 8), nhap: w.versionId, ...soHai(c, w), doiCredential: khac(theoTen(w.nodes), theoTen(c.nodes), n => n.credentials), thieuCredential: w.nodes.filter(n => !n.disabled && n.parameters.nodeCredentialType && !Object.keys(n.credentials || {}).length).map(n => n.name), caiDat: w.settings, giu: Object.fromEntries(GIU.map(k => [k, muc(w, k) === muc(c, k) ? 'giống' : 'KHÁC'])) }; };
 })();

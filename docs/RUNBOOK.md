@@ -115,7 +115,7 @@ Mở node **Cấu hình** trên n8n, mục `kenh`. Mỗi dòng một kênh: `bat
 
 **Clip gửi riêng, clip đăng tay, bài trỏ nhầm mẫu:** gõ `/link`, bấm bài, bấm sản phẩm. Vừa đăng mẫu mới lên web mà trên Page có clip giống mẫu đó thì bot tự hỏi, bấm ✅ là xong. Facebook không cho sửa bài nào thì bot đưa link để dán tay.
 
- Xem bài nào sẽ đổi mà chưa sửa: mở workflow "Đồng bộ link website → bài Facebook" trên n8n, bấm Execute, xem node `So link`. Chi tiết: [DONG-BO-LINK.md](DONG-BO-LINK.md).
+Xem bài nào sẽ đổi mà chưa sửa: mở workflow "Đồng bộ link website → bài Facebook" trên n8n, bấm Execute, xem node `So link`. Chi tiết: [DONG-BO-LINK.md](DONG-BO-LINK.md).
 
 ### B5. Rà kho ảnh (/don)
 Gõ `/don`: bot đếm kho ảnh và hai bảng, chia ra **đang dùng**, **trong hạn giữ**, **hết hạn giữ**, file trùng, nháp bỏ quên và bài thiếu file. Bản này chỉ báo cáo, không xóa gì. 9:00 thứ Hai bot tự gửi báo cáo cho `notifyChatIds` nếu có thứ cần xem.
@@ -160,7 +160,7 @@ build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại
 - Giọng/luật bài: lời nhắc trong `code/30-soan-chuan-bi.js` + guardrails `code/32-kiem-bai.js`; sửa xong chạy `node scripts/gen-fb-skill.mjs` để skill `opalina-fb-content` khớp.
 
 ## G. Kiểm thử và xử lý album
-- `node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs scripts/test-tu-lieu-web.mjs scripts/test-xoay.mjs scripts/test-nguoi-nhan.mjs`. Kiểm tra case 2 ảnh + 1 clip, callback cũ, ảnh thiếu, giá/link và trạng thái đã đóng. Không gọi Facebook trong test.
+- `node n8n/content-studio/build.mjs && node scripts/gen-node-doc.mjs && node --test scripts/test-studio.mjs scripts/test-tu-lieu.mjs scripts/test-tu-lieu-web.mjs scripts/test-xoay.mjs scripts/test-nguoi-nhan.mjs scripts/test-dong-bo-link.mjs`. Kiểm tra case 2 ảnh + 1 clip, callback cũ, ảnh thiếu, giá/link và trạng thái đã đóng. Không gọi Facebook trong test.
 - Không dùng `$getWorkflowStaticData` làm khóa album. `content_inbox` giữ chỗ trước khi tải. Kiểm `chat_id`, `media_group`, `msg_id`, `used_by`. Video chậm: đợi hết `uploading`; bấm khi chưa đủ thì gửi lại đúng album. Kẹt `uploading` quá 10 phút tính là lỗi tải. Nếu lỗi tải, bấm nút trên tin báo lỗi. Không gộp hai album khác ID.
 - Nếu `busy:D…` treo: kiểm tra execution đã dừng và `content_posts` theo cả `D…` và `D…V`. Nếu đã có nháp thì không chạy lại. Nếu không có nháp và không còn execution, quản trị mới trả dòng neo về `menu` và dùng nút cũ. Tương tự với `uploading` bị ngắt: xác minh rồi đánh `dropped` cho cả bộ lỗi trước khi gửi lại.
 - Cập nhật workflow đã Publish bằng Public API: `PUT /api/v1/workflows/DCM19IahKqTTl0sT?publishIfActive=false` để lưu **draft**. Không bỏ tham số: server tự republish theo mặc định. Đọc lại `versionId`, `activeVersionId`, kiểm cấu hình đang chạy, credential, lịch, webhook và `dryRunPost`. Chỉ Publish theo AGENTS.md.
@@ -185,7 +185,7 @@ build.mjs chỉ chèn 2 năm tới vào workflow. Đầu mỗi năm chạy lại
 - Sản phẩm đã lên web: chọn ở 🗂 rồi bấm **🔄 Cập nhật lên opalina.vn**. Chỉ ảnh và clip đổi; giá, chữ, tồn kho và ảnh, video anh thêm tay trong WordPress giữ nguyên. Tệp bỏ ra vẫn còn trong thư viện WordPress. Đăng Facebook một ảnh trang trí hay clip mới mà bài web chưa có thì bot nhắc một tin kèm nút.
 - Tồn kho: không ghi gì thì mặc định **10** (`ton_mac_dinh` trong `data/web-standard.json`), ghi `tồn kho 3` thì theo số đó. Sản phẩm đã có số tồn trong WordPress thì giữ số đó khi anh không ghi số mới.
 - ✅ Đăng lên web: ảnh và clip đã chọn lên thư viện → sản phẩm nháp → phân loại → công khai. Ảnh gốc lỗi thì dừng; ảnh trang trí hay clip lỗi thì vẫn đăng, tin báo ghi rõ phần thiếu. 📥 Lưu nháp WP dừng ở nháp. ♻️ Viết lại soạn lại. ❌ Bỏ bài web.
-- Đăng xong: mọi bản nháp Facebook cùng mẫu còn chờ duyệt được gắn link sản phẩm. Bài đã lên lịch hoặc đã đăng thì không đụng.
+- Đăng xong: bản nháp Facebook cùng mẫu còn chờ duyệt được bot gắn link sản phẩm; bài đang hẹn giờ hoặc đã lên Page do workflow đồng bộ link đổi (mục B4b).
 
 **Sự cố:**
 | Tin báo | Xử lý |
