@@ -40,3 +40,7 @@ test("Bảng trống, dòng hỏng, việc lạ đều không làm vỡ cổng",
 test("Bài web: đủ SEO, phân loại, giá, lỗi", () => {
   const b = mot("D1W").bai; assert.equal(b.sku, SP.sku); assert.equal(b.sanPham.phanLoai[0].gia, "3.000.000đ"); assert.match(b.gia, /4\.290\.000đ, giảm 30%/); assert.equal(mot("D3W").bai.sanPham, null);
 });
+test("Lượt đăng lại chỉ về bài gốc, bài viết lại cho dịp mới chỉ về bài cũ; mã lạ thì bỏ", () => {
+  const v = ds([bai("D41", "posted"), bai("D2612240800xc123de0", "posted", { meta: { goc: "D41", tu: "D41", xoay: { ma: "Xabc123de" } } }), bai("D42", "review", { meta: { goc: "D41", tu: "D41", cd: "Xchuyen12" } }), bai("D43", "review", { meta: { tu: "<img>" } })]), lay = id => { const { tu, cu } = v.find(b => b.id === id); return [tu, cu]; };
+  assert.deepEqual([lay("D41"), lay("D2612240800xc123de0"), lay("D42"), lay("D43")], [[undefined, undefined], ["D41", undefined], [undefined, "D41"], [undefined, undefined]]);
+});

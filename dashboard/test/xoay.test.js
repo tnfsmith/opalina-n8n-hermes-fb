@@ -60,3 +60,36 @@ test("Cách xoay: lưu, tính thử và mở lại đều giữ; thứ tự do b
   assert.deepEqual((await thu({ xep: "ngau:7" })).sap, (await thu({ xep: "ngau:7" })).sap); for (const xep of ["la", "ngau:x", 5, null]) assert.deepEqual(await ma(await luu({ lam: "thu", ma: "", lich: { ...l, xep } })), [400, "lenh_la"]);
   assert.equal((await luu({ ...bat, lich: l })).status, 200); v = await doc(); assert.deepEqual([v.lich[0].xep, v.lich[0].bai], ["ac", ["D11", "D13", "D12", "D14"]]); assert.deepEqual(v.nguon[0].bai.map(b => b.loai), ["clip", "clip", "ảnh", "ảnh"]);
 });
+
+// ===== Chuyển chiến dịch cũ sang dịp mới: giờ của cổng đặt cố định, ngay sau khi Giáng sinh 2026 kết thúc =====
+const GIO = s => Date.parse(s + "+07:00"), noel = (id, ngay, o = {}) => dang(id, { theme: "christmas", created_ms: GIO(ngay + "T09:00"), updated_ms: GIO(ngay + "T09:00"), media_json: JSON.stringify([{ key: "inbox/" + id + ".jpg", kind: "photo" }]), ...o });
+const caiNoel = () => { m.tt.nay = GIO("2026-12-26T09:00"); m.tt.botNhan = []; m.tt.rows = [noel("D31", "2026-12-20"), noel("D32", "2026-12-21"), noel("D33", "2026-12-22"), noel("D34", "2026-12-23", { meta: { an: true } })]; m.tt.lich = []; };
+const doiSang = (o = {}, x = {}) => luu({ lam: "chuyen", ma: "Xchuyen12", rev: 0, chat: "111", tu: "Christmas2026", theme: "newyear", bai: ["D31", "D33"], che: "nhap", ...o }, x);
+test("Chuyển chiến dịch: trang thấy nguồn và dịp đích, bấm là ghi lịch nháp và gọi bot đúng một lần", async () => {
+  try {
+    caiNoel(); let v = await doc(); const d = v.nguon[0].chuyen; assert.deepEqual(d.map(x => x.the).slice(0, 1), ["NewYear2027"]); assert.equal(d[0].dang, true); assert.deepEqual(d[0].nguon, [{ the: "Christmas2026", ten: d[0].nguon[0].ten, da: true, bai: ["D31", "D32", "D33"] }]);
+    let r = await doiSang(); assert.equal(r.status, 200); v = await r.json(); assert.equal(m.tt.lich.length, 1); const x = v.lich[0];
+    assert.deepEqual([x.ma, x.tt, x.the, x.chuyen.tu, x.chuyen.tong, x.chuyen.so, x.chuyen.dangViet, x.chuyen.chay], ["Xchuyen12", "nhap", "NewYear2027", "Christmas2026", 2, 0, true, false]);
+    assert.deepEqual(m.tt.botNhan.map(b => [b.act, b.id, b.chat]), [["chuyen", "Xchuyen12", "111"]]); assert.ok(!JSON.stringify([m.tt.lich, m.tt.botNhan]).includes("@")); assert.ok(m.tt.rows.every(b => b.status === "posted"), "bài cũ không đổi");
+    r = await doiSang({ ma: "Xchuyen34" }); assert.equal(r.status, 200); assert.equal(m.tt.botNhan.length, 1, "bấm lại sau khi rớt mạng không viết thêm lần nữa"); assert.equal(m.tt.lich.length, 1);
+    r = await luu({ lam: "thoi", ma: "Xchuyen12", rev: m.tt.lich[0].updated_ms }); v = await r.json(); assert.equal(r.status, 200); assert.equal(v.lich.find(l => l.ma === "Xchuyen12")?.chuyen?.dangViet ?? false, false);
+  } finally { delete m.tt.nay; }
+});
+test("Chuyển chiến dịch: thân yêu cầu sai, trang khác, dịp chưa tới hoặc không còn bài đều bị từ chối, không ghi gì", async () => {
+  try {
+    caiNoel(); for (const o of [{ che: "" }, { che: "dang" }, { chat: 111 }, { chat: undefined }, { tu: "<img>" }, { theme: "../x" }, { bai: [] }, { bai: ["x"] }, { rev: 5 }, { ma: "x" }, { lich: lich() }]) assert.deepEqual(await ma(await doiSang(o)), [400, "lenh_la"], JSON.stringify(o));
+    assert.deepEqual(await ma(await luu({ lam: "dung", ma: "Xchuyen12", rev: 1, chat: "111" })), [400, "lenh_la"]); assert.equal((await doiSang({}, { headers: { "sec-fetch-site": "cross-site" } })).status, 403);
+    for (const o of [{ theme: "christmas" }, { bai: ["D34"] }, { tu: "Tet2027" }]) { const r = await doiSang(o), j = await r.json(); assert.deepEqual([r.status, j.loi], [422, "lich_sai"], JSON.stringify(o)); assert.ok(j.chu.length > 10); }
+    assert.equal(m.tt.lich.length, 0); assert.equal(m.tt.botNhan.length, 0);
+  } finally { delete m.tt.nay; }
+});
+test("Lịch đã xong: nói vì sao chưa chạy lại được, chỉ sang dịp mới, và sửa được rồi chạy lại như trên bot", async () => {
+  try {
+    caiNoel(); m.tt.nay = GIO("2026-12-25T10:00"); const l = lich({ keo: "dip", theme: "christmas", bai: ["D31", "D32"], gio: ["18:00"] }); assert.equal((await luu({ ...bat, lich: l })).status, 200);
+    m.tt.lich[0].trang_thai = "xong"; m.tt.nay = GIO("2026-12-26T09:00"); let x = (await doc()).lich[0]; assert.equal(x.tt, "xong"); assert.ok(x.loi.length > 10); assert.equal(x.sang.the, "NewYear2027");
+    let r = await luu({ lam: "chay", ma: x.ma, rev: x.rev }); assert.deepEqual(await ma(r), [422, "lich_sai"]);
+    r = await luu({ lam: "doi", ma: x.ma, rev: x.rev, lich: { ...l, keo: "n:3", theme: "" } }); assert.equal(r.status, 200); x = (await r.json()).lich[0]; assert.deepEqual([x.tt, x.keo], ["xong", "n:3"]); assert.match(x.loi, /hết dịp Giáng sinh/, "bài trang trí Giáng sinh thì đổi giờ cũng không đăng lại được");
+    m.tt.rows.push(dang("D11"), dang("D12")); r = await luu({ lam: "doi", ma: x.ma, rev: x.rev, lich: { ...l, keo: "n:3", theme: "", bai: ["D11", "D12"] } }); assert.equal(r.status, 200); x = (await r.json()).lich[0]; assert.deepEqual([x.tt, x.loi], ["xong", ""]);
+    r = await luu({ lam: "chay", ma: x.ma, rev: x.rev }); assert.equal(r.status, 200); assert.equal((await r.json()).lich[0].tt, "chay");
+  } finally { delete m.tt.nay; }
+});

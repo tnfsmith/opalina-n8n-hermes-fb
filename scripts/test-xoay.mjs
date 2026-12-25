@@ -8,7 +8,8 @@ const at=s=>Date.parse(s+':00+07:00'), gioVN=t=>new Date(t+VN).toISOString().sli
 // Đồng hồ giả: mã trong node chỉ thấy Date.now() và new Date() của thời điểm đang thử.
 let NAY=at('2026-12-23T18:30'); const That=Date; class Gio extends That{constructor(...a){a.length?super(...a):super(NAY);}static now(){return NAY;}}
 const items=r=>({all:()=>r.map(json=>({json})),first:()=>({json:r[0]})});
-function chay(code,ctx,input=[]){const $=k=>({isExecuted:k in ctx,...items(ctx[k]||[{}])});return new Function('$','$input','Date',code)($,items(input),Gio).map(i=>i.json);}
+const DICH=new Map(); // mỗi node chỉ dịch mã một lần
+function chay(code,ctx,input=[]){const $=k=>({isExecuted:k in ctx,...items(ctx[k]||[{}])});if(!DICH.has(code))DICH.set(code,new Function('$','$input','Date',code));return DICH.get(code)($,items(input),Gio).map(i=>i.json);}
 const goi=(ten,ctx,input)=>chay(nodes[ten].jsCode,{'Cấu hình':[cfg],...ctx},input);
 let so=0;const ud=(o={})=>({ma:'sale',ten:'SALE',icon:'🔥',thu:3e6,goc:429e4,giam:30,pct:30,tiet_kiem:129e4,to:'tien',den:'',luat:null,...o});
 const LUAT=Number(nodes['Xoay: chọn bài'].jsCode.match(/const LUAT_GIA = (\d+)/)[1]);

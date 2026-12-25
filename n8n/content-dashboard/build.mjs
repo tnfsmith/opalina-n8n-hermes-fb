@@ -55,7 +55,7 @@ const ghi = (name, x, operation, dk, cot, COT = COT_LENH, B = ['__BANG_CONTENT_L
 const chep = cot => Object.fromEntries(cot.map(s => s.split(':')[0]).map(c => [c, `={{ $json.${c} }}`]));
 const neu = (name, x, dk) => N(name, 'if', 2.2, x, { conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: uid(name + 'c'), leftValue: dk, rightValue: true, operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, options: {} });
 const GOI = [['ma', 'string'], ['act', 'string'], ['id', 'string'], ['arg', 'string'], ['chu', 'string'], ['rev', 'number'], ['chat', 'string']]; // đúng những gì bot cần, không kèm khóa hay email
-const goiBot = x => N('Gọi bot', 'executeWorkflow', 1.3, x, { source: 'database', workflowId: { __rl: true, mode: 'id', value: BOT }, workflowInputs: { mappingMode: 'defineBelow', value: Object.fromEntries(GOI.map(([k]) => [k, `={{ $json.${k} }}`])), matchingColumns: [], attemptToConvertTypes: false, convertFieldsToString: false,
+const goiBot = (x, ten = 'Gọi bot') => N(ten, 'executeWorkflow', 1.3, x, { source: 'database', workflowId: { __rl: true, mode: 'id', value: BOT }, workflowInputs: { mappingMode: 'defineBelow', value: Object.fromEntries(GOI.map(([k]) => [k, `={{ $json.${k} }}`])), matchingColumns: [], attemptToConvertTypes: false, convertFieldsToString: false,
     schema: GOI.map(([id, type]) => ({ id, displayName: id, required: false, defaultMatch: false, display: true, canBeUsedToMatch: true, type, removed: false })) }, mode: 'each', options: { waitForSubWorkflow: false } }, { onError: 'continueErrorOutput' });
 const khongGoi = (x, tu) => ghi('Lệnh: ghi không gọi được', x, 'update', [{ keyName: 'ma_lenh', condition: 'eq', keyValue: `={{ $('${tu}').first().json.ma_lenh }}` }], { trang_thai: 'loi', ket_qua: 'Không gọi được workflow của bot nên chưa làm gì. Kiểm tra workflow Content Studio có đang bật không.', updated_ms: '={{ Date.now() }}' });
 const cong = [
@@ -108,7 +108,7 @@ fs.writeFileSync(path.join(here, 'workflow-soan.json'), JSON.stringify({ name: '
 console.log('OK', soan.length, 'node → n8n/content-dashboard/workflow-soan.json');
 
 // ===== Cổng quản lý: Cài đặt và Dọn dẹp =====
-export const KHOA_QL = [...new Set([...KHOA_CFG, 'modelViet', 'modelWeb', 'occasionLeadDays', 'giuNgay'])];
+export const KHOA_QL = [...new Set([...KHOA_CFG, 'modelViet', 'modelWeb', 'occasionLeadDays', 'chuyenDip', 'giuNgay'])];
 const CONFIG = ['__BANG_CONTENT_CONFIG__', 'content_config'], COT_CONFIG = ['khoa:string', 'gia_tri:string', 'ten:string', 'updated_ms:number'];
 const BUCKET = 'opalina-media', chenDon = ['uu-dai', 'bai', 'dai-gia', 'kieu', 'bia', 'don'].map(studio).join('\n') + '\nconst THEME_KIT = ' + JSON.stringify(KIT_GON) + ';\n// ==== hết phần build.mjs chèn ====\n';
 const POSTS = ['QM4qP8onotrKcV9j', 'content_posts'], XOAY = ['__BANG_CONTENT_XOAY__', 'content_xoay'], COT_XOAY = ['ma:string', 'chat_id:string', 'ten:string', 'trang_thai:string', 'gio:string', 'theme:string', 'keo:string', 'bai:string', 'tiep:string', 'nhat_ky:string', 'nguoi:string', 'tu_ms:number', 'den_ms:number', 'luot_cuoi:number', 'cho_ms:number', 'created_ms:number', 'updated_ms:number', 'de_xuat:string'];
@@ -124,7 +124,7 @@ const quanLy = [
   neu('Đăng lại?', 4.5, '={{ $json._xoay }}'),
   docBang('Xoay: đọc lịch', 5.5, XOAY, []),
   docBang('Xoay: đọc bài', 6.5, POSTS, []),
-  N('Xoay: xét', 'code', 2, 7.5, { jsCode: ['uu-dai', 'bai', 'gio', 'the-su-kien', 'xoay'].map(studio).join('\n') + MA_OCC + '// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/quan-ly-xoay.js'), 'utf8') }),
+  N('Xoay: xét', 'code', 2, 7.5, { jsCode: ['uu-dai', 'bai', 'gio', 'the-su-kien', 'xoay', 'chien-dich'].map(studio).join('\n') + MA_OCC + '// ==== hết phần build.mjs chèn ====\n' + fs.readFileSync(path.join(here, 'code/quan-ly-xoay.js'), 'utf8') }),
   neu('Xoay: đổi thẻ?', 8, '={{ !!$json._the }}'),
   // Thẻ sự kiện nằm trong meta_json. Không đụng updated_ms: với bài đã đăng, đó là giờ bài lên Page.
   { ...ghi('Thẻ: lưu', 9, 'update', [{ keyName: 'draft_id', condition: 'eq', keyValue: '={{ $json._the.draft_id }}' }, { keyName: 'updated_ms', condition: 'eq', keyValue: '={{ $json._the.rev }}' }], { meta_json: '={{ $json._the.meta_json }}' }, ['meta_json:string'], POSTS), alwaysOutputData: true },
@@ -134,8 +134,12 @@ const quanLy = [
   ghi('Xoay: thêm lịch', 10.5, 'upsert', [{ keyName: 'ma', condition: 'eq', keyValue: '={{ $json.ghi.ma }}' }], cotGhi, COT_XOAY, XOAY), // bấm hai lần vẫn một lịch
   { ...ghi('Xoay: lưu lịch', 10.5, 'update', [{ keyName: 'ma', condition: 'eq', keyValue: '={{ $json.ghi.ma }}' }, { keyName: 'updated_ms', condition: 'eq', keyValue: '={{ $json.rev }}' }], cotGhi, COT_XOAY, XOAY), alwaysOutputData: true },
   N('Xoay: bài cần gỡ', 'code', 2, 11.5, { jsCode: "const x = $('Xoay: xét').first().json; return $input.first().json.ma && x.go.length ? x.go.map(draft_id => ({ json: { draft_id } })) : [{ json: { draft_id: '-' } }];" }),
-  { ...ghi('Xoay: gỡ bài hẹn', 12.5, 'update', [{ keyName: 'draft_id', condition: 'eq', keyValue: '={{ $json.draft_id }}' }, { keyName: 'status', condition: 'eq', keyValue: 'scheduled' }], { status: 'cancelled', updated_ms: '={{ Date.now() }}' }, ['status:string', 'updated_ms:number'], POSTS), alwaysOutputData: true },
-  N('Xoay: trả lời', 'code', 2, 13.5, { jsCode: "const x = $('Xoay: xét').first().json, hut = $('Xoay: lưu lịch').isExecuted && !$('Xoay: lưu lịch').first().json.ma;\nreturn [{ json: hut ? { ok: false, luc: Date.now(), loi: 'lich_moi' } : x.tra }];" }),
+  { ...ghi('Xoay: gỡ bài hẹn', 12.5, 'update', [{ keyName: 'draft_id', condition: 'eq', keyValue: '={{ $json.draft_id }}' }, { keyName: 'status', condition: 'eq', keyValue: 'scheduled' }], { status: "={{ /^D\\d{10}x/.test($json.draft_id) ? 'cancelled' : 'review' }}", schedule_ms: 0, updated_ms: '={{ Date.now() }}' }, ['status:string', 'schedule_ms:number', 'updated_ms:number'], POSTS), alwaysOutputData: true }, // bản nháp của dịp mới bị gỡ thì về lại bản nháp
+  // Vừa mở lượt chuyển chiến dịch và đã lưu được: gọi bot viết bài đầu tiên, không chờ. Bot đang tắt thì tick 5 phút của bot làm tiếp khi bật lại.
+  neu('Chuyển: gọi bot?', 13.5, "={{ !!$('Xoay: xét').first().json._goi && !($('Xoay: lưu lịch').isExecuted && !$('Xoay: lưu lịch').first().json.ma) }}"),
+  N('Chuyển: gói cho bot', 'code', 2, 14.5, { jsCode: "return [{ json: $('Xoay: xét').first().json._goi }];" }),
+  { ...goiBot(15.5, 'Chuyển: gọi bot'), onError: 'continueRegularOutput', alwaysOutputData: true },
+  N('Xoay: trả lời', 'code', 2, 16.5, { jsCode: "const x = $('Xoay: xét').first().json, hut = $('Xoay: lưu lịch').isExecuted && !$('Xoay: lưu lịch').first().json.ma;\nreturn [{ json: hut ? { ok: false, luc: Date.now(), loi: 'lich_moi' } : x.tra }];" }),
   // Gắn link sản phẩm: gọi workflow Đồng bộ link và chờ kết quả, cùng workflow với lệnh /link của bot. Chỉ gửi việc cần làm, không gửi header có khóa.
   neu('Gắn link?', 5, '={{ !!$json._link }}'),
   goiCon('Link: gọi workflow', 6, '__WF_DONG_BO_LINK__', '_link', ['viec', 'chat_id', 'fb_id', 'product_id', 'bai', 'chu', 'web']),
@@ -156,12 +160,12 @@ const quanLy = [
   ghi('Cài đặt: lưu', 8, 'upsert', [{ keyName: 'khoa', condition: 'eq', keyValue: '={{ $json.khoa }}' }], chep(COT_CONFIG), COT_CONFIG, CONFIG),
   N('Trả lời', 'code', 2, 9, { jsCode: "return [{ json: $('Xét').first().json.tra }];" }),
 ];
-for (const n of quanLy) if (['Có gì để lưu?', 'Cài đặt: tách dòng', 'Cài đặt: lưu', 'Trả lời'].includes(n.name)) n.position[1] = 240; else if (/^(Link: |Gắn link)/.test(n.name)) n.position[1] = 480; else if (/^Sản phẩm/.test(n.name)) n.position[1] = 720; else if (n.name === 'Xoay: thêm lịch') n.position[1] = -360; else if (/^Xoay: /.test(n.name)) n.position[1] = -240; else if (/^Thẻ: /.test(n.name)) n.position[1] = -480;
+for (const n of quanLy) if (['Có gì để lưu?', 'Cài đặt: tách dòng', 'Cài đặt: lưu', 'Trả lời'].includes(n.name)) n.position[1] = 240; else if (/^(Link: |Gắn link)/.test(n.name)) n.position[1] = 480; else if (/^Sản phẩm/.test(n.name)) n.position[1] = 720; else if (n.name === 'Xoay: thêm lịch') n.position[1] = -360; else if (/^(Xoay|Chuyển): /.test(n.name)) n.position[1] = -240; else if (/^Thẻ: /.test(n.name)) n.position[1] = -480;
 const noiQL = {}; chuoi(noiQL, ['Cổng quản lý', 'Cấu hình của bot', 'Cài đặt: đọc', 'Cấu hình', 'Xét', 'Đăng lại?']); day(noiQL, 'Đăng lại?', 'Gắn link?', 1); chuoi(noiQL, ['Gắn link?', 'Link: gọi workflow', 'Link: trả lời']); day(noiQL, 'Gắn link?', 'Sản phẩm web?', 1); chuoi(noiQL, ['Sản phẩm web?', 'Sản phẩm: gọi workflow', 'Sản phẩm: trả lời']); day(noiQL, 'Sản phẩm web?', 'Rà kho?', 1); chuoi(noiQL, ['Rà kho?', 'Dọn: đọc bài', 'Dọn: đọc tư liệu', 'Dọn: các thư mục', 'Dọn: từng thư mục', 'Dọn: danh sách']);
 day(noiQL, 'Dọn: từng thư mục', 'Dọn: đọc file R2', 1); day(noiQL, 'Dọn: đọc file R2', 'Dọn: từng thư mục');
 day(noiQL, 'Rà kho?', 'Có gì để lưu?', 1); chuoi(noiQL, ['Có gì để lưu?', 'Cài đặt: tách dòng', 'Cài đặt: lưu', 'Trả lời']); day(noiQL, 'Có gì để lưu?', 'Trả lời', 1);
-chuoi(noiQL, ['Đăng lại?', 'Xoay: đọc lịch', 'Xoay: đọc bài', 'Xoay: xét', 'Xoay: đổi thẻ?', 'Thẻ: lưu', 'Thẻ: trả lời']); day(noiQL, 'Xoay: đổi thẻ?', 'Xoay: cần lưu?', 1); chuoi(noiQL, ['Xoay: cần lưu?', 'Xoay: lịch mới?', 'Xoay: thêm lịch', 'Xoay: trả lời']);
-day(noiQL, 'Xoay: cần lưu?', 'Xoay: trả lời', 1); day(noiQL, 'Xoay: lịch mới?', 'Xoay: lưu lịch', 1); chuoi(noiQL, ['Xoay: lưu lịch', 'Xoay: bài cần gỡ', 'Xoay: gỡ bài hẹn', 'Xoay: trả lời']);
+chuoi(noiQL, ['Đăng lại?', 'Xoay: đọc lịch', 'Xoay: đọc bài', 'Xoay: xét', 'Xoay: đổi thẻ?', 'Thẻ: lưu', 'Thẻ: trả lời']); day(noiQL, 'Xoay: đổi thẻ?', 'Xoay: cần lưu?', 1); chuoi(noiQL, ['Xoay: cần lưu?', 'Xoay: lịch mới?', 'Xoay: thêm lịch', 'Chuyển: gọi bot?', 'Chuyển: gói cho bot', 'Chuyển: gọi bot', 'Xoay: trả lời']); day(noiQL, 'Chuyển: gọi bot?', 'Xoay: trả lời', 1);
+day(noiQL, 'Xoay: cần lưu?', 'Xoay: trả lời', 1); day(noiQL, 'Xoay: lịch mới?', 'Xoay: lưu lịch', 1); chuoi(noiQL, ['Xoay: lưu lịch', 'Xoay: bài cần gỡ', 'Xoay: gỡ bài hẹn', 'Chuyển: gọi bot?']);
 fs.writeFileSync(path.join(here, 'workflow-quan-ly.json'), JSON.stringify({ name: 'Opalina: Content Dashboard (cài đặt, dọn dẹp)', nodes: quanLy, connections: noiQL, settings, pinData: {} }, null, 1) + '\n');
 console.log('OK', quanLy.length, 'node → n8n/content-dashboard/workflow-quan-ly.json');
 
