@@ -574,3 +574,15 @@ Hai mục bàn giao này đặt trước mục 15:20 để PR #48 gộp vào cu�
 - Publish 20:21 theo lời anh Thái: bot `18e789ca` (417 node, trước `03975955`). Chỉ bốn node đổi mã: `Web: chuẩn bị`, `Web: soát lời`, `Web: kiểm bài`, `Web: dựng sản phẩm`. Dây nối, credential, người dùng, kênh báo, `dryRunPost` giữ nguyên.
 - Kiểm: 217 test bot, 83 test dashboard, `kb10` và `kb11` trên n8n thử. Chưa thử hai câu này với Hermes thật.
 - Quay lui: Publish lại `03975955` và Revert PR #48.
+
+## 25/12/2026 21:00 VN — Claude · sửa tiêu đề, nội dung sản phẩm đang bán từ bot và web (PR #52)
+**Vì sao:** anh Thái giao ngày 25/12: sửa lời bài của sản phẩm đang bán mà không phải vào WordPress.
+- **Bản sửa riêng** cho mẫu do bot đăng (3180, 3223, 3233, 3239, 3248), nằm ở `meta_json.sua`. Bản đang bán, trạng thái và trang khách xem không đổi. Soạn bằng đúng đường soạn cũ.
+- **Xem hai bản cạnh nhau**, phần đổi tô vàng, kèm danh sách "mục: cũ → mới". Bấm ✅ thì mới ghi lên opalina.vn, từng lần một. ❌ bỏ bản sửa. ↩️ lấy lại một trong 3 bản cũ gần nhất, có hỏi lại.
+- WordPress chỉ nhận tên, mô tả, mô tả ngắn, ba meta SEO. Ghi chú làm đổi giá, li, loại đá, size, SKU thì bot dừng, nói rõ và chỉ sang WordPress.
+- Trang đã được sửa tay trong WordPress: báo phần nào khác, dừng, đồng ý rồi mới thay; bản sửa tay được cất lại. Ghi xong đọc lại trang rồi mới tính là được. WordPress lỗi hay mới nhận một phần thì nói rõ, bấm lại được. Có khóa để hai lượt bấm không cùng ghi.
+- Chỉ sửa nội dung thì tên, tiêu đề SEO, màu ngọc giữ nguyên. Tiêu đề dài thì tiêu đề SEO cắt gọn mà vẫn đủ "| Opalina"; trước đây tiêu đề dài làm khóa nút đăng, nay hết, kể cả với mẫu mới.
+- Mã: `code/ban-sua.js`, `127-web-ban-sua.js`, `128-web-ban-sua-len.js`; lệnh mới `wn`, `wh`, `wr`. Dashboard: `hopBanSua`, `hopCuBan`, `hopSuaLoi`.
+- Publish 20:52: bot `90c7ad26` (435 node, trước `18e789ca`), cổng đọc `5d1d1972` (trước `410d37a0`), cổng ra lệnh `11ec1d0b` (trước `4a84b680`). Bot có 18 node mới, 12 node đổi mã; credential, người dùng, kênh báo, `dryRunPost` giữ nguyên.
+- Kiểm: 225 test bot (8 test mới), 87 test dashboard (4 test mới); n8n thử `kb12` mới với WordPress giả, `kb1`, `kb5`, `kb6`, `kb7`, `kb10`, `kb11`; trình duyệt `kb-ban-sua` mới, `kb-tieu-de`, `kb-web`. Soạn thử 15 yêu cầu trên dữ liệu thật của 5 mẫu, không ghi gì. **Chưa ghi lên sản phẩm thật nào.**
+- Quay lui: lấy lại bản cũ cho sản phẩm đã cập nhật (nếu có), Publish lại ba bản trước và Revert PR #52.

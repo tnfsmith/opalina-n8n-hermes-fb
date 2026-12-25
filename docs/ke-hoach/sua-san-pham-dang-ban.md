@@ -1,6 +1,6 @@
 # Việc giao: sửa tiêu đề và nội dung sản phẩm đang bán, ngay từ bot và web
 
-**Trạng thái: bước 1 đã xong và đang chạy (5 mẫu do bot đăng), PR #@PR. Chưa thử trên sản phẩm thật, chờ anh chọn mẫu.** Bước 2 (33 mẫu còn lại) chưa làm, chờ lời anh. Mô tả cách làm thật: AGENTS.md, DATA.md mục Bài website, `code/ban-sua.js`.
+**Trạng thái: bước 1 đã xong và đang chạy (5 mẫu do bot đăng), PR #52. Chưa thử trên sản phẩm thật, chờ anh chọn mẫu.** Bước 2 (33 mẫu còn lại) chưa làm, chờ lời anh. Mô tả cách làm thật: AGENTS.md, DATA.md mục Bài website, `code/ban-sua.js`.
 
 Lời anh, 25/12/2026: "Ghi nhận việc này vào trong bàn giao để Claude tài khoản khác thực hiện", cho câu hỏi "Anh có muốn sửa được tiêu đề và nội dung của sản phẩm đang bán ngay từ bot và web không? Hiện phải sửa trong WordPress."
 
