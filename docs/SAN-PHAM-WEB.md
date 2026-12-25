@@ -1,6 +1,6 @@
 # Lấy sản phẩm opalina.vn về soạn bài Facebook
 
-Workflow n8n riêng, tên "▶️ Opalina: Lấy sản phẩm opalina.vn về soạn bài FB", mã `__MA_WF__`, 26 node (gồm một ghi chú). Mã bản đang chạy: xem `STATUS.md`. Nguồn: `n8n/san-pham-web/`.
+Workflow n8n riêng, tên "▶️ Opalina: Lấy sản phẩm opalina.vn về soạn bài FB", mã `htTwYK4uISsr7oqN`, 26 node (gồm một ghi chú). Mã bản đang chạy: xem `STATUS.md`. Nguồn: `n8n/san-pham-web/`.
 
 ## Làm gì
 Tìm sản phẩm đang bán trên opalina.vn mà **chưa có bài trên Page Opalina PEARL và chưa có trong "Bài viết FB"**. Chọn một mẫu thì lấy ảnh, tên, link sản phẩm về thành một bộ đang chờ của bot, rồi soạn như bộ ảnh gửi từ Telegram.

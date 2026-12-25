@@ -52,6 +52,11 @@ test('Facebook hoặc website không trả lời: nói rõ, không im lặng', a
   const a = await chay({ viec: 'dsweb', web: '1' }, moi({ fbLoi: 'token hết hạn' })); assert.equal(a.ok, true); assert.match(a.loi, /token hết hạn/); assert.equal(a.sp.length, 6); assert.match((await chay({ viec: 'menu', chat_id: CHAT }, moi({ fbLoi: 'token hết hạn' }))).reply, /^⚠️ Facebook không trả/);
   assert.equal((await chay({ viec: 'dsweb', web: '1' }, moi({ sp: [{ error: 'x' }] }))).loi, 'web_loi'); assert.match((await chay({ viec: 'menu', chat_id: CHAT }, moi({ sp: [{ error: 'x' }] }))).reply, /Không đọc được/);
 });
+test('Page có 600 bài, web có 40 mẫu: so xong trong hai giây (bản đầu mất 26 giây trên n8n thật)', async () => {
+  const chu = 'mặt dây lắc tay bông tai nhẫn hoa bướm cỏ bốn lá xà cừ đen trắng xanh garnet citrine amethyst moissanite topaz ngọc trai biển 8 li quà cho nàng dịu dàng lấp lánh'.split(' '), cau = (n, k) => Array.from({ length: n }, (_, i) => chu[(i * 7 + k * 13 + i * k) % chu.length]).join(' ');
+  const sp = Array.from({ length: 40 }, (_, i) => ({ ...SP[i % SP.length], id: 5000 + i, name: cau(7, i) + ' – Bạc S925', permalink: W + 'thu-' + i + '/' })), feed = Array.from({ length: 600 }, (_, i) => ({ id: '9_' + (100000 + i), message: 'Bài ' + i + ' ' + cau(60, i), created_time: '2026-01-02T02:00:00+0000' }));
+  const t = performance.now(), x = await chay({ viec: 'dsweb', web: '1' }, moi({ sp, feed })), lau = performance.now() - t; assert.equal(x.sp.length, 40); assert.ok(lau < 2000, Math.round(lau) + ' ms');
+});
 test('Bấm Execute trong n8n chỉ là xem trước', async () => {
   const tt = moi(), x = await chay({}, tt, true); assert.equal(x.ds.length, 6); assert.match(x.ds[0], /^3248 \| chưa đăng Page/); assert.equal(tt.inbox.length + tt.kho.length, 0);
 });
