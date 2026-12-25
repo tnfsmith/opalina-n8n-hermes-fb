@@ -26,5 +26,8 @@
   "wm": { "ten": "Chọn ảnh, clip cho bài website", "chu": 600, "phut": 3, "bai": "web" },
   "wu": { "ten": "Cập nhật ảnh, clip lên opalina.vn", "chu": 600, "phut": 20, "bai": "web" },
   "wc": { "ten": "Đổi danh mục trên opalina.vn", "arg": "^\\d{1,9}(,\\d{1,9}){0,9}$", "phut": 5, "bai": "web" },
-  "wk": { "ten": "Sửa phân loại, SKU", "chu": 5000, "phut": 5, "bai": "web" }
+  "wk": { "ten": "Sửa phân loại, SKU", "chu": 5000, "phut": 5, "bai": "web" },
+  "wn": { "ten": "Cập nhật bản sửa lên opalina.vn", "arg": "^[0-9a-z]{6,10}(\\.[0-9a-z]{1,8})?$", "phut": 5, "bai": "web" },
+  "wh": { "ten": "Bỏ bản sửa", "arg": "^[0-9a-z]{6,10}$", "phut": 3, "bai": "web" },
+  "wr": { "ten": "Lấy lại bản cũ trên opalina.vn", "arg": "^[0-9a-z]{6,10}\\.ok$", "phut": 5, "bai": "web" }
 }
