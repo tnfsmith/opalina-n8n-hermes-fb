@@ -38,6 +38,6 @@ KIỂM XONG THÌ BÁO ANH TRONG 10 DÒNG: bản đang chạy có khớp không, 
 VIỆC LẦN NÀY: <anh ghi việc mới ở đây>
 Nếu anh để trống: chỉ báo phần kiểm ở trên rồi hỏi anh các việc đang chờ:
 - Thử sửa tiêu đề, nội dung trên một sản phẩm đang bán thật: mẫu nào (3180, 3223, 3233, 3239, 3248), anh bấm hay em bấm. Chưa có lời anh thì không ghi gì lên sản phẩm thật.
-- Đã dán 34 lệnh vào BotFather, thử sửa lời một bài trên Page chưa; có gì cần chỉnh không.
+- Đã dán 34 lệnh vào BotFather chưa; có gì cần chỉnh không.
 - Có làm tiếp cho 33 mẫu không do bot đăng không (docs/ke-hoach/sua-san-pham-dang-ban.md, bước 2).
 ```
