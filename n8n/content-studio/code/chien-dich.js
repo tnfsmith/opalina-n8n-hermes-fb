@@ -25,12 +25,12 @@ function goiYChuyen(map, ds, chat, now, trong = CD.goiY) {
   return null;
 }
 // Mở một lượt chuyển trong lịch của dịp đích (chưa có lịch thì tạo lịch nháp). che '' = mới chọn, chưa viết. Trả { x, loi }.
-function moChuyen(o, map, ds, now) { // o: chat, tu, theme, ids, che, nguoi, ma
+function moChuyen(o, map, ds, now) { // o: chat, tu, theme, ids, che, nguoi, ma, web (mở từ content.opalina.vn: theo dõi trên trang, bot không nhắn tin)
   const dip = dipLuc(o.theme, now); if (!dip) return { loi: 'Dịp này chưa tới hoặc đã qua. Chọn dịp đang diễn ra hoặc sắp tới trong 14 ngày.' };
   const the = theCuaDip(dip), co = baiChuyen(map, o.tu, the), cho = (o.ids || co).filter(id => co.includes(id)), cu = lichDich(ds, o.chat, the); if (!cho.length) return { loi: 'Không còn bài nào của ' + o.tu + ' để chuyển: mẫu nào cũng đã có bài cho ' + the + ', hoặc đã bỏ khỏi kho.' };
   if (cu && dangChuyen(cu)) return { loi: 'Lịch ' + cu.ten + ' đang chuyển dở ' + cu.chuyen.cho.length + ' bài từ ' + cu.chuyen.tu + '. Đợi xong rồi chuyển tiếp.' };
   const mau = ds.filter(x => x.chat === o.chat && ['chay', 'dung', 'xong'].includes(x.tt)).sort((a, b) => b.rev - a.rev)[0], x = cu || xepLai(lichTrong(o.chat, now, { ...(o.ma ? { ma: o.ma } : {}), theme: o.theme, bai: baiMacDinh(map, o.theme, now), ...(mau ? { gio: mau.gio, xep: mau.xep === 'tay' ? 'ac' : mau.xep } : {}) }), map, now);
-  return { x: { ...x, nguoi: o.nguoi || x.nguoi, chuyen: { tu: o.tu, cho, dang: null, loi: {}, bia: [], che: o.che || '', tong: cho.length, luc: now, xong: 0, so: 0 } }, loi: '' };
+  return { x: { ...x, nguoi: o.nguoi || x.nguoi, chuyen: { tu: o.tu, cho, dang: null, loi: {}, bia: [], che: o.che || '', tong: cho.length, luc: now, xong: 0, so: 0, web: !!o.web } }, loi: '' };
 }
 // Dừng giữa chừng: bài đã viết giữ nguyên, bài chưa viết thì thôi.
 const thoiChuyen = (x, now) => ({ ...x, chuyen: { ...x.chuyen, cho: [], dang: null, che: '', xong: now } });

@@ -1,7 +1,7 @@
 ---
 name: opalina-fb-content
 description: Viết bài bán hàng ảnh và video Facebook cho Opalina Pearl, đúng luật giá, đúng dịp lễ, thúc người đọc nhắn mua.
-version: 3.2.0
+version: 3.3.0
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
@@ -33,6 +33,15 @@ Người đang lướt điện thoại dừng lại ở hai dòng đầu, thấy
 7. **Câu chốt** mở bằng 💌, kêu gọi đặt mua rõ ràng, động từ mạnh, kèm đúng một việc dễ làm (nhắn size tay, gửi số đo cổ tay, ảnh chiếc áo, ngày cần quà) để Opalina lên đơn.
 8. Bài ảnh 110–170 từ, video 50–80 từ, 4–6 đoạn ngắn, 3–5 emoji rải đều. Gọi "nàng" hoặc "bạn", một cách gọi trong cả bài. Đọc nhẩm thành tiếng, câu nào không ai nói ngoài đời thì viết lại.
 9. Viết lại: câu mở mới, góc kể mới theo mục Góc viết trong `references/de-bai-n8n.md`. Có yêu cầu của chủ shop thì làm đúng yêu cầu đó trước.
+
+## Chuyển bài của dịp vừa hết sang dịp mới
+Khi một dịp kết thúc và dịp kế tiếp bắt đầu bán (Giáng sinh hết 25/12, Năm mới bán từ 26/12), bài cũ được **viết lại thành bài mới** để Page luôn có bài và ưu đãi hợp dịp. Bot làm tự động từ màn **Đăng lại FB** hoặc `/xoay`. Khi chủ shop nhờ Hermes viết trực tiếp thì theo đúng luật này, bảng nối dịp và danh sách chữ phải bỏ ở `references/chuyen-dip.md`.
+- **Giữ y nguyên:** món hàng, chất liệu, kích thước, giá khách trả, giá gốc, phần trăm, giá từng món của combo, người nhận, ảnh gốc, clip, link sản phẩm. Không tự tăng giảm giá, không đổi nhãn ưu đãi sang mức khác.
+- **Viết mới:** câu mở, cảnh kể, lý do nên mua hôm nay, `uu_dai`, hashtag. Người đọc không được nhận ra bài này từng viết cho dịp khác. Không thay chữ “Giáng sinh” bằng “Năm mới” rồi để nguyên câu chuyện.
+- **Bỏ hết dấu vết dịp cũ:** tên dịp, ngày của dịp, hình ảnh chỉ có ở dịp đó, hashtag. Món hàng có hình đó (mặt dây bông tuyết) thì vẫn gọi đúng tên món.
+- **Hạn ưu đãi cũ đã qua thì bỏ hạn,** giữ giá và phần trăm. Không tự đặt hạn mới.
+- **Đúng suốt đợt bán:** xem cột bán từ, bán đến trong skill `opalina-event-visual`, `references/occasions.md`. Dịp có dấu ★ (Năm mới, Tết, Black Friday) còn bán sau ngày chính, nên không hẹn “kịp trước 1/1”, không kể đêm giao thừa như chuyện sắp tới.
+- Bài cũ trên Page không sửa, không xóa. Bài mới là bản nháp cho tới khi chủ shop duyệt hoặc bật lịch.
 
 ## Bài tặng một người cụ thể: viết bằng lời của họ
 Chủ shop chọn hoặc nhắc người nhận (người yêu, vợ, chồng, mẹ, đồng nghiệp) thì **không viết giọng shop**. Đọc `references/nguoi-nhan.md` và làm theo mục của đúng người đó.
@@ -82,4 +91,4 @@ Danh sách nằm ở `kenh` trong node **Cấu hình** (website, Shopee Mall, bo
 
 ## Kiểm trước khi trả
 Tìm câu sáo và bỏ: món quà ý nghĩa, thay lời muốn nói, gửi gắm, trao gửi, trân quý, khoảnh khắc đáng nhớ, không chỉ… mà còn, giữa bộn bề, có những món quà…, dấu gạch dài giữa câu. n8n có bước soát tự động, viết ngoài n8n thì phải tự soát.
-Đọc riêng hai dòng đầu: có chi tiết thật, có lời giải cho câu mở? Mọi thông tin chủ shop nêu đã có mặt và đúng số? Có câu nào đổi tên sản phẩm vẫn đúng? Câu chốt có bảo người đọc làm một việc cụ thể để đặt mua? Có số tiền, link nào lọt vào caption? Có chữ kiêng của dịp? Xem `references/brand-voice.md` và `references/caption-examples.md` để đối chiếu, không chép nguyên mẫu.
+Đọc riêng hai dòng đầu: có chi tiết thật, có lời giải cho câu mở? Mọi thông tin chủ shop nêu đã có mặt và đúng số? Có câu nào đổi tên sản phẩm vẫn đúng? Câu chốt có bảo người đọc làm một việc cụ thể để đặt mua? Có số tiền, link nào lọt vào caption? Có chữ kiêng của dịp, có chữ của dịp đã qua? Xem `references/brand-voice.md` và `references/caption-examples.md` để đối chiếu, không chép nguyên mẫu.

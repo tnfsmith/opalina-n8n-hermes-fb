@@ -29,7 +29,7 @@ if (!['xoay-thu', 'xoay-luu'].includes(b.viec)) return sai('viec_la');
 if (b.viec === 'xoay-luu' && b.lam === 'chuyen') {
   const chat = String(b.chat || ''), { map } = cua(chat), nguoi = String(b.ten || '').slice(0, 40), bai = Array.isArray(b.bai) ? b.bai.map(String).slice(0, XV.maxBai) : []; if (!/^X[a-z0-9]{6,12}$/.test(String(b.ma || '')) || !map.size || !laThe(b.tu) || !laDip(String(b.theme || '')) || !['nhap', 'chay'].includes(b.che) || !bai.length) return sai('lenh_la');
   const dang = rows.find(x => x.chat === chat && x.theme === b.theme && dangChuyen(x)); if (dang && dang.chuyen.tu === b.tu && dang.nguoi === nguoi && now - dang.chuyen.luc < 10 * 60e3) return tra(xem(rows));
-  const r = moChuyen({ chat, tu: b.tu, theme: b.theme, ids: bai, che: b.che, nguoi, ma: b.ma }, map, rows, now); if (r.loi) return sai('lich_sai', r.loi); if (!r.x.rev && cu) return sai('lich_moi');
+  const r = moChuyen({ chat, tu: b.tu, theme: b.theme, ids: bai, che: b.che, nguoi, ma: b.ma, web: true }, map, rows, now); if (r.loi) return sai('lich_sai', r.loi); if (!r.x.rev && cu) return sai('lich_moi');
   const y = { ...r.x, rev: dongLich(r.x, now).updated_ms }; return tra(xem([...rows.filter(x => x.ma !== y.ma), y]), { _moi: !r.x.rev, ghi: dongLich(r.x, now), rev: r.x.rev, _goi: { ma: '', act: 'chuyen', id: y.ma, arg: '', chu: '', rev: 0, chat } });
 }
 // Trang bản cũ không gửi cách xoay: giữ cách đang có, lịch mới thì đúng thứ tự trang gửi.

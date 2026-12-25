@@ -2,6 +2,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+// Đồng hồ giả: luôn là 10:00 24/12/2026, lúc Giáng sinh đang diễn ra, để bài kiểm tra không hỏng theo ngày thật.
+{const T=Date,lech=T.UTC(2026,11,24,3)-T.now();globalThis.Date=class extends T{constructor(...a){if(a.length)super(...a);else super(T.now()+lech);}static now(){return T.now()+lech;}};}
 const w=JSON.parse(fs.readFileSync(new URL('../n8n/content-studio/workflow.json',import.meta.url))), nodes=Object.fromEntries(w.nodes.map(n=>[n.name,n.parameters]));
 const cfg={maxPhotos:10,allowedUserIds:['7'],postSlots:['11:30','20:00'],occasionLeadDays:7,kenh:[],linkTrongBai:true,webReady:true,site:'https://opalina.vn'}, chat_id='7', GIO=3600e3, NGAY=24*GIO, NAY=Date.now();
 const items=rows=>({all:()=>rows.map(json=>({json})),first:()=>({json:rows[0]})});

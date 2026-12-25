@@ -299,6 +299,8 @@ test('Hết Giáng sinh: chuyển cả chiến dịch sang Năm mới thành b�
  j=tt.bam('cv:nhap',m);assert.match(j.chu,/xong 0\/3/);assert.deepEqual(tt.viec,[{ma:m,xong:'',ly:''}]);assert.ok(j.cb.includes('xv|'+m+'|ct'));assert.match(tt.bam('cv:chay',m).chu,/Đang viết rồi/);
  tt.buoc(tt.viec.shift());assert.deepEqual(tt.viet.map(w=>w.id),['D1a']);assert.match(tt.bam('v',m).chu,/đang viết ảnh · nhẫn D1a/);assert.equal(tt.vietHet(),3);
  assert.equal(tt.tin.length,1);assert.match(tt.tin[0],/✅ Đã chuyển 3\/3 bài Christmas2026 sang NewYear2027/);assert.match(tt.tin[0],/Chưa bài nào lên Facebook/);assert.equal(tt.fb.length,0);
+ // Cùng lượt đó nhưng mở từ content.opalina.vn: viết y hệt, Telegram không có tin nào
+ const w2=may(structuredClone(cu)),m2=ma(w2.bam('cd:Christmas2026'),'cv:nhap');w2.bam('cv:nhap',m2);{const l=lichNm(w2),d=JSON.parse(l.de_xuat);d.chuyen.web=true;l.de_xuat=JSON.stringify(d);}w2.buoc(w2.viec.shift());assert.equal(w2.vietHet(),3);assert.equal(w2.tin.length,0);assert.equal(dxNm(w2).so,3);assert.equal(dxNm(w2).web,true);
  const x=lichNm(tt);assert.equal(x.trang_thai,'nhap');assert.deepEqual(JSON.parse(x.bai).sort(),['DmD1a','DmD1b','DmD1c']);assert.equal(tt.buoc(),null,'xong rồi thì tick không làm gì');
  for(const p of cu)assert.deepEqual({...tt.posts.find(q=>q.draft_id===p.draft_id),id:0},{...p,id:0},'bài cũ giữ nguyên từng cột');
  j=tt.bam('v',m);assert.match(j.chu,/🆕 ảnh · nhẫn D1a/);assert.match(j.chu,/Đã chuyển 3\/3 bài/);j=tt.bam('bat',m);assert.match(j.chu,/Đã bật lịch/);

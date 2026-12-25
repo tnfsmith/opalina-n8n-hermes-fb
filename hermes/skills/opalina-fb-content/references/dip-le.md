@@ -126,8 +126,8 @@
 ## Năm mới · `newyear`
 
 - Giọng: đón năm mới rạng rỡ
-- Phong tục, thói quen mua: Tối 31/12 tiệc tất niên, đếm ngược, pháo hoa, chụp ảnh lấp lánh; ngày đầu năm mở một thứ mới cho mình. Hai nhóm mua: đi tiệc cần món bắt sáng, và tự thưởng vì đã qua một năm. Nối ngay sang mùa sắm Tết.
-- Tránh: đe dọa thời gian trôi
+- Phong tục, thói quen mua: Những ngày cuối tháng 12 có tiệc tất niên, đếm ngược, pháo hoa, chụp ảnh lấp lánh; sang tháng 1 là mở một thứ mới cho mình, quay lại chỗ làm với diện mạo mới, gặp mặt đầu năm. Hai nhóm mua: đi tiệc cần món bắt sáng, và tự thưởng vì đã qua một năm. Quà tặng nhau lúc này là lời chúc cho mười hai tháng tới. Sau đó nối ngay sang mùa sắm Tết.
+- Tránh: đe dọa thời gian trôi; lẫn sang Tết Nguyên đán (lì xì, mai đào, bánh chưng, đầu xuân, ông bà); mở bài bằng câu chúc mừng năm mới kiểu khẩu hiệu
 - Kiểu trang trí bìa: Pháo hoa đêm giao thừa · Nâng ly đón năm mới · Kim tuyến, ruy băng vàng · Bóng bay ánh kim
 
 ## Tri ân khách hàng · `thanks`

@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (455 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (467 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Nguồn: `n8n/content-studio/workflow.json` (455 node). Tên node là khóa: cod
 | Cài đặt: đọc | dataTable | đọc/xử lý | Cấu hình |
 | Cấu hình | code | đọc/xử lý | Việc gì? |
 | Dash: nhận lệnh | executeWorkflowTrigger | đọc/xử lý | Cài đặt: đọc |
-| Việc gì? | switch | đọc/xử lý | TG: đọc tin (nhánh 0), Nút chọn mẫu? (nhánh 1), Đăng: bài đã lên lịch (nhánh 2), Xoay: lịch đang chạy (nhánh 2), Gợi ý: bài vừa đăng (nhánh 2), Lịch dịp: hôm nay (nhánh 3), Gợi ý: đọc lịch (nhánh 3), Thử: giả lập tư liệu (nhánh 4), Dọn: đọc bài (nhánh 5) |
+| Việc gì? | switch | đọc/xử lý | TG: đọc tin (nhánh 0), Nút chọn mẫu? (nhánh 1), Đăng: bài đã lên lịch (nhánh 2), Xoay: lịch đang chạy (nhánh 2), Gợi ý: bài vừa đăng (nhánh 2), Chuyển: việc gì? (nhánh 2), Lịch dịp: hôm nay (nhánh 3), Gợi ý: đọc lịch (nhánh 3), Thử: giả lập tư liệu (nhánh 4), Dọn: đọc bài (nhánh 5), Chuyển: việc gì? (nhánh 6) |
 | TG: đọc tin | code | đọc/xử lý | Tin loại gì? |
 | Tin loại gì? | switch | đọc/xử lý | Tư liệu: tin mới? (nhánh 0), Ghi chú: tin mới? (nhánh 1), Dash? TG: trả lời (nhánh 2), Bỏ tư liệu: lấy tư liệu (nhánh 3), TG: đọc nút (nhánh 4), Dọn: đọc bài (nhánh 5) |
 | Tư liệu: tin mới? | dataTable | ghi | Tư liệu: giữ chỗ |
@@ -328,7 +328,7 @@ Nguồn: `n8n/content-studio/workflow.json` (455 node). Tên node là khóa: cod
 | Xoay: xử lý | code | đọc/xử lý | Xoay: cần lưu? |
 | Xoay: cần lưu? | switch | đọc/xử lý | Xoay: thêm lịch (nhánh 0), Xoay: lưu lịch (nhánh 1), Xoay: tin (nhánh 2) |
 | Xoay: thêm lịch | dataTable | đọc/xử lý | Xoay: tin |
-| Xoay: lưu lịch | dataTable | đọc/xử lý | Xoay: tin, Xoay: bài cần gỡ |
+| Xoay: lưu lịch | dataTable | đọc/xử lý | Xoay: tin, Xoay: bài cần gỡ, Chuyển: việc gì? |
 | Xoay: tin | code | đọc/xử lý | Xoay: sửa tại chỗ? |
 | Xoay: bài cần gỡ | code | đọc/xử lý | Xoay: gỡ bài hẹn |
 | Xoay: gỡ bài hẹn | dataTable | đọc/xử lý |  |
@@ -347,9 +347,11 @@ Nguồn: `n8n/content-studio/workflow.json` (455 node). Tên node là khóa: cod
 | Xoay: đọc bài của lịch | dataTable | đọc/xử lý | Xoay: giá web |
 | Xoay: giá web | httpRequest | đọc/xử lý | Xoay: chọn bài |
 | Xoay: chọn bài | code | đọc/xử lý | Xoay: giành lượt |
-| Xoay: giành lượt | dataTable | đọc/xử lý | Xoay: bài hẹn mới, Xoay: bài lỡ giờ, Xoay: tin báo |
+| Xoay: giành lượt | dataTable | đọc/xử lý | Xoay: bài hẹn mới, Xoay: bản nháp tới lượt, Xoay: bài lỡ giờ, Xoay: tin báo |
 | Xoay: bài hẹn mới | code | đọc/xử lý | Xoay: thêm bài hẹn |
 | Xoay: thêm bài hẹn | dataTable | đọc/xử lý |  |
+| Xoay: bản nháp tới lượt | code | đọc/xử lý | Xoay: hẹn bản nháp |
+| Xoay: hẹn bản nháp | dataTable | đọc/xử lý |  |
 | Xoay: bài lỡ giờ | code | đọc/xử lý | Xoay: gỡ bài lỡ giờ |
 | Xoay: gỡ bài lỡ giờ | dataTable | đọc/xử lý |  |
 | Xoay: tin báo | code | đọc/xử lý | Dash? TG: trả lời, Kênh báo: tin |
@@ -362,6 +364,15 @@ Nguồn: `n8n/content-studio/workflow.json` (455 node). Tên node là khóa: cod
 | Gợi ý: thêm lịch nháp | dataTable | đọc/xử lý | Gợi ý: tin |
 | Gợi ý: lưu lịch | dataTable | đọc/xử lý | Gợi ý: tin |
 | Gợi ý: tin | code | đọc/xử lý | Trả lời: loại nào?, Kênh báo: tin |
+| Chuyển: việc gì? | code | đọc/xử lý | Chuyển: đọc lịch |
+| Chuyển: đọc lịch | dataTable | đọc/xử lý | Chuyển: chọn lịch |
+| Chuyển: chọn lịch | code | đọc/xử lý | Chuyển: đọc bài |
+| Chuyển: đọc bài | dataTable | đọc/xử lý | Chuyển: tính |
+| Chuyển: tính | code | đọc/xử lý | Chuyển: lưu bước |
+| Chuyển: lưu bước | dataTable | đọc/xử lý | Chuyển: bài kế, Chuyển: tin |
+| Chuyển: bài kế | code | đọc/xử lý | Chuyển: viết một bài |
+| Chuyển: viết một bài | executeWorkflow | đọc/xử lý |  |
+| Chuyển: tin | code | đọc/xử lý | TG: chuyển xong |
 | Link: đọc nút | code | đọc/xử lý | Link: gọi workflow |
 | Link: gọi workflow | executeWorkflow | đọc/xử lý | Link: tin |
 | Link: tin | code | đọc/xử lý | Trả lời: loại nào? |
@@ -421,7 +432,7 @@ Nguồn: `n8n/content-studio/workflow.json` (455 node). Tên node là khóa: cod
 | Nhắc web: tính | code | đọc/xử lý | Trả lời: loại nào? |
 | Nhớ: bài đang mở? | code | đọc/xử lý | Nhớ: ghi |
 | Nhớ: ghi | dataTable | đọc/xử lý |  |
-| Dash: kết quả | code | đọc/xử lý | Dash: ghi kết quả |
+| Dash: kết quả | code | đọc/xử lý | Dash: ghi kết quả, Chuyển: việc gì? |
 | Dash: ghi kết quả | dataTable | đọc/xử lý |  |
 | Dash? TG: trả lời | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: trả lời (nhánh 1) |
 | Dash? Chọn mẫu: mấy nút? | if | đọc/xử lý | Dash: kết quả (nhánh 0), Chọn mẫu: mấy nút? (nhánh 1) |
@@ -456,6 +467,7 @@ Nguồn: `n8n/content-studio/workflow.json` (455 node). Tên node là khóa: cod
 | Dash? TG: bảng chức năng | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: bảng chức năng (nhánh 1) |
 | Dash? TG: báo đang so sản phẩm | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: báo đang so sản phẩm (nhánh 1) |
 | Dash? Danh mục: đi đâu? | if | đọc/xử lý | Dash: kết quả (nhánh 0), Danh mục: đi đâu? (nhánh 1) |
+| TG: chuyển xong | telegram | đọc/xử lý |  |
 | Kênh báo: tin | code | đọc/xử lý | TG: kênh báo |
 | TG: kênh báo | telegram | ghi |  |
 

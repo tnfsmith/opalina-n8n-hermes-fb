@@ -142,8 +142,9 @@ test('Viết lại chỉ mở lựa chọn, đọc hai ảnh và văn mẫu; kh�
  assert.equal(rewrite('daily',{...draft,theme:'christmas',image_mode:'event'}).theme,'light');
  assert.equal(rewrite('event',{...draft,theme:'christmas'}).theme,'christmas');
 });
+const kieuCo=new Set(Object.values(JSON.parse(fs.readFileSync(new URL('../data/theme-kit.json',import.meta.url)))).flatMap(k=>(k?.kieu||[]).map(x=>x.ma))); // kiểu trang trí của mọi dịp: bài kiểm tra chạy đúng vào ngày nào cũng được
 test('Bìa ghép là ảnh MỚI đăng kèm đủ ảnh gốc, đúng ở xem trước lẫn lúc đăng, không ghép video',()=>{
- const [mode]=call('Ảnh: đổi chế độ',button('','g'),[draft]);assert.match(mode.image_mode,/^pair\.(thong|chau|tuyet|hopqua|la|ngoctrai|lua|kimcuong|hoa)$/);mode.image_mode='pair';
+ const [mode]=call('Ảnh: đổi chế độ',button('','g'),[draft]);assert.match(mode.image_mode,/^pair\.[a-z]+$/);assert.ok(kieuCo.has(mode.image_mode.slice(5)),mode.image_mode);mode.image_mode='pair';
  const [plan]=call('Ảnh: chuẩn bị',{},[mode]);assert.equal(plan._pair,true);assert.equal(plan._keys.length,2);
  const m=JSON.parse(draft.media_json);m[0].edits={v3_pair_light:'pair.jpg'};
  const pair={...mode,theme:'light',media_json:JSON.stringify(m)};
@@ -598,14 +599,16 @@ const LENH=JSON.parse(fs.readFileSync(new URL('../data/lenh-web.json',import.met
 const ra=n=>(w.connections[n]?.main||[]).map(o=>(o||[]).map(c=>c.node)), dashCfg=(act,o={})=>({'Cấu hình':[{...cfg,route:'btn',dash:{ma:'m1',act,id:'D1a',arg:'',chu:'',rev:5,chat:'7',...o}}]});
 test('Web: mỗi lệnh trong danh sách đều có đường chạy trong bot; lệnh lạ dừng ngay',()=>{
  const mach=nodes['Nút gì?'].rules.values.map(r=>r.conditions.conditions[0].leftValue).join('\n');
- for(const [act,L] of Object.entries(LENH)){const arg=act==='s'?'202612252000':act==='r'?'gift':act==='tt'?'maidao':act==='dg'?'kinh':act==='wc'?'21,23':act==='wn'?'mfk2ab1c.9xz':act==='wh'?'mfk2ab1c':act==='wr'?'mfk2ab1c.ok':'';const id=L.bai==='web'?'D1aW':'D1a',[r]=call(btn,dashCfg(act,{id,arg,chu:L.chu?'chữ kèm':''}));assert.deepEqual([r.act,r.draft_id,r.arg,r.chat_id,r.user_id],[act,id,arg,'7','web'],act);assert.ok(mach.includes('"'+act+'"'),act+' chưa có trong Nút gì?');}
+ for(const [act,L] of Object.entries(LENH)){const arg=act==='s'?'202612252000':act==='r'?'gift':act==='tt'?'maidao':act==='cd'?'newyear':act==='dg'?'kinh':act==='wc'?'21,23':act==='wn'?'mfk2ab1c.9xz':act==='wh'?'mfk2ab1c':act==='wr'?'mfk2ab1c.ok':'';const id=L.bai==='web'?'D1aW':'D1a',[r]=call(btn,dashCfg(act,{id,arg,chu:L.chu?'chữ kèm':''}));assert.deepEqual([r.act,r.draft_id,r.arg,r.chat_id,r.user_id],[act,id,arg,'7','web'],act);assert.ok(mach.includes('"'+act+'"'),act+' chưa có trong Nút gì?');}
  for(const [act,o] of [['wp',{}],['wd',{}],['wx',{}],['p',{id:'D1aW'}],['x',{id:'D1aW'}],['w',{arg:'../x'}],['wp',{id:'D1aW',arg:'D2'}],['c',{}],['x0',{}],['constructor',{}],['p',{arg:'1'}],['x',{chu:'a'}],['tt',{arg:'a|b'}],['s',{}],['x',{id:'../1'}],['x',{chat:''}],['wn',{id:'D1aW'}],['wn',{arg:'mfk2ab1c'}],['wh',{id:'D1aW'}],['wr',{id:'D1aW'}],['wr',{id:'D1aW',arg:'mfk2ab1c'}],['wn',{id:'D1aW',arg:'mfk2ab1c|x'}],['wt',{id:'D1aW'}]])assert.equal(call(btn,dashCfg(act,o)).length,0,act+JSON.stringify(o));
 });
 test('Web: không lệnh nào nhắn Telegram, trừ tin bài đã đăng hay đăng lỗi',()=>{
  const di=new Set(['Nút gì?']),q=['Nút gì?'];while(q.length)for(const k of ra(q.pop()).flat())if(!di.has(k)){di.add(k);q.push(k);}
- const gui=w.nodes.filter(n=>di.has(n.name)&&/\.telegram$/.test(n.type)&&!['TG: đáp nút','TG: kênh báo'].includes(n.name)&&!/^TG: (chọn mẫu|sửa menu|bảng tệp|sửa bảng tệp|danh mục|sửa danh mục) /.test(n.name)).map(n=>n.name).concat('Chọn mẫu: mấy nút?','Xoay: mấy nút?','Tệp: mấy hàng?','Danh mục: đi đâu?');assert.ok(gui.length>8);
+ const gui=w.nodes.filter(n=>di.has(n.name)&&/\.telegram$/.test(n.type)&&!['TG: đáp nút','TG: kênh báo','TG: chuyển xong'].includes(n.name)&&!/^TG: (chọn mẫu|sửa menu|bảng tệp|sửa bảng tệp|danh mục|sửa danh mục) /.test(n.name)).map(n=>n.name).concat('Chọn mẫu: mấy nút?','Xoay: mấy nút?','Tệp: mấy hàng?','Danh mục: đi đâu?');assert.ok(gui.length>8);
  for(const [ten,cua] of [['TG: chọn mẫu ','Chọn mẫu: mấy nút?'],['TG: sửa menu ','Xoay: mấy nút?'],['TG: bảng tệp ','Tệp: mấy hàng?'],['TG: sửa bảng tệp ','Tệp: mấy hàng?'],['TG: danh mục ','Danh mục: đi đâu?'],['TG: sửa danh mục ','Danh mục: đi đâu?']])for(const n of w.nodes.filter(n=>n.name.startsWith(ten)))assert.deepEqual(Object.keys(w.connections).filter(k=>ra(k).flat().includes(n.name)),[cua],n.name);
  for(const g of gui){const cha=Object.keys(w.connections).filter(k=>ra(k).flat().includes(g));assert.deepEqual(cha.filter(c=>di.has(c)&&!c.startsWith('Dash? ')&&!gui.includes(c)),[],g+' chưa có cửa Dash?');for(const c of cha.filter(c=>c.startsWith('Dash? '))){assert.deepEqual(ra(c)[1],[g],c);assert.ok(ra(c)[0].length&&ra(c)[0].every(k=>k==='Dash: kết quả'||!gui.includes(k)),c);}}
+ // Lượt chuyển chiến dịch mở từ web thì node Chuyển: tính không soạn tin (test-xoay.mjs), nên chỉ được nhận tin từ Chuyển: tin.
+ assert.deepEqual(Object.keys(w.connections).filter(k=>ra(k).flat().includes('TG: chuyển xong')),['Chuyển: tin']);
  for(const n of w.nodes.filter(n=>n.name.startsWith('Dash? ')))assert.match(JSON.stringify(n.parameters),/Đăng: kết quả/,n.name);
  // Kênh báo chung cố ý không có cửa: chỉ nhận từ năm node tin báo, không nhận câu trả lời của từng nút
  assert.deepEqual(Object.keys(w.connections).filter(k=>ra(k).flat().includes('Kênh báo: tin')).sort(),['Bản sửa: báo kênh','Gợi ý: tin','Web: tin báo','Xoay: tin báo','Đăng: tin báo'].sort());
@@ -709,7 +712,7 @@ test('Mọi lối vào của bot đều đi qua bảng cài đặt rồi mới t
  assert.doesNotMatch(JSON.stringify(w.nodes.filter(n=>/telegram$/.test(n.type))),/11:30|20:00/);assert.match(JSON.stringify(nodes['TG: gửi bài + nút duyệt']),/postSlots\[0\].*postSlots\[1\]/);
 });
 test('Script đẩy giữ đúng giá trị đang chạy trong node Cấu hình, không đụng phần luật chèn phía trên',()=>{
- const js=nodes['Cấu hình'].jsCode,dau=js.indexOf('const CFG'),cuoi=js.indexOf('\n};',dau),day=fs.readFileSync(new URL('n8n-push.js',import.meta.url),'utf8'),luat=[...day.matchAll(/thay\('(\w+)', (\/.*?\/)\)/g)].map(m=>[m[1],new RegExp(m[2].slice(1,-1))]);assert.equal(luat.length,8);
+ const js=nodes['Cấu hình'].jsCode,dau=js.indexOf('const CFG'),cuoi=js.indexOf('\n};',dau),day=fs.readFileSync(new URL('n8n-push.js',import.meta.url),'utf8'),luat=[...day.matchAll(/thay\('(\w+)', (\/.*?\/)\)/g)].map(m=>[m[1],new RegExp(m[2].slice(1,-1))]);assert.equal(luat.length,9);
  for(const [k,re] of [...luat,['allowedUserIds',/allowedUserIds:\s*\[[^\]]*\]/],['notifyChatIds',/notifyChatIds:\s*\[[^\]]*\]/],['dryRunPost',/dryRunPost: (true|false)/],['webReady',/webReady: (true|false)/]]){const i=js.search(re);assert.ok(i>dau&&i<cuoi,k);}
  const cat=fs.readFileSync(new URL('n8n-push-dashboard.js',import.meta.url),'utf8').match(/dau = (js\.indexOf.*?), bot = (new Function\(.*?'\))\(\)/);assert.equal(new Function('js','const dau='+cat[1]+';return '+cat[2]+'()')(js).bucket,'opalina-media');
 });
