@@ -19,10 +19,10 @@ REPO: tnfsmith/opalina-n8n-hermes-fb, nhánh main. Đây là nguồn sự thật
 
 KIỂM TRƯỚC, CHỈ XEM, CHƯA SỬA GÌ
 - Mở https://n8n.ainextbrain.com/home/workflows trong trình duyệt anh đã đăng nhập, chạy scripts/n8n-so-ban.js rồi await soBan(). Mã bản phải khớp lúc bàn giao:
-  bot DCM19IahKqTTl0sT = 03975955 · đồng bộ link utO9kmdXq4IIXo8x = e5c871dc · cổng đọc AZl29nIQmdXptwSB = 410d37a0 · ra lệnh 3kNg0DVbPRs2RBSh = 4a84b680 · soạn FhAdHHM8xEd4qTYg = dbd2e74d · quản lý qRhQarKbq1RW53Bu = 95484fe1 · đồng bộ nguồn gHZTYEmTLHNa2Vze = 586f3fd8
+  bot DCM19IahKqTTl0sT = 18e789ca · đồng bộ link utO9kmdXq4IIXo8x = e5c871dc · cổng đọc AZl29nIQmdXptwSB = 410d37a0 · ra lệnh 3kNg0DVbPRs2RBSh = 4a84b680 · soạn FhAdHHM8xEd4qTYg = dbd2e74d · quản lý qRhQarKbq1RW53Bu = 95484fe1 · đồng bộ nguồn gHZTYEmTLHNa2Vze = 586f3fd8
   Khác thì xem STATUS.md, CHANGELOG.md: có phiên khác đã bật bản mới. Không ghi trong đó thì báo anh trước khi đẩy.
 - Node Cấu hình của bot và đồng bộ link báo khác repo là đúng. Đồng bộ nguồn khác sáu node là phần đã biết, chưa đẩy.
-- Xem PR đang mở trên GitHub. Lúc bàn giao chỉ có PR #48 (soạn lại bài website, đá viền không đổi đá chủ): đã qua test, chưa bật, chờ lời anh. Cách bật ở docs/BAN-GIAO.md mục 3.
+- Xem PR đang mở trên GitHub. Lúc bàn giao không còn PR nào mở. PR #48 (soạn lại bài website, đá viền không đổi đá chủ) đã bật và gộp tối 25/12.
 - Chạy bộ test trong README: phải đạt 217 test bot, 83 test dashboard (số có thể tăng nếu có việc mới).
 
 LUẬT KHÔNG ĐƯỢC QUÊN
@@ -41,6 +41,6 @@ VIỆC LẦN NÀY: cho sửa tiêu đề và nội dung của sản phẩm ĐANG
 - Tiêu đề anh gõ giữ đúng từng chữ, nội dung và SEO bên trong phải khớp theo tiêu đề.
 - Chỉ đổi tên, mô tả, mô tả ngắn, SEO. Đường dẫn, SKU, giá, tồn kho, phân loại, ảnh, danh mục giữ nguyên. Sản phẩm đã bị sửa tay trong WordPress thì báo trước, không ghi đè.
 - Bot và web có tính năng như nhau. Làm trước 5 mẫu do bot đăng (3180, 3223, 3233, 3239, 3248); 33 mẫu còn lại báo đề xuất sau.
-- Hỏi anh về PR #48 trước khi sửa mã, vì cùng sửa phần soạn lại bài website.
+- PR #48 cũng sửa phần soạn lại bài website và đã gộp: lấy main mới nhất rồi mới sửa mã.
 - Qua hết danh sách kiểm trong đặc tả thì tự bật n8n và gộp PR. Trước khi thử trên một sản phẩm thật thì hỏi anh chọn mẫu nào.
 ```

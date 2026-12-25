@@ -96,7 +96,9 @@ function wFacts(notes, S, bai = '') {
   const boDa = new Set(), BO = '(?:bỏ|không có|không còn|không kèm|không đính|gỡ|xóa|xoá)(?: hết| phần)?(?: viền)?(?: đá)? (?:';
   const stones = raw => { const goc = dongTen(raw) ? '' : raw; for (const [k, tim] of [...Object.entries(S.da).filter(([k]) => k !== 'BAC').map(([k, v]) => [k, v.tim]), ...S.da_khac.map(([k, , tim]) => [k, tim])]) if (wFind(goc, BO + tim.replace(/(^|\|)đá /g, '$1') + ')') >= 0) boDa.add(k);
     const n = goc.replace(/(xi|sắc|mạ|vàng|màu|xi mau|sac|ma|mau)\s+(hồng|hong)(?=\s|[,.;]|$)/giu, ' '); return [...Object.entries(S.da).map(([k, v]) => ({ k, at: wFind(n, v.tim) })), ...S.da_khac.map(([k, ten, tim]) => ({ k, ten, at: wFind(n, tim) }))].filter(x => x.at >= 0 && !boDa.has(x.k)); };
-  const found = last(n => { const x = stones(n); return x.length ? x : null; }) || [];
+  // Dòng chỉ nhắc đá CZ ở viền ("có đá CZ viền quanh") là thêm đá viền, không đổi đá chủ đã ghi trước. Cả ghi chú không có đá nào khác thì CZ mới là đá chủ.
+  const chiVien = (n, x) => x.length > 0 && x.every(y => y.k === 'CZ') && wFind(n, 'viền|quanh|đá tấm|đá phụ|hai bên|halo') >= 0, daO = n => { const x = stones(n); return x.length && !chiVien(n, x) ? x : null; };
+  const oDa = list.findIndex(n => daO(n)), found = oDa >= 0 ? daO(list[oDa]) : last(n => { const x = stones(n); return x.length ? x : null; }) || [], themVien = oDa > 0 && list.slice(0, oDa).some(n => chiVien(n, stones(n)));
   const rank = x => ['CZ', 'DIA'].includes(x.k) ? 3 : x.k === 'XCU' ? 2 : x.k === 'BAC' ? 4 : 1;
   found.sort((a, b) => rank(a) - rank(b) || a.at - b.at);
   let main = found[0] || null;
@@ -106,10 +108,11 @@ function wFacts(notes, S, bai = '') {
   f.da = main?.k || null; f.da_ten = main ? main.ten || S.da[main.k].ten : '';
   f.phu = found.filter(x => x !== main && !['BAC', 'PRL', 'NNG'].includes(x.k) && !(x.k === 'DIA')).map(x => x.k === 'XCU' ? 'Xà Cừ' + (wFind(all, 'xà cừ (?:màu )?đen') >= 0 ? ' Đen' : wFind(all, 'xà cừ (?:màu )?trắng') >= 0 ? ' Trắng' : '') : x.ten || S.da[x.k].ten);
   if (f.da === 'XCU') f.da_ten += wFind(all, 'xà cừ (?:màu )?đen') >= 0 ? ' Đen' : wFind(all, 'xà cừ (?:màu )?trắng') >= 0 ? ' Trắng' : '';
-  f.vien_cz = f.da !== 'CZ' && f.phu.includes('Đá CZ'); f.phu = f.phu.filter(x => x !== 'Đá CZ');
+  f.vien_cz = !['CZ', 'BAC'].includes(f.da) && (themVien || f.phu.includes('Đá CZ')); f.phu = f.phu.filter(x => x !== 'Đá CZ');
   const kb = S.da[f.da], known = kb?.loai;
   f.nguon = known === 'lab' || known === 'ngoctrai' || known === 'huuco' || known === 'khong' ? known : f.da ? last(n => wFind(n, 'nhân tạo|lab|tổng hợp|hydro|nuôi cấy') >= 0 ? 'lab' : wFind(n, 'thiên nhiên|tự nhiên') >= 0 ? 'tunhien' : null) : null;
-  f.li = last(n => { const m = n.toLowerCase().match(/(\d{1,2}(?:[.,]\d)?)(?:\s*[-–]\s*(\d{1,2}(?:[.,]\d)?))?\s*(?:li|ly|mm)(?![\p{L}])/u); return m ? wNum(m[1]) + (m[2] ? '–' + wNum(m[2]) : '') : null; }) || '';
+  // Đổi sang "không đá" thì cỡ đá ghi trước đó bỏ theo; số li ghi cùng dòng hoặc sau dòng đó vẫn giữ.
+  const boLi = f.da === 'BAC' && oDa >= 0 ? new Set(list.slice(oDa + 1)) : new Set(); f.li = last(n => { if (boLi.has(n)) return null; const m = n.toLowerCase().match(/(\d{1,2}(?:[.,]\d)?)(?:\s*[-–]\s*(\d{1,2}(?:[.,]\d)?))?\s*(?:li|ly|mm)(?![\p{L}])/u); return m ? wNum(m[1]) + (m[2] ? '–' + wNum(m[2]) : '') : null; }) || '';
   f.kim_loai = last(n => /\b(?:9|10|14|18|24)\s*k\b(?!\w)/i.test(n) && wFind(n, 'vàng') >= 0 || wFind(n, 'vàng tây|vàng ta|vàng thật') >= 0 ? 'vang' : wFind(n, 'bạc|silver') >= 0 || /s?925/i.test(n) ? 'bac' : null);
   if (!f.kim_loai && wFind(chuanMon(bai), 'bạc') >= 0) { f.kim_loai = 'bac'; f.canh_bao.push('ghi chú không nêu chất liệu, lấy theo bài Facebook: bạc S925'); }
   f.xi = last(n => wFind(n, 'không xi|không mạ|không ghi xi|chưa xi') >= 0 ? '-' : wFind(n, 'sắc hồng|vàng hồng|rose gold|xi hồng|mạ hồng') >= 0 ? 'Sắc Hồng' : wFind(n, 'bạch kim|platin|platinum') >= 0 ? 'Xi Bạch Kim' : wFind(n, '(?:xi|mạ) vàng') >= 0 ? 'Xi Vàng' : null) || ''; if (f.xi === '-') f.xi = '';

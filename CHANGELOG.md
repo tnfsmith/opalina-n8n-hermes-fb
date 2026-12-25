@@ -565,3 +565,12 @@ Hai mục bàn giao này đặt trước mục 15:20 để PR #48 gộp vào cu�
 - Publish 15:14: bot `03975955` (417 node, trước `9ec4e67d`), cổng đọc `410d37a0` (trước `9688319e`). Năm node mới, dây nối đổi ở đoạn viết bài web. Credential, người dùng, kênh báo, `dryRunPost` giữ nguyên.
 - Kiểm: 217 test bot (3 test mới), 83 test dashboard; n8n thử `kb11` 8 mục với đúng dữ liệu của `D2612251303i70W`, `kb9`, `kb10`; `kb-tieu-de.cjs` 12 mục trên trình duyệt. Hermes thật chưa soạn bài nào theo đường mới.
 - Quay lui: Publish lại hai bản trước và Revert PR #47.
+
+## 25/12/2026 20:25 VN — Claude · soạn lại: thêm đá viền không đổi đá chủ (PR #48)
+**Vì sao:** anh Thái nhờ kiểm từng ô của "Bổ sung thông tin, soạn lại" (24/12 09:10). Dò lại 24 cách điền trên bản `03975955`, còn hai ý hiểu sai.
+- Gõ "có đá CZ viền quanh" (đúng câu ví dụ in trong ô Ghi thêm) làm cả sản phẩm thành đá CZ, đổi luôn tên và SKU. Nay chỉ thêm viền đá CZ, đá chủ giữ nguyên. Ghi chú không có đá nào khác thì CZ vẫn là đá chủ.
+- Đổi sang "không đá" vẫn giữ số li của viên đá cũ trong tên. Nay bỏ theo, trừ khi số li ghi cùng dòng hoặc sau đó.
+- Mã: `wFacts` trong `code/web-chuan.js`, test ở `scripts/test-tu-lieu-web.mjs`. Các cổng của dashboard không đổi.
+- Publish 20:21 theo lời anh Thái: bot `18e789ca` (417 node, trước `03975955`). Chỉ bốn node đổi mã: `Web: chuẩn bị`, `Web: soát lời`, `Web: kiểm bài`, `Web: dựng sản phẩm`. Dây nối, credential, người dùng, kênh báo, `dryRunPost` giữ nguyên.
+- Kiểm: 217 test bot, 83 test dashboard, `kb10` và `kb11` trên n8n thử. Chưa thử hai câu này với Hermes thật.
+- Quay lui: Publish lại `03975955` và Revert PR #48.

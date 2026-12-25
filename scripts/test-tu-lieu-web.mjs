@@ -274,6 +274,10 @@ test('Tiêu đề trên Telegram: nút hỏi, chữ gõ tiếp hoặc bấm tr�
 });
 test('Soạn lại: mỗi ý bổ sung được hiểu đúng, đổi đúng chỗ đó và báo lại',()=>{
  const nh=nen0(NH), oc=nen0(OC), doi=(nen,b,ai)=>soan(nen,b,ai);
+ // Câu ví dụ in sẵn trong ô Ghi thêm: thêm đá viền, đá chủ và SKU giữ nguyên.
+ let v=doi(oc,'có đá CZ viền quanh');assert.match(v.P.name,/Ngọc Trai Biển 8 Li .*Viền Đá CZ$/);assert.equal(v.P.sku,JSON.parse(oc.product_json).sku);v=doi({...oc,notes:v.notes,product_json:v.product_json},'bỏ đá CZ');assert.match(v.P.name,/Ngọc Trai Biển 8 Li/);assert.doesNotMatch(v.P.name,/CZ/);
+ v=doi(nen0('nhẫn bạc S925 viền đá CZ, sale 20% 1tr2'),'');assert.match(v.P.name,/Đá CZ/,'không có đá nào khác thì CZ là đá chủ');
+ v=doi(oc,'không đá');assert.doesNotMatch(v.P.name,/Ngọc|Li/);assert.match(doi(oc,'không đá, 3 li').P.name,/3 Li/);
  let r=doi(nh,'bỏ đá CZ');assert.match(r.P.name,/^Nhẫn Garnet Thiên Nhiên 7 Li/);assert.doesNotMatch(r.P.name,/CZ/);assert.match(r._bao,/^Đã đổi:\n• Tên: /);
  r=doi(nh,'thêm size 18, 19');assert.equal(r.P.variations.length,12);assert.match(r._bao,/Phân loại: .*17 → .*18, 19/);
  r=doi(nh,'bỏ size 8');assert.equal(r.P.variations[0].ten,'Size 9');assert.equal(r.P.variations.length,9);
