@@ -1,10 +1,13 @@
 # Trạng thái
 
-Cập nhật: 25/12/2026 19:15 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
+Cập nhật: 25/12/2026 20:15 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
 - Claude (phiên khác, nhánh `claude/project-thread-fn27dx`) | PR #48: soạn lại bài website, đá viền không đổi đá chủ; đã kiểm, **chưa bật**, chờ lời anh Thái | 25/12 16:00
+
+## Việc đã giao, chưa ai nhận
+- **Sửa tiêu đề và nội dung sản phẩm đang bán từ bot và web** (anh Thái giao 25/12, cho Claude ở tài khoản khác): [docs/ke-hoach/sua-san-pham-dang-ban.md](docs/ke-hoach/sua-san-pham-dang-ban.md). Ai nhận thì chuyển dòng này lên Đang giữ việc.
 
 ## Bản đang chạy
 Bản nháp và bản đang chạy trùng nhau ở cả bảy workflow. Mã khớp `main`, trừ đồng bộ nguồn.
@@ -27,14 +30,14 @@ Bản nháp và bản đang chạy trùng nhau ở cả bảy workflow. Mã kh�
 ## Từng phần
 | Phần | Trạng thái | Còn lại | Ai |
 |---|---|---|---|
-| Bot soạn, duyệt, hẹn giờ, đăng Facebook | ✅ Đăng thật 14 lượt từ 21/12 đến 25/12, gồm 3 lượt đăng lại theo lịch. Clip `D2612251303i70V` hẹn 20:00 25/12 | Hai bản nháp chờ duyệt: `D2612241220i65V`, `D2612221404c4284` | Anh Thái |
+| Bot soạn, duyệt, hẹn giờ, đăng Facebook | ✅ Đăng thật 15 lượt từ 21/12 đến 25/12, gồm 3 lượt đăng lại theo lịch. Gần nhất: clip `D2612251303i70V`, 20:02 25/12 | Hai bản nháp chờ duyệt: `D2612241220i65V`, `D2612221404c4284` | Anh Thái |
 | Giá, combo, ưu đãi; gõ thẳng vào bài đang mở; kênh mua; kho mẫu | ✅ Luật giá số 2 (RUNBOOK §B2–B4) | Nháp combo soạn trước 14:05 23/12: gõ `/xem` kèm mã bài để tính lại | Anh Thái |
 | Bìa ghép, logo, dải ưu đãi | ✅ 3 bố cục × 20 dịp × 82 kiểu trang trí, 12 mẫu dải giá, vẽ bằng mã, không đè sản phẩm | | |
 | Bot hiểu số bộ, menu mẫu đang chờ; ảnh và clip lưu riêng, `/tulieu` | ✅ PR #15, #20 | Các bộ cũ hơn bộ #49 còn phần chưa đăng, xem bằng `/tulieu` | Anh Thái |
 | Bài viết bằng lời người tặng; soát giọng | ✅ PR #22 | Bấm ♻️ Viết lại trên một nháp thật, chọn người nhận | Anh Thái |
 | Đăng lại theo lịch `/xoay`; gợi ý theo dịp; thẻ, hashtag sự kiện | ✅ PR #21, #25, #27. Lịch Giáng sinh lên Page đủ ba lượt: 18:02 24/12, 08:02 và 18:02 25/12; hết hạn cuối ngày 25/12 | Dịp sau: bot tự gom lịch nháp, anh bấm bật | Anh Thái |
 | Đăng sản phẩm lên opalina.vn | ✅ Năm sản phẩm đã đăng: 3180, 3223, 3233, 3239, 3248 | Chưa thử: mẫu nhẫn nhiều size; Cập nhật lên opalina.vn với sản phẩm đang bán | Anh Thái |
-| **Sửa tiêu đề bài website** trên bot (✏️) và web; lời bài, SEO, đường dẫn viết lại theo tiêu đề; soát câu gọi sai dáng | ✅ PR #47. Đã xác nhận trên sản phẩm 3248: gõ trên Telegram, Hermes thật viết lại | Chưa thử thật ô Tiêu đề trên web. Sản phẩm đang bán vẫn sửa trong WordPress; có làm trên bot và web không thì chờ anh quyết | Anh Thái |
+| **Sửa tiêu đề bài website** trên bot (✏️) và web; lời bài, SEO, đường dẫn viết lại theo tiêu đề; soát câu gọi sai dáng | ✅ PR #47. Đã xác nhận trên sản phẩm 3248: gõ trên Telegram, Hermes thật viết lại | Chưa thử thật ô Tiêu đề trên web. Sản phẩm đang bán vẫn sửa trong WordPress; đã giao làm trên bot và web, xem mục Việc đã giao | Claude |
 | Nhận loại trang sức, danh mục từ ghi chú gõ đảo chữ, sai dấu, gọi tắt; mặt dây chỉ có giá combo thì bán trọn bộ | ✅ PR #46. Đã xác nhận trên sản phẩm 3248: đủ hai danh mục, 2.100.000đ, hai chiều dài dây | | |
 | Bổ sung thông tin, soạn lại | ⚠️ Chạy được, còn hai chỗ hiểu sai: "có đá CZ viền quanh" đổi luôn đá chủ, "không đá" giữ số li cũ | PR #48 đã sửa, chưa bật | Anh Thái |
 | Ảnh, clip, danh mục, phân loại, SKU của bài website | ✅ PR #28, #33, #37. Đã dùng thật từ web | Chưa thử: đổi danh mục sản phẩm đang bán; clip chạy đầu trên điện thoại | Anh Thái |

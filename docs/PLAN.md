@@ -45,7 +45,7 @@ Một `chat_id + media_group` có một menu. Không mặc định ưu tiên vid
 - [x] Skill Hermes `opalina-fb-content`, `opalina-event-visual` + `install.sh`.
 - [x] Chạy thử bằng tay 2 lần (dây chuyền bướm ngọc trai: ảnh nhẹ; nhẫn Garnet: Giáng sinh) — xem CHANGELOG.
 - [x] **Anh:** tạo bot + credential Telegram, điền `allowedUserIds`, cài skill, Publish. `notifyChatIds` là kênh báo từ 24/12.
-- [x] Đăng thật: 14 lượt lên Page từ 21 đến 25/12/2026, gồm 3 lượt đăng lại theo lịch.
+- [x] Đăng thật: 15 lượt lên Page từ 21 đến 25/12/2026, gồm 3 lượt đăng lại theo lịch.
 - [ ] Xem comment dưới bài mới có được CSKH nhận không.
 
 ### Giai đoạn 2 — ổn định (sau 1–2 tuần dùng)
@@ -60,7 +60,7 @@ Một `chat_id + media_group` có một menu. Không mặc định ưu tiên vid
 - [x] Logo/khung thương hiệu chèn xác định cho mọi ảnh bìa; bìa ghép 3 kiểu × 18 dịp (22/12/2026).
 - [x] Giá và nhãn ưu đãi trên bìa và bài, kênh mua hàng cấu hình được, kho mẫu, bản trước, hẹn giờ tùy ý (22/12/2026).
 - [x] Dashboard content.opalina.vn, đăng lại theo lịch, đồng bộ link website sang bài Facebook, sửa tiêu đề bài website (22 đến 25/12/2026).
-- Sửa tiêu đề và lời bài của sản phẩm đang bán từ bot và web: mới đề xuất, cần lời anh.
+- Sửa tiêu đề và nội dung sản phẩm đang bán từ bot và web: **đã giao 25/12/2026**, chưa làm. [ke-hoach/sua-san-pham-dang-ban.md](ke-hoach/sua-san-pham-dang-ban.md).
 - [x] Đăng sản phẩm mới lên opalina.vn từ Telegram theo khung bài chuẩn (22/12/2026). Danh mục Lắc Tay (id 21) đã nối 23/12/2026.
 - Reels (video dọc 9:16, 3–90 giây) qua `/video_reels`; Instagram nếu Page nối IG.
 - Đăng song song Zalo OA / kênh Telegram khuyến mãi của telebot (`promo_channel`).

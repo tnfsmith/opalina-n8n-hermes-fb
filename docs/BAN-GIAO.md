@@ -1,14 +1,15 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc mà không thấy cuộc trao đổi cũ. Cập nhật 25/12/2026 19:15 (giờ VN), sau khi đối chiếu lại n8n, GitHub, bảng dữ liệu và opalina.vn.
+Dành cho Claude (hoặc người) nhận việc mà không thấy cuộc trao đổi cũ. Cập nhật 25/12/2026 20:15 (giờ VN), sau khi đối chiếu lại n8n, GitHub, bảng dữ liệu và opalina.vn.
 
 Tin để dán cho Claude mới: [PROMPT-CLAUDE-TIEP-THEO.md](PROMPT-CLAUDE-TIEP-THEO.md).
 
 ## 1. Tóm tắt
-- Mọi việc anh Thái đã nhờ ở phần Content Studio đến 25/12 đều **đã làm xong và đang chạy**, trừ một PR đang mở là **#48** (mục 3).
+- **Việc được giao cho Claude tiếp theo:** sửa tiêu đề và nội dung sản phẩm đang bán ngay từ bot và web. Đặc tả: [sua-san-pham-dang-ban.md](ke-hoach/sua-san-pham-dang-ban.md) (mục 3).
+- Mọi việc khác anh Thái đã nhờ ở phần Content Studio đến 25/12 đều **đã làm xong và đang chạy**, trừ một PR đang mở là **#48** (mục 3).
 - Mã trên `main` trùng bản đang chạy của cả bảy workflow (so từng node lúc 19:05 25/12), trừ sáu node của workflow đồng bộ nguồn chưa đẩy (mục 3).
 - Không có việc nào làm dở giữa chừng trên n8n: bảy bản nháp đều trùng bản đang chạy.
-- Hơn hai ngày gần nhất bot chạy 570 lượt không lỗi, đồng bộ link không lỗi. Bot đã đăng 14 lượt lên Page (gồm 3 lượt đăng lại theo lịch; một bài sau đó đã xóa khỏi Page), opalina.vn có 5 sản phẩm do bot đăng (3180, 3223, 3233, 3239, 3248).
+- Hơn hai ngày gần nhất bot chạy 570 lượt không lỗi, đồng bộ link không lỗi. Bot đã đăng 15 lượt lên Page (gồm 3 lượt đăng lại theo lịch; một bài sau đó đã xóa khỏi Page), opalina.vn có 5 sản phẩm do bot đăng (3180, 3223, 3233, 3239, 3248).
 
 ## 2. Bản đang chạy
 | Tên tắt | Workflow | Đang chạy | Bản trước | Node |
@@ -26,6 +27,16 @@ Kiểm lại bất cứ lúc nào bằng `scripts/n8n-so-ban.js` (chỉ đọc, 
 **Workflow CSKH `AdVljr01b4n7vC8U` không thuộc repo này.** Một phiên Claude khác vừa Publish `80426ef1` lúc 18:58 25/12 (106 node, trước `adc01058`): Page tự like, gọi đúng anh hoặc chị, giọng trả lời tự nhiên hơn. Tài liệu: repo `tnfsmith/opalina-fb-cskh`, `STATUS.md` và `docs/TUONG-TAC-PAGE.md`. Hai lượt lỗi ngày 25/12 (13:48, 16:24) đều là Facebook trả lời quá 20 giây ở node `Page: đọc comment mới`, lượt sau chạy lại bình thường.
 
 ## 3. Đang mở, chưa bật
+### Việc được giao: sửa sản phẩm đang bán từ bot và web
+Anh Thái giao ngày 25/12/2026 cho Claude ở tài khoản khác. Chưa bắt đầu. **Đọc [ke-hoach/sua-san-pham-dang-ban.md](ke-hoach/sua-san-pham-dang-ban.md) trước khi làm**: kết quả cần có, chỗ mã đang chặn, đề xuất cách làm, danh sách kiểm, điều phải hỏi anh.
+
+Ba điều dễ sai nhất:
+- Soạn bản sửa thì trang đang bán chưa được đổi. Chỉ ghi lên opalina.vn khi anh bấm xác nhận, từng lần một.
+- Chỉ gửi tên, mô tả, mô tả ngắn, SEO. Đường dẫn, SKU, giá, tồn kho, phân loại, ảnh, danh mục giữ nguyên.
+- Làm trước 5 mẫu do bot đăng. 33 mẫu còn lại bot chưa có dữ liệu, là bước sau.
+
+PR #48 sửa cùng đường soạn lại, nên hỏi anh xử lý PR đó trước.
+
 ### PR #48: soạn lại bài website, đá viền không đổi đá chủ
 Một phiên Claude khác làm theo lời anh Thái, nhánh `claude/project-thread-fn27dx`, commit `997a5de`. Hai lỗi được sửa trong `wFacts` (`code/web-chuan.js`):
 - Gõ "có đá CZ viền quanh" ở Bổ sung thông tin thì cả sản phẩm bị đổi thành đá CZ, đổi luôn tên và SKU.
@@ -56,7 +67,7 @@ Chi tiết từng lần: `CHANGELOG.md`. Anh đã chốt gì: [YEU-CAU-QUYET-DIN
 
 **Đã xác nhận trên bài thật ngày 24 và 25/12:**
 - Sản phẩm 3248 "Mặt Dây Hoa Ngọc Trai Biển 8 Li – Bạc S925" (`D2612251303i70W`, đăng 15:25 25/12): tiêu đề anh gõ trên Telegram được giữ nguyên từng chữ, Hermes viết lại cả bài, không còn chữ "cành lá", đủ hai danh mục, bán trọn bộ 2.100.000đ với hai chiều dài dây.
-- Bot tự gọi đồng bộ link sau khi đăng mẫu mới: bài ảnh và clip hẹn giờ của 3248 nhận link ngay lúc 15:25.
+- Bot tự gọi đồng bộ link sau khi đăng mẫu mới: bài ảnh và clip hẹn giờ của 3248 nhận link ngay lúc 15:25. Clip lên Page 20:02 với đúng link sản phẩm.
 - Lịch đăng lại Giáng sinh: đủ ba lượt, 18:02 24/12, 08:02 và 18:02 25/12. Lịch hết hạn cuối ngày 25/12.
 - Hẹn giờ từ web: clip `D2612241152i60V` hẹn 13:00 24/12, lên Page 13:02.
 - Anh tự chọn link cho clip xà cừ trắng (nay đúng 3239) và bài `D2612220910i17` (nay đúng 3180).
@@ -100,8 +111,6 @@ Lệnh build, test, cách đẩy và các bẫy: [KINH-NGHIEM.md](KINH-NGHIEM.md
 **Quyền:** việc anh đã nhờ, kiểm đạt thì tự bật n8n và gộp PR rồi báo. Đăng Facebook, đăng sản phẩm, xóa dữ liệu, đổi `dryRunPost`: mỗi việc phải có lời anh. Đầy đủ ở `AGENTS.md`.
 
 ## 7. Chưa thử thật
-Đang chờ tới giờ: clip `D2612251303i70V` (mẫu 3248, link đã đúng) hẹn lên Page 20:00 25/12.
-
 Đã qua test và n8n thử với dịch vụ giả, chưa ai xác nhận trên thật. Lần dùng đầu nên xem kỹ.
 - Bấm **Đăng ngay** bài Facebook từ web (hẹn giờ từ web thì đã đạt).
 - Nút **Cập nhật lên opalina.vn** và đổi danh mục với sản phẩm đang bán.
@@ -116,7 +125,6 @@ Lệnh build, test, cách đẩy và các bẫy: [KINH-NGHIEM.md](KINH-NGHIEM.md
 ## 8. Đang chờ anh Thái
 **Cần anh quyết**
 - **PR #48:** có gộp và bật bot không (mục 3).
-- **Sửa tiêu đề và lời bài của sản phẩm đang bán** ngay từ bot và web: có làm không. Nay phải sửa trong WordPress. Nếu làm thì phải xem trước bản cũ, bản mới rồi mới bấm ghi đè, vì khách đang đọc bài đó.
 - **Nút xóa ở Dọn dẹp:** xem `/don` hoặc https://content.opalina.vn/#/don-dep, danh sách đúng thì mới làm.
 - **Repo public hay private:** đang public, khuyến nghị private (có IP mạng trong nhà, email, mã workflow). Chuyển private thì cách đẩy bằng raw.githubusercontent.com không dùng được nữa, phải chọn tệp bằng ô của script.
 - **Workflow báo lỗi n8n** gửi vào kênh Telegram: mới đề xuất. Chưa workflow nào có.
@@ -135,10 +143,11 @@ Lệnh build, test, cách đẩy và các bẫy: [KINH-NGHIEM.md](KINH-NGHIEM.md
 
 ## 9. Việc kỹ thuật nên làm tiếp
 1. PR #48, khi có lời.
-2. Workflow báo lỗi chung, báo cáo tuần, gợi ý bài mỗi sáng: `docs/PLAN.md`, giai đoạn 2.
-3. Reels, Instagram, Zalo OA: `docs/PLAN.md`, giai đoạn 3.
-4. Repo `opalina-fb-cskh`: tệp JSON workflow vẫn là bản 70 node ngày 18/12, n8n đang 106 node. Cần xuất lại.
-5. Chạy lại `gen-occasions` mỗi đầu năm (RUNBOOK §E).
+2. **Sửa sản phẩm đang bán từ bot và web**, đã được giao: [ke-hoach/sua-san-pham-dang-ban.md](ke-hoach/sua-san-pham-dang-ban.md).
+3. Workflow báo lỗi chung, báo cáo tuần, gợi ý bài mỗi sáng: `docs/PLAN.md`, giai đoạn 2.
+4. Reels, Instagram, Zalo OA: `docs/PLAN.md`, giai đoạn 3.
+5. Repo `opalina-fb-cskh`: tệp JSON workflow vẫn là bản 70 node ngày 18/12, n8n đang 106 node. Cần xuất lại.
+6. Chạy lại `gen-occasions` mỗi đầu năm (RUNBOOK §E).
 
 ## 10. Chuyển sang tài khoản Claude khác
 Bot, dashboard và n8n không phụ thuộc tài khoản Claude, vẫn chạy trong lúc chuyển. Khóa và mật khẩu nằm trong n8n, Cloudflare, WordPress và máy Hermes, không phải nhập lại. Trong cùng tài khoản và cùng project thì bỏ qua bước 1 đến 4.

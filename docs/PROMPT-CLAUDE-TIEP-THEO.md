@@ -1,6 +1,6 @@
 # Tin để dán cho Claude tiếp theo
 
-Chép nguyên khối dưới đây làm tin đầu tiên trong phiên mới. Dòng cuối thay bằng việc anh muốn làm; chưa có việc thì để nguyên. Cập nhật 25/12/2026 19:15 (giờ VN).
+Chép nguyên khối dưới đây làm tin đầu tiên trong phiên mới. Phần VIỆC LẦN NÀY đang ghi việc anh đã giao ngày 25/12; làm xong rồi thì thay bằng việc mới. Cập nhật 25/12/2026 20:15 (giờ VN).
 
 ```text
 Em nhận bàn giao dự án Opalina: bot Telegram @opalinacontent_bot soạn và đăng bài lên Facebook Page Opalina PEARL, đăng sản phẩm lên opalina.vn, cùng dashboard content.opalina.vn. Trả lời anh bằng tiếng Việt, ngắn, dễ hiểu, gọi "anh", xưng "em".
@@ -12,8 +12,9 @@ REPO: tnfsmith/opalina-n8n-hermes-fb, nhánh main. Đây là nguồn sự thật
 2. docs/BAN-GIAO.md: đang ở đâu, bản đang chạy, việc đang mở, việc chờ anh
 3. AGENTS.md: luật sửa mã, điều cấm
 4. docs/YEU-CAU-QUYET-DINH.md: anh đã chốt gì, anh muốn làm việc thế nào
-5. STATUS.md: từng phần, mục Đang giữ việc
+5. STATUS.md: từng phần, mục Đang giữ việc, Việc đã giao
 6. docs/KINH-NGHIEM.md: cách đẩy n8n, n8n thử, các bẫy
+7. docs/ke-hoach/sua-san-pham-dang-ban.md: đặc tả của việc lần này
 Đụng tới phần nào thì đọc thêm docs/RUNBOOK.md, DATA.md, DASHBOARD.md, DONG-BO-LINK.md, CONTENT-MODEL.md và 6 mục cuối CHANGELOG.md.
 
 KIỂM TRƯỚC, CHỈ XEM, CHƯA SỬA GÌ
@@ -33,7 +34,13 @@ LUẬT KHÔNG ĐƯỢC QUÊN
 - Sửa lỗi thì chạy đúng dữ liệu của bài bị lỗi và thử trên n8n thử (scripts/may-thu) trước khi bật.
 - Xong việc: cập nhật STATUS.md, CHANGELOG.md, bảng mã bản trong docs/BAN-GIAO.md và trong tin này; anh chốt điều mới thì thêm vào docs/YEU-CAU-QUYET-DINH.md.
 
-KIỂM XONG THÌ BÁO ANH TRONG 10 DÒNG: bản đang chạy có khớp không, việc nào đang mở, việc nào chờ anh, em đề xuất làm gì trước.
+KIỂM XONG THÌ BÁO ANH TRONG 10 DÒNG: bản đang chạy có khớp không, việc nào đang mở, việc nào chờ anh. Khớp thì làm luôn việc lần này, không khớp thì dừng lại hỏi anh.
 
-VIỆC LẦN NÀY: (anh ghi việc ở đây; để trống thì em chỉ kiểm và báo, chưa sửa gì)
+VIỆC LẦN NÀY: cho sửa tiêu đề và nội dung của sản phẩm ĐANG BÁN trên opalina.vn ngay từ bot Telegram và content.opalina.vn, thay cho phải vào WordPress. Anh đã giao việc này ngày 25/12/2026. Làm theo docs/ke-hoach/sua-san-pham-dang-ban.md:
+- Soạn bản sửa riêng, trang đang bán chưa đổi. Cho anh xem bản đang bán cạnh bản sửa, anh bấm xác nhận thì mới ghi lên opalina.vn. Có nút lấy lại bản cũ.
+- Tiêu đề anh gõ giữ đúng từng chữ, nội dung và SEO bên trong phải khớp theo tiêu đề.
+- Chỉ đổi tên, mô tả, mô tả ngắn, SEO. Đường dẫn, SKU, giá, tồn kho, phân loại, ảnh, danh mục giữ nguyên. Sản phẩm đã bị sửa tay trong WordPress thì báo trước, không ghi đè.
+- Bot và web có tính năng như nhau. Làm trước 5 mẫu do bot đăng (3180, 3223, 3233, 3239, 3248); 33 mẫu còn lại báo đề xuất sau.
+- Hỏi anh về PR #48 trước khi sửa mã, vì cùng sửa phần soạn lại bài website.
+- Qua hết danh sách kiểm trong đặc tả thì tự bật n8n và gộp PR. Trước khi thử trên một sản phẩm thật thì hỏi anh chọn mẫu nào.
 ```
