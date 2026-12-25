@@ -58,7 +58,7 @@ Gom từ các cuộc trao đổi 22 đến 25/12/2026, để phiên hoặc tài 
 | 25/12 14:45 | Sửa được **tiêu đề bài website** trên cả bot Telegram và content.opalina.vn. Tiêu đề giữ đúng chữ anh ghi, ví dụ "Mặt dây chuyền hoa" không được đổi thành "Mặt Dây Cành Lá" | RUNBOOK, mục đăng website |
 | 25/12 14:50 | Sửa tiêu đề thì **nội dung mô tả bên trong cũng phải sửa theo cho khớp**, và khớp với bài đã đăng trên Page. Không để tiêu đề một đằng, nội dung một nẻo | RUNBOOK, `Web: soát lời` |
 | 25/12 18:55 | Cập nhật toàn bộ hiện trạng lên repo, có tiến độ và **prompt cụ thể** để Claude khác nhận việc làm tiếp mà không thiếu thông tin | BAN-GIAO.md, PROMPT-CLAUDE-TIEP-THEO.md |
-| 25/12 20:05 | **Sửa được tiêu đề và nội dung sản phẩm đang bán** ngay từ bot và web, thay cho vào WordPress. Giao cho Claude ở tài khoản khác làm | ke-hoach/sua-san-pham-dang-ban.md |
+| 25/12 20:05 | **Sửa được tiêu đề và nội dung sản phẩm đang bán** ngay từ bot và web, thay cho vào WordPress. Mỗi lần ghi lên trang khách xem đều phải bấm xác nhận | PR #52, RUNBOOK mục đăng website |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 

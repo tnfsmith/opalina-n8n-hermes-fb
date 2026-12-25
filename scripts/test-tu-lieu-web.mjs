@@ -260,11 +260,11 @@ test('Tiêu đề: gõ kiểu nào cũng nhận, giữ đúng từng chữ; lờ
  // Tiêu đề đổi cả loại thì cả bài theo loại đó; ngắn hoặc dài quá thì báo; câu nhờ chung chung không thành tiêu đề
  const d=soan(nen,'tiêu đề: Dây Chuyền Hoa Ngọc Trai Biển 8 Li – Bạc S925',{},F0);assert.equal(d.P.loai,'day-chuyen');assert.equal(d.P.variations.length,0);assert.match(d.P.html,/Đây là dây chuyền hoàn chỉnh/);
  assert.match(soan(nen,'tiêu đề: Hoa',{},F0).reply,/ngắn quá/);assert.match(soan(nen,'tiêu đề: '+'Mặt Dây Hoa '.repeat(12),{},F0).reply,/dài \d+ ký tự/);assert.match(soan(nen,'sửa tiêu đề cho hay hơn',{},F0).P.name,/Cành Lá/);
- assert.match(soan({...nen,status:'web_posted',product_ids:'5'},'tiêu đề: '+TD,{},F0).reply,/sửa tiêu đề và lời bài trong WordPress.*post=5&/);
+ assert.match(soan({...nen,status:'web_posted',product_ids:'dry',permalink:''},'tiêu đề: '+TD,{},F0).reply,/đang bán trên web/,'bài đăng lúc chạy thử không có sản phẩm để sửa');
 });
 test('Tiêu đề trên Telegram: nút hỏi, chữ gõ tiếp hoặc bấm trả lời đều thành tiêu đề, gõ giá thì vẫn là giá',()=>{
  const oc=nen0(OC), hoi=r=>call('Tiêu đề: hỏi',{'TG: đọc nút':[{chat_id,act:'wt',draft_id:'D1W'}]},[r])[0];let h=hoi(oc);assert.match(h.reply,/^✏️ SỬA TIÊU ĐỀ · BÀI WEB D1W\nĐang là: Mặt Dây Vỏ Ốc/);assert.equal(h.hoi,true);
- for(const r of [{...oc,status:'web_posted',product_ids:'5'},{...oc,status:'web_posting'},{...oc,product_json:''},{},{...oc,chat_id:'8'}])assert.equal(hoi(r).hoi,false);
+ for(const r of [{...oc,status:'web_posted',product_ids:'dry'},{...oc,status:'web_posting'},{...oc,product_json:''},{},{...oc,chat_id:'8'}])assert.equal(hoi(r).hoi,false);
  const nho=call('Nhớ: bài đang mở?',{'TG: đọc nút':[{chat_id,act:'wt',draft_id:'D1W'}],'Tiêu đề: hỏi':[h]})[0];assert.deepEqual([nho.text,nho.media_group],['D1W','wt']);
  const tin=(text,quoted)=>call('TG: đọc tin',{'Cấu hình':[{...cfg,m:{message_id:9,date:NAY/1000,chat:{id:7},from:{id:7},text,...(quoted?{reply_to_message:{message_id:8,from:{is_bot:true},text:quoted}}:{})}}]},[])[0];
  let t=tin(TD,h.reply);assert.deepEqual([t.nut,t.draft_id,t.brief],['w','D1W','tiêu đề: '+TD]);assert.equal(tin('giá 2tr1 30%',h.reply).brief,'giá 2tr1 30%');assert.equal(tin('tiêu đề: '+TD,h.reply).brief,'tiêu đề: '+TD);
@@ -322,3 +322,117 @@ test('Kênh báo: chép tin báo sang kênh, bỏ dòng chỉ cách bấm; đồ
  assert.deepEqual(k([{chat_id:'test',reply:'x'},{chat_id:'7',reply:''}]),[]);assert.deepEqual(k([{chat_id:'9',reply:'x'}],[]),[]);
  for(const n of ['Đăng: tin báo','Web: tin báo','Xoay: tin báo','Gợi ý: tin']){const ds=w.connections[n].main.flat().map(c=>c.node);assert.ok(ds.includes('Kênh báo: tin'),n);const cao=x=>w.nodes.find(y=>y.name===x).position[1];assert.ok(ds.every(x=>x==='Kênh báo: tin'||cao(x)<cao('Kênh báo: tin')),n+': kênh phải chạy sau cùng');}
 });
+
+// ===== Bản sửa tiêu đề, nội dung của sản phẩm đang bán (ban-sua.js, 127, 128) =====
+const LINK='https://opalina.vn/san-pham/mat-day-canh-la/', TB='Mặt dây bạc S925 ngọc trai biển 8li 2tr1 30%', FB0=fbLa(TB,'');
+const spCua=(P,o={})=>({id:5,status:'publish',slug:P.slug,name:P.name,description:P.html,short_description:P.short,meta_data:[['rank_math_title',P.seo.title],['rank_math_description',P.seo.desc],['rank_math_focus_keyword',P.seo.keyword],['_khac','1']].map(([key,value],i)=>({id:i+1,key,value})),...o});
+const banHang=(notes=TB,ai=AI_LA)=>{const c=soan({},'',ai,fbLa(notes,''));return {...bai(c.notes),status:'web_posted',product_ids:'5',permalink:LINK,caption:c.P.name,product_json:c.product_json,meta_json:c.meta_json};};
+const PB=r=>JSON.parse(r.product_json), MB=r=>JSON.parse(r.meta_json), sua=(row,brief,ai=AI_LA,them={},va=SUA)=>soan(row,brief,ai,{...FB0,'Web: trang đang bán':[spCua(PB(row))],...them},va);
+const tatCa=T=>T.name+T.short+T.html+JSON.stringify(T.seo);
+// Một lượt bấm wn / wh / wr như workflow thật: xử lý → ghi (khóa) → gọi WordPress → đọc lại → lưu. wpGia(body, sp) trả câu trả lời của WordPress và đổi sp tại chỗ.
+const nhan=(sp,body)=>{sp.name=body.name;sp.description=body.description;sp.short_description=body.short_description;for(const m of body.meta_data){const x=sp.meta_data.find(y=>y.key===m.key);if(x)x.value=m.value;else sp.meta_data.push({...m});}return {...sp};};
+function luotSua(act,arg,row,sp,{wp=(body,s)=>nhan(s,body),cfg2={},docLai=true,chen=false}={}){
+ const nen={'Cấu hình':[{...cfg,...cfg2}],'TG: đọc nút':[{chat_id,user_id:'7',act,draft_id:'D1W',arg}],'Bản sửa: đọc bài':[row],'Bản sửa: trang đang bán':sp?[sp]:[{message:'x'}]}, x=call('Bản sửa: xử lý',nen)[0], KQ=(j,o)=>({...j,row:o,goi:null});
+ let r=row;if(x.ghi)r=chen?{}:{...row,meta_json:x.ghi.meta_json,updated_ms:row.updated_ms+1};const khoa=call('Bản sửa: đã khóa',{'Bản sửa: xử lý':[x],...(x.ghi?{'Bản sửa: ghi':[r]}:{})})[0];
+ if(khoa.di!=='len')return KQ(call('Bản sửa: kết quả',{'Bản sửa: đã khóa':[khoa]},[khoa])[0],chen?row:r);
+ const tra=wp(khoa.body,sp), lai=docLai?[{...sp}]:[{message:'timeout'}], k=call('Bản sửa: đã lên web',{'Bản sửa: đã khóa':[khoa],'Bản sửa: ghi':[r],'WP: cập nhật lời bài':[tra]},lai)[0];
+ const moi={...r,...k.ghi,updated_ms:r.updated_ms+1};return {...KQ(call('Bản sửa: kết quả',{'Bản sửa: đã khóa':[khoa],'Bản sửa: đã lên web':[k]},[moi])[0],moi),goi:khoa.body};
+}
+test('Bản sửa: đổi tiêu đề của sản phẩm đang bán chỉ ra bản sửa cất riêng; dòng bài, trang đang bán y nguyên; tiêu đề đúng từng chữ, hết tên cũ',()=>{
+ const row=banHang(), r=sua(row,'tiêu đề: '+TD);assert.match(PB(row).name,/Cành Lá/);
+ for(const k of ['status','product_json','notes','caption','media_json','permalink','product_ids'])assert.equal(r[k],row[k],k);
+ const S=r.M.sua;assert.equal(S.P.name,TD);assert.equal(conLa({...S.P,slug:'',alt:''}),null);assert.match(S.P.seo.title,/^Mặt Dây Hoa Ngọc Trai Biển 8 Li/);assert.match(S.notes,/tiêu đề: Mặt Dây Hoa/);assert.deepEqual(S.P.loi,[]);assert.equal(S.tay,undefined);
+ assert.deepEqual(Object.keys(S.P).filter(k=>['slug','sku','regular','sale','stock','variations','attributes','danh_muc','tags'].includes(k)),[],'bản sửa không mang thông tin bán hàng');
+ assert.match(r._bao,/^Khác bản đang bán:\n• Tiêu đề: Mặt Dây Cành Lá .* → Mặt Dây Hoa/);const {sua:_,...con}=r.M;assert.deepEqual(con,MB(row));
+ // Sửa tiếp trên bản sửa: giữ tiêu đề vừa đặt, đề bài đưa lời đang có và chỉ đổi phần được yêu cầu
+ const r2=sua(r,'câu mở đầu nói về quà tặng mẹ',{...AI_LA,...{ngan:'cánh hoa bạc nâng viên ngọc tròn, món quà cho mẹ',mo:'Món quà nhỏ cho mẹ, cánh hoa bạc ôm viên ngọc biển.',dang:'cánh hoa ôm viên ngọc',pt:'Hoa gợi sự an lành theo quan niệm phong thủy.',ly_do:[]}});
+ assert.equal(r2.M.sua.P.name,TD);assert.match(r2.M.sua.P.html,/Món quà nhỏ cho mẹ/);assert.match(r2.de,/YÊU CẦU MỚI NHẤT.*quà tặng mẹ/);assert.match(r2.de,/LỜI ĐANG CÓ TRÊN WEB CỦA CHÍNH MẪU NÀY.*\nmô tả ngắn: /s);assert.equal(r2.product_json,row.product_json);
+ // Đọc trang thật không được, hoặc bài Facebook có giá mới: không soạn bừa, không kéo giá theo
+ assert.match(sua(row,'tiêu đề: '+TD,AI_LA,{'Web: trang đang bán':[{message:'lỗi'}]}).reply,/Chưa đọc được sản phẩm này/);
+ const gia=sua(row,'tiêu đề: '+TD,AI_LA,fbLa(TB+'\ngiá 1tr5 50%',''));assert.equal(gia._route,undefined);assert.equal(gia.M.sua.P.name,TD);assert.equal(gia.product_json,row.product_json);
+});
+test('Bản sửa: giá, cỡ đá, loại đá, size, SKU, phân loại không đi đường này; bot nói rõ cái gì đổi và chỉ sang WordPress',()=>{
+ const row=banHang();for(const [g,re] of [['giá 2tr5 30%',/2\.500\.000đ/],['ngọc 7 li',/li/],['tiêu đề: Mặt Dây Hoa Ngọc Trai Biển 9 Li – Bạc S925',/9/],['tiêu đề: Dây Chuyền Hoa Ngọc Trai Biển 8 Li – Bạc S925',/Loại trang sức: Mặt Dây.* → Dây Chuyền/],['OPL-PD-XYZ-1',/SKU/]]){
+  const r=sua(row,g);assert.equal(r._route,'stop',g);assert.match(r.reply,/làm đổi thông tin bán hàng/,g);assert.match(r.reply,re,g);assert.match(r.reply,/wp-admin\/post\.php\?post=5&action=edit/);assert.ok(r.ban_phim.rows.length>=2&&r.ban_phim.rows.length<=8);}
+ // Nhẫn nhiều size và sản phẩm một loại đều soạn được, không đụng phân loại
+ for(const n of [NH+'\nsize 8-12',OC]){const x=banHang(n,{}),r=soan(x,'câu mở đầu nói về quà cưới',{mo:'Món quà cưới nhỏ xinh cho cô dâu trong ngày trọng đại.'},{...fbLa(n,''),'Web: trang đang bán':[spCua(PB(x))]});assert.ok(r.M?.sua,r.reply);assert.equal(r.product_json,x.product_json);assert.match(r.M.sua.P.html,/quà cưới/);assert.deepEqual(r.M.sua.P.loi,[]);}
+});
+test('Bản sửa: chỉ sửa nội dung thì tên, SEO tiêu đề và màu đá giữ đúng từng chữ, kể cả bài cũ chưa ghi tên dáng hay ý sửa có nhắc hoa, bướm',()=>{
+ // Bài cũ kiểu 3180: tên do AI đặt nhưng product_json chưa có "hieu", ghi chú không nhắc dáng
+ const AIC={kieu:'Cỏ Bốn Lá',mau:'màu trắng ngà',ly_do:[],canh_bao:''}, cu=banHang('Lắc tay xà cừ đen bạc S925 xi bạch kim, ngọc trai biển 8 li, sale 30% 2tr450',AIC), P=PB(cu);assert.match(P.name,/^Lắc Tay Cỏ Bốn Lá /);assert.match(P.seo.desc,/màu trắng ngà/);delete P.hieu;cu.product_json=JSON.stringify(P);
+ for(const y of ['câu mở đầu nói về quà tặng mẹ','thêm ý hợp với hoa cưới và cánh bướm']){const r=sua(cu,y,{mo:'Món quà nhỏ dành tặng mẹ, dịu dàng trong từng đường nét bạc.',ly_do:[],mau:'',canh_bao:''});assert.ok(r.M?.sua,r.reply);const N=r.M.sua.P;assert.equal(N.name,P.name,y);assert.equal(N.seo.title,P.seo.title,y);assert.equal(N.seo.keyword,P.seo.keyword,y);assert.match(N.seo.desc,/màu trắng ngà/,y);assert.match(N.short,/màu trắng ngà/,y);assert.doesNotMatch(r._bao,/Tiêu đề/,y);assert.ok(!N.tieu_de,y);assert.deepEqual(N.loi,[],y);assert.doesNotMatch(r.M.sua.notes,/tiêu đề:/,y);}
+ // Ghi rõ "kiểu …" thì tên đổi theo; AI nói màu khác thì theo AI
+ const r=sua(cu,'kiểu Đính Bướm',{ly_do:[],mau:'màu hồng nhạt',canh_bao:''});assert.match(r.M.sua.P.name,/^Lắc Tay Đính Bướm /);assert.match(r.M.sua.P.short,/màu hồng nhạt/);
+});
+test('Bản sửa: tiêu đề dài vẫn cập nhật được, tiêu đề SEO cắt gọn trong 60 ký tự và luôn còn “| Opalina”',()=>{
+ const row=banHang('Lắc tay cỏ bốn lá xà cừ trắng bạc S925 xi bạch kim, ngọc trai biển 8 li, sale 30% 2tr450'), T='Lắc Tay Cỏ Bốn Lá Xà Cừ Trắng Sang Trọng Ngọc Trai Biển 8 Li – Bạc S925 Xi Bạch Kim', r=sua(row,'tiêu đề: '+T), P=r.M.sua.P;
+ assert.equal(P.name,T);assert.deepEqual(P.loi,[]);assert.ok(P.seo.title.length<=60,P.seo.title);assert.match(P.seo.title,/^Lắc Tay Cỏ Bốn Lá Xà Cừ Trắng Sang Trọng .* \| Opalina$/);
+});
+test('Bản sửa: bấm cập nhật thì WordPress chỉ nhận tên, nội dung, mô tả ngắn, SEO; đọc lại khớp mới ghi nhận và cất bản cũ',()=>{
+ const row=sua(banHang(),'tiêu đề: '+TD), cu=PB(row), sp=spCua(cu), ma=row.M.sua.ma, dong={...row};for(const k of ['sl','cb','de','P','M','_bao'])delete dong[k];
+ const o=luotSua('wn',ma,dong,sp);assert.equal(o.loi,'',o.loi);assert.match(o.reply,/^✅ Đã cập nhật tiêu đề, nội dung trên opalina\.vn\nMặt Dây Hoa/);assert.match(o.kenh,/opalina\.vn/);
+ assert.deepEqual(Object.keys(o.goi).sort(),['description','meta_data','name','short_description']);assert.deepEqual(o.goi.meta_data.map(m=>m.key),['rank_math_title','rank_math_description','rank_math_focus_keyword']);assert.equal(o.goi.name,TD);
+ const N=PB(o.row), M=MB(o.row);assert.equal(N.name,TD);for(const k of ['slug','sku','regular','sale','stock','variations','attributes','danh_muc','loai'])assert.deepEqual(N[k],cu[k],k);assert.equal(o.row.caption,TD);assert.match(o.row.notes,/tiêu đề: /);
+ assert.equal(M.sua,undefined);assert.equal(M.khoaLoi,undefined);assert.equal(M.cuBan.length,1);assert.equal(M.cuBan[0].P.name,cu.name);assert.equal(M.cuBan[0].notes,dong.notes);
+ // Bấm lần nữa: không gọi WordPress, không nhân bản cũ
+ const o2=luotSua('wn',ma,o.row,sp);assert.equal(o2.goi,null);assert.match(o2.reply,/Không có bản sửa nào đang chờ/);assert.equal(MB(o2.row).cuBan.length,1);
+ // Lấy lại bản cũ: danh sách → hỏi lại → làm. Bản vừa thay lại được cất
+ const ds=luotSua('wr','',o.row,sp);assert.equal(ds.goi,null);assert.match(ds.reply,/1\. Mặt Dây Cành Lá/);const m0=M.cuBan[0].ma;assert.ok(ds.ban_phim.rows.some(x=>x.row.buttons[0].additionalFields.callback_data==='wr|D1W|'+m0));
+ const hoi=luotSua('wr',m0,o.row,sp);assert.equal(hoi.goi,null);assert.match(hoi.reply,/Tiêu đề: Mặt Dây Hoa .* → Mặt Dây Cành Lá/);assert.ok(hoi.ban_phim.rows.some(x=>x.row.buttons[0].additionalFields.callback_data==='wr|D1W|'+m0+'.ok'));
+ const v=luotSua('wr',m0+'.ok',o.row,sp);assert.match(v.reply,/^↩️ Đã lấy lại bản cũ/);assert.equal(sp.name,cu.name);assert.equal(sp.description,cu.html);assert.deepEqual(PB(v.row),cu,'về đúng bản đầu');assert.equal(v.row.notes,dong.notes);assert.equal(MB(v.row).cuBan.length,1);assert.equal(MB(v.row).cuBan[0].P.name,TD);
+ for(const x of [o,ds,hoi,v,o2])for(const b of x.ban_phim?.rows||[])assert.ok(Buffer.byteLength(b.row.buttons[0].additionalFields.callback_data)<=64);
+});
+test('Bản sửa: có người sửa tay trong WordPress thì báo và dừng; đồng ý rồi mới thay, và bản sửa tay được cất lại',()=>{
+ const goc=banHang(), dep=r=>{const d={...r};for(const k of ['sl','cb','de','P','M','_bao'])delete d[k];return d;};
+ // Sửa tay sau khi đã soạn: bấm ✅ thì dừng, ghi nhớ bản sửa tay, đưa nút xác nhận riêng
+ let r=dep(sua(goc,'tiêu đề: '+TD)), S=MB(r).sua, sp=spCua(PB(goc),{name:'Tên anh sửa tay',description:PB(goc).html+'<p>Đoạn anh thêm tay.</p>'});
+ const o=luotSua('wn',S.ma,r,sp);assert.equal(o.goi,null);assert.match(o.loi,/sửa tay trong WordPress: Tiêu đề, Nội dung/);assert.equal(sp.name,'Tên anh sửa tay');const T=MB(o.row).sua.tay;assert.deepEqual(T.muc,['Tiêu đề','Nội dung']);assert.equal(o.ban_phim.rows[0].row.buttons[0].additionalFields.callback_data,'wn|D1W|'+S.ma+'.'+T.dau);
+ // Sửa thêm lần nữa thì dấu cũ hết tác dụng
+ const sp2={...sp,name:'Tên sửa lần hai',meta_data:sp.meta_data.map(x=>({...x}))};assert.equal(luotSua('wn',S.ma+'.'+T.dau,o.row,sp2).goi,null);
+ const dong=luotSua('wn',S.ma+'.'+T.dau,o.row,sp);assert.equal(dong.loi,'');assert.equal(sp.name,TD);const C=MB(dong.row).cuBan[0];assert.equal(C.that.name,'Tên anh sửa tay');assert.match(luotSua('wr','',dong.row,sp).reply,/Tên anh sửa tay/);
+ const v=luotSua('wr',C.ma+'.ok',dong.row,sp);assert.equal(v.loi,'');assert.equal(sp.name,'Tên anh sửa tay');assert.match(sp.description,/Đoạn anh thêm tay/);assert.equal(PB(v.row).name,'Tên anh sửa tay');
+ // Sửa tay trước khi soạn: báo ngay trên bản duyệt
+ r=sua(goc,'tiêu đề: '+TD,AI_LA,{'Web: trang đang bán':[spCua(PB(goc),{short_description:'<p>Mô tả tay</p>'})]});assert.deepEqual(r.M.sua.tay.muc,['Mô tả ngắn']);
+ // WordPress đổi cách ghi mà chữ không đổi thì không coi là sửa tay
+ r=dep(sua(goc,'tiêu đề: '+TD));sp=spCua(PB(goc));sp.description=sp.description.replace(/\n/g,'\r\n\r\n').replace(/–/g,'&#8211;');assert.equal(luotSua('wn',MB(r).sua.ma,r,sp).loi,'');
+});
+test('Bản sửa: WordPress lỗi, nhận một phần, không trả lời; bấm hai lần; bản cũ; chạy thử; bài của người khác',()=>{
+ const dep=r=>{const d={...r};for(const k of ['sl','cb','de','P','M','_bao'])delete d[k];return d;}, row=dep(sua(banHang(),'tiêu đề: '+TD)), P0=PB(row), ma=MB(row).sua.ma, moi=()=>spCua(P0);
+ let sp=moi(), o=luotSua('wn',ma,row,sp,{wp:()=>({error:{message:'Sorry, you are not allowed'}})});assert.match(o.loi,/Chưa cập nhật được: Sorry.*giữ nguyên, bản sửa vẫn còn/);assert.ok(MB(o.row).sua);assert.equal(MB(o.row).khoaLoi,undefined);assert.equal(o.row.product_json,row.product_json);assert.equal(MB(o.row).cuBan,undefined);assert.equal(o.kenh,undefined);
+ // Báo lỗi nhưng thật ra đã ghi: tin trang đọc lại, không tin câu trả lời
+ sp=moi();o=luotSua('wn',ma,row,sp,{wp:(b,s)=>{nhan(s,b);return {error:{message:'timeout'}};}});assert.equal(o.loi,'');assert.equal(PB(o.row).name,TD);
+ // Không đọc lại được: nói chưa rõ, giữ bản sửa
+ sp=moi();o=luotSua('wn',ma,row,sp,{wp:()=>({error:{message:'timeout'}}),docLai:false});assert.match(o.loi,/chưa rõ đã đổi hay chưa/);assert.ok(MB(o.row).sua);
+ // Nhận một phần: nói thiếu gì, cất bản trước, bấm tiếp thì xong, lấy lại được bản đầu
+ sp=moi();o=luotSua('wn',ma,row,sp,{wp:(b,s)=>{s.name=b.name;return {...s};}});assert.match(o.loi,/mới nhận một phần, còn thiếu: Mô tả ngắn, Nội dung/);let M=MB(o.row);assert.equal(M.sua.dodang,true);assert.equal(M.cuBan.length,1);assert.equal(o.row.product_json,row.product_json);
+ const tiep=luotSua('wn',ma,o.row,sp);assert.equal(tiep.loi,'');assert.equal(MB(tiep.row).cuBan.length,1);assert.equal(MB(tiep.row).cuBan[0].P.name,P0.name);assert.equal(sp.description,PB(tiep.row).html);
+ // Bấm hai lần sát nhau: lượt sau thấy khóa hoặc không giành được dòng, không gọi WordPress
+ o=luotSua('wn',ma,{...row,meta_json:JSON.stringify({...MB(row),khoaLoi:NAY})},moi());assert.equal(o.goi,null);assert.match(o.loi,/đang ghi lên opalina/);o=luotSua('wn',ma,row,moi(),{chen:true});assert.equal(o.goi,null);assert.match(o.loi,/lượt này không làm gì/);
+ o=luotSua('wn',ma,{...row,meta_json:JSON.stringify({...MB(row),khoaLoi:NAY-6*60e3})},moi());assert.equal(o.loi,'','khóa quá 5 phút là lượt hỏng, làm lại được');
+ // Nút của bản sửa cũ, bản sửa còn lỗi, chạy thử, người khác, chưa đọc được trang
+ assert.match(luotSua('wn','zzzzzzzz',row,moi()).loi,/bản sửa cũ/);const loi=MB(row);loi.sua.P.loi=['tên quá dài'];assert.match(luotSua('wn',ma,{...row,meta_json:JSON.stringify(loi)},moi()).loi,/tên quá dài/);
+ o=luotSua('wn',ma,row,moi(),{cfg2:{dryRunPost:true}});assert.equal(o.goi,null);assert.match(o.reply,/Chạy thử/);assert.equal(luotSua('wn',ma,{...row,chat_id:'8'},moi()).goi,null);assert.match(luotSua('wn',ma,row,null).loi,/chưa ghi gì/);
+ for(const st of ['web_review','web_draft','web_posting'])assert.equal(luotSua('wn',ma,{...row,status:st},moi()).goi,null,st);
+ // Bỏ bản sửa: trang giữ nguyên; mã cũ thì không bỏ nhầm bản mới
+ assert.match(luotSua('wh','zzzzzzzz',row,moi()).loi,/bản sửa cũ/);o=luotSua('wh',ma,row,moi());assert.equal(o.goi,null);assert.equal(MB(o.row).sua,undefined);assert.equal(o.row.product_json,row.product_json);assert.match(o.reply,/Trang đang bán giữ nguyên/);
+ // Lệnh từ web dựa trên bản cũ thì từ chối; tối đa ba bản cũ
+ assert.match(luotSua('wn',ma,row,moi(),{cfg2:{dash:{ma:'1',rev:5}}}).loi,/vừa được sửa/);
+ let x=row;sp=moi();for(let i=1;i<=5;i++){const S={...MB(row).sua,ma:'abcdef'+i,P:{...MB(row).sua.P,name:TD+' '+i}};x={...x,meta_json:JSON.stringify({...MB(x),sua:S}),updated_ms:x.updated_ms+1};o=luotSua('wn',S.ma,x,sp);assert.equal(o.loi,'',i+o.loi);x=o.row;}assert.deepEqual(MB(x).cuBan.map(c=>c.P.name),[4,3,2].map(i=>TD+' '+i));
+});
+test('Bản sửa trên Telegram: mở bài đang bán có nút sửa, chữ gõ tiếp vào đúng bài, bản duyệt ghi rõ khác gì, dây nối chỉ một đường tới WordPress',async()=>{
+ const row=banHang(), dep=r=>{const d={...r};for(const k of ['sl','cb','de','P','M','_bao'])delete d[k];return d;}, coSua=dep(sua(row,'tiêu đề: '+TD)), nutCua=o=>o.ban_phim.rows.map(x=>x.row.buttons[0].additionalFields.callback_data);
+ const moBai=r=>call('Web: mở bài đã soạn',{'TG: đọc nút':[{chat_id,act:'wv',draft_id:'D1W'}]},[r])[0];let m=moBai(row);assert.match(m.reply,/đang bán trên web: https/);assert.deepEqual(nutCua(m),['wt|D1W','wt|D1W|nd','wm|D1W','wc|D1W']);assert.equal(moBai(coSua)._route,'xem');
+ for(const [arg,re,viec] of [['',/^✏️ SỬA TIÊU ĐỀ · BÀI WEB D1W\nĐang là: Mặt Dây Cành Lá.*bản sửa riêng/s,'wt'],['nd',/^📝 SỬA NỘI DUNG · BÀI WEB D1W\n.*trang đang bán chỉ đổi khi bấm/s,'web']]){
+  const h=call('Tiêu đề: hỏi',{'TG: đọc nút':[{chat_id,act:'wt',draft_id:'D1W',arg}]},[row])[0];assert.match(h.reply,re);assert.equal(h.hoi,true);const nho=call('Nhớ: bài đang mở?',{'TG: đọc nút':[{chat_id,act:'wt',draft_id:'D1W',arg}],'Tiêu đề: hỏi':[h]})[0];assert.deepEqual([nho.text,nho.media_group],['D1W',viec]);
+  const text=arg?'câu mở đầu nói về quà tặng mẹ':TD,t=call('TG: đọc tin',{'Cấu hình':[{...cfg,m:{message_id:9,date:NAY/1000,chat:{id:7},from:{id:7},text,reply_to_message:{message_id:8,from:{is_bot:true},text:h.reply}}}]},[])[0];assert.deepEqual([t.act,t.nut,t.draft_id,t.brief],['revise','w','D1W',arg?text:'tiêu đề: '+TD]);
+  const g=call('Ghi chú: ghép đúng bộ',{'TG: đọc tin':[{...call('TG: đọc tin',{'Cấu hình':[{...cfg,m:{message_id:10,date:NAY/1000,chat:{id:7},from:{id:7},text}}]},[])[0],chat_id}],'Ghi chú: đọc bộ':[{kind:'focus',text:'D1W',media_group:viec,created_ms:NAY,chat_id,msg_id:'7:focus',used_by:'focus'}],'Ghi chú: đọc bản nháp':[row]},[row])[0];assert.deepEqual([g.act,g.nut,g.draft_id,g.brief],['revise','w','D1W',arg?text:'tiêu đề: '+TD]);}
+ const xem=async r=>(await new Function('$','$input','return (async function(){'+nodes['Web: xem trước'].jsCode+'}).call({helpers:{prepareBinaryData:async(b,n)=>({b:b.toString(),n})}})')(()=>({isExecuted:false,first:()=>({json:{}}),all:()=>[]}),items([r])))[0];
+ let x=await xem(coSua);assert.equal(x.json.sua,true);assert.match(x.json.text,/BẢN SỬA\nSản phẩm đang bán, trang trên opalina\.vn chưa đổi gì/);assert.match(x.json.text,/• Tiêu đề: Mặt Dây Cành Lá .* → Mặt Dây Hoa/);assert.ok(x.json.text.length<=4000);assert.equal(x.json.nut_len,'✅ Cập nhật lên opalina.vn');assert.match(x.binary.data.b,/<h2>Bản sửa<\/h2>.*<h2>Đang bán<\/h2>/s);assert.match(x.binary.data.b,/class="moi"/);assert.equal(x.json.ma,MB(coSua).sua.ma);
+ const tay=MB(coSua);tay.sua.tay={dau:'abc12',muc:['Tiêu đề'],that:{...bsT(PB(row)),name:'Tên tay'}};x=await xem({...coSua,meta_json:JSON.stringify(tay)});assert.match(x.json.text,/đã được sửa tay trong WordPress: Tiêu đề/);assert.equal(x.json.ma,tay.sua.ma+'.abc12');assert.match(x.json.nut_len,/^⚠️ Vẫn cập nhật/);
+ x=await xem(nen0(OC));assert.equal(x.json.sua,undefined);assert.match(x.json.chu_tep,/trọn bài web D1W/);
+ // Chỉ một node ghi lời bài lên WordPress, sau bước khóa dòng; soạn bản sửa không đi qua node nào ghi WordPress
+ const di=n=>(w.connections[n]?.main||[]).map(m=>(m||[]).map(c=>c.node)), nut=JSON.stringify(nodes['TG: duyệt bản sửa']);assert.deepEqual(di('Bản sửa: lên web?'),[['WP: cập nhật lời bài'],['Bản sửa: kết quả']]);assert.equal(nodes['WP: cập nhật lời bài'].method,'PUT');assert.match(nodes['WP: cập nhật lời bài'].jsonBody,/\$json\.body/);
+ assert.deepEqual(di('Web: đang bán?'),[['Web: trang đang bán'],['Web: chuẩn bị']]);assert.equal(nodes['Web: trang đang bán'].method,'GET');assert.deepEqual(di('Web: là bản sửa?'),[['Dash? TG: duyệt bản sửa'],['Dash? TG: duyệt bài web']]);assert.match(nut,/'wn\|'/);assert.match(nut,/'wh\|'/);assert.doesNotMatch(nut,/wp\||wd\|/);
+ assert.deepEqual(w.nodes.filter(n=>(w.connections[n.name]?.main||[]).flat().some(c=>c?.node==='WP: cập nhật lời bài')).map(n=>n.name),['Bản sửa: lên web?']);
+});
+const bsT=P=>({name:P.name,short:P.short,html:P.html,seo:P.seo});

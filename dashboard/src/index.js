@@ -41,7 +41,7 @@ async function dinhTuyen(request, env, duong, moi) {
   else if (duong === "/api/lenh") r = await congMo(env);
   else if (duong.startsWith("/api/lenh/")) r = await tinhTrang(env, duong.slice(10));
   else if (anh) r = await tep(request, env, anh);
-  else if (web) { can(MA.test(web), "khong_thay", 404); r = trangWeb((await hoi(env, { viec: "bai", id: web })).bai); }
+  else if (web) { can(MA.test(web), "khong_thay", 404); r = trangWeb((await hoi(env, { viec: "bai", id: web })).bai, new URL(request.url).searchParams.get("ban") || ""); }
   else if (duong === "/api/ds") r = json({ ...await hoi(env, { viec: "ds" }, moi), nguoi: tenNguoi(env) });
   else if (duong === "/api/dip") r = json(dip());
   else { const id = /^\/api\/bai\/([^/]+)$/.exec(duong)?.[1]; can(id && MA.test(id), "khong_thay", 404); r = json(await hoi(env, { viec: "bai", id }, moi)); }

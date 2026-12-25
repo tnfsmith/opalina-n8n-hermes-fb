@@ -128,6 +128,7 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 - **Phân loại, SKU, giá** (`hopPhanLoai`): thêm, bớt, đổi tên, SKU, giá bán, giá gốc, tồn kho cho bài chưa lên web. Kiểm ở trang (`dongPl`) và ở bot (`docPl` trong `code/phan-loai.js`). Sản phẩm đang bán chỉ xem, sửa trong WordPress.
 - **Nên xem lại** (`hopNhac`, bảng `NHAC` trong `web.js`): câu nhắc không chặn đăng. Mỗi câu có nghĩa, chỗ sửa và nút tới đúng ô. AI thấy ảnh khác tên dáng thì có nút áp dụng tên AI gợi ý (`product_json.goi_y.kieu`) rồi soạn lại. Thêm câu nhắc mới ở bot thì thêm một dòng vào `NHAC`. Cổng đọc bỏ câu "không dùng nữa" khi ảnh đã được chọn lại, và nhắc khi ảnh đang chọn in giá khác giá bán.
 - **Tiêu đề:** ô `hop-td`, gửi lệnh `w` kèm dòng `tiêu đề: …` nên cả bài được soạn lại theo tiêu đề. Chưa lưu thì không cho đăng. Có trong Lưu cả. Cổng đọc trả `sanPham.tieuDe` để biết tiêu đề do người dùng đặt.
+- **Sản phẩm đang bán, sửa tiêu đề và nội dung** (`hopTieuDe`, `hopSuaLoi`, `hopBanSua`, `hopCuBan`): `w` soạn bản sửa vào `meta_json.sua`, trang đang bán không đổi. `wn` (`arg` = mã bản sửa, thêm `.<dấu trang>` khi đồng ý thay phần sửa tay) ghi lên opalina.vn, `wh` bỏ bản sửa, `wr` (`arg` = `<mã bản cũ>.ok`) lấy lại bản cũ. Cổng đọc trả `suaDuoc`, `coSua`, `banSua`, `cuBan` (`xemBanSua` trong `code/doc.js`); trang xem hai bản lấy qua thêm `?ban=sua` hoặc `?ban=dang` vào đường dẫn trọn bài. Cập nhật và lấy lại luôn hỏi lại; trang có phần sửa tay thì phải tích ô đồng ý.
 - **Bổ sung thông tin, soạn lại:** ô nào cũng hiện giá trị bot đang dùng (`product_json.hieu`). Bot hiểu bằng luật (không qua AI): bỏ hoặc thêm đá phụ, thêm bớt size, chiều dài dây (`42, 45` là hai cỡ, `40-45` là một dây tăng giảm), chỉ bán mặt hoặc bán cả dây, giá mặt và giá dây riêng, không ghi xi, `kiểu …`, `tên là …`. Ý khác đi vào đề bài của AI ở dòng "YÊU CẦU MỚI NHẤT"; AI không làm được thì tự khai ở `chua_lam` và hiện trong Nên xem lại. Kết quả lệnh ghi "Đã đổi: mục: cũ → mới" (`wKhac`), hoặc nói rõ là thông tin không đổi.
 - **Khung bên phải** rộng mặc định 907px (680 cũ thêm 1/3), kéo mép trái hoặc dùng phím ← → để đổi, bấm đúp về mặc định, nhớ theo trình duyệt (`NGAN`, `datNgan` trong `app.js`, biến CSS `--ngan`). Dùng cho mọi loại bài; dưới 700px thì khung luôn đầy màn hình.
 
@@ -143,7 +144,7 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 ### Nghiệm thu giai đoạn 4
 - ✅ 23/12: lắc tay xà cừ đen thành nháp WordPress số 3180, đủ 2 ảnh, giá, SEO; bấm lại vẫn là 3180 và không tải ảnh lần nữa; khách mở link thấy 404. Mẫu này không có size.
 - ✅ 23 đến 25/12: đăng năm sản phẩm từ web, chọn ảnh, danh mục, sửa phân loại đều đã dùng thật (3248 có hai phân loại chiều dài dây).
-- Chưa thử trên web thật: nhẫn nhiều size, ô Tiêu đề, nút Cập nhật lên opalina.vn.
+- Chưa thử trên web thật: nhẫn nhiều size, ô Tiêu đề, nút Cập nhật lên opalina.vn, bản sửa của sản phẩm đang bán.
 - Đăng từ web xong thì bài Facebook cùng mẫu đang chờ duyệt được gắn link.
 
 ## Giai đoạn 5: Cài đặt và Dọn dẹp

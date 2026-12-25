@@ -1,23 +1,20 @@
 # Trạng thái
 
-Cập nhật: 25/12/2026 20:25 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05; đối chiếu lại n8n lúc 20:22, sau khi bật PR #48. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
+Cập nhật: 25/12/2026 21:00 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05; đối chiếu lại n8n lúc 20:55, sau khi bật PR #52. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
-- Không có.
-
-## Việc đã giao, chưa ai nhận
-- **Sửa tiêu đề và nội dung sản phẩm đang bán từ bot và web** (anh Thái giao 25/12, cho Claude ở tài khoản khác): [docs/ke-hoach/sua-san-pham-dang-ban.md](docs/ke-hoach/sua-san-pham-dang-ban.md). Ai nhận thì chuyển dòng này lên Đang giữ việc.
+Không có ai đang giữ.
 
 ## Bản đang chạy
 Bản nháp và bản đang chạy trùng nhau ở cả bảy workflow. Mã khớp `main`, trừ đồng bộ nguồn.
 
 | Workflow | Đang chạy | Bật lúc | Bản trước |
 |---|---|---|---|
-| Bot Content Studio `DCM19IahKqTTl0sT` (417 node, `webReady: true`, `dryRunPost: false`) | **`18e789ca`** | 20:21 25/12 | `03975955` |
+| Bot Content Studio `DCM19IahKqTTl0sT` (435 node, `webReady: true`, `dryRunPost: false`) | **`90c7ad26`** | 20:52 25/12 | `18e789ca` |
 | Đồng bộ link `utO9kmdXq4IIXo8x` (33 node) | **`e5c871dc`** | 13:49 25/12 | `8d1301f8` |
-| Cổng đọc `AZl29nIQmdXptwSB` (7 node) | **`410d37a0`** | 15:14 25/12 | `9688319e` |
-| Cổng ra lệnh `3kNg0DVbPRs2RBSh` (11 node) | **`4a84b680`** | 24/12 | `12e9199b` |
+| Cổng đọc `AZl29nIQmdXptwSB` (7 node) | **`5d1d1972`** | 20:52 25/12 | `410d37a0` |
+| Cổng ra lệnh `3kNg0DVbPRs2RBSh` (11 node) | **`11ec1d0b`** | 20:52 25/12 | `4a84b680` |
 | Cổng soạn `FhAdHHM8xEd4qTYg` (15 node) | **`dbd2e74d`** | 13:49 25/12 | `9662811a` |
 | Cổng quản lý `qRhQarKbq1RW53Bu` (33 node) | **`95484fe1`** | 13:49 25/12 | `a24d4208` |
 | Đồng bộ nguồn `gHZTYEmTLHNa2Vze` (18 node) | **`586f3fd8`** | 24/12 | `89a28817` |
@@ -37,7 +34,8 @@ Bản nháp và bản đang chạy trùng nhau ở cả bảy workflow. Mã kh�
 | Bài viết bằng lời người tặng; soát giọng | ✅ PR #22 | Bấm ♻️ Viết lại trên một nháp thật, chọn người nhận | Anh Thái |
 | Đăng lại theo lịch `/xoay`; gợi ý theo dịp; thẻ, hashtag sự kiện | ✅ PR #21, #25, #27. Lịch Giáng sinh lên Page đủ ba lượt: 18:02 24/12, 08:02 và 18:02 25/12; hết hạn cuối ngày 25/12 | Dịp sau: bot tự gom lịch nháp, anh bấm bật | Anh Thái |
 | Đăng sản phẩm lên opalina.vn | ✅ Năm sản phẩm đã đăng: 3180, 3223, 3233, 3239, 3248 | Chưa thử: mẫu nhẫn nhiều size; Cập nhật lên opalina.vn với sản phẩm đang bán | Anh Thái |
-| **Sửa tiêu đề bài website** trên bot (✏️) và web; lời bài, SEO, đường dẫn viết lại theo tiêu đề; soát câu gọi sai dáng | ✅ PR #47. Đã xác nhận trên sản phẩm 3248: gõ trên Telegram, Hermes thật viết lại | Chưa thử thật ô Tiêu đề trên web. Sản phẩm đang bán vẫn sửa trong WordPress; đã giao làm trên bot và web, xem mục Việc đã giao | Claude |
+| **Sửa tiêu đề bài website** trên bot (✏️) và web; lời bài, SEO, đường dẫn viết lại theo tiêu đề; soát câu gọi sai dáng | ✅ PR #47. Đã xác nhận trên sản phẩm 3248: gõ trên Telegram, Hermes thật viết lại | Chưa thử thật ô Tiêu đề trên web | Anh Thái |
+| **Sửa tiêu đề, nội dung sản phẩm đang bán** trên bot và web: bản sửa riêng, xem hai bản cạnh nhau, bấm mới lên web, lấy lại bản cũ | ✅ PR #52, 5 mẫu do bot đăng. Soạn thử bằng dữ liệu thật của cả 5 mẫu, chỉ đọc | Chưa ghi lên sản phẩm thật nào: anh chọn mẫu để thử. 33 mẫu còn lại vẫn sửa trong WordPress, làm tiếp hay không chờ lời anh | Anh Thái |
 | Nhận loại trang sức, danh mục từ ghi chú gõ đảo chữ, sai dấu, gọi tắt; mặt dây chỉ có giá combo thì bán trọn bộ | ✅ PR #46. Đã xác nhận trên sản phẩm 3248: đủ hai danh mục, 2.100.000đ, hai chiều dài dây | | |
 | Bổ sung thông tin, soạn lại | ✅ PR #37, #48. Đã dò từng ô; "có đá CZ viền quanh" chỉ thêm viền, "không đá" bỏ luôn số li cũ | Chưa thử hai câu này với Hermes thật | Anh Thái |
 | Ảnh, clip, danh mục, phân loại, SKU của bài website | ✅ PR #28, #33, #37. Đã dùng thật từ web | Chưa thử: đổi danh mục sản phẩm đang bán; clip chạy đầu trên điện thoại | Anh Thái |
@@ -59,7 +57,7 @@ Bản nháp và bản đang chạy trùng nhau ở cả bảy workflow. Mã kh�
 | Workflow báo lỗi chung | Chưa làm, mới đề xuất | Cần lời anh | Anh Thái |
 
 ## Kiểm lần cuối
-25/12: 217 test bot, 83 test dashboard đạt trên `main`; n8n thử `kb9`, `kb10`, `kb11` và trình duyệt `kb-tieu-de`, `kb-web` đạt.
+25/12: 225 test bot, 87 test dashboard đạt; n8n thử `kb1`, `kb5`, `kb6`, `kb7`, `kb10`, `kb11`, `kb12` và trình duyệt `kb-ban-sua`, `kb-tieu-de`, `kb-web` đạt.
 
 ## Ghi chú cho mọi agent
 - Nhiều phiên Claude cùng làm. Trước khi đẩy n8n: xem mục Đang giữ việc, PR đang mở, chạy `scripts/n8n-so-ban.js`.

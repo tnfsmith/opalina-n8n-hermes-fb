@@ -13,6 +13,11 @@ if (kqWeb) {
   const t = lay('Tệp: kết quả'); ok = !t.loi; chu = t.loi || t.reply;
 } else if (['wc', 'wk'].includes(w.act) && lay('Danh mục: kết quả')) {
   const t = lay('Danh mục: kết quả'); ok = !t.loi; chu = t.loi || t.dash || t.reply;
+} else if (['wn', 'wh', 'wr'].includes(w.act) && lay('Bản sửa: kết quả')) { // bản sửa của sản phẩm đang bán
+  const t = lay('Bản sửa: kết quả'); ok = !t.loi; chu = t.loi || t.dash || t.reply;
+} else if (soanWeb?._ban) {
+  ok = !!lay('Web: cập nhật bài')?.draft_id; const S = ok ? JSON.parse(lay('Web: cập nhật bài').meta_json).sua : null;
+  chu = ok ? ['Đã soạn bản sửa, trang đang bán chưa đổi gì. Đọc lại rồi bấm Cập nhật lên opalina.vn.', S.P.loi?.length ? 'Còn ' + S.P.loi.length + ' điểm chưa đạt.' : '', lay('Web: kiểm bài')?._bao || ''].filter(Boolean).join('\n') : 'Bài vừa được sửa ở nơi khác nên chưa lưu bản sửa. Xem lại rồi bấm soạn.';
 } else if (soanWeb && soanWeb._route !== 'stop') {
   ok = true; bai = soanWeb.draft_id; let P = {}, W = {}; try { P = JSON.parse(lay('Web: kiểm bài')?.product_json || '{}'); W = JSON.parse(soanWeb.meta_json); } catch (e) {}
   chu = W.thieu ? 'Còn thiếu ' + W.thieu.length + ' thông tin để dựng bài website.' : [P.loi?.length ? 'Đã soạn, còn ' + P.loi.length + ' điểm chặn đăng.' : 'Đã soạn xong bài website, đọc lại rồi đăng.', lay('Web: kiểm bài')?._bao || ''].filter(Boolean).join('\n');
