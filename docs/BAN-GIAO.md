@@ -1,6 +1,6 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc mà không thấy cuộc trao đổi cũ. Cập nhật 26/12/2026 00:00 (giờ VN). Đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05, đối chiếu lại n8n lúc 23:52 sau khi bật PR #54.
+Dành cho Claude (hoặc người) nhận việc mà không thấy cuộc trao đổi cũ. Cập nhật 25/12/2026 23:57 (giờ VN). Đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05, đối chiếu lại n8n lúc 23:52 sau khi bật PR #54.
 
 Tin để dán cho Claude mới: [PROMPT-CLAUDE-TIEP-THEO.md](PROMPT-CLAUDE-TIEP-THEO.md).
 
@@ -98,7 +98,7 @@ Lệnh build, test, cách đẩy và các bẫy: [KINH-NGHIEM.md](KINH-NGHIEM.md
 ## 7. Chưa thử thật
 Đã qua test và n8n thử với dịch vụ giả, chưa ai xác nhận trên thật. Lần dùng đầu nên xem kỹ.
 - Bấm **Đăng ngay** bài Facebook từ web (hẹn giờ từ web thì đã đạt).
-- **Sửa lời bài đã đăng trên Page** với bài ảnh, và từ bot Telegram. Với clip, từ web thì đã đạt 26/12. Facebook có thể không cho sửa vài loại bài; khi đó bot báo đúng lời Facebook và bài giữ nguyên.
+- **Sửa lời bài đã đăng trên Page** với bài ảnh, và từ bot Telegram. Với clip, từ web thì đã đạt 25/12. Facebook có thể không cho sửa vài loại bài; khi đó bot báo đúng lời Facebook và bài giữ nguyên.
 - 19 lệnh `/` mới và nút của mục sản phẩm opalina.vn, bấm trên Telegram thật. Trên web thì đã dùng thật 23:35 đến 23:52 25/12.
 - **Bản sửa của sản phẩm đang bán**: cập nhật tiêu đề, nội dung lên opalina.vn và lấy lại bản cũ.
 - Nút **Cập nhật lên opalina.vn** (ảnh, clip) và đổi danh mục với sản phẩm đang bán.

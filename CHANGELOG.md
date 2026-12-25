@@ -608,7 +608,7 @@ Hai mục bàn giao này đặt trước mục 15:20 để PR #48 gộp vào cu�
 - Kiểm: 252 test bot, 96 test dashboard; n8n thử `kb13 sp` và dựng ảnh với ảnh nhẫn thật; soạn lại mẫu nhẫn trên trang thật, ảnh còn đúng một logo. Bản nháp thử đầu tiên `D2612252334i75` đã hủy.
 - Quay lui: Publish lại `b4a93944` và Revert PR #54.
 
-## 26/12/2026 00:00 VN — Claude · sửa thử lời một bài thật trên Page
+## 25/12/2026 23:55 VN — Claude · sửa thử lời một bài thật trên Page
 **Vì sao:** anh Thái chọn "Thử rồi trả lại như cũ" (23:54 25/12). Lời này chỉ cho một lần thử với clip Mặt Dây Hoa Ngọc Trai.
 - Trên content.opalina.vn, bài `D2612251303i70V`: thêm một ✨ cuối lời, bấm **Cập nhật lên Page**, khoảng 10 giây xong. Mở bài công khai thấy đúng, dòng giá, kênh mua hàng, hashtag giữ nguyên.
 - Sửa về lời cũ bằng cùng nút, so lại trên Page giống từng chữ (947 ký tự). Giờ đăng trong bảng (`updated_ms`) không đổi. Không sửa mã, không đổi bản n8n.
