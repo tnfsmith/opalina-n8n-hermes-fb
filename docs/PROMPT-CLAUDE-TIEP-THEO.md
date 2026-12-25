@@ -1,6 +1,6 @@
 # Tin để dán cho Claude tiếp theo
 
-Chép nguyên khối dưới đây làm tin đầu tiên trong phiên mới. Phần VIỆC LẦN NÀY để trống cho anh ghi việc mới; lệnh bot, thẻ website ↔ Page, tab Bài opalina.vn đã xong (PR #53). Cập nhật 25/12/2026 23:05 (giờ VN).
+Chép nguyên khối dưới đây làm tin đầu tiên trong phiên mới. Phần VIỆC LẦN NÀY để trống cho anh ghi việc mới; lệnh bot, thẻ website ↔ Page, tab Bài opalina.vn đã xong (PR #53, #54). Cập nhật 26/12/2026 00:00 (giờ VN).
 
 ```text
 Em nhận bàn giao dự án Opalina: bot Telegram @opalinacontent_bot soạn và đăng bài lên Facebook Page Opalina PEARL, đăng sản phẩm lên opalina.vn, cùng dashboard content.opalina.vn. Trả lời anh bằng tiếng Việt, ngắn, dễ hiểu, gọi "anh", xưng "em".
@@ -18,11 +18,11 @@ REPO: tnfsmith/opalina-n8n-hermes-fb, nhánh main. Đây là nguồn sự thật
 
 KIỂM TRƯỚC, CHỈ XEM, CHƯA SỬA GÌ
 - Mở https://n8n.ainextbrain.com/home/workflows trong trình duyệt anh đã đăng nhập, chạy scripts/n8n-so-ban.js rồi await soBan(). Mã bản phải khớp lúc bàn giao:
-  bot DCM19IahKqTTl0sT = b4a93944 · đồng bộ link utO9kmdXq4IIXo8x = 320c0d96 · lấy sản phẩm htTwYK4uISsr7oqN = 5b39996c · cổng đọc AZl29nIQmdXptwSB = e8483249 · ra lệnh 3kNg0DVbPRs2RBSh = 11ec1d0b · soạn FhAdHHM8xEd4qTYg = f48cd3ea · quản lý qRhQarKbq1RW53Bu = 640f7ecf · đồng bộ nguồn gHZTYEmTLHNa2Vze = 586f3fd8
+  bot DCM19IahKqTTl0sT = 8ccc080c · đồng bộ link utO9kmdXq4IIXo8x = 320c0d96 · lấy sản phẩm htTwYK4uISsr7oqN = 5b39996c · cổng đọc AZl29nIQmdXptwSB = e8483249 · ra lệnh 3kNg0DVbPRs2RBSh = 11ec1d0b · soạn FhAdHHM8xEd4qTYg = f48cd3ea · quản lý qRhQarKbq1RW53Bu = 640f7ecf · đồng bộ nguồn gHZTYEmTLHNa2Vze = 586f3fd8
   Khác thì xem STATUS.md, CHANGELOG.md: có phiên khác đã bật bản mới. Không ghi trong đó thì báo anh trước khi đẩy.
 - Node Cấu hình của bot và đồng bộ link báo khác repo là đúng. Đồng bộ nguồn khác sáu node là phần đã biết, chưa đẩy.
-- Xem PR đang mở trên GitHub. Lúc bàn giao không còn PR nào mở. PR #52 (sửa sản phẩm đang bán) và PR #53 (lệnh bot, thẻ website ↔ Page, tab Bài opalina.vn) đã bật và gộp tối 25/12.
-- Chạy bộ test trong README: phải đạt 251 test bot, 95 test dashboard (số có thể tăng nếu có việc mới).
+- Xem PR đang mở trên GitHub. Lúc bàn giao không còn PR nào mở. PR #52 (sửa sản phẩm đang bán) và PR #53, #54 (lệnh bot, thẻ website ↔ Page, tab Bài opalina.vn) đã bật và gộp tối 25/12.
+- Chạy bộ test trong README: phải đạt 252 test bot, 96 test dashboard (số có thể tăng nếu có việc mới).
 
 LUẬT KHÔNG ĐƯỢC QUÊN
 - Việc anh đã nhờ, làm xong và kiểm đạt: tự bật trên n8n và gộp PR, rồi báo kết quả, không hỏi lại. Việc anh chưa nhờ, kể cả lỗi tự thấy: báo trước, anh quyết rồi mới sửa.
@@ -38,6 +38,6 @@ KIỂM XONG THÌ BÁO ANH TRONG 10 DÒNG: bản đang chạy có khớp không, 
 VIỆC LẦN NÀY: <anh ghi việc mới ở đây>
 Nếu anh để trống: chỉ báo phần kiểm ở trên rồi hỏi anh các việc đang chờ:
 - Thử sửa tiêu đề, nội dung trên một sản phẩm đang bán thật: mẫu nào (3180, 3223, 3233, 3239, 3248), anh bấm hay em bấm. Chưa có lời anh thì không ghi gì lên sản phẩm thật.
-- Đã dán 34 lệnh vào BotFather, thử sửa lời một bài trên Page, lấy một mẫu ở Bài opalina.vn chưa; có gì cần chỉnh không.
+- Đã dán 34 lệnh vào BotFather, thử sửa lời một bài trên Page chưa; có gì cần chỉnh không.
 - Có làm tiếp cho 33 mẫu không do bot đăng không (docs/ke-hoach/sua-san-pham-dang-ban.md, bước 2).
 ```

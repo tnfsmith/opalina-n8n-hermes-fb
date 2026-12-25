@@ -122,3 +122,6 @@ Thử sửa giá: so chuỗi sửa ngẫu nhiên với một phép tính độc 
 **GitHub từ phiên Claude**
 - `gh pr create` không chạy được (chặn GraphQL). Mở PR: `gh api repos/tnfsmith/opalina-n8n-hermes-fb/pulls -f title=… -f head=… -f base=main -F body=@tệp`. Gộp: `gh api -X PUT …/pulls/<số>/merge -f merge_method=merge -f sha=<sha đầu nhánh>`.
 - Bản clone có thể chỉ kéo `main`; xem nhánh khác bằng `git ls-remote --heads origin`, lấy PR bằng `git fetch origin pull/<số>/head`.
+- **Ảnh giả không thay được ảnh thật.** n8n thử đạt hết mà lên trang thật vẫn ra hai logo, vì ảnh giả không có logo in sẵn. Việc nào dùng ảnh từ opalina.vn thì tải vài ảnh thật về, đặt tạm vào `mau/g1.jpg` của máy thử. Năm mẫu nhẫn 1520 đến 1524 và 2859 có ảnh in sẵn logo, bảng size, thông số.
+- **Trang content.opalina.vn mở từ trước** vẫn chạy mã cũ sau khi triển khai. Nhờ anh bấm F5 rồi mới xem tính năng mới.
+- **`soBan('main')` ngay sau khi gộp PR** có thể so với bản `main` cũ vì GitHub giữ bộ nhớ đệm khoảng 5 phút. Dùng mã commit thay cho `main`.
