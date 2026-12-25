@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 25/12/2026 16:20 VN — Claude · soạn lại: thêm đá viền không đổi đá chủ (chờ bật trên n8n)
+**Vì sao:** anh Thái nhờ kiểm từng ô của "Bổ sung thông tin, soạn lại" (24/12 09:10). Dò lại 24 cách điền trên bản `03975955`, còn hai ý hiểu sai.
+- Gõ "có đá CZ viền quanh" (đúng câu ví dụ in trong ô Ghi thêm) làm cả sản phẩm thành đá CZ, đổi luôn tên và SKU. Nay chỉ thêm viền đá CZ, đá chủ giữ nguyên. Ghi chú không có đá nào khác thì CZ vẫn là đá chủ.
+- Đổi sang "không đá" vẫn giữ số li của viên đá cũ trong tên. Nay bỏ theo, trừ khi số li ghi cùng dòng hoặc sau đó.
+- Mã: `wFacts` trong `code/web-chuan.js`, test ở `scripts/test-tu-lieu-web.mjs`. Cần đẩy bot; các cổng của dashboard không đổi.
+
 ## 21/12/2026 — Claude (claude.ai, phiên Content Studio)
 **Kiểm tra trước khi dựng**
 - Credential "R2 sp.opalina@gmail.com": workflow tạm chạy list bucket, tạo bucket `opalina-media`, upload/download/delete `_healthcheck/healthcheck.txt`: đều thành công.
