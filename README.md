@@ -49,7 +49,7 @@ Mới nhận việc: đọc [`docs/BAN-GIAO.md`](docs/BAN-GIAO.md) trước (tin
 8. [`docs/DIP-LE.md`](docs/DIP-LE.md) – phong tục, thói quen mua, kiểu trang trí từng dịp, kèm nguồn.
 9. [`docs/DASHBOARD.md`](docs/DASHBOARD.md) – dashboard content.opalina.vn: cách chạy, bảo mật, cài đặt.
 10. [`docs/KINH-NGHIEM.md`](docs/KINH-NGHIEM.md) – đẩy n8n an toàn, dựng máy thử, các bẫy đã gặp.
-11. [`docs/ke-hoach/`](docs/ke-hoach/) – bản lưu hai kế hoạch anh Thái đã duyệt: dashboard và dọn rác.
+11. [`docs/ke-hoach/`](docs/ke-hoach/) – hai kế hoạch anh Thái đã duyệt (dashboard, dọn rác) và [việc đang giao](docs/ke-hoach/sua-san-pham-dang-ban.md): sửa sản phẩm đang bán từ bot và web.
 12. [`docs/WORKFLOW-NODES.md`](docs/WORKFLOW-NODES.md) – danh sách node (sinh tự động).
 13. [`docs/DONG-BO-LINK.md`](docs/DONG-BO-LINK.md) – workflow gắn link sản phẩm vào bài đã đăng trên Page.
 14. [`docs/LENH-BOT.md`](docs/LENH-BOT.md) – danh sách lệnh hiện khi gõ `/`, khối dán vào BotFather.
