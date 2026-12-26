@@ -150,7 +150,7 @@ Chọn ảnh, clip trên máy → thu ảnh về 2560 px, tính MD5 → POST /ap
 ## Giai đoạn 5: Cài đặt và Dọn dẹp
 Một cổng mới trên n8n, `workflow-quan-ly.json` ("Opalina: Content Dashboard (cài đặt, dọn dẹp)", đường `opalina-dashboard-quan-ly`), dùng chung khóa với các cổng kia. Cổng tắt thì hai màn tự ẩn, bot vẫn dùng cài đặt đã lưu.
 
-**Cài đặt** sửa tám mục của node Cấu hình: `kenh`, `linkTrongBai`, `postSlots`, `nguongGhiTien`, `modelViet` (Người viết bài Facebook), `modelWeb` (Người viết bài website), `occasionLeadDays`, `chuyenDip` (Khi một dịp lớn kết thúc: `nhap`, `hoi`, `chay`; RUNBOOK §B3d).
+**Cài đặt** sửa tám mục của node Cấu hình: `kenh`, `linkTrongBai`, `postSlots`, `nguongGhiTien`, `modelViet` (Người viết bài Facebook), `modelWeb` (Người viết bài website), `occasionLeadDays`, `chuyenDip` (Khi một dịp lớn kết thúc: `nhap`, `hoi`, `chay`; RUNBOOK §B3d). Hai khóa `styleDip`, `styleThem` nằm ở màn Style theo dịp.
 - Lưu vào bảng `content_config`, mỗi khóa một dòng. Bot, cổng đọc và cổng quản lý cùng gộp bằng `code/cai-dat.js`, nên web và Telegram luôn dùng một bộ.
 - **Đã lưu trên web thì web thắng node Cấu hình.** Sửa khóa đó trong node sẽ không thấy tác dụng cho tới khi bấm Về mặc định trên web.
 - Dòng sai luật, bảng trống, bảng mất: bot bỏ qua và dùng node Cấu hình. Riêng màn Cài đặt thì báo lỗi, không hiện mặc định giả làm cài đặt đang dùng.
@@ -197,6 +197,14 @@ Cách dùng và luật: RUNBOOK §B3d. Luật nằm ở `n8n/content-studio/code
 - Mỗi bài đã đăng có thẻ **Đăng 1 lần** hoặc **🔁 Đăng lại n lần**. Tab **🔁 Đăng lại FB** chỉ hiện bài đã lên Page từ 2 lần và bài đang có lịch đăng lại; tab Đã đăng có hàng nút lọc theo số lần.
 - Lượt đăng lại là một dòng riêng trong bảng (`D…x…`), trang gom về bài gốc nên số ở Bài viết FB và Đăng lại FB đếm cùng một cách: đếm mẫu, không đếm lượt. Trước đó Bài viết FB đếm cả lượt, nên Christmas2026 có 14 ở đây mà chỉ có 9 ở Đăng lại FB.
 - Mở bài thì thấy **Các lần đăng trên Page** (giờ, link từng lần), **Viết lại từ**, **Đã viết lại cho**. Cổng đọc trả `tu` (bài gốc của lượt đăng lại) và `cu` (bài cũ mà bài này viết lại từ đó).
+
+## Style theo dịp (màn Style theo dịp, 26/12/2026)
+Cách dùng: RUNBOOK §B2c. Mã: `public/style.js`; đường vào từ menu, từ thẻ dịp ở màn Dịp lễ, từ hộp chuyển chiến dịch và nút 🎀 của một bài.
+- **Bìa trên trang là bìa thật:** `public/ve.js` chính là bộ vẽ của bot (`ve-bia.js`, `hoa-tiet.js`, `dai-gia.js`, bộ chữ, logo) gói lại bằng `node scripts/gen-ve-web.mjs`, chạy trong Web Worker của trình duyệt. Sửa bộ vẽ hay bộ style thì chạy lại lệnh đó; `test/style.test.js` báo khi tệp cũ. Trang không gọi n8n, không tốn lượt model để vẽ.
+- **Lưu:** dùng chung `POST /api/cai-dat` với màn Cài đặt, hai khóa `styleDip`, `styleThem` (docs/DATA.md), cùng cách chống ghi đè bằng `rev`. Cổng quản lý bản cũ không trả hai khóa này thì trang báo màn đang tắt.
+- **Gợi ý style mới** (`nghiStyle`) ghép họa tiết hợp dịp (`hopHoa`), 16 bộ màu và tiêu đề trong `data/tieu-de-style.json`; loại mẫu trùng tên, trùng tiêu đề, hoặc gần màu với style cùng họa tiết. Muốn có thêm gợi ý thì thêm dòng vào tệp đó rồi chạy lại `gen-ve-web.mjs`.
+- **Ảnh mẫu trên Telegram** là `docs/style/<dịp>.jpg` trên `main`, dựng bằng `node scripts/gen-style-anh.mjs` (chỉ dựng lại dịp có thay đổi). `test-style.mjs` báo khi ảnh cũ.
+- **Thứ tự bật:** gộp PR trước (ảnh mẫu cần có trên `main`), rồi bot, cổng đọc, cổng quản lý, đồng bộ nguồn.
 
 ## Số cột và đồng bộ nguồn bên ngoài
 **Số cột:** khóa `cotLuoi` = `{mo, dong}` (menu trái mở, đóng), mỗi giá trị 5, 6 hoặc 7, mặc định 5 và 6. `datCot` trong `app.js` đặt biến CSS `--cot`; mọi danh sách dùng lớp `.gridp` tự theo, không chia cột riêng. Thẻ không nhỏ hơn 128px nên khung hẹp tự bớt cột; dưới 700px luôn 2 cột.

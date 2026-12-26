@@ -16,7 +16,7 @@
    hermes -p opalina_cskh skills list | grep opalina
    grep -m1 -H version ~/.hermes/profiles/opalina_cskh/skills/opalina/*/SKILL.md
    ```
-   Đúng khi dòng cuối ra `opalina-event-visual` 2.4.0, `opalina-fb-content` 3.4.0, `opalina-web-product` 1.4.4. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
+   Đúng khi dòng cuối ra `opalina-event-visual` 2.5.0, `opalina-fb-content` 3.5.0, `opalina-web-product` 1.4.4. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
 4. **Publish** workflow. Kiểm: nhắn `/start` → bot trả lời hướng dẫn.
 5. R2: không đặt lifecycle xóa theo tuổi file (ảnh cũ vẫn được ♻️ dùng lại). Xem mục B5.
 
@@ -76,9 +76,17 @@ Gõ cả ba số mà không khớp nhau (`giá gốc 4tr2 còn 3tr giảm 30%`) 
 Bài đã đăng hoặc nằm trong kho mà gõ giá mới: bot tự tạo bản nháp mới, bản cũ giữ nguyên. Đổi giá không viết lại thân bài và không gọi lại model ảnh. Bài soạn theo luật cũ được tính lại khi mở.
 
 ### B2b. Trang trí theo dịp (🎀)
-Bấm **🏷 Dải giảm giá** dưới bản nháp để chọn 1 trong 12 mẫu dải, hoặc gõ: `dải trong suốt`, `dải kính mờ`, `dải xanh rêu`, `dải nhũ vàng`, `dải tự chọn`. Không chọn thì bot tự lấy mẫu hợp dịp. Đổi dải không gọi model ảnh, nền và ảnh giữ nguyên. Bìa ghép dựng trước ngày 23/12/2026 vẫn dùng được; bấm lại 🧩 là ra bố cục ảnh chính lớn. Danh sách: [dai-giam-gia.md](../hermes/skills/opalina-event-visual/references/dai-giam-gia.md).
+Bấm **🏷 Dải giảm giá** dưới bản nháp để chọn 1 trong 16 mẫu dải, hoặc gõ: `dải trong suốt`, `dải kính mờ`, `dải xanh rêu`, `dải nhũ vàng`, `dải tự chọn`. Không chọn thì bot lấy bảng giá đi kèm style bìa. Đổi dải không gọi model ảnh, nền và ảnh giữ nguyên. Bìa ghép dựng trước ngày 23/12/2026 vẫn dùng được; bấm lại 🧩 là ra bố cục ảnh chính lớn. Danh sách: [dai-giam-gia.md](../hermes/skills/opalina-event-visual/references/dai-giam-gia.md).
 
-Bấm **🎀 Trang trí** dưới bản nháp để chọn 1 trong 6 kiểu, hoặc gõ thẳng: `trang trí bánh chưng bánh tét`, `kiểu dân gian ngày Tết`, `trang trí hoa mai`, `nền dải ngọc trai`. Danh sách đủ: [kieu-trang-tri.md](../hermes/skills/opalina-event-visual/references/kieu-trang-tri.md). Bản nháp mới tự xoay kiểu. Đổi sang kiểu của dịp khác thì bìa và nhãn ưu đãi theo dịp đó, bot nhắc bấm ♻️ nếu lời bài còn viết cho dịp cũ. Vì sao mỗi dịp trang trí và viết như vậy: [DIP-LE.md](DIP-LE.md).
+Bấm **🎀 Trang trí** dưới bản nháp để chọn kiểu của dịp (5 đến 9 kiểu, bấm ➡️ xem trang sau), hoặc gõ thẳng: `trang trí bánh chưng bánh tét`, `kiểu dân gian ngày Tết`, `trang trí hoa mai`, `nền dải ngọc trai`. Danh sách đủ: [kieu-trang-tri.md](../hermes/skills/opalina-event-visual/references/kieu-trang-tri.md). Bản nháp mới tự xoay kiểu. Đổi sang kiểu của dịp khác thì bìa và nhãn ưu đãi theo dịp đó, bot nhắc bấm ♻️ nếu lời bài còn viết cho dịp cũ. Vì sao mỗi dịp trang trí và viết như vậy: [DIP-LE.md](DIP-LE.md).
+
+### B2c. Style theo dịp (`/style`, màn Style theo dịp trên web)
+Một **style** gồm họa tiết, màu nền, tiêu đề in trên bìa và bảng giá (dải giảm giá) đi kèm. Có 130 style cho 20 nhóm dịp, 3 bố cục (Thiệp, Tạp chí, Lễ hội), 16 bảng giá.
+- **Trên web:** https://content.opalina.vn/#/style. Chọn dịp ở cột trái là thấy hết bìa của dịp đó, vẽ bằng đúng bộ vẽ của bot. **Xem trên ảnh** đổi ảnh mẫu thành ảnh của một bài đã soạn. Bỏ dấu tích là tắt style hoặc bố cục, bấm 🏷 đổi bảng giá đi kèm. Bấm **Lưu** một lần cho mọi thay đổi.
+- **Trên Telegram:** `/style`, chọn dịp, bấm từng dòng để bật ✅ hoặc tắt ⬜, lưu ngay. **🖼 Xem ảnh các style** gửi một tấm có đủ bìa của dịp. Đổi bảng giá và tạo style thì làm trên web. Hai nơi cùng một cài đặt.
+- **Bot chọn thế nào:** bài mới và bài chuyển sang dịp khác lấy style đang bật **ít dùng nhất trong 60 ngày**, đổi luôn bố cục, nên dùng hết các style rồi mới quay lại. Hai bài liền nhau không trùng. Ghi chú nêu tên style hoặc bố cục thì theo ghi chú, kể cả style đang tắt.
+- **Thêm style:** **Gợi ý style mới** cho 8 mẫu chưa có trong dịp (họa tiết, màu, tiêu đề, bảng giá đều khác), chọn mẫu thích rồi thêm. **Tự tạo style** hoặc **Làm bản khác** để tự chọn từng phần. Một style tự tạo dùng được cho nhiều dịp, tối đa 40 style.
+- Tắt hoặc xóa style không đổi bìa đã dựng. Mỗi dịp luôn còn ít nhất một style và một bố cục.
 
 ### B3. Kho mẫu, đăng lại, quay về bản trước
 - Mọi thay đổi trên bản nháp được lưu ngay. **↩️ Bản trước** xoay vòng 5 bản gần nhất.
@@ -114,7 +122,7 @@ Dịp cũ hết, dịp mới bắt đầu bán: bot viết lại từng bài cũ
   - **Viết thành bản nháp:** xem từng bài rồi bấm Bật lịch. Chưa bài nào lên Facebook.
   - **Viết xong thì chạy lịch luôn:** viết đủ bài thì lịch tự chạy, tới giờ là đăng.
 - **Giữ nguyên:** mẫu, giá, giá gốc, phần trăm, giá từng món của combo, người nhận, ảnh gốc, clip, mẫu dải giá đã chọn tay. **Làm mới:** lời bài, hashtag, kiểu trang trí và tiêu đề bìa. Hạn ưu đãi cũ đã qua thì bỏ hạn, giữ giá.
-- **Bài nào cũng khác bài nào:** trước khi viết, bot đọc các bài cùng dịp trong 60 ngày rồi chọn cho bài mới một **cảnh**, một **góc viết** (theo dịp, quà tặng, phối đồ, bán hàng, tạp chí) và một **kiểu bìa** ít dùng nhất. Bài có clip không có bìa nên không chiếm suất kiểu bìa. Đề bài nêu câu mở, câu ưu đãi của các bài trước và những hình ảnh đã dùng từ hai bài (nhà hàng, váy đen, nâng ly…) để tránh; viết xong bot soát lại, còn trùng thì nhờ sửa một lần. Bấm **Viết lại** trên bản nháp đã chuyển dịp thì sang cảnh khác, bìa giữ nguyên.
+- **Bài nào cũng khác bài nào:** trước khi viết, bot đọc các bài cùng dịp trong 60 ngày rồi chọn cho bài mới một **cảnh**, một **góc viết** (theo dịp, quà tặng, phối đồ, bán hàng, tạp chí) và một **style bìa** ít dùng nhất trong số đang bật cho dịp đó (§B2c), đổi luôn bố cục. Bài có clip không có bìa nên không chiếm suất kiểu bìa. Đề bài nêu câu mở, câu ưu đãi của các bài trước và những hình ảnh đã dùng từ hai bài (nhà hàng, váy đen, nâng ly…) để tránh; viết xong bot soát lại, còn trùng thì nhờ sửa một lần. Bấm **Viết lại** trên bản nháp đã chuyển dịp thì sang cảnh khác, bìa giữ nguyên.
   - Danh sách cảnh: `data/canh-dip.json` (19 dịp, mỗi dịp từ 8 cảnh). Thêm cảnh thì thêm một dòng `[mã, góc, cảnh]`, build rồi đẩy lại bot. Luật chọn và danh sách hình ảnh hay lặp: `code/da-viet.js`.
 - Mỗi bài khoảng 2 phút. **⏹ Dừng viết tiếp** thì các bài đã viết vẫn còn. n8n khởi động lại giữa chừng thì lịch 5 phút viết tiếp; một bài viết quá 20 phút coi như hỏng và được thử lại một lần.
 - AI còn nhắc dịp cũ thì bot nhờ sửa, vẫn còn thì bỏ câu đó, bỏ không nổi thì không lưu bài và nêu lý do. Bìa không dựng được thì bài dùng ảnh gốc và **nằm ngoài lịch** tới khi bìa được làm lại.

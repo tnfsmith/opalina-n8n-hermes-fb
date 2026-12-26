@@ -10,11 +10,12 @@ for (let i = 0; i < items.length; i++) {
   if (im) photos.push(im);
 }
 if (photos.length < j._keys.length) return fail('chỉ đọc được ' + photos.length + '/' + j._keys.length + ' ảnh');
-const kit = COVER_KIT[j.theme] || COVER_KIT.light, acc = hex(kit.kieu?.[j._ma]?.accent || kit.accent); // màu nhấn cho dải ruy băng, dải trong suốt
+// Style anh tự tạo (j._them) không có trong COVER_KIT: ghép vào đúng dịp của bài rồi vẽ như style dựng sẵn.
+const dip = j.theme || 'light', kitGoc = COVER_KIT[dip] || COVER_KIT.light, kit = j._them ? { ...kitGoc, kieu: { ...kitGoc.kieu, [j._them.ma]: j._them } } : kitGoc, BO_KIT = { light: COVER_KIT.light, [dip]: kit }, acc = hex(kit.kieu?.[j._ma]?.accent || kit.accent); // màu nhấn cho dải ruy băng, dải trong suốt
 const logo = loadLogo(LOGO), ud = j._ud, dai = j._dai || undefined, plain = !j._pair && !j._noi && (!j._ai || !!why), out = [];
 let im, spot = 'giữa chân bìa';
 if (j._noi) im = photos[0]; // bìa có logo đã dựng lần trước
-else if (j._pair) im = buildCover(photos, j.theme || 'light', j.image_mode.split('.')[0].slice(5), COVER_KIT, COVER_FONT, logo, ud, j._ma, dai);
+else if (j._pair) im = buildCover(photos, dip, j.image_mode.split('.')[0].slice(5), BO_KIT, COVER_FONT, logo, ud, j._ma, dai);
 else ({ im, spot } = stampLogo(photos[0], logo));
 if (!im) return fail('ảnh có tỉ lệ quá dài, không ghép được');
 if (!j._pair && ud) { if (j._ai && !plain) out.push([im, true]); im = addDeal(im, ud, plain ? ud.ten : ud.nhan, COVER_FONT, dai, acc); }

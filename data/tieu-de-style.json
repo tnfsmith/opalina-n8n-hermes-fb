@@ -1,0 +1,37 @@
+{
+ "_doc": "Tiêu đề và họa tiết để trang Style theo dịp gợi ý style mới (dashboard). tieuDe: chữ in trên bìa theo dịp, 2 đến 32 ký tự; không hứa may mắn, tiền tài, không thúc giục, không nêu giảm giá. hoa: tên họa tiết. mau: bảng màu [tên, nền tối 2 màu, nền sáng 2 màu, màu nhấn]. Sửa xong chạy node scripts/gen-ve-web.mjs.",
+ "tieuDe": {
+  "light": ["Riêng Cho Nàng", "Sáng Lên Một Chút", "Món Nhỏ Mình Yêu", "Đẹp Theo Cách Em", "Một Ngày Đẹp Trời", "Nhẹ Nhàng Tỏa Sáng", "Lấp Lánh Vừa Đủ", "Thương Mình Hơn"],
+  "tet": ["Tết Này Bên Nhau", "Xuân Về Bên Mẹ", "Sắc Xuân Rạng Ngời", "Áo Mới Đón Xuân", "Tết Trong Tim Mình", "Xuân Sum Họp", "Mồng Một Rạng Rỡ", "Khai Bút Đầu Xuân", "Ngày Tết Quê Nhà", "Nắng Xuân Trên Tay"],
+  "thantai": ["Sắc Vàng Đầu Xuân", "Mùng Mười Rạng Rỡ", "Ánh Vàng Đầu Năm", "Một Chút Vàng Son", "Vàng Son Ngày Xuân", "Ngày Vía Đầu Năm"],
+  "valentine": ["Gửi Người Anh Thương", "Hẹn Hò Tháng Hai", "Ngọt Ngào Bên Nhau", "Có Anh Có Em", "Lời Yêu Trên Tay", "Mười Bốn Tháng Hai", "Yêu Là Trao Nhau", "Thương Em Nhiều Lắm"],
+  "women83": ["Tháng Ba Của Nàng", "Mùng Tám Tháng Ba", "Nàng Thơ Tháng Ba", "Rạng Rỡ Là Em", "Một Nửa Dịu Dàng", "Tặng Nàng Ngày Đẹp", "Đẹp Từ Trong Tim"],
+  "reunify": ["Ngày Vui Tháng Tư", "Nghỉ Lễ Rạng Rỡ", "Nắng Tháng Năm", "Lên Đường Thôi Nàng", "Ngày Hội Non Sông", "Hẹn Nhau Ngày Lễ"],
+  "mother": ["Thương Mẹ Thật Nhiều", "Mẹ Là Quê Hương", "Quà Nhỏ Gửi Mẹ", "Bàn Tay Của Mẹ", "Mẹ Ơi Con Về", "Cho Mẹ Một Ngày"],
+  "thattich": ["Mùng Bảy Tháng Bảy", "Hẹn Dưới Trời Sao", "Cầu Ô Thước", "Đợi Nhau Một Đêm", "Ngưu Lang Chức Nữ", "Một Đời Bên Nhau"],
+  "vulan": ["Nhớ Về Cha Mẹ", "Mùa Báo Hiếu", "Bông Hồng Cài Áo", "Thương Về Mẹ Cha", "Một Lần Về Nhà", "Tháng Bảy Nhớ Ơn"],
+  "national": ["Mùa Thu Tháng Chín", "Mừng Ngày Độc Lập", "Ngày Hội Tháng Chín", "Thu Về Phố Cũ", "Nắng Thu Ba Đình", "Tháng Chín Rạng Rỡ"],
+  "midautumn": ["Đêm Rằm Tháng Tám", "Trăng Tròn Sum Họp", "Rước Đèn Đêm Trăng", "Trà Thơm Bánh Ngọt", "Gửi Trăng Thương Nhớ", "Mùa Trăng Đoàn Viên"],
+  "women2010": ["Hai Mươi Tháng Mười", "Sắc Thu Tháng Mười", "Phái Đẹp Việt Nam", "Nàng Là Mùa Thu", "Duyên Dáng Việt Nam", "Tặng Nàng Tháng Mười", "Tháng Mười Thương Yêu"],
+  "teacher": ["Kính Tặng Cô Giáo", "Nhớ Mái Trường Xưa", "Hai Mươi Tháng Mười Một", "Bài Học Đầu Tiên", "Cảm Ơn Cô Nhiều Lắm", "Phấn Trắng Bảng Đen"],
+  "culture": ["Nếp Xưa Duyên Mới", "Hồn Quê Trên Tay", "Đẹp Nét Việt Nam", "Chuyện Kể Ngày Xưa", "Tinh Hoa Đất Việt", "Hoa Văn Ngàn Năm"],
+  "double": ["Ngày Đôi Của Nàng", "Hẹn Nhau Ngày Đôi", "Đôi Mình Cùng Đẹp", "Ngày Đẹp Mua Sắm", "Có Đôi Mới Vui", "Lấp Lánh Ngày Đôi"],
+  "blackfriday": ["Black Friday", "Đêm Black Friday", "Black Friday Của Nàng"],
+  "supersunday": ["Chủ Nhật Rạng Rỡ", "Chủ Nhật Của Nàng", "Super Sunday"],
+  "cybermonday": ["Cyber Monday", "Thứ Hai Lấp Lánh"],
+  "christmas": ["Đêm Noel Bên Nhau", "Giáng Sinh Của Nàng", "Mùa Đông Có Nhau", "Noel Trong Mắt Em", "Quà Dưới Cây Thông", "Merry Christmas", "Đêm An Lành", "Tuyết Rơi Bên Hiên"],
+  "newyear": ["Xin Chào Năm Mới", "Sang Trang Mới", "Năm Mới Của Nàng", "Trang Đầu Tiên", "Ngày Đầu Năm Mới", "Hẹn Nhau Tháng Giêng", "Rạng Ngời Năm Mới", "Happy New Year"],
+  "flash": ["Hôm Nay Có Gì", "Giờ Vàng Của Nàng", "Lấp Lánh Hôm Nay"],
+  "weekly": ["Chọn Món Tuần Này", "Tuần Mới Rạng Rỡ", "Món Xinh Tuần Này"],
+  "thanks": ["Cảm Ơn Đã Ghé", "Thương Khách Quen", "Cảm Ơn Vì Có Nhau", "Gửi Lời Cảm Ơn", "Một Năm Cùng Nhau", "Món Quà Tri Ân"],
+  "thanksgiving": ["Mùa Của Lòng Biết Ơn", "Biết Ơn Bình Dị", "Bữa Cơm Sum Họp", "Cảm Ơn Người Thương", "Ấm Áp Cuối Thu", "Ngày Lễ Tạ Ơn"]
+ },
+ "hoa": { "la": "Lá nhũ vàng", "ngoctrai": "Dải ngọc trai", "lua": "Dải lụa", "kimcuong": "Nét vàng art deco", "hoa": "Hoa nhỏ", "buom": "Cánh bướm", "nen": "Nến ấm", "tulip": "Hoa tulip", "hong": "Hoa hồng", "traitim": "Trái tim", "thu": "Lá thư", "hopqua": "Hộp quà, nơ", "huongduong": "Hoa hướng dương", "camchuong": "Hoa cẩm chướng", "cucmi": "Cúc họa mi", "sen": "Hoa sen", "phuong": "Hoa phượng", "sao": "Sao vàng", "ruybang": "Ruy băng, nơ", "kimtuyen": "Kim tuyến", "bong": "Bóng bay", "phaohoa": "Pháo hoa", "ly": "Ly nâng chúc mừng", "sonmai": "Mây sơn mài", "trongdong": "Trống đồng", "phong": "Lá phong", "luami": "Bông lúa", "sach": "Trang sách", "tuyet": "Bông tuyết", "maidao": "Hoa mai, hoa đào", "banhtet": "Bánh chưng, bánh tét", "dangian": "Quạt giấy, đèn lồng", "lixi": "Lì xì, đồng tiền", "quat": "Cành quất", "denlong": "Đèn lồng", "trang": "Trăng rằm", "ongsao": "Đèn ông sao", "banhtrungthu": "Bánh trung thu", "thongoc": "Thỏ ngọc", "thong": "Nhành thông", "chau": "Quả châu", "nganha": "Dải Ngân Hà" },
+ "hopHoa": { "vulan": ["sen", "hong", "camchuong", "hoa", "thu", "nen", "lua", "ngoctrai", "cucmi", "la"], "teacher": ["hoa", "cucmi", "sach", "huongduong", "sen", "thu", "hong", "la", "lua", "ngoctrai", "tulip", "camchuong"], "mother": ["camchuong", "hoa", "sen", "thu", "hong", "ngoctrai", "tulip", "lua", "la", "cucmi", "buom", "nen"], "culture": ["sen", "trongdong", "sonmai", "lua", "cucmi", "la", "hoa"], "national": ["sao", "trongdong", "sonmai", "sen", "phaohoa", "lua", "la"], "reunify": ["sao", "phuong", "trongdong", "sen", "phaohoa", "lua", "la", "hoa"], "thantai": ["maidao", "lixi", "quat", "sonmai", "denlong", "kimtuyen", "kimcuong", "la"], "tet": ["maidao", "banhtet", "dangian", "lixi", "quat", "sonmai", "denlong", "phaohoa", "lua", "hoa", "kimtuyen", "buom"], "midautumn": ["trang", "ongsao", "banhtrungthu", "thongoc", "hopqua", "sen", "denlong", "la", "sonmai"], "christmas": ["thong", "chau", "tuyet", "hopqua", "kimtuyen", "ngoctrai", "nen", "sao", "ruybang", "bong"], "newyear": ["phaohoa", "ly", "kimtuyen", "bong", "kimcuong", "ngoctrai", "hopqua", "hoa", "lua", "ruybang", "nen", "la"], "valentine": ["hong", "traitim", "thu", "hopqua", "lua", "nen", "ngoctrai", "buom", "ruybang", "tulip"], "thattich": ["nganha", "hong", "traitim", "thu", "ngoctrai", "nen", "lua", "buom"], "thanksgiving": ["la", "phong", "luami", "hopqua", "nen", "huongduong", "thu"] },
+ "mau": [
+  ["Xanh đêm", ["#0e1a33", "#2e4a7a"], ["#e6ebf2", "#fafbfd"], "#4f719f"], ["Xanh ngọc", ["#0c2b2b", "#2f6b68"], ["#e2efec", "#f8fcfa"], "#3f857d"], ["Xanh rêu", ["#142a1e", "#3f6a4c"], ["#e6eee4", "#fafcf7"], "#5c8757"], ["Đỏ đô", ["#2c0912", "#7a1f2e"], ["#f4e3e3", "#fdf8f6"], "#a8424f"],
+  ["Đỏ son", ["#3d0a0a", "#a02a24"], ["#f7e4dc", "#fef9f4"], "#b8443a"], ["Hồng phấn", ["#3c1a2a", "#94536f"], ["#f8e3ea", "#fff9fa"], "#c4708d"], ["Hồng đất", ["#3a1f1c", "#8a5348"], ["#f3e3dc", "#fdf8f4"], "#b0705f"], ["Tím oải hương", ["#231a3c", "#5f4c8a"], ["#e9e4f3", "#fbf9fe"], "#8169b3"],
+  ["Mận chín", ["#2a1028", "#6b3460"], ["#f0e2ec", "#fcf8fb"], "#93527f"], ["Vàng mật ong", ["#33210c", "#80571f"], ["#f6ebd2", "#fefbf2"], "#b5862f"], ["Cam đất", ["#381808", "#914a22"], ["#f7e5d6", "#fefaf5"], "#bd6b38"], ["Nâu cà phê", ["#211712", "#5e4536"], ["#ece4da", "#fbf8f3"], "#8d6b50"],
+  ["Đen tuyền", ["#0b0b0d", "#343036"], ["#e9e7e4", "#fafaf8"], "#8c7a55"], ["Xám khói", ["#1c2126", "#4c5862"], ["#e6e9eb", "#fafbfb"], "#6f818e"], ["Kem ngà", ["#2e261c", "#7a6749"], ["#f3ecdd", "#fefcf6"], "#a98f5e"], ["Xanh da trời", ["#10283a", "#3f7296"], ["#e1edf4", "#f9fcfe"], "#4e8db5"]
+ ]
+}

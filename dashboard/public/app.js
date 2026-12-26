@@ -209,8 +209,9 @@ const MAN = {
     ve() {
       const f = fb().filter(b => b.tt !== "cancelled"), n = loc["dip.n"] || 12, ds = dipToi();
       return [hopLichGoogle(), el("section", { class: "card" }, el("h2", {}, "Các dịp trong 12 tháng tới"), el("div", { class: "rows" }, ds.slice(0, n).map(d => { const so = f.filter(b => b.theme === d.theme && b.sua > d.tu - 45 * NGAY).length; return el("div", { class: "row no-pic" }, el("span", { class: "icon" }, d.icon), el("span", {}, el("b", {}, d.ten), el("small", {}, ngayDip(d) + " · bán từ " + ngay(d.tu) + " đến " + ngay(d.den) + (so ? " · " + so + " bài đã soạn" : "")), el("small", {}, d.loi)), el("span", { class: "muted" }, conNgay(d))); })), ds.length > n && el("div", { class: "more" }, el("button", { type: "button", onclick: () => { loc["dip.n"] = n + 24; ve(); } }, "Xem thêm"))),
-        el("section", { class: "card" }, el("h2", {}, "Kiểu trang trí"), DIP.kieu.map(k => el("details", { open: loc["dip.mo"] === k.theme, ontoggle: ev => { if (ev.target.open) loc["dip.mo"] = k.theme; else if (loc["dip.mo"] === k.theme) loc["dip.mo"] = ""; } }, el("summary", {}, k.ten + " · " + k.kieu.length + " kiểu"), el("div", { class: "kieu" }, k.kieu.map(t => el("span", {}, t))), k.mua && el("p", { class: "note" }, k.mua), k.tranh && el("p", { class: "note" }, "Tránh: " + k.tranh)))) ].filter(Boolean);
+        el("section", { class: "card" }, el("h2", {}, "Style bìa theo dịp"), DIP.kieu.map(k => el("details", { open: loc["dip.mo"] === k.theme, ontoggle: ev => { if (ev.target.open) loc["dip.mo"] = k.theme; else if (loc["dip.mo"] === k.theme) loc["dip.mo"] = ""; } }, el("summary", {}, k.ten + " · " + k.kieu.length + " style"), el("div", { class: "kieu" }, k.kieu.map(t => el("span", {}, t))), !MAN.style.an() && el("p", {}, el("a", { href: "#/style/" + k.theme }, "Xem ảnh, bật tắt, tạo style mới")), k.mua && el("p", { class: "note" }, k.mua), k.tranh && el("p", { class: "note" }, "Tránh: " + k.tranh)))) ].filter(Boolean);
     } },
+  style: { ten: "Style theo dịp", mo: "Chọn bìa, bố cục, bảng giá cho từng dịp và tạo style mới", icon: '<circle cx="13.5" cy="6.5" r=".8"/><circle cx="17.5" cy="10.5" r=".8"/><circle cx="8.5" cy="7.5" r=".8"/><circle cx="6.5" cy="12.5" r=".8"/><path d="M12 2a10 10 0 1 0 0 20c1.1 0 1.7-.9 1.7-1.7 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6h2a5.5 5.5 0 0 0 5.5-5.5C22 6 17.5 2 12 2Z"/>', an: () => !QL.mo || !QL.cai.styleDip, giu: true, ve: veStyle },
   "don-dep": { ten: "Dọn dẹp", trang: () => QL.mo && KHO.dl?.ds?.length, mo: "Ảnh, clip và bản nháp không còn dùng", icon: '<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>', an: () => !QL.mo, giu: true, ve: veDon },
   "cai-dat": { ten: "Cài đặt", so: () => canhBaoNguon().length, mo: "Kênh mua hàng, giờ đăng, giá, người viết, số cột và đồng bộ", icon: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/>', an: () => !QL.mo, giu: true, ve: veCai },
   "huong-dan": { ten: "Hướng dẫn", mo: "Trang này làm được gì và xử lý khi gặp lỗi", icon: '<circle cx="12" cy="12" r="10"/><path d="M9.090 9a3 3 0 0 1 5.830 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
@@ -244,7 +245,7 @@ function ve() {
     const n = x.so ? x.so() : 0; return el("a", { class: "nav" + (k === man ? " on" : ""), href: "#/" + k, title: x.ten, "aria-current": k === man ? "page" : null }, i, el("span", {}, x.ten), n > 0 && el("b", { class: "badge" }, String(n)));
   }));
   const on = $("nav").querySelector(".on"), nav = $("nav"); if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - 24;
-  const o = (daCo || ["dip", "huong-dan", "soan", "cai-dat", "don-dep", "dang-lai", "link"].includes(man) ? m.ve() : [trong(dangTai ? "Đang tải…" : "Chưa có dữ liệu.")]).flat(9).filter(Boolean);
+  const o = (daCo || ["dip", "style", "huong-dan", "soan", "cai-dat", "don-dep", "dang-lai", "link"].includes(man) ? m.ve() : [trong(dangTai ? "Đang tải…" : "Chưa có dữ liệu.")]).flat(9).filter(Boolean);
   if (!(m.giu && o.length === 1 && o[0] === $("man").firstChild)) $("man").replaceChildren(...o); // biểu mẫu đang gõ dở thì để yên tại chỗ
   if (go >= 0 && $("tim")) { $("tim").focus(); $("tim").setSelectionRange(go, go); }
 }
@@ -312,13 +313,13 @@ function hopToi() {
 
 function theoDuong() {
   const [, m = "", id = ""] = location.hash.split("/"); man = MAN[m] ? m : "tong-quan"; ve();
-  if (man === "link") hoiLink(5 * PHUT); if (man === "web") hoiSpWeb(10 * PHUT);
+  if (man === "style" && QL.mo) hoiCai(); if (man === "link") hoiLink(5 * PHUT); if (man === "web") hoiSpWeb(10 * PHUT);
   if (/^D[A-Za-z0-9]{2,40}$/.test(id)) moBai(id); else if (!$("ngan").hidden) { dangMo = ""; dangSua = null; boNho(); $("ngan").hidden = true; $("ngan").firstElementChild.replaceChildren(); truocDo?.isConnected && truocDo.focus(); }
 }
 async function vao() {
   $("splash").hidden = true; $("gate").hidden = true; $("app").hidden = false; $("toi").querySelector("span").textContent = "Tài khoản: " + toi.ten; $("toi").title = "Tài khoản: " + toi.ten;
   api("dip").then(v => { DIP = v; ve(); }).catch(() => {});
-  clearInterval(nhip); nhip = setInterval(() => { if (!document.hidden) { tai(); hoiCong(); hoiSoan(); hoiXoay(); if (man === "cai-dat" || !QL.mo) hoiCai(); } }, PHUT);
+  clearInterval(nhip); nhip = setInterval(() => { if (!document.hidden) { tai(); hoiCong(); hoiSoan(); hoiXoay(); if (["cai-dat", "style"].includes(man) || !QL.mo) hoiCai(); } }, PHUT);
   const t = tai(); hoiCong(); hoiSoan(); hoiCai(); hoiXoay(); theoDuong(); await t; hoiLink(5 * PHUT); // đọc Facebook nên chậm hơn, để sau cùng
 }
 addEventListener("hashchange", () => { if (!$("app").hidden) theoDuong(); });

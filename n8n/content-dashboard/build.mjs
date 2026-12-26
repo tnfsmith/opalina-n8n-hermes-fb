@@ -18,7 +18,7 @@ const OCC = ['occasions', 'occasions-them'].flatMap(f => JSON.parse(fs.readFileS
 const MA_OCC = '\nconst OCC = ' + JSON.stringify(OCC) + '.map(([theme, kind, label, s, e]) => ({ theme, kind, label, starts_ms: s * 1000, ends_ms: e * 1000 }));\n';
 
 // Các giá trị trong node Cấu hình của bot mà cổng cần. scripts/n8n-push-dashboard.js thay bằng giá trị đang chạy của bot khi đẩy. Phần lưu trên web (bảng content_config) đè lên ở node "Cấu hình".
-export const KHOA_CFG = ['maxPhotos', 'kenh', 'nguongGhiTien', 'linkTrongBai', 'postSlots'];
+export const KHOA_CFG = ['maxPhotos', 'kenh', 'nguongGhiTien', 'linkTrongBai', 'postSlots', 'styleDip', 'styleThem'];
 const goc = studio('00-cau-hinh'), CFG = new Function(goc.slice(goc.indexOf('const CFG'), goc.indexOf('\n};') + 3) + ' return CFG;')();
 const cauHinh = khoa => '// Bản chép từ node "Cấu hình" của bot. Đổi ở bot, rồi chạy lại scripts/n8n-push-dashboard.js.\nreturn [{ json: ' + JSON.stringify(Object.fromEntries(khoa.map(k => [k, CFG[k]]))) + ' }];';
 const gopWeb = studio('cai-dat') + "// Phần đã lưu trên web thắng node Cấu hình của bot, đúng như bot làm.\nreturn [{ json: gopCaiDat($('Cấu hình của bot').first().json, $('Cài đặt: đọc').all().map(i => i.json)) }];";

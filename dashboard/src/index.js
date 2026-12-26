@@ -15,7 +15,7 @@ import { trangWeb } from "./trang-web.js";
 
 // Ảnh ngoài trang: khung hình clip do Facebook trả và ảnh sản phẩm của opalina.vn, dùng ở màn Gắn link và tab Bài opalina.vn.
 const TRANG = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: https://*.fbcdn.net https://opalina.vn; media-src 'self' blob:; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
-const TINH = ["/app.js", "/nut.js", "/soan.js", "/web.js", "/quan-ly.js", "/xoay.js", "/link.js", "/san-pham.js", "/md5.js", "/style.css", "/logo.jpg", "/wordmark.png"];
+const TINH = ["/app.js", "/nut.js", "/soan.js", "/web.js", "/quan-ly.js", "/xoay.js", "/link.js", "/san-pham.js", "/style.js", "/ve.js", "/mau-1.jpg", "/mau-2.jpg", "/md5.js", "/style.css", "/logo.jpg", "/wordmark.png"];
 const MA = /^D[A-Za-z0-9]{2,40}$/;
 
 async function dinhTuyen(request, env, duong, moi) {

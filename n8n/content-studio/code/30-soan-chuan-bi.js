@@ -162,7 +162,7 @@ const avoidPair=/không (?:ghép|gộp)|bìa đơn|chỉ (?:trang trí|chỉnh) 
 const wantsPair=pairOK && !avoidPair && /(?:ghép|gộp|kết hợp|phối)\s+(?:\S+\s+){0,6}?(?:ảnh|hình|bìa|cover|hai|2|lại)|(?:làm|tạo|dựng|thiết kế)\s+(?:\S+\s+){0,3}?(?:bìa|cover)(?!\s*đơn)/i.test(lenh);
 const rucRo=/rực rỡ|lung linh|(?:kiểu|style|phong cách|bìa)\s+lễ hội/i.test(lenh) && !/(?:viết|giọng|câu|chữ)[^.,\n]{0,20}(?:rực rỡ|lung linh)/i.test(lenh), tapChi=/(?:kiểu|style|phong cách|bìa)\s+tạp chí/i.test(lenh);
 const pairStyle=tapChi?'pair_tapchi':rucRo?'pair_lehoi':'pair', cuMode=tach(old?.image_mode), doiBia=wantsPair || nhoSua && (!!tri || rucRo || tapChi || /ảnh gốc|bìa/i.test(lenh));
-const boCuc=!photos.length?'none': cd ? (/^(pair|event)/.test(cuMode.bo) ? cuMode.bo : pairOK && !avoidPair ? 'pair' : 'event') : old && !['daily','event'].includes(style) && (!b.brief || nhoSua && !doiBia) ? cuMode.bo :
+const boCuc0=!photos.length?'none': cd ? (/^(pair|event)/.test(cuMode.bo) ? cuMode.bo : pairOK && !avoidPair ? 'pair' : 'event') : old && !['daily','event'].includes(style) && (!b.brief || nhoSua && !doiBia) ? cuMode.bo :
   /giữ (?:nguyên )?ảnh gốc/i.test(lenh)?'original':(pairOK && !avoidPair && (wantsPair || isPair(cuMode.bo) || nhoSua && (tri || rucRo || tapChi)) ? (rucRo || tapChi || !isPair(cuMode.bo) ? pairStyle : cuMode.bo) : occ || tri ? 'event':'light');
 // Kiểu trang trí: kiểu được nêu tên, không thì giữ kiểu cũ của bản nháp nếu còn hợp dịp, bài mới thì mỗi bài một kiểu (kieu.js).
 // Chuyển cả chiến dịch thì mỗi bài một kiểu trang trí của dịp mới, đi lần lượt theo thứ tự bài.
@@ -171,9 +171,14 @@ const M0=old ? docMeta(old) : null, baiCo=(cd || M0?.tu) && occ && CANH[occ.them
 const khac=baiCo.length ? baiCungDip(baiCo, { chat_id, draft_id, theme:occ.theme, goc:M0.goc, sp:old.product_ids, now }) : null;
 const canh=khac && !nn ? chonCanh(occ.theme, khac, cd ? '' : M0.canh, ['auto','event'].includes(style) ? '' : style) : null, tranh=khac ? hinhTranh(khac, notes.join(' ')+' '+(canh?.[2] || '')) : [];
 const goc=nn || (canh && (cd || style==='auto') ? canh[1] : style);
-const kieu=cd ? (khac ? kieuItDung(cd.moi, khac) : cd.lich ? kieuCua(cd.moi)[cd.thu % kieuCua(cd.moi).length].ma : 'auto') : tri ? tri.ma : /^(pair|event)/.test(cuMode.bo) && (occ?.theme || 'light')===(old.theme || 'light') ? cuMode.ma : 'auto';
+// Bài soạn mới cũng nhìn các bài cùng dịp đã có, rồi lấy style và bố cục ít dùng nhất trong số anh đang bật (/style, màn Style theo dịp).
+const dipBia=occ?.theme || 'light', dungDuoc=kieuDung(dipBia), giuKieu=!cd && !tri && !!old && /^(pair|event)/.test(cuMode.bo) && dipBia===(old.theme || 'light');
+const baiBia=khac || (!giuKieu && ran('Soạn: bài gần đây') ? baiCungDip($('Soạn: bài gần đây').all().map(i=>i.json).filter(r=>r?.draft_id), { chat_id, draft_id, theme:dipBia, goc:M0?.goc || '', sp:'', now }) : []);
+const kieu=cd ? (khac || baiBia.length ? kieuItDung(cd.moi, baiBia) : cd.lich ? dungDuoc[cd.thu % dungDuoc.length].ma : 'auto') : tri ? tri.ma : giuKieu ? cuMode.ma : baiBia.length ? kieuItDung(dipBia, baiBia) : 'auto';
+// Bố cục: ghi chú nêu tên (tạp chí, lễ hội, rực rỡ) thì theo ghi chú; viết lại thì giữ; còn lại xoay giữa các bố cục đang bật.
+const boGoi=boItDung(dipBia, baiBia, kieu==='auto' ? '' : kieu), boCuc=isPair(boCuc0) && !rucRo && !tapChi && (cd || !old || !isPair(cuMode.bo)) ? boGoi : boCuc0;
 // Mẫu dải ưu đãi: nêu trong ghi chú ("dải trong suốt"), không thì giữ mẫu đã chọn của bản nháp, bài mới thì tự chọn theo dịp.
-const daiGhi=lenh.split(/[\n.,;+]+/).map(timDai).filter(x=>x && x!=='menu').pop(), dai=daiGhi==='auto' ? '' : daiGhi || cuMode.dai;
+const daiGhi=lenh.split(/[\n.,;+]+/).map(timDai).filter(x=>x && x!=='menu').pop(), dai=daiGhi==='auto' ? '' : daiGhi || (old ? daiTay(old.image_mode, old.theme) : '');
 const image_mode=datKieu(boCuc==='none' ? boCuc : ganDai(boCuc,dai), occ?.theme || 'light', draft_id, kieu);
 
 // 5. Giá và ưu đãi đọc thẳng từ ghi chú (luật ở uu-dai.js). Mẫu khớp chắc trên web mới được lấy giá web.
@@ -240,7 +245,7 @@ return [{ json: {
   revision:cd ? null : old?.updated_ms, cd: cd ? { tu: cd.tu, lich: cd.lich, cu: cd.cu, moi: cd.moi, tenCu: cd.tenCu, tenMoi: cd.tenMoi, duoc: cd.duoc, nhac: cd.nhac } : null, chat_id, draft_id, rewrite: !!old, notes: notes.join('\n'), media, theme: occ ? occ.theme : (theme === 'light' ? 'light' : ''),
   occasion: occ ? { theme: occ.theme, title: occ.title || occ.label || '', pitch: occ.pitch || '' } : null,
   old_meta:old ? docMeta(old) : null, old_row:old ? { updated_ms:old.updated_ms, notes:old.notes, theme:old.theme, image_mode:old.image_mode, product_ids:old.product_ids, product_json:old.product_json } : null, model: String(cfg.modelViet || ''),
-  image_mode, kieu, style:goc, canh:canh ? canh[0] : '', khac:khac ? goiKhac(khac, tranh) : null, allowPair:!avoidPair && (!old || !!b.brief || style==='event'), vision_keys, needVision, cover_key: allPhotos[0]?.key || '', used_keys: rows.map(r => r.msg_id),
+  image_mode, kieu, bo_goi:boGoi, style:goc, canh:canh ? canh[0] : '', khac:khac ? goiKhac(khac, tranh) : null, allowPair:!avoidPair && (!old || !!b.brief || style==='event'), vision_keys, needVision, cover_key: allPhotos[0]?.key || '', used_keys: rows.map(r => r.msg_id),
   products_short: shortlist.slice(0, 6), sure_id: sure && shortlist.length ? scored[0].p.id : null,
   catalog_by_id: Object.fromEntries(shortlist.map(p => [p.id, { id: p.id, name: p.name, link: p.link, price: p.price, regular: p.regular, range: p.range, in_stock: p.in_stock }])),
   messages: [{ role: 'system', content: sys }, { role: 'user', content: user }],
