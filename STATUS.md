@@ -4,6 +4,7 @@ Cập nhật: 26/12/2026 13:50 (giờ VN), Claude. Đã đối chiếu n8n sau k
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
+- Claude | Giá đang giảm trên opalina.vn vào bài và bìa Facebook, bài ngắn hơn 10%, số bản skill Hermes (bot, cổng đọc, cổng quản lý, lấy sản phẩm) | 16:05 26/12
 
 ## Bản đang chạy
 Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớp `main` ở cả tám.
