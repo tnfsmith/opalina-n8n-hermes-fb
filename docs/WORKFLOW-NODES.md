@@ -541,7 +541,7 @@ Nguồn: `n8n/dong-bo-link/workflow.json` (48 node). Cách chạy: docs/DONG-BO-
 
 # Node của workflow Lấy sản phẩm opalina.vn về soạn bài FB
 
-Nguồn: `n8n/san-pham-web/workflow.json` (27 node). Cách chạy: docs/SAN-PHAM-WEB.md.
+Nguồn: `n8n/san-pham-web/workflow.json` (38 node). Cách chạy: docs/SAN-PHAM-WEB.md.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -549,15 +549,23 @@ Nguồn: `n8n/san-pham-web/workflow.json` (27 node). Cách chạy: docs/SAN-PHAM
 | Xem trước (không ghi) | manualTrigger | đọc/xử lý | Cấu hình |
 | Cấu hình | code | đọc/xử lý | Bài: đọc |
 | Bài: đọc | dataTable | đọc/xử lý | Tư liệu: đọc |
-| Tư liệu: đọc | dataTable | đọc/xử lý | Cần xem Page? |
-| Cần xem Page? | if | đọc/xử lý | Page: lấy token (nhánh 0), Web: sản phẩm (nhánh 1) |
+| Tư liệu: đọc | dataTable | đọc/xử lý | Quét: đọc |
+| Quét: đọc | dataTable | đọc/xử lý | Quét: kế hoạch |
+| Quét: kế hoạch | code | đọc/xử lý | Hỏi Facebook? |
+| Hỏi Facebook? | if | đọc/xử lý | Page: lấy token (nhánh 0), Hỏi website? (nhánh 1) |
 | Page: lấy token | dataTable | đọc/xử lý | FB: clip trên Page |
 | FB: clip trên Page | httpRequest | đọc/xử lý | FB: bài trên Page |
-| FB: bài trên Page | httpRequest | đọc/xử lý | Web: sản phẩm |
-| Web: sản phẩm | httpRequest | đọc/xử lý | Web: giá phân loại |
+| FB: bài trên Page | httpRequest | đọc/xử lý | Hỏi website? |
+| Hỏi website? | if | đọc/xử lý | Biết sẵn mẫu cần đọc? (nhánh 0), Xét (nhánh 1) |
+| Biết sẵn mẫu cần đọc? | if | đọc/xử lý | Web: mẫu cần đọc (nhánh 0), Web: giờ sửa (nhánh 1) |
+| Web: giờ sửa | httpRequest | đọc/xử lý | Web: mẫu cần đọc |
+| Web: mẫu cần đọc | code | đọc/xử lý | Có mẫu cần đọc? |
+| Có mẫu cần đọc? | if | đọc/xử lý | Web: sản phẩm (nhánh 0), Xét (nhánh 1) |
+| Web: sản phẩm | httpRequest | đọc/xử lý | Có mẫu nhiều phân loại? |
+| Có mẫu nhiều phân loại? | if | đọc/xử lý | Web: giá phân loại (nhánh 0), Xét (nhánh 1) |
 | Web: giá phân loại | httpRequest | đọc/xử lý | Xét |
 | Xét | code | đọc/xử lý | Cần tải ảnh? |
-| Cần tải ảnh? | if | đọc/xử lý | Ảnh: danh sách (nhánh 0), Trả lời (nhánh 1) |
+| Cần tải ảnh? | if | đọc/xử lý | Ảnh: danh sách (nhánh 0), Có gì mới để lưu? (nhánh 1) |
 | Ảnh: danh sách | code | đọc/xử lý | Ảnh: tải |
 | Ảnh: tải | httpRequest | đọc/xử lý | Ảnh: kiểm |
 | Ảnh: kiểm | code | đọc/xử lý | Có ảnh nào không? |
@@ -571,3 +579,6 @@ Nguồn: `n8n/san-pham-web/workflow.json` (27 node). Cách chạy: docs/SAN-PHAM
 | Có dòng để ghi? | if | đọc/xử lý | Tư liệu: ghi (nhánh 0), Trả lời (nhánh 1) |
 | Tư liệu: ghi | dataTable | ghi | Trả lời |
 | Trả lời | code | đọc/xử lý |  |
+| Có gì mới để lưu? | if | đọc/xử lý | Quét: dòng (nhánh 0), Trả lời (nhánh 1) |
+| Quét: dòng | code | đọc/xử lý | Quét: ghi |
+| Quét: ghi | dataTable | đọc/xử lý | Trả lời |

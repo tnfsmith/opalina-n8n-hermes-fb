@@ -146,7 +146,7 @@ const quanLy = [
   N('Link: trả lời', 'code', 2, 7, { jsCode: "const j = $input.first().json || {};\nreturn [{ json: typeof j.ok === 'boolean' ? j : { ok: false, luc: Date.now(), loi: 'link_tat' } }];" }),
   // Tab Bài opalina.vn: gọi workflow Lấy sản phẩm về soạn bài (n8n/san-pham-web), cùng workflow với lệnh /chuafb của bot.
   neu('Sản phẩm web?', 5, '={{ !!$json._sp }}'),
-  goiCon('Sản phẩm: gọi workflow', 6, '__WF_SAN_PHAM_WEB__', '_sp', ['viec', 'chat_id', 'product_id', 'web']),
+  goiCon('Sản phẩm: gọi workflow', 6, '__WF_SAN_PHAM_WEB__', '_sp', ['viec', 'chat_id', 'product_id', 'quet', 'web']),
   N('Sản phẩm: trả lời', 'code', 2, 7, { jsCode: "const j = $input.first().json || {};\nreturn [{ json: typeof j.ok === 'boolean' ? j : { ok: false, luc: Date.now(), loi: 'sp_tat' } }];" }),
   neu('Rà kho?', 5, '={{ $json._kho }}'),
   docBang('Dọn: đọc bài', 6, ['QM4qP8onotrKcV9j', 'content_posts'], []),

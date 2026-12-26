@@ -27,7 +27,7 @@ export async function mo({ rows = rowsMau, bindings = {}, anh } = {}) {
         if (tt.n8n !== "chay") return new Response("x", { status: tt.n8n });
         if (u.pathname.endsWith("/lenh")) return tt.cong === "chay" ? Response.json(chayLenh(body, tt)) : new Response("x", { status: tt.cong });
         if (u.pathname.endsWith("/soan")) return tt.congSoan === "chay" ? Response.json(chaySoan(body, tt)) : new Response("x", { status: tt.congSoan });
-        if (u.pathname.endsWith("/quan-ly")) { if (tt.chamQL) await new Promise(r => setTimeout(r, tt.chamQL)); return tt.congQL === "chay" ? Response.json(await chayQuanLy(body, tt)) : new Response("x", { status: tt.congQL }); }
+        if (u.pathname.endsWith("/quan-ly")) { const cham = typeof tt.chamQL === "function" ? tt.chamQL(body) : tt.chamQL; if (cham) await new Promise(r => setTimeout(r, cham)); return tt.congQL === "chay" ? Response.json(await chayQuanLy(body, tt)) : new Response("x", { status: tt.congQL }); }
         if (u.pathname.endsWith("/dong-bo")) return tt.congDB === "chay" ? Response.json(chayDongBo(body, tt)) : new Response("x", { status: tt.congDB });
         return Response.json(chayDoc(body, tt.rows, undefined, tt.tuLieu, tt.caiDat));
       }

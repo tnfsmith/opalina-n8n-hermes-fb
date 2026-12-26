@@ -63,10 +63,57 @@ test('Bấm Execute trong n8n chỉ là xem trước', async () => {
   const tt = moi(), x = await chay({}, tt, true); assert.equal(x.ds.length, 6); assert.match(x.ds[0], /^3248 \| chưa đăng Page/); assert.equal(tt.inbox.length + tt.kho.length, 0);
 });
 test('Workflow: không có thao tác xóa, không sửa Facebook hay WordPress, token không nằm trong dữ liệu trả về', () => {
-  assert.ok(wf.nodes.filter(n => /httpRequest/.test(n.type)).every(n => n.parameters.method === 'GET')); assert.deepEqual(wf.nodes.filter(n => /dataTable/.test(n.type)).map(n => n.parameters.operation).sort(), ['get', 'get', 'get', 'upsert']); assert.deepEqual(wf.nodes.filter(n => /\.s3$/.test(n.type)).map(n => n.parameters.operation), ['upload']);
+  assert.ok(wf.nodes.filter(n => /httpRequest/.test(n.type)).every(n => n.parameters.method === 'GET')); assert.deepEqual(wf.nodes.filter(n => /dataTable/.test(n.type)).map(n => n.parameters.operation).sort(), ['get', 'get', 'get', 'get', 'upsert', 'upsert']); assert.deepEqual(wf.nodes.filter(n => /\.s3$/.test(n.type)).map(n => n.parameters.operation), ['upload']);
   assert.ok(wf.nodes.filter(n => /\.code$/.test(n.type)).every(n => !/access_token/.test(n.parameters.jsCode))); assert.equal(wf.settings.saveDataSuccessExecution, 'none');
 });
 
+// ===== quet.js: bản lưu lần quét gần nhất (anh Thái, 26/12/2026: vào lại chỉ quét phần mới, không tính lại từ đầu) =====
+const lui = (tt, ms, phan = ['moi']) => { const r = tt.quet.find(r => r.khoa === 'moc'), m = JSON.parse(r.chu); for (const k of phan) m[k] -= ms; r.chu = JSON.stringify(m); tt.hoi.length = 0; }, PHUT = 6e4, gio = n => new Date(NAY - n * 36e5).toISOString().slice(0, 19) + '+0000';
+const dsQ = (tt, quet) => chay({ viec: 'dsweb', web: '1', ...(quet ? { quet } : {}) }, tt), trang = n => Array.from({ length: n }, (_, i) => ({ id: '9_' + (100000 + i), message: 'Bài cũ số ' + i + ', nhẫn bạc cho nàng.', created_time: gio(10 + i), permalink_url: 'https://www.facebook.com/9/posts/' + i }));
+const bo = ({ sp }) => JSON.stringify(sp), tuDau = async tt => dsQ({ ...tt, quet: [], hoi: [] });
+test('Quét lần đầu đọc hết rồi lưu; vào lại ngay thì không hỏi Facebook, không hỏi website; sau đó chỉ hỏi phần mới', async () => {
+  const tt = moi({ feed: trang(300), clip: [{ id: '77', description: 'Clip nhẫn', created_time: gio(5) }] }), a = await dsQ(tt); assert.equal(a.quet, 'het'); assert.ok(a.hetLuc && a.quetLuc === a.hetLuc); assert.deepEqual(tt.hoi, ['clip 100', 'bài 100', 'bài 100', 'bài 100', 'giờ sửa', 'sản phẩm 1520,1523,2859,3180,3233,3248']); assert.equal(tt.quet.length, 300 + 1 + 6 + 1);
+  tt.hoi.length = 0; const b = await dsQ(tt); assert.equal(b.quet, 'khong'); assert.deepEqual(tt.hoi, []); assert.equal(bo(b), bo(a)); lui(tt, 3 * 36e5); const l = await dsQ(tt, 'luu'); assert.equal(l.quet, 'khong', 'mở trang thì dùng bản lưu dù cũ'); assert.deepEqual(tt.hoi, []); assert.ok(l.quetLuc < NAY - 2 * 36e5, 'nói đúng giờ quét, không phải giờ mở trang');
+  const c = await dsQ(tt); assert.equal(c.quet, 'moi'); assert.deepEqual(tt.hoi, ['clip 25', 'bài 25', 'giờ sửa'], 'không có gì mới thì không đọc sản phẩm nào'); assert.equal(bo(c), bo(a)); assert.equal(c.hetLuc, a.hetLuc); tt.hoi.length = 0; await dsQ(tt); assert.deepEqual(tt.hoi, []); await dsQ(tt, 'moi'); assert.equal(tt.hoi.length, 3, 'bấm làm mới thì hỏi ngay, không đợi 2 phút');
+});
+test('Phần mới ra đúng như đọc lại từ đầu: bài mới, bài sửa, bài xóa, clip, mẫu mới, mẫu đổi giá, mẫu ẩn, mẫu nhiều phân loại', async () => {
+  const kg = (id, a, b) => ({ prices: { price: a, regular_price: a, price_range: { min_amount: a, max_amount: b }, currency_minor_unit: 0 } }), pl = [{ id: 1, parent: 2859, variation: 'Loại: Mặt dây', prices: { price: '1175000', regular_price: '2349000', currency_minor_unit: 0 } }, { id: 2, parent: 2859, variation: 'Loại: Dây rời', prices: { price: '266000', regular_price: '292000', currency_minor_unit: 0 } }];
+  const tt = moi({ feed: trang(120), sp: SP.slice(1).map(p => p.id === 2859 ? { ...p, ...kg(2859, '266000', '1441000') } : p), pl, clip: [{ id: '77', description: 'Xem: ' + W + 'nhan/', created_time: gio(20) }] }), x0 = Object.fromEntries((await dsQ(tt)).sp.map(p => [p.id, p])); assert.deepEqual([x0[1523].tt, x0[2859].gia, x0[2859].giam, x0[3248]], ['co', 1175000, 50, undefined]);
+  const buoc = [
+    ['bài mới có link', () => { tt.feed = [{ id: '9_1', message: 'Xem: ' + W + 'lac-buom/', created_time: gio(1), permalink_url: 'https://www.facebook.com/9/posts/m1' }, ...tt.feed]; }, x => x[3233].tt === 'co', []],
+    ['gần 40 bài mới, phải lật thêm trang', () => { tt.feed = [...Array.from({ length: 38 }, (_, i) => ({ id: '8_' + i, message: i === 37 ? 'Xem: ' + W + 'co-den/' : 'Tin ' + i, created_time: gio(0.9 - i / 1000), permalink_url: 'https://www.facebook.com/8/posts/' + i })).sort((a, b) => a.created_time < b.created_time ? 1 : -1), ...tt.feed]; }, x => x[3180].tt === 'co', []],
+    ['anh sửa bài đăng tay, thêm link', () => { tt.feed[3] = { ...tt.feed[3], message: 'Xem: ' + W + 'bong/' }; }, x => x[1520].tt === 'co', []],
+    ['bài bị xóa trên Page', () => { tt.feed = tt.feed.filter((_, i) => i !== 3); }, x => x[1520].tt !== 'co', []],
+    ['clip bị xóa', () => { tt.clip = [{ id: '78', description: 'Clip khác', created_time: gio(30) }]; }, x => x[1523].tt !== 'co', []],
+    ['mẫu mới lên web', () => { tt.sp = [SP[0], ...tt.sp]; }, x => x[3248].tt === 'chua', [3248]],
+    ['mẫu đổi giá', () => { tt.sp = tt.sp.map(p => p.id === 1520 ? { ...p, prices: { ...p.prices, price: '500000', regular_price: '1000000' } } : p); tt.sua = { 1520: '2026-12-26T09:00:00' }; }, x => x[1520].gia === 500000 && x[1520].giam === 50, [1520]],
+    ['mẫu gỡ khỏi web', () => { tt.sp = tt.sp.filter(p => p.id !== 3180); }, x => !x[3180], []],
+    ['mẫu nhiều phân loại đổi mức giảm', () => { tt.pl = pl.map(v => v.id === 1 ? { ...v, prices: { ...v.prices, price: '1879200' } } : v); tt.sua = { ...tt.sua, 2859: '2026-12-26T10:00:00' }; }, x => x[2859].gia === 1879200 && x[2859].giam === 20, [2859]],
+    ['mẫu bị ẩn', () => { tt.sp = tt.sp.map(p => p.id === 1520 ? { ...p, an: true } : p); tt.sua = { ...tt.sua, 1520: '2026-12-26T11:00:00' }; }, x => !x[1520], [1520]],
+  ];
+  for (const [ten, lam, dung, doc] of buoc) {
+    lui(tt, 10 * PHUT); lam(); const m = await dsQ(tt); assert.equal(m.quet, 'moi', ten); assert.ok(dung(Object.fromEntries(m.sp.map(p => [p.id, p]))), ten); assert.deepEqual(tt.hoi.filter(h => /^sản phẩm/.test(h)), doc.length ? ['sản phẩm ' + doc] : [], ten + ': chỉ đọc đúng mẫu vừa đổi'); assert.equal(bo(m), bo(await tuDau(tt)), ten + ': khác khi đọc lại từ đầu');
+  }
+  assert.ok(tt.quet.some(r => r.loai === 'mat')); assert.equal(new Set(tt.quet.map(r => r.khoa)).size, tt.quet.length, 'không có dòng trùng'); lui(tt, 10 * PHUT); await dsQ(tt); assert.deepEqual(tt.hoi.filter(h => /sản phẩm/.test(h)), [], 'mẫu ẩn không bị đọc lại mỗi lần');
+});
+test('Bài nháp, hẹn giờ, đăng trong bot luôn đúng ngay, kể cả khi dùng bản lưu', async () => {
+  const tt = moi(); await dsQ(tt); tt.rows = [bai('D1', 'review', { product_ids: '3233' })]; tt.hoi.length = 0; const x = await dsQ(tt, 'luu'); assert.equal(x.sp.find(p => p.id === 3233).tt, 'soan'); assert.deepEqual(tt.hoi, []);
+});
+test('Đọc hỏng giữa chừng: vẫn hiện bản lưu, nói rõ giờ, không xóa nhầm bài hay mẫu nào, lần sau đọc lại', async () => {
+  const tt = moi({ feed: trang(60) }), a = await dsQ(tt), n = tt.quet.filter(r => r.loai === 'mat').length; assert.equal(n, 0);
+  lui(tt, 10 * PHUT); tt.fbLoi = 'token hết hạn'; const b = await dsQ(tt); assert.match(b.loi, /token hết hạn\. Danh sách này dùng bản đọc lúc \d\d:\d\d \d\d\/\d\d/); assert.equal(bo(b), bo(a)); assert.ok(b.quetLuc < NAY - 9 * PHUT, 'chưa quét được thì giờ quét giữ nguyên'); tt.fbLoi = ''; tt.hoi.length = 0; assert.equal((await dsQ(tt)).quet, 'moi', 'lần sau hỏi lại ngay');
+  lui(tt, 10 * PHUT); const sp = tt.sp; tt.suaLoi = true; tt.sp = [{ error: { message: 'hết giờ' } }]; const c = await dsQ(tt); assert.match(c.loi, /opalina\.vn không trả lời: hết giờ/); assert.equal(bo(c), bo(a)); tt.sp = [...SP.slice(0, 2), { error: { message: 'đứt giữa trang' } }]; assert.equal(bo(await dsQ(tt, 'moi')), bo(a), 'đọc được nửa danh sách thì không coi phần còn lại là đã gỡ');
+  tt.sp = sp; const d = await dsQ(tt, 'moi'); assert.equal(d.loi, ''); assert.equal(bo(d), bo(a), 'cổng giờ sửa bị tắt thì đọc cả danh sách như trước'); assert.ok(tt.hoi.includes('sản phẩm hết')); assert.equal(tt.quet.filter(r => r.loai === 'mat').length, 0);
+  tt.quetHong = true; assert.equal(bo(await dsQ(tt)), bo(a), 'bảng lưu hỏng thì chạy như chưa có bản lưu');
+});
+test('Lâu ngày không mở: quá 7 ngày thì đọc lại từ đầu; phần mới không nối tới bài đã lưu thì lần sau đọc lại từ đầu', async () => {
+  const tt = moi({ feed: trang(60) }); await dsQ(tt); lui(tt, 8 * 864e5, ['het', 'moi']); assert.equal((await dsQ(tt, 'luu')).quet, 'khong', 'vẫn hiện bản lưu trước'); assert.equal((await dsQ(tt)).quet, 'het');
+  lui(tt, 10 * PHUT); tt.feed = [...Array.from({ length: 200 }, (_, i) => ({ id: '7_' + i, message: 'Bài dồn ' + i, created_time: gio(1 + i / 100), permalink_url: 'https://www.facebook.com/7/posts/' + i })), ...tt.feed]; assert.equal((await dsQ(tt)).quet, 'moi'); lui(tt, 10 * PHUT); assert.equal((await dsQ(tt)).quet, 'het'); assert.equal(tt.quet.filter(r => r.loai === 'bai').length, 260);
+});
+test('Bot: lật trang và mở một mẫu dùng bản lưu; lấy ảnh thì đọc đúng mẫu đó, kể cả khi chưa quét lần nào', async () => {
+  const tt = moi({ inbox: [{ id: 1, chat_id: CHAT, msg_id: CHAT + ':5', kind: 'text', used_by: 'D1', text: 'x', media_group: '' }] }); await chay({ viec: 'menu', chat_id: CHAT, trang: 0 }, tt); tt.hoi.length = 0; await chay({ viec: 'menu', chat_id: CHAT, trang: 1 }, tt); await chay({ viec: 'mau', chat_id: CHAT, product_id: '1523', xem_page: '1' }, tt); assert.deepEqual(tt.hoi, []);
+  assert.equal((await chay({ viec: 'lay', chat_id: CHAT, product_id: '1523' }, tt)).ok, true); assert.deepEqual(tt.hoi, ['sản phẩm 1523']); const m = moi(), t = await chay({ viec: 'mau', chat_id: CHAT, product_id: '1523' }, m); assert.match(t.reply, /Garnet/); assert.ok(!m.hoi.some(h => /bài|clip/.test(h))); assert.equal((await dsQ(m)).quet, 'het', 'mở một mẫu chưa phải là đã quét');
+});
 // ===== cheo.js =====
 const { lapCheo } = new Function(doc('n8n/content-studio/code/cheo.js') + ';return { lapCheo };')();
 test('Chéo hai màn: bài Facebook biết đã lên website chưa, bài website biết đã lên Page chưa', () => {
