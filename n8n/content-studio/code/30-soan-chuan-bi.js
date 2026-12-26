@@ -166,7 +166,12 @@ const boCuc=!photos.length?'none': cd ? (/^(pair|event)/.test(cuMode.bo) ? cuMod
   /giữ (?:nguyên )?ảnh gốc/i.test(lenh)?'original':(pairOK && !avoidPair && (wantsPair || isPair(cuMode.bo) || nhoSua && (tri || rucRo || tapChi)) ? (rucRo || tapChi || !isPair(cuMode.bo) ? pairStyle : cuMode.bo) : occ || tri ? 'event':'light');
 // Kiểu trang trí: kiểu được nêu tên, không thì giữ kiểu cũ của bản nháp nếu còn hợp dịp, bài mới thì mỗi bài một kiểu (kieu.js).
 // Chuyển cả chiến dịch thì mỗi bài một kiểu trang trí của dịp mới, đi lần lượt theo thứ tự bài.
-const kieu=cd ? (cd.lich ? kieuCua(cd.moi)[cd.thu % kieuCua(cd.moi).length].ma : 'auto') : tri ? tri.ma : /^(pair|event)/.test(cuMode.bo) && (occ?.theme || 'light')===(old.theme || 'light') ? cuMode.ma : 'auto';
+// Bài chuyển dịp (và lần viết lại của nó) nhìn các bài cùng dịp đã có: lấy cảnh, góc viết, kiểu bìa ít dùng nhất (da-viet.js). Chưa đọc được bảng bài thì xếp theo thứ tự như trước.
+const M0=old ? docMeta(old) : null, baiCo=(cd || M0?.tu) && occ && CANH[occ.theme] && ran('Soạn: bài gần đây') ? $('Soạn: bài gần đây').all().map(i=>i.json).filter(r=>r?.draft_id) : [];
+const khac=baiCo.length ? baiCungDip(baiCo, { chat_id, draft_id, theme:occ.theme, goc:M0.goc, sp:old.product_ids, now }) : null;
+const canh=khac && !nn ? chonCanh(occ.theme, khac, cd ? '' : M0.canh, ['auto','event'].includes(style) ? '' : style) : null, tranh=khac ? hinhTranh(khac, notes.join(' ')+' '+(canh?.[2] || '')) : [];
+const goc=nn || (canh && (cd || style==='auto') ? canh[1] : style);
+const kieu=cd ? (khac ? kieuItDung(cd.moi, khac) : cd.lich ? kieuCua(cd.moi)[cd.thu % kieuCua(cd.moi).length].ma : 'auto') : tri ? tri.ma : /^(pair|event)/.test(cuMode.bo) && (occ?.theme || 'light')===(old.theme || 'light') ? cuMode.ma : 'auto';
 // Mẫu dải ưu đãi: nêu trong ghi chú ("dải trong suốt"), không thì giữ mẫu đã chọn của bản nháp, bài mới thì tự chọn theo dịp.
 const daiGhi=lenh.split(/[\n.,;+]+/).map(timDai).filter(x=>x && x!=='menu').pop(), dai=daiGhi==='auto' ? '' : daiGhi || cuMode.dai;
 const image_mode=datKieu(boCuc==='none' ? boCuc : ganDai(boCuc,dai), occ?.theme || 'light', draft_id, kieu);
@@ -209,7 +214,8 @@ const ngayBan = ms => { const d = new Date(ms + 7 * 3600e3); return String(d.get
 const dotBan = !occ?.starts_ms || ngayBan(occ.starts_ms) === ngayBan(occ.ends_ms) ? '' : 'Đợt bán dịp này từ ' + ngayBan(occ.starts_ms) + ' đến hết ' + ngayBan(occ.ends_ms) + '. Bài có thể lên Page bất kỳ ngày nào trong đợt và được đăng lại, nên câu nào cũng phải đúng suốt đợt: không viết “tối nay”, “ngày mai”, “tuần sau”.' +
   (ngayChinh && occ.ends_ms > ngayChinh + 86400e3 ? ' Đợt bán kéo dài qua ngày chính ' + ngayBan(ngayChinh) + ': không hẹn “kịp trước ngày ' + ngayBan(ngayChinh) + '”, không kể đêm hay tiệc của ngày đó như chuyện sắp tới.' : '');
 const user = [
-  'Góc viết: '+styles[nn || style],
+  'Góc viết: '+styles[goc],
+  canh ? 'CẢNH CỦA BÀI NÀY (mỗi bài trong đợt một cảnh riêng): '+canh[2]+'. Kể lại bằng lời của mình, cả bài ở trong cảnh này, không chuyển sang nhà hàng, quán xá hay buổi tiệc nếu cảnh không có. Góc viết gợi tình huống khác (đi làm, buổi hẹn) thì vẫn theo cảnh này: hai cách phối cũng là hai bộ đồ mặc trong cảnh. Cảnh chưa hợp người nhận hay món đồ thì đổi người hoặc việc đang làm, giữ nơi chốn.' : '',
   nn ? 'NGƯỜI NHẬN ĐÃ CHỐT: '+NGUOI_NHAN[nn].nhan+'. Ghi chú hay bài cũ có nhắc người nhận khác thì bỏ qua người đó.\nTình huống gợi ý, chọn MỘT cái hợp món đồ và dịp nhất rồi kể theo cách riêng, không chép lại: '+tinhHuong(nn,draft_id,luotViet).map((t,i)=>(i+1)+') '+t).join('; ')+'.' : '',
   cd ? 'CHUYỂN DỊP: mẫu này ' + (cd.tenCu ? 'vừa chạy bài dịp ' + cd.tenCu : 'đã có một bài trước') + ', nay viết bài MỚI cho dịp ' + tenDip + '. Giữ nguyên món hàng, thông số, giá, ưu đãi, người nhận. Câu mở, cảnh kể, lý do nên mua hôm nay đều phải là chuyện của dịp ' + tenDip + ', người đọc không nhận ra bài này từng viết cho dịp khác.' + (tuCu(cd.cu, cd.moi, 'ten').length ? ' Cấm nhắc tên dịp cũ, ngày của dịp cũ và hình ảnh chỉ có ở dịp cũ' + (cd.cu === 'christmas' ? ' (Noel, Giáng sinh, đêm 24, cây thông, quả châu, tuần lộc, ông già tuyết)' : '') + ', cả trong hashtag.' : '') : '',
   'Ưu tiên giọng và dịp được chọn hiện tại hơn bài cũ. Nếu bỏ lễ, không nhắc đến bất cứ dịp nào dù có trong ghi chú trước.',
@@ -217,7 +223,8 @@ const user = [
   'Tư liệu từ chủ shop: ' + (notes.length ? notes.join(' | ') : '(không có chữ, chỉ có ảnh)') + (b.brief && old ? '\nĐIỀU CHỦ SHOP VỪA YÊU CẦU, làm đúng: ' + String(b.brief).slice(0, 500) : ''),
   'Số ảnh đăng: ' + photos.length + ', số video: ' + (split ? 1 : videos.length) + '.',
   occ ? 'DỊP: ' + tenDip + '. Giọng: ' + bo_.mood + '.\nPhong tục và thói quen mua dịp này (hiểu để chọn cảnh, người nhận và lý do mua cho trúng, không chép lại thành bài): ' + bo_.mua + '\nDịp này tránh viết: ' + bo_.tranh + '.' + (dotBan ? '\n' + dotBan : '') : 'Không theo dịp lễ. Khách ngày thường: ' + bo_.mua,
-  occ && tach(image_mode).ma ? 'Bìa đang trang trí kiểu “' + tenKieu(image_mode, occ.theme) + '”: có thể nhắc nhẹ hình ảnh này một lần nếu hợp mạch, đừng tả tấm bìa.' : '',
+  khac ? deBaiKhac(khac, tranh) : '',
+  occ && !canh && tach(image_mode).ma ? 'Bìa đang trang trí kiểu “' + tenKieu(image_mode, occ.theme) + '”: có thể nhắc nhẹ hình ảnh này một lần nếu hợp mạch, đừng tả tấm bìa.' : '',
   ud.ma ? 'ƯU ĐÃI ĐÃ XÁC NHẬN: ' + tenUuDai(ud, occ?.theme) + (ud.tiet_kiem > 0 ? ', có giảm giá' : ud.ma === 'hot' ? ', mẫu đang được hỏi nhiều, không phải giảm giá' : '') + (ud.den ? ', có hạn' : '') + '. Viết một câu vào uu_dai.' : 'Không có ưu đãi.',
   comboChu(ud) ? 'BÁN THEO COMBO' + (ud.mon ? ' ' + ud.mon.length + ' món: ' + ud.mon.map(m => m.ten.toLowerCase()).join(' + ') : '') + '. Viết cho cả bộ: nhắc đủ các món, nói vì sao đeo hoặc tặng cùng nhau thì hợp; câu chốt mời lấy trọn bộ. Không viết như chỉ bán một món.' : '',
   (sure ? 'Sản phẩm (đã khớp chắc):' : scored.length ? 'Sản phẩm có thể khớp:' : 'Danh mục opalina.vn (chọn mẫu khớp ảnh):'),
@@ -233,7 +240,7 @@ return [{ json: {
   revision:cd ? null : old?.updated_ms, cd: cd ? { tu: cd.tu, lich: cd.lich, cu: cd.cu, moi: cd.moi, tenCu: cd.tenCu, tenMoi: cd.tenMoi, duoc: cd.duoc, nhac: cd.nhac } : null, chat_id, draft_id, rewrite: !!old, notes: notes.join('\n'), media, theme: occ ? occ.theme : (theme === 'light' ? 'light' : ''),
   occasion: occ ? { theme: occ.theme, title: occ.title || occ.label || '', pitch: occ.pitch || '' } : null,
   old_meta:old ? docMeta(old) : null, old_row:old ? { updated_ms:old.updated_ms, notes:old.notes, theme:old.theme, image_mode:old.image_mode, product_ids:old.product_ids, product_json:old.product_json } : null, model: String(cfg.modelViet || ''),
-  image_mode, kieu, style:nn || style, allowPair:!avoidPair && (!old || !!b.brief || style==='event'), vision_keys, needVision, cover_key: allPhotos[0]?.key || '', used_keys: rows.map(r => r.msg_id),
+  image_mode, kieu, style:goc, canh:canh ? canh[0] : '', khac:khac ? goiKhac(khac, tranh) : null, allowPair:!avoidPair && (!old || !!b.brief || style==='event'), vision_keys, needVision, cover_key: allPhotos[0]?.key || '', used_keys: rows.map(r => r.msg_id),
   products_short: shortlist.slice(0, 6), sure_id: sure && shortlist.length ? scored[0].p.id : null,
   catalog_by_id: Object.fromEntries(shortlist.map(p => [p.id, { id: p.id, name: p.name, link: p.link, price: p.price, regular: p.regular, range: p.range, in_stock: p.in_stock }])),
   messages: [{ role: 'system', content: sys }, { role: 'user', content: user }],

@@ -1,7 +1,7 @@
 ---
 name: opalina-fb-content
 description: Viết bài bán hàng ảnh và video Facebook cho Opalina Pearl, đúng luật giá, đúng dịp lễ, thúc người đọc nhắn mua.
-version: 3.3.0
+version: 3.4.0
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
@@ -38,6 +38,11 @@ Người đang lướt điện thoại dừng lại ở hai dòng đầu, thấy
 Khi một dịp kết thúc và dịp kế tiếp bắt đầu bán (Giáng sinh hết 25/12, Năm mới bán từ 26/12), bài cũ được **viết lại thành bài mới** để Page luôn có bài và ưu đãi hợp dịp. Bot làm tự động từ màn **Đăng lại FB** hoặc `/xoay`. Khi chủ shop nhờ Hermes viết trực tiếp thì theo đúng luật này, bảng nối dịp và danh sách chữ phải bỏ ở `references/chuyen-dip.md`.
 - **Giữ y nguyên:** món hàng, chất liệu, kích thước, giá khách trả, giá gốc, phần trăm, giá từng món của combo, người nhận, ảnh gốc, clip, link sản phẩm. Không tự tăng giảm giá, không đổi nhãn ưu đãi sang mức khác.
 - **Viết mới:** câu mở, cảnh kể, lý do nên mua hôm nay, `uu_dai`, hashtag. Người đọc không được nhận ra bài này từng viết cho dịp khác. Không thay chữ “Giáng sinh” bằng “Năm mới” rồi để nguyên câu chuyện.
+- **Chuyển nhiều bài cùng lúc: bài nào cũng phải khác bài nào.** Khách theo dõi Page đọc các bài này liền nhau. Trước khi viết, đọc lại các bài cùng dịp đã có rồi chọn cho bài mới:
+  - một **cảnh** chưa dùng trong danh sách cảnh của dịp ở `references/dip-le.md`, viết theo góc ghi kèm cảnh đó; cả đợt phải có đủ góc theo dịp, quà tặng, phối đồ, bán hàng, tạp chí, không dồn hết vào một góc;
+  - câu mở khác kiểu, câu `uu_dai` mở bằng chữ khác và nêu lý do khác;
+  - không dùng lại hình ảnh đã có ở hai bài trở lên (nhà hàng, quán cà phê, váy đen, nâng ly, chụp ảnh, tự thưởng…), trừ khi ghi chú món hàng có nhắc;
+  - bài ảnh và bài clip của cùng một mẫu: chọn chi tiết khác làm điểm nhấn, không dùng lại cách ví von.
 - **Bỏ hết dấu vết dịp cũ:** tên dịp, ngày của dịp, hình ảnh chỉ có ở dịp đó, hashtag. Món hàng có hình đó (mặt dây bông tuyết) thì vẫn gọi đúng tên món.
 - **Hạn ưu đãi cũ đã qua thì bỏ hạn,** giữ giá và phần trăm. Không tự đặt hạn mới.
 - **Đúng suốt đợt bán:** xem cột bán từ, bán đến trong skill `opalina-event-visual`, `references/occasions.md`. Dịp có dấu ★ (Năm mới, Tết, Black Friday) còn bán sau ngày chính, nên không hẹn “kịp trước 1/1”, không kể đêm giao thừa như chuyện sắp tới.

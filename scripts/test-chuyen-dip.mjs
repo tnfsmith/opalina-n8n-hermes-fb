@@ -66,3 +66,46 @@ test('Mọi dịp trong lịch: chuyển từ dịp lớn liền trước đều
   }
   assert.ok(da.size >= 15, 'mới thử ' + da.size + ' cặp');
 });
+
+// ===== Cả đợt không kể đi kể lại một chuyện (code/da-viet.js, data/canh-dip.json) =====
+const CANH = (o => (delete o._doc, o))(doc('data/canh-dip.json')), GOC = ['event', 'gift', 'stylist', 'sell', 'editor'];
+const GD = 'Soạn: bài gần đây', VL = 'Bài: đọc (viết lại)';
+const moiViet = (i, than, o = {}) => bai({ draft_id: 'D26122609' + String(10 + i) + 'c0000', status: 'review', theme: 'newyear', fb_post_id: '', permalink: '', image_mode: o.im || 'none', product_ids: o.pi || '', updated_ms: NAY - (20 - i) * 60e3,
+  meta_json: JSON.stringify({ v: 1, goc: o.goc || 'Dgoc' + i, tu: 'D26122200' + i, cd: 'Xmoi12345', than, the: ['#Opalina'], ud: null, uk: '', cau: o.cau || '', giong: o.giong || 'event', ...(o.canh ? { canh: o.canh } : {}), ls: [] }) });
+const soanGan = (r, dich, gan, now = NAY, lenh = nut(dich, r)) => goi('Soạn: chuẩn bị', now, { ...lenh, [VL]: [r], 'Soạn: tư liệu của chat': [], 'Catalog: sản phẩm opalina.vn': [], [GD]: gan })[0];
+const lai = (r, gan, arg = 'auto') => soanGan(r, '', gan, NAY, { 'TG: đọc nút': [{ chat_id: '7', act: 'r', draft_id: r.draft_id, arg, brief: '' }] });
+const nguon = (i, o = {}) => bai({ draft_id: 'D26122010' + String(10 + i) + 'i' + i, notes: 'Lắc tay bạc S925 ngọc trai biển 8 li\n3tr6 30%', meta_json: JSON.stringify({ v: 1, goc: 'D26122010' + String(10 + i) + 'i' + i, than: 'Bài Giáng sinh ' + i, the: ['#Opalina'], ud: null, uk: '', cau: '', giong: 'auto', ls: [] }), ...o });
+
+test('Bộ cảnh: mọi dịp có bộ trang trí riêng đều có từ 8 cảnh, đủ 5 góc viết, không nhắc dịp khác, không nêu ngày', () => {
+  const con = new Function('THEME_KIT', 'cfg', ['uu-dai.js', 'chuyen-dip.js'].map(f => fs.readFileSync(new URL('../n8n/content-studio/code/' + f, import.meta.url), 'utf8')).join('\n') + ';return { conDipCu, TU_DIP }')(KIT, cfg);
+  for (const [t, v] of Object.entries(KIT)) if (v?.kieu?.length && t !== 'light') assert.ok(CANH[t]?.length >= 8, t);
+  for (const [t, ds] of Object.entries(CANH)) {
+    assert.ok(KIT[t]?.kieu, t); assert.equal(new Set(ds.map(x => x[0])).size, ds.length, t); assert.deepEqual([...new Set(ds.map(x => x[1]))].sort(), [...GOC].sort(), t); assert.ok(new Set(ds.slice(0, 4).map(x => x[1])).size >= 3, t + ': bốn cảnh đầu phải khác góc');
+    for (const [ma, , ta] of ds) { assert.match(ma, /^[a-z0-9]+$/); assert.doesNotMatch(ta, /\d{1,2}\s?[/.]\s?\d{1,2}|\d+\s*(?:li|%)/, ta); assert.deepEqual(con.conDipCu(ta, Object.keys(con.TU_DIP).filter(k => k !== t), t), [], t + '.' + ma); }
+  }
+});
+test('Chuyển cả đợt: mỗi bài một cảnh, một kiểu bìa, đủ 5 góc viết; clip không chiếm suất kiểu bìa', () => {
+  const da = [], ra = []; for (let i = 0; i < 9; i++) { const clip = i % 3 === 2, r = nguon(i, clip ? { image_mode: 'none', media_json: JSON.stringify([{ key: 'inbox/2026/12/c' + i + '.mp4', kind: 'video', mime: 'video/mp4' }]) } : {}), j = soanGan(r, 'newyear', [r, ...da]); assert.ok(!j.empty, j.reply);
+    const b = kiem(j, NAY, { caption: LOI + ' ' + i }), M = JSON.parse(b.meta_json); assert.equal(M.canh, j.canh); assert.equal(M.giong, j.style); assert.ok(j.messages[1].content.includes(CANH.newyear.find(x => x[0] === j.canh)[2])); ra.push([j.canh, j.style, clip ? '' : j.image_mode.split('.')[1]]); da.push({ ...b, draft_id: 'Dm' + i }); }
+  assert.equal(new Set(ra.map(x => x[0])).size, 9); assert.equal(new Set(ra.map(x => x[1])).size, 5); const bia = ra.map(x => x[2]).filter(Boolean); assert.equal(bia.length, 6); assert.equal(new Set(bia).size, 6, bia.join());
+});
+test('Lời nhờ viết nói rõ các bài cùng dịp đã kể gì; hình ảnh lặp bị cấm, trừ khi ghi chú món hàng có nhắc; bài cùng mẫu được trích', () => {
+  const gan = [moiViet(1, 'Nàng nâng ly đón năm mới. 🥂\n\nỞ nhà hàng, nàng mặc váy đen.', { cau: 'Tranh thủ ưu đãi để tự thưởng.' }), moiViet(2, 'Đi tiệc năm mới, nàng mặc lại chiếc váy đen.\n\nCả bàn nâng ly ở nhà hàng.', { cau: 'Đang có ưu đãi, nàng tự thưởng nhé.' }), moiViet(3, 'Ba nhánh cỏ, đủ mười hai tháng.', { goc: 'D2612201010i0' }), { ...moiViet(4, 'Bài của dịp khác.'), theme: 'christmas' }, { ...moiViet(5, 'Bài người khác.'), chat_id: '8' }];
+  const gui = r => soanGan(r, 'newyear', [r, ...gan]).messages[1].content, de = gui(nguon(0)); assert.match(de, /CÁC BÀI CÙNG DỊP ĐÃ VIẾT/); assert.match(de, /“Nàng nâng ly đón năm mới\.”/); assert.match(de, /ưu đãi: “Tranh thủ ưu đãi để tự thưởng\.”/); assert.doesNotMatch(de, /Bài của dịp khác|Bài người khác/);
+  const cam = de.match(/HÌNH ẢNH ĐÃ DÙNG NHIỀU[^\n]*/)[0]; for (const h of ['nhà hàng', 'nâng ly', 'váy đen', 'tự thưởng', 'mười hai tháng']) assert.ok(cam.includes(h), h); assert.match(de, /BÀI CÙNG MẪU NÀY: “Ba nhánh cỏ/);
+  assert.doesNotMatch(gui(nguon(0, { notes: 'Lắc tay bạc S925 hợp váy đen\n3tr6 30%' })).match(/HÌNH ẢNH ĐÃ DÙNG NHIỀU[^\n]*/)[0], /váy đen/); assert.doesNotMatch(de, /Bìa đang trang trí kiểu/);
+});
+test('Soát lại: bài còn trùng cảnh, câu mở, câu ưu đãi thì nhờ sửa một lần; câu chốt nhờ khách chụp hình không bị tính', () => {
+  const gan = [moiViet(1, 'Nàng nâng ly đón năm mới ở nhà hàng.', { cau: 'Tranh thủ ưu đãi nhé.' }), moiViet(2, 'Cả bàn nâng ly ở nhà hàng, chụp ảnh chung.'), moiViet(3, 'Tối nay chụp ảnh nhé.')], j = { ...soanGan(nguon(0), 'newyear', [nguon(0), ...gan]), model: 'm' }, soat = o => goi('Soát giọng', NAY, { 'Soạn: chuẩn bị': [j] }, [viet(o)])[0];
+  const x = soat({ caption: 'Nàng nâng ly cùng hội bạn.\n\nLắc tay bạc S925.', uu_dai: 'Tranh thủ hôm nay.' }); assert.equal(x.sua, true); for (const re of [/nâng ly/, /câu mở bắt đầu/, /uu_dai bắt đầu/]) assert.ok(x.loi.some(l => re.test(l)), String(re));
+  assert.deepEqual(soat({ caption: 'Bàn làm việc vẫn vậy, chỉ cổ tay là khác.\n\nLắc tay bạc S925 ngọc trai biển 8 li.\n\n💌 Chụp ảnh cổ tay gửi Opalina, mình lên đơn.', uu_dai: 'Giá này chỉ có trong đợt đầu năm.' }).loi, []);
+});
+test('Viết lại một bản nháp đã chuyển dịp: sang cảnh khác, bìa giữ nguyên; chủ shop chọn góc nào thì theo góc đó; bài thường không đổi cách viết', () => {
+  const r = moiViet(7, 'Sáng đi làm lại.', { canh: 'vanphong', giong: 'stylist', im: 'pair.ly' }); r.media_json = JSON.stringify([{ ...anh, edits: {} }]); r.notes = 'Lắc tay bạc S925 ngọc trai\n3tr6 30%';
+  const a = lai(r, [r]); assert.ok(!a.empty, a.reply); assert.notEqual(a.canh, 'vanphong'); assert.ok(a.canh); assert.equal(a.image_mode, 'pair.ly'); assert.equal(a.draft_id, r.draft_id); assert.equal(a.cd, null);
+  const s = lai(r, [r], 'sell'); assert.equal(s.style, 'sell'); assert.equal(CANH.newyear.find(x => x[0] === s.canh)[1], 'sell'); const d = lai(r, [r], 'daily'); assert.equal(d.canh, ''); assert.equal(d.style, 'daily');
+  const t = nguon(1, { status: 'review', fb_post_id: '' }), k = lai(t, [t, r]); assert.equal(k.canh, ''); assert.equal(k.khac, null); assert.doesNotMatch(k.messages[1].content, /CẢNH CỦA BÀI NÀY|CÁC BÀI CÙNG DỊP/);
+});
+test('Đọc bảng bài bị lỗi: vẫn chuyển được, kiểu bìa xếp theo thứ tự như trước', () => {
+  const r = nguon(1); for (const gan of [[{ error: 'x' }], []]) { const j = soanGan(r, 'newyear', gan); assert.ok(!j.empty); assert.equal(j.khac, null); assert.equal(j.canh, ''); assert.equal(j.style, 'event'); assert.equal(j.image_mode, 'pair.' + KIT.newyear.kieu[2].ma); }
+});

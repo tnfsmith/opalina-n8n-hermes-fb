@@ -634,3 +634,15 @@ Hai mục bàn giao này đặt trước mục 15:20 để PR #48 gộp vào cu�
 - Kiểm: 265 test bot, 101 test dashboard, `kb14` 24/24.
 - Chưa thử thật: nút chuyển trên Telegram, bot tự viết lúc 8h05, bài của lượt chuyển lên Page.
 - Quay lui: Publish lại hai bản trước và Revert PR #59.
+
+## 26/12/2026 12:50 VN — Claude · bài chuyển dịp mỗi bài một cảnh, một góc viết, một kiểu bìa (PR #60)
+**Vì sao:** 12:13 anh Thái nhờ xem style của 8 bài Christmas2026 sang NewYear2027 đã đa dạng và chuẩn chưa. Style đúng dịp, giá đúng, nhưng lặp: 2 trong 5 bìa cùng kiểu “Nâng Ly Năm Mới”, cả 8 bài kể ở nhà hàng hoặc quán, 5 bài mặc váy đen, 4 bài nâng ly. Lý do: mỗi bài viết riêng, không biết bài trước đã kể gì, và gợi ý dịp Năm mới chỉ có tiệc.
+- **Mỗi bài biết các bài trước** (`code/da-viet.js`, node mới `Soạn: bài gần đây`): đọc bài cùng dịp trong 60 ngày, chọn cảnh, góc viết, kiểu bìa ít dùng nhất, đưa cho model danh sách hình ảnh đã dùng để tránh. Soát lời thấy lặp thì viết lại một lần (`soatKhac`). Đọc bảng lỗi thì viết như cũ. Chỉ áp cho bài chuyển dịp; bài thường không đổi.
+- **Bộ cảnh** `data/canh-dip.json`: 155 cảnh cho 19 dịp, Năm mới 11 cảnh đúng cả trước và sau 1/1.
+- **Hai kiểu bìa Năm mới**: `kimcuong` “Khởi Đầu Rực Rỡ”, `ngoctrai` “Tinh Khôi Năm Mới”. Năm mới có 6 kiểu, tổng 84.
+- Skill `opalina-fb-content` 3.4.0, `opalina-event-visual` 2.4.0.
+- **Viết lại 8 bản nháp trên máy thật** 12:31 đến 12:36: 8 cảnh (đi làm lại, gửi quà cho bạn ở xa, bàn trang điểm, tiệc tại nhà, lướt điện thoại, tự thưởng bằng tiền thưởng cuối năm, trước cổng, sáng đi chơi), đủ 5 góc viết; giá, ảnh, clip, link không đổi. Bìa lắc bướm đổi từ “Nâng Ly” sang “Tinh Khôi”: 5 bìa 5 kiểu. Bài lắc bướm lần đầu nhận cảnh xếp vali mà còn câu “để đi làm”, nên thêm câu dặn giữ đúng cảnh, bật lần hai rồi viết lại bài đó. Lịch `Xmy3sq9e382` vẫn là bản nháp, chưa đăng bài nào.
+- Bật 12:29: bot `6a1b89ea` (468 node, trước `e110eb19`), cổng đọc `6e22e245` (trước `70e419c4`), cổng quản lý `8273d725` (trước `a88e5342`). Bật 12:38: bot `f2691962`, một node `Soạn: chuẩn bị`. Credential, người dùng, kênh báo, `dryRunPost` giữ nguyên.
+- Kiểm: 271 test bot, 101 test dashboard, `kb14` 25/25.
+- **Lỗi thấy thêm, chưa sửa, chờ lời anh:** mẫu có nhiều phân loại (mặt dây vỏ ốc 3223) thì bot nhắc “Web đang bán mẫu này 550.000đ… Sửa giá trên web” dù web đúng giá. Bot lấy giá thấp nhất (sợi dây) để so với giá mặt dây (`uu-dai.js`, hai câu nhắc trong `docUuDai`). Chỉ là câu nhắc, không ảnh hưởng bài.
+- Quay lui: Publish lại `e110eb19`, `70e419c4`, `a88e5342` và Revert PR #60.

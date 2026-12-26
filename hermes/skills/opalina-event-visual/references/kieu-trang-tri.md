@@ -2,7 +2,7 @@
 
 > Tệp sinh tự động bởi `scripts/gen-fb-skill.mjs`. Không sửa tay. Nguồn: `data/theme-kit.json`, hình vẽ ở `code/hoa-tiet.js`, `code/ve-bia.js`.
 
-20 dịp, 82 lựa chọn. Bản nháp mới tự xoay kiểu trong dịp. Đổi bằng nút 🎀 hoặc gõ tên kiểu ("trang trí bánh chưng").
+20 dịp, 84 lựa chọn. Bản nháp mới tự xoay kiểu trong dịp. Đổi bằng nút 🎀 hoặc gõ tên kiểu ("trang trí bánh chưng").
 
 ## Ảnh nhấn (mặc định) · `light`
 
@@ -167,6 +167,8 @@
 | `ly` | Nâng ly đón năm mới | nâng ly, ly rượu, champagne, sâm panh | two champagne flutes with fine bubbles blurred far behind, champagne-gold bokeh, midnight blue velvet, celebratory and chic |
 | `kimtuyen` | Kim tuyến, ruy băng vàng | kim tuyến, ruy băng | curling gold ribbons and fine metallic confetti in two corners, black-tie party bokeh, elegant and festive |
 | `bong` | Bóng bay ánh kim | bóng bay, bong bóng | pearl and champagne balloons softly out of focus in two corners, gold bokeh, evening party light |
+| `kimcuong` | Nét vàng art deco | art deco, art-deco, đường nét, hình học | a 1920s art-deco New Year setting: thin brushed-gold fan and sunburst lines over smoky black lacquer, blurred behind, crisp rim light, no text |
+| `ngoctrai` | Dải ngọc trai | ngọc trai, chuỗi ngọc, vỏ trai | strands of lustrous pearls draped over soft champagne satin in two corners, first morning light of the year, pale gold bokeh, calm and refined |
 
 ## Tri ân khách hàng · `thanks`
 

@@ -1,0 +1,196 @@
+{
+ "_doc": "Cảnh cho bài viết theo dịp. Khóa = dịp (giống theme-kit.json). Mỗi dòng: [mã, góc viết (khóa trong code/styles.js), cảnh]. Bài chuyển dịp và lần viết lại của nó lấy cảnh ít dùng nhất trong các bài cùng dịp (code/da-viet.js), nên các dòng đứng gần nhau phải khác nơi chốn, khác người, khác góc viết. Cảnh phải đúng suốt đợt bán (nhiều dịp còn bán sau ngày chính), không nêu ngày, không nhắc dịp khác, không nêu thông số món hàng.",
+ "newyear": [
+  ["vanphong", "stylist", "sáng đi làm lại sau kỳ nghỉ, vẫn áo sơ mi quần tây như mọi hôm, chỉ thêm đúng một món mới"],
+  ["guibanxa", "gift", "gói quà gửi cô bạn thân ở thành phố khác, viết vội mấy dòng lên thiệp, dặn mở ra là đeo liền"],
+  ["bantrangdiem", "editor", "dọn lại bàn trang điểm, bỏ mấy món đeo vài lần rồi thôi, chừa một ô trong hộp cho món sẽ đeo hoài"],
+  ["tiecnha", "event", "mấy đứa bạn tụ ở căn hộ của một người, mỗi người góp một món ăn, áo len với quần jean, đứng nói chuyện trong bếp"],
+  ["conlantan", "sell", "tối nằm lướt điện thoại, lưu mẫu này mấy lần mà chưa chốt: trả lời thẳng từng điều còn lăn tăn"],
+  ["valy", "stylist", "xếp vali cho chuyến đi ngắn ngày nghỉ, mang ít đồ nên cần một món đi được với cả áo thun lẫn váy"],
+  ["truoccong", "gift", "người yêu chở về, xe dừng trước cổng nhà, chiếc hộp nhỏ được đưa ra cùng một câu rất ngắn"],
+  ["duongvang", "event", "buổi sáng đường còn vắng, hai chị em chở nhau đi ăn sáng, áo khoác mỏng, nắng xiên qua vai"],
+  ["tuthuong", "sell", "nhận khoản thưởng cuối năm, lo xong các khoản trong nhà, còn một phần nhỏ dành riêng cho mình"],
+  ["cuaso", "editor", "đặt món đồ cạnh cửa sổ có nắng sớm, xoay xem từng chi tiết trước khi đeo ra khỏi nhà"],
+  ["tieccongty", "event", "tiệc công ty, mặc lại chiếc váy đã có trong tủ, đổi món trang sức là thành một bộ khác"]
+ ],
+ "tet": [
+  ["donnha", "editor", "dọn nhà đón Tết, lau lại hộp trang sức của mẹ, thấy món nào còn đeo, món nào nên thay"],
+  ["veque", "gift", "chuyến xe về quê, túi quà cho mẹ để riêng trong ba lô vì sợ móp hộp"],
+  ["aodai", "stylist", "thử áo dài trước gương, cổ áo kín hay cổ thuyền thì chọn món gì cho vừa mắt"],
+  ["chobuoisang", "event", "đi chợ Tết buổi sáng cùng mẹ, tay xách hoa, tay xách trái cây, vẫn muốn mình tươm tất"],
+  ["thuongtet", "sell", "cầm khoản thưởng, chia phần cho cả nhà xong thì tới phần của mình"],
+  ["chuctet", "event", "sang nhà họ hàng chúc Tết, ngồi rót trà, cô dì hỏi món đang đeo mua ở đâu"],
+  ["moihop", "gift", "con gái đi làm xa về, chờ cả nhà ăn cơm xong mới đưa hộp nhỏ cho mẹ"],
+  ["chuphinh", "stylist", "cả nhà chụp ảnh chung ở sân, mỗi người một màu áo, cần một điểm sáng gần gương mặt"]
+ ],
+ "thantai": [
+  ["hangsang", "event", "sáng sớm tiệm nào cũng đông, mình chọn trước ở nhà rồi nhắn đặt, khỏi xếp hàng"],
+  ["modau", "sell", "muốn mua một món mở đầu năm mà món đó phải đeo được mỗi ngày, không cất tủ"],
+  ["banlamviec", "stylist", "đeo đi làm ngày thường, nhỏ gọn, hợp áo sơ mi, không vướng khi gõ máy"],
+  ["tangvo", "gift", "chồng mua cho vợ một món lấy may, để cạnh ly cà phê sáng"],
+  ["cuahang", "gift", "chủ tiệm nhỏ mua tặng cô nhân viên theo mình từ ngày đầu"],
+  ["nhingan", "editor", "nhìn gần ánh kim loại dưới nắng sáng, kể đúng chất liệu và cách làm"],
+  ["mevacongai", "event", "hai mẹ con cùng chọn, mẹ thích kiểu tròn, con thích kiểu mảnh"],
+  ["tuthuong", "sell", "tự mua cho mình bằng tháng lương đầu năm, trả lời thẳng chuyện size và bảo hành"]
+ ],
+ "valentine": [
+  ["quayhang", "gift", "người yêu đứng lóng ngóng trước quầy, chỉ nhớ em hay mặc màu gì"],
+  ["toinha", "event", "tối nấu ăn ở nhà, bàn nhỏ hai người, hộp quà nằm dưới khăn ăn"],
+  ["tuthuong", "sell", "tự mua cho mình, không cần chờ ai, giải đáp luôn size và cách đeo"],
+  ["cahaibuoi", "stylist", "chọn món đi được cả buổi hẹn lẫn sáng hôm sau đi làm"],
+  ["yeuxa", "gift", "hai người ở hai thành phố, quà tới trước, gọi video rồi mới mở"],
+  ["canhnhin", "editor", "một chi tiết nhỏ chỉ thấy khi ngồi thật gần nhau"],
+  ["dibo", "event", "đi bộ một vòng quanh hồ sau giờ làm, tay lạnh, dúi vào tay nhau chiếc hộp"],
+  ["cuoinhau", "sell", "cưới lâu rồi, hay bỏ qua ngày này, năm nay chọn sẵn từ sớm cho khỏi quên"]
+ ],
+ "women83": [
+  ["phonglam", "event", "phòng toàn nữ, mấy anh hùn nhau mua quà để sẵn trên bàn từ sáng"],
+  ["memua", "gift", "con trai nhỏ cùng ba đi chọn quà cho mẹ, tranh nhau chọn màu"],
+  ["tuthuong", "sell", "tự mua cho mình một món, hỏi thẳng giá và bảo hành rồi chốt"],
+  ["dichoi", "stylist", "đi ăn trưa với hội chị em, váy hoa hay áo linen thì đeo gì cho nhẹ"],
+  ["hoaheo", "editor", "bó hoa để trên bàn tới cuối tuần thì tàn, món nhỏ cạnh lọ hoa vẫn còn đó"],
+  ["guichigai", "gift", "gửi quà cho chị gái mới sinh, chị ít có thời gian cho mình"],
+  ["lophoc", "event", "lớp nhảy buổi tối, mấy học viên góp quà tặng chị dạy nhảy"],
+  ["dilam", "stylist", "mặc lại bộ đồ đi làm quen thuộc, đổi một món gần gương mặt"]
+ ],
+ "reunify": [
+  ["bien", "stylist", "đi biển mấy ngày, váy hè, tóc còn ẩm, chọn món nhẹ và dễ tháo cất"],
+  ["veque", "gift", "về quê thăm mẹ, quà mang theo nhỏ gọn trong túi xách"],
+  ["duongdai", "event", "cả nhà lái xe đi xa, dừng ăn sáng dọc đường, áo thun rộng, kính mát"],
+  ["cachgiu", "sell", "lo đeo đi chơi bị xỉn: nói rõ khi nào nên tháo, cất ra sao, Opalina đánh bóng miễn phí"],
+  ["onhaluoi", "editor", "nghỉ lễ ở nhà, sáng trễ, đeo thử từng món trong nắng ngoài ban công"],
+  ["hopban", "event", "họp mặt bạn cũ, sân nhà đông người, trẻ con chạy quanh"],
+  ["dicuoi", "stylist", "ngày nghỉ trùng đám cưới bạn, cần một món đi tiệc mà không lấn cô dâu"],
+  ["tangem", "gift", "mua cho em gái sắp tốt nghiệp, đeo chụp ảnh kỷ yếu luôn"]
+ ],
+ "mother": [
+  ["goidien", "gift", "gọi điện dặn mẹ nhận hàng, mẹ hỏi mua chi cho tốn, con lảng sang chuyện khác"],
+  ["dichua", "stylist", "mẹ mặc áo lam hay áo bà ba đi chùa, món nào nhã mà vẫn sáng"],
+  ["cungmua", "event", "hai mẹ con đi ăn trưa, con đưa mẹ thử ngay tại bàn"],
+  ["mequen", "editor", "tủ của mẹ toàn đồ để dành, món này nhỏ và nhẹ để mẹ đeo mỗi ngày"],
+  ["khongbietsize", "sell", "không biết size của mẹ: cách đo lén và đổi size, trả lời từng bước"],
+  ["mechong", "gift", "quà cho mẹ chồng, vừa phải, nhã, không sợ sai ý"],
+  ["damcuoi", "stylist", "mẹ sắp đi đám cưới nhà họ hàng, áo dài nhung đã ủi sẵn"],
+  ["anhcu", "event", "hai mẹ con mở album ảnh cũ, mẹ kể hồi đó cũng mê diện lắm"]
+ ],
+ "thattich": [
+  ["chedau", "event", "hai người ngồi quán chè đậu đỏ vỉa hè, xe dựng kế bên"],
+  ["nhantin", "gift", "nhắn nhau cả tối, hôm sau có gói hàng tới tận cửa"],
+  ["dilam", "stylist", "đeo đi làm mỗi ngày, bạn cùng phòng hỏi mới biết là quà"],
+  ["tumua", "sell", "tự mua cho mình, nói thẳng món này hợp với ai"],
+  ["nhintroi", "editor", "đứng ở sân thượng, ánh đèn thành phố bắt vào mặt đá"],
+  ["moiquen", "gift", "mới quen, muốn tặng món nhỏ có ý mà không làm người ta ngại"],
+  ["mua", "event", "trời mưa, hai đứa trú dưới mái hiên, quà lấy từ trong áo khoác ra"],
+  ["doihop", "stylist", "chọn món đi được với áo thun và cả váy, khỏi cất tủ"]
+ ],
+ "vulan": [
+  ["comchay", "event", "bữa cơm chay ở nhà, con gắp cho mẹ rồi mới đưa quà"],
+  ["dichua", "stylist", "đi chùa cùng gia đình, áo màu nhạt, chọn món trang nhã, không kêu, không vướng"],
+  ["ngaithuong", "gift", "con ngại nói lời thương, để chiếc hộp trên bàn trước khi đi làm"],
+  ["mequen", "editor", "một món nhỏ mẹ có thể đeo lúc nấu cơm, lúc ra vườn"],
+  ["cachchon", "sell", "chưa biết mẹ hợp kiểu nào: hỏi vài câu là chọn được, đổi size được"],
+  ["bangoai", "gift", "cháu mua cho bà ngoại, chọn kiểu dễ cài, dễ tháo"],
+  ["veque", "event", "cuối tuần về quê, mẹ ra cổng đón, tay còn ướt vì đang rửa rau"],
+  ["chame", "sell", "mua cho cả ba lẫn mẹ, mỗi người một món nhỏ, đóng hộp riêng"]
+ ],
+ "national": [
+  ["aodai", "stylist", "áo dài đỏ hoặc trắng chụp ảnh ở phố, một món sáng ở cổ là đủ"],
+  ["veque", "gift", "nghỉ lễ về quê, mua cho mẹ một món thay cho phong bì"],
+  ["taytho", "editor", "nhìn gần mối nối, mặt bạc được đánh bóng, hàng làm kỹ là vậy"],
+  ["duongpho", "event", "cả nhà dạo phố buổi tối, em nhỏ ngồi trên vai ba"],
+  ["nghile", "sell", "nghỉ lễ rảnh mới ngồi chọn kỹ, hỏi gì Opalina trả lời đó"],
+  ["dichoixa", "stylist", "đi chơi xa mấy ngày, đồ ít, món trang sức phải hợp hết"],
+  ["bannuocngoai", "gift", "tặng người bạn nước ngoài ghé Việt Nam một món nhỏ dễ mang theo"],
+  ["bathehe", "event", "họp mặt gia đình ba thế hệ, bà, mẹ và con gái ngồi cạnh nhau"]
+ ],
+ "midautumn": [
+  ["ruocden", "event", "dắt con xuống sân chung cư rước đèn, mẹ mặc đồ nhà mà vẫn thấy gọn gàng"],
+  ["bieusep", "gift", "biếu người lớn một món nhã kèm hộp bánh, lời dặn ngắn"],
+  ["trangngoc", "editor", "viên ngọc tròn đặt cạnh tách trà, ánh sáng dịu từ ban công"],
+  ["aodaipho", "stylist", "áo dài đi phố lồng đèn, chọn món không lẫn vào đèn màu"],
+  ["chonsom", "sell", "chọn quà sớm để kịp gửi về nhà, hỏi địa chỉ là có ngày nhận"],
+  ["chamecoi", "gift", "con đi làm xa không về được, gửi quà rồi gọi video cả nhà"],
+  ["banthan", "event", "hội bạn thân pha trà, cắt bánh, ngồi bệt dưới sàn nói chuyện"],
+  ["dilam", "stylist", "đeo từ văn phòng tới bữa cơm nhà, khỏi thay"]
+ ],
+ "women2010": [
+  ["tuthuong", "sell", "tự mua cho mình, hỏi rõ size, bảo hành, ngày nhận rồi chốt"],
+  ["congaitangme", "gift", "con gái đi làm có tháng lương đầu, mua cho mẹ"],
+  ["phonglam", "event", "cả phòng tặng chị em, ai cũng được chọn kiểu của mình"],
+  ["cucmi", "editor", "bó cúc nhỏ trên bàn và món trang sức cạnh đó, kể một chi tiết thật"],
+  ["aodai", "stylist", "áo dài đi dự lễ ở cơ quan, trưa thay áo sơ mi vẫn đeo được"],
+  ["chongquen", "gift", "chồng hay quên ngày, năm nay để sẵn hộp trong ngăn bàn trang điểm của vợ"],
+  ["hoichiem", "event", "hội chị em hẹn ăn tối, đổi quà nhỏ cho nhau"],
+  ["dongian", "stylist", "đồ đơn giản mỗi ngày, thêm một món thì thấy có chăm chút"]
+ ],
+ "teacher": [
+  ["hoctrocu", "gift", "học trò cũ về trường, đứng ở cửa lớp chờ cô dạy xong"],
+  ["phuhuynh", "event", "phụ huynh cả lớp góp quà, cử một người thay mặt đưa"],
+  ["lenlop", "stylist", "món đeo được khi đứng lớp, gọn, không kêu, hợp áo dài và áo sơ mi"],
+  ["nhingan", "editor", "một chi tiết nhỏ kín đáo, nhìn gần mới thấy kỹ"],
+  ["ngansach", "sell", "chọn món vừa phải, có hộp và thẻ sẵn, hỏi đáp thẳng về ngày nhận"],
+  ["guixa", "gift", "cô chuyển về quê dạy, học trò gửi quà qua bưu điện kèm lá thư"],
+  ["codaydan", "event", "lớp học đàn cuối tuần, mấy trò nhỏ giấu quà sau lưng"],
+  ["dilehoi", "stylist", "cô mặc áo dài dự lễ ở trường, cần một món trang nhã"]
+ ],
+ "culture": [
+  ["phoco", "stylist", "áo dài đi phố cổ chụp ảnh, chọn món hợp gam vải"],
+  ["taytho", "editor", "nhìn gần đường nét và bề mặt chất liệu, kể đúng điều đã xác nhận"],
+  ["bannuocngoai", "gift", "tặng bạn nước ngoài một món nhỏ mang nét Việt"],
+  ["baotang", "event", "cuối tuần đi xem triển lãm, áo linen, giày bệt"],
+  ["hoidap", "sell", "trả lời thẳng chất liệu, cách giữ, bảo hành"],
+  ["mevacon", "gift", "mẹ truyền cho con gái thói quen giữ một món thật kỹ"],
+  ["quantra", "event", "ngồi quán trà trong ngõ, tay rót nước, cổ tay có một điểm sáng"],
+  ["dilam", "stylist", "đem nét cổ điển vào đồ đi làm mỗi ngày"]
+ ],
+ "double": [
+  ["gio0", "sell", "canh từ khuya, mở lại mẫu đã lưu, xem ngay còn phải trả bao nhiêu"],
+  ["nghitrua", "event", "giờ nghỉ trưa, mấy chị em trong phòng chuyền nhau điện thoại chọn mẫu"],
+  ["muachung", "gift", "mua hai món, một cho mình, một để dành tặng"],
+  ["nhingan", "editor", "giá giảm nhưng món vẫn vậy: tả đúng một chi tiết đáng tiền"],
+  ["phoido", "stylist", "đã có áo, có váy, chỉ thiếu món này, nêu hai cách phối"],
+  ["lantan", "sell", "sợ mua vội rồi không hợp: nói rõ đổi size, bảo hành"],
+  ["quasom", "gift", "tranh lúc giảm mua sẵn quà sinh nhật cho bạn thân"],
+  ["toinhau", "event", "tối nằm lướt điện thoại cùng em gái, hai chị em chọn khác nhau"]
+ ],
+ "blackfriday": [
+  ["dalau", "sell", "món để mắt từ lâu, nay giá xuống thật, nói rõ giá gốc và phần giảm"],
+  ["quasom", "gift", "mua sẵn quà cuối năm từ bây giờ, khỏi chạy sát ngày"],
+  ["dodentoi", "stylist", "đồ tối màu trong tủ, chọn món bắt sáng, nêu hai cách phối"],
+  ["nhingan", "editor", "ánh kim loại trên nền tối, kể đúng một chi tiết"],
+  ["tanlam", "event", "tan làm ghé quán ăn vội, vừa ăn vừa chốt mẫu với bạn"],
+  ["nghingo", "sell", "nghi giảm giá ảo: trả lời thẳng, hàng nào, bảo hành ra sao"],
+  ["chome", "gift", "mua cho mẹ lúc giá tốt, cất tới dịp mới đưa"],
+  ["tutude", "stylist", "lấy một món cơ bản đeo quanh năm thay vì vài món đeo một lần"]
+ ],
+ "christmas": [
+  ["doiqua", "event", "bốc thăm đổi quà ở văn phòng, trúng đúng người ngồi kế bên"],
+  ["guixa", "gift", "gửi quà cho em gái đi học xa, hộp nhỏ nằm giữa thùng đồ ăn mẹ gửi"],
+  ["aolen", "stylist", "áo len cổ cao hay khăn choàng thì đeo gì để không bị chìm"],
+  ["denpho", "editor", "ánh đèn đường bắt vào một chi tiết nhỏ, nhìn gần mới thấy"],
+  ["satngay", "sell", "chưa biết mua gì cho cô ấy: ba câu hỏi ngắn là chọn xong, hộp có sẵn"],
+  ["bepnha", "event", "cả nhà nướng gà trong bếp, tay còn dính bột, trao quà ngay ở bàn ăn"],
+  ["dichoidem", "stylist", "đi dạo phố buổi tối, áo khoác dày, chọn món để lộ ở cổ tay hoặc tai"],
+  ["bocon", "gift", "ba và con gái nhỏ bàn nhau giấu quà cho mẹ"]
+ ],
+ "thanks": [
+  ["khachquen", "event", "mở lại tin nhắn cũ, nhớ khách thích kiểu mảnh hay kiểu nổi, chọn mẫu mới hợp gu đó"],
+  ["bosuutap", "stylist", "ghép món mới với món đã mua lần trước thành một bộ"],
+  ["gioithieu", "gift", "rủ thêm cô bạn thân, mỗi người một món"],
+  ["chamsoc", "sell", "mang món cũ lại đánh bóng miễn phí, nhân tiện xem mẫu mới"],
+  ["nhingan", "editor", "cùng một tay nghề như món khách đang đeo, tả một chi tiết thật"],
+  ["quame", "gift", "lần trước mua cho mình, lần này mua cho mẹ"],
+  ["ghetiem", "event", "ghé showroom buổi chiều, ngồi thử thong thả, không ai hối"],
+  ["dilam", "stylist", "đổi món đeo mỗi ngày cho đỡ quen mắt"]
+ ],
+ "thanksgiving": [
+  ["dongdoi", "gift", "cảm ơn người đồng nghiệp đã đỡ mình một mùa bận"],
+  ["aolen", "stylist", "áo len nâu, khăn mỏng, chọn món ấm màu"],
+  ["bantiec", "event", "bữa tối ấm cúng ở nhà bạn, mỗi người nói một điều cảm ơn"],
+  ["nhingan", "editor", "ánh nắng chiều vàng trên mặt kim loại"],
+  ["doitac", "sell", "cần nhiều phần quà giống nhau cho đội nhóm, hỏi số lượng và ngày giao"],
+  ["chinhminh", "event", "một mình pha trà cuối tuần, tự cảm ơn mình đã cố gắng"],
+  ["cogiupviec", "gift", "tặng cô giúp việc đã theo nhà mình nhiều năm"],
+  ["dilam", "stylist", "đồ đi làm tông nâu, thêm một điểm sáng"]
+ ]
+}

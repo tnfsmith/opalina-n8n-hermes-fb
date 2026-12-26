@@ -53,6 +53,7 @@ Nhiều phiên Claude hay cùng làm một lúc (tối 25/12 có ba phiên). Tr�
 | `inbox.js` | bot, cổng đọc, cổng soạn |
 | `xoay.js`, `chien-dich.js`, `gio.js`, `don.js`, `97-don-thu-muc.js` | bot, cổng quản lý |
 | `ban-sua.js` | bot, cổng đọc |
+| `da-viet.js`, `chuyen-dip.js`, `data/canh-dip.json` | bot |
 | `sp-web.js` | bot, đồng bộ link |
 | `cheo.js` | bot, cổng đọc, lấy sản phẩm |
 | `web-chuan.js`, `phan-loai.js`, `sua-bai.js`, các tệp còn lại, phần khác của `data/web-standard.json` | bot |

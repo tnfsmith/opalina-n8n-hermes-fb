@@ -27,9 +27,11 @@ export function nguoiNhan() {
     ...Object.entries(N.NGUOI_NHAN).flatMap(([k, p]) => [`## ${p.ten} · \`${k}\``, '', '```', ...N.deBaiNguoiNhan(k), ...N.mauNguoiNhan(k), '```', '', 'Tình huống xoay vòng:', '', ...p.tinh_huong.map(t => '- ' + t), ''])].join('\n');
 }
 export function dipLe() {
-  return ['# Phong tục, thói quen mua và cách viết theo dịp', '', TU_DONG + ' Nguồn: `data/theme-kit.json`. Nghiên cứu và nguồn trích: `docs/DIP-LE.md` trong repo.', '',
+  const { _doc, ...CANH } = JSON.parse(rd('data/canh-dip.json')), GOC = { event: 'theo dịp', gift: 'quà tặng', stylist: 'phối đồ', sell: 'bán hàng', editor: 'tạp chí' };
+  return ['# Phong tục, thói quen mua và cách viết theo dịp', '', TU_DONG + ' Nguồn: `data/theme-kit.json`, `data/canh-dip.json`. Nghiên cứu và nguồn trích: `docs/DIP-LE.md` trong repo.', '',
     'Đọc để chọn cảnh, người nhận và lý do mua cho trúng. Không chép lại thành bài, không giảng giải phong tục trong caption.', '',
-    ...KIT().filter(([, v]) => v.kieu?.length).flatMap(([k, v]) => [`## ${v.name} · \`${k}\``, '', `- Giọng: ${v.mood}`, `- Phong tục, thói quen mua: ${v.mua}`, `- Tránh: ${v.tranh}`, `- Kiểu trang trí bìa: ${v.kieu.map(x => x.ten).join(' · ')}`, ''])].join('\n');
+    'Viết nhiều bài cho cùng một dịp thì mỗi bài lấy **một cảnh khác nhau** trong danh sách cảnh của dịp đó, kèm góc viết ghi trong ngoặc. Dùng hết các cảnh rồi mới quay lại.', '',
+    ...KIT().filter(([, v]) => v.kieu?.length).flatMap(([k, v]) => [`## ${v.name} · \`${k}\``, '', `- Giọng: ${v.mood}`, `- Phong tục, thói quen mua: ${v.mua}`, `- Tránh: ${v.tranh}`, `- Kiểu trang trí bìa: ${v.kieu.map(x => x.ten).join(' · ')}`, ...(CANH[k] ? ['- Cảnh, mỗi bài một cảnh:', ...CANH[k].map(([, g, t]) => `  - (${GOC[g]}) ${t}`)] : []), ''])].join('\n');
 }
 export function kieuTrangTri() {
   const ds = KIT().filter(([, v]) => v.kieu?.length), n = ds.reduce((s, [, v]) => s + v.kieu.length, 0);

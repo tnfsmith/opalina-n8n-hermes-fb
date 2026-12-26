@@ -73,7 +73,7 @@ const image_mode = autoPair && !/^pair/.test(j.image_mode) ? datKieu(ganDai('pai
 const row = { draft_id: j.draft_id, chat_id: j.chat_id, status: 'review', theme: j.theme || '', image_mode,
   product_ids: ids.join(','), product_json: JSON.stringify(prods.map(p => ({ id: p.id, name: p.name, price: p.price, regular: p.regular || 0, range: !!p.range, link: p.link }))), notes: ghiChu };
 const { nhac, ...udGon } = ud, cu = j.old_meta;
-const meta = { v: 1, goc: cu?.goc || j.goc || j.cd?.tu || j.draft_id, than: copy(out.caption, j.media[0]?.kind==='video'), the: tags, ud: ud.ma || ud.thu || ud.an ? udGon : null, uk: khoaUuDai(ud), cau, giong: j.style || 'auto', ls: cu && !j.cd ? themBan(cu, j.old_row) : [], ...(j.cd ? { tu: j.cd.tu, ...(j.cd.lich ? { cd: j.cd.lich } : {}) } : { ...(cu?.tu ? { tu: cu.tu } : {}), ...(cu?.cd ? { cd: cu.cd } : {}) }), ...(cu?.bo || j.bo ? { bo: cu?.bo || j.bo } : {}) };
+const meta = { v: 1, goc: cu?.goc || j.goc || j.cd?.tu || j.draft_id, than: copy(out.caption, j.media[0]?.kind==='video'), the: tags, ud: ud.ma || ud.thu || ud.an ? udGon : null, uk: khoaUuDai(ud), cau, giong: j.style || 'auto', ...(j.canh ? { canh: j.canh } : {}), ls: cu && !j.cd ? themBan(cu, j.old_row) : [], ...(j.cd ? { tu: j.cd.tu, ...(j.cd.lich ? { cd: j.cd.lich } : {}) } : { ...(cu?.tu ? { tu: cu.tu } : {}), ...(cu?.cd ? { cd: cu.cd } : {}) }), ...(cu?.bo || j.bo ? { bo: cu?.bo || j.bo } : {}) };
 let videoText = '', videoMeta = '';
 if (j.split_video) { const m = { ...meta, than: copy(out.video_caption === out.caption ? '' : out.video_caption, true) }; videoText = dungBai(m, row, cfg); videoMeta = JSON.stringify(m); }
 
