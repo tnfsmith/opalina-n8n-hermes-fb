@@ -69,6 +69,7 @@ Gom từ các cuộc trao đổi 22 đến 25/12/2026, để phiên hoặc tài 
 | 26/12 16:02 | **Mỗi lần đưa lệnh cập nhật skill cho Hermes profile `opalina_cskh` phải có version của từng skill** để anh xác nhận đã cập nhật đủ; ghi luôn vào repo để lần nào cũng làm vậy | RUNBOOK §A mục 3, AGENTS.md, `hermes/phien-ban.json` |
 | 26/12 16:02 | Mẫu **đang giảm giá trên opalina.vn** lấy về bot để viết lại và đăng Page thì phải **tự có giảm giá trong bài và dải giảm giá trên bìa**, không bắt anh gõ lại | RUNBOOK §B2, AGENTS.md |
 | 26/12 16:02 | Bài Facebook **ngắn hơn khoảng 10%**, đi vào trọng tâm sản phẩm và cái lợi khách nhận được (giảm giá, tính năng nổi bật); bài lấy từ website viết lại phải **tự nhiên như người**, không giọng máy | CONTENT-MODEL.md, skill `opalina-fb-content` 3.6.0 |
+| 26/12 18:22 | Danh sách đọc từ website, Page phải **lưu kết quả lần kiểm tra gần nhất**, vào lại chỉ quét phần mới, không tính lại từ đầu. Xong việc thì ghi vào repo: đã tới đâu, đang làm gì, sắp làm gì, để các phiên Claude không làm chồng nhau | SAN-PHAM-WEB.md; `STATUS.md` mục Đang giữ việc, Sắp làm |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 
@@ -93,3 +94,4 @@ Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày
 - Mẫu chỉ giống lời với một bài (không có link) thì xếp riêng nhóm "Có thể đã có bài", không tự coi là đã đăng.
 - Đăng ngay, hủy bài, gỡ lịch cố ý không có lệnh `/`, vì chạm vào lệnh là gửi liền.
 - Clip gửi riêng hoặc đăng tay: bot chỉ gợi ý mẫu, anh bấm mới sửa link; đăng mẫu mới xong bot hỏi tối đa 3 bài giống mẫu.
+- Tab Bài opalina.vn: hỏi phần mới cách nhau ít nhất 5 phút, tự đối chiếu lại từ đầu mỗi ngày một lần, đọc 50 bài và 50 clip mới nhất mỗi lượt; bản lưu nằm trên n8n, không lưu trong trình duyệt.

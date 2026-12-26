@@ -674,3 +674,16 @@ Hai mục bàn giao này đặt trước mục 15:20 để PR #48 gộp vào cu�
 - **Thử trên dữ liệu thật** 16:40 đến 16:42, không đăng gì lên Page: bản nháp `D2612261539i86` (bông tai 1525) bấm Tính lại giá, bìa ra dải GIẢM 20%, 720.000đ, giá gốc 900.000đ, tiết kiệm 180.000đ; Viết lại bằng AI, thân bài 149 xuống 122 từ trong 29 giây, bản cũ còn trong Bản trước. Tab Bài opalina.vn đọc đúng giá từng phân loại (3223: 1.600.000đ, gốc 2.290.000đ).
 - Chưa thử thật: lấy một mẫu mới từ opalina.vn về soạn bằng bản này; nút 🌐 và câu `theo giá web` trên Telegram; bước Hermes tự sửa giọng khi bài bị soát lỗi.
 - Quay lui: Publish lại năm bản trước và Revert PR #63.
+
+## 26/12/2026 18:55 VN — Claude · tab Bài opalina.vn mở là hiện, lần sau chỉ đọc phần mới (PR #65)
+**Vì sao:** 18:22 anh Thái báo tab đứng ở "Đang so sản phẩm…", nhờ lưu lại kết quả lần kiểm tra gần nhất và khi vào lại chỉ quét phần mới, không tính lại từ đầu.
+- **Nguyên nhân:** không treo. Mỗi lần mở lại trang, workflow đọc hết 500 bài Page (8 giây), 100 clip, cả website rồi mới trả lời, tổng 17 giây. Rời màn hơn 10 phút rồi quay lại cũng đọc từ đầu.
+- **Sửa:** bảng n8n mới `content_quet` (`8g0uizYoZmwerjN5`) giữ bài Page, clip, sản phẩm đã đọc và giờ quét. Lần sau chỉ hỏi 50 bài, 50 clip mới nhất và giờ sửa của sản phẩm, rồi đọc lại đúng mẫu vừa sửa. Trạng thái từng mẫu không lưu, luôn tính lại, nên ra đúng như đọc từ đầu (docs/SAN-PHAM-WEB.md).
+- **Trên web:** bản lưu hiện ngay, phần mới hỏi ở phía sau cách nhau ít nhất 5 phút, danh sách không biến mất trong lúc quét. Có giờ quét và nút **Đối chiếu lại từ đầu**. Mỗi ngày tự đối chiếu một lần vì quét phần mới không thấy bài cũ bị xóa, bị sửa. Lỗi thì giữ danh sách cũ, ghi rõ bản đó đọc lúc nào.
+- `/chuafb` trên Telegram dùng cùng bản lưu, bot không phải đẩy lại.
+- **Lỗi chỉ thấy trên n8n thật:** biểu thức lật trang không gọi được `$('tên node')` trên 3.6.8 nên chỉ đọc 100 trong 500 bài mà không báo lỗi. Thấy lúc chạy thử bản nháp, sửa trước khi bật, thêm test chặn và câu báo "đọc chưa hết bài" (KINH-NGHIEM.md, mục Bẫy).
+- Bật: lấy sản phẩm `54748f57` (38 node, trước `32a9039c`) lúc 18:45, cổng quản lý `ea5a2e5e` (trước `c184cef3`) lúc 18:46. Mã khớp `main` ở cả tám workflow.
+- Kiểm: 304 test bot, 111 test dashboard; `kb13 sp` 25/25; `kb-sp` mới 15/15 trên trình duyệt.
+- **Đo trên trang thật** 18:46 đến 18:51: lần đầu 33 giây (ghi 639 dòng); mở lại trang, danh sách hiện sau 1 giây; rời màn rồi quay lại hiện ngay, không hỏi gì; quét phần mới 7 giây khi không có gì đổi, 12 giây khi có mẫu vừa sửa; đối chiếu từ đầu 22 giây. Đúng lúc đó mẫu 1536, 1537, 1538 đang được sửa trong WordPress: mỗi lượt quét chỉ đọc lại đúng mẫu vừa sửa, mẫu 1538 hiện ảnh mới ngay. Quét phần mới so với bản đọc từ đầu ngay trước đó: 38 mẫu giống nhau từng ô.
+- Chưa thử thật: gõ `/chuafb` trên Telegram với bản này.
+- Quay lui: Publish lại `32a9039c` và `c184cef3`, Revert PR #65. Bảng `content_quet` để nguyên, bản cũ không đọc.
