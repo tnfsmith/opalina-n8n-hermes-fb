@@ -646,3 +646,15 @@ Hai mục bàn giao này đặt trước mục 15:20 để PR #48 gộp vào cu�
 - Kiểm: 271 test bot, 101 test dashboard, `kb14` 25/25.
 - **Lỗi thấy thêm, chưa sửa, chờ lời anh:** mẫu có nhiều phân loại (mặt dây vỏ ốc 3223) thì bot nhắc “Web đang bán mẫu này 550.000đ… Sửa giá trên web” dù web đúng giá. Bot lấy giá thấp nhất (sợi dây) để so với giá mặt dây (`uu-dai.js`, hai câu nhắc trong `docUuDai`). Chỉ là câu nhắc, không ảnh hưởng bài.
 - Quay lui: Publish lại `e110eb19`, `70e419c4`, `a88e5342` và Revert PR #60.
+
+## 26/12/2026 13:50 VN — Claude · màn Style theo dịp, lệnh /style, 130 style tự xoay vòng (PR #61)
+**Vì sao:** 13:03 anh Thái nhờ tạo một menu liệt kê đủ style, banner, kiểu bảng giá theo từng sự kiện để chọn bộ nào dùng cho dịp nào; cho tạo thêm nhiều style; chuyển sự kiện hay viết bài mới đều không trùng.
+- **Màn Style theo dịp** (`#/style`, RUNBOOK §B2c, DASHBOARD.md): thấy hết bìa của từng dịp, bật tắt style và bố cục, đổi bảng giá đi kèm, xem trên ảnh của một bài, **Gợi ý style mới**, **Tự tạo style**. Bìa do chính bộ vẽ của bot dựng trong trình duyệt (`public/ve.js`), không tốn lượt n8n hay model. Có đường vào từ Dịp lễ, hộp chuyển chiến dịch, nút 🎀 của bài.
+- **`/style` trên Telegram:** bật tắt style, bố cục, gửi ảnh mẫu của dịp. Chung một cài đặt với web: hai khóa mới `styleDip`, `styleThem` trong `content_config`. Lệnh thứ 35, cần dán lại vào BotFather.
+- **Bot chọn style:** bài mới và bài chuyển dịp lấy style đang bật ít dùng nhất trong 60 ngày rồi đổi bố cục. Trước đây bài mới chỉ xoay kiểu, bố cục luôn là Thiệp; bài chuyển dịp giữ bố cục cũ. Ghi chú nêu tên style hay bố cục thì theo ghi chú.
+- **Bộ style 84 lên 130, bảng giá 12 lên 16.** Mỗi dịp từ 5 style và nhiều tiêu đề khác nhau. Bảng giá gắn với style nên hai bìa cùng dịp không còn chung một dải. Bộ chữ bìa đủ dấu tiếng Việt để anh tự gõ tiêu đề.
+- Ảnh mẫu `docs/style/<dịp>.jpg`. Skill `opalina-event-visual` 2.5.0, `opalina-fb-content` 3.5.0.
+- Bật 13:46: bot `c62a52e1` (476 node, trước `f2691962`), cổng đọc `456473ab` (trước `6e22e245`), cổng quản lý `d4552c82` (trước `8273d725`), đồng bộ nguồn `81fb3cdf` (trước `38828014`). Bot có 8 node mới, 27 node đổi mã; credential, người dùng, kênh báo, `dryRunPost` giữ nguyên.
+- Kiểm: 281 test bot, 106 test dashboard, `kb15` mới 12/12, `kb14` 25/25. Trên trang thật: mở màn, vẽ đủ bìa bằng ảnh của một bài thật, lưu thử một cài đặt không đổi kết quả rồi về mặc định. Lượt chạy đầu của bot mới (13:47) đạt. 8 bản nháp NewYear2027 không đổi.
+- Chưa thử thật: bấm `/style` trên Telegram, một bài mới soạn theo luật xoay vòng.
+- Quay lui: Publish lại bốn bản trước và Revert PR #61. Dòng `styleDip`, `styleThem` để nguyên, bản cũ không đọc.

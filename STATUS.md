@@ -1,24 +1,23 @@
 # Trạng thái
 
-Cập nhật: 26/12/2026 12:50 (giờ VN), Claude. Đã đối chiếu n8n sau khi bật PR #60 (12:29 và 12:38). Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
+Cập nhật: 26/12/2026 13:50 (giờ VN), Claude. Đã đối chiếu n8n sau khi bật PR #61 (13:46). Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
-Claude | Menu chọn style theo dịp: kieu.js, dai-gia.js, ve-bia.js, hoa-tiet.js, cai-dat.js, theme-kit, cover-kit, cover-font, dashboard; sẽ đẩy bot và các cổng | 13:09 26/12
 
 ## Bản đang chạy
 Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớp `main` ở cả tám.
 
 | Workflow | Đang chạy | Bật lúc | Bản trước |
 |---|---|---|---|
-| Bot Content Studio `DCM19IahKqTTl0sT` (468 node, `webReady: true`, `dryRunPost: false`) | **`f2691962`** | 12:38 26/12 | `6a1b89ea` (12:29), trước đó `e110eb19` |
+| Bot Content Studio `DCM19IahKqTTl0sT` (476 node, `webReady: true`, `dryRunPost: false`) | **`c62a52e1`** | 13:46 26/12 | `f2691962` (12:38) |
 | Đồng bộ link `utO9kmdXq4IIXo8x` (48 node; thêm nhánh sửa lời bài trên Page) | **`320c0d96`** | 22:59 25/12 | `e5c871dc` |
 | Lấy sản phẩm opalina.vn `htTwYK4uISsr7oqN` (26 node, mới) | **`5b39996c`** | 22:59 25/12 | chưa có |
-| Cổng đọc `AZl29nIQmdXptwSB` (7 node) | **`6e22e245`** | 12:29 26/12 | `70e419c4` |
+| Cổng đọc `AZl29nIQmdXptwSB` (7 node) | **`456473ab`** | 13:46 26/12 | `6e22e245` |
 | Cổng ra lệnh `3kNg0DVbPRs2RBSh` (11 node) | **`ab0df273`** | 09:21 26/12 | `11ec1d0b` |
 | Cổng soạn `FhAdHHM8xEd4qTYg` (15 node) | **`f48cd3ea`** | 22:59 25/12 | `dbd2e74d` |
-| Cổng quản lý `qRhQarKbq1RW53Bu` (39 node) | **`8273d725`** | 12:29 26/12 | `a88e5342` |
-| Đồng bộ nguồn `gHZTYEmTLHNa2Vze` (18 node) | **`38828014`** | 09:21 26/12 | `586f3fd8` |
+| Cổng quản lý `qRhQarKbq1RW53Bu` (39 node) | **`d4552c82`** | 13:46 26/12 | `8273d725` |
+| Đồng bộ nguồn `gHZTYEmTLHNa2Vze` (18 node) | **`81fb3cdf`** | 13:46 26/12 | `38828014` |
 
 - Worker `opalina-content`: tự triển khai từ `main`.
 - Mã bản cũ hơn và cách quay lui từng lần: `CHANGELOG.md`.
@@ -29,7 +28,8 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 |---|---|---|---|
 | Bot soạn, duyệt, hẹn giờ, đăng Facebook | ✅ Đăng thật 15 lượt từ 21/12 đến 25/12, gồm 3 lượt đăng lại theo lịch. Gần nhất: clip `D2612251303i70V`, 20:02 25/12 | Ba bản nháp chờ duyệt: `D2612252350i89`, `D2612241220i65V`, `D2612221404c4284` | Anh Thái |
 | Giá, combo, ưu đãi; gõ thẳng vào bài đang mở; kênh mua; kho mẫu | ✅ Luật giá số 2 (RUNBOOK §B2–B4) | Nháp combo soạn trước 14:05 23/12: gõ `/xem` kèm mã bài để tính lại | Anh Thái |
-| Bìa ghép, logo, dải ưu đãi | ✅ 3 bố cục × 20 dịp × 84 kiểu trang trí, 12 mẫu dải giá, vẽ bằng mã, không đè sản phẩm. Ảnh đã in sẵn logo thì không đóng thêm (PR #54) | | |
+| Bìa ghép, logo, dải ưu đãi | ✅ 3 bố cục, 20 dịp, 130 style, 16 bảng giá, vẽ bằng mã, không đè sản phẩm. Ảnh đã in sẵn logo thì không đóng thêm (PR #54) | | |
+| **Style theo dịp** (RUNBOOK §B2c): màn trên web và `/style`, chọn style, bố cục, bảng giá cho từng dịp, thêm style mới; bài mới và bài chuyển dịp lấy style ít dùng nhất | ✅ PR #61 | Xem bộ style từng dịp, tắt cái không thích. Chưa thử thật: bấm `/style` trên Telegram, một bài mới soạn theo luật xoay vòng | Anh Thái |
 | Bot hiểu số bộ, menu mẫu đang chờ; ảnh và clip lưu riêng, `/tulieu` | ✅ PR #15, #20 | Các bộ cũ hơn bộ #49 còn phần chưa đăng, xem bằng `/tulieu` | Anh Thái |
 | Bài viết bằng lời người tặng; soát giọng | ✅ PR #22 | Bấm ♻️ Viết lại trên một nháp thật, chọn người nhận | Anh Thái |
 | Đăng lại theo lịch `/xoay`; gợi ý theo dịp; thẻ, hashtag sự kiện | ✅ PR #21, #25, #27. Lịch Giáng sinh lên Page đủ ba lượt: 18:02 24/12, 08:02 và 18:02 25/12; hết hạn cuối ngày 25/12 | | |
@@ -43,7 +43,7 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 | Ảnh, clip, danh mục, phân loại, SKU của bài website | ✅ PR #28, #33, #37. Đã dùng thật từ web | Chưa thử: đổi danh mục sản phẩm đang bán; clip chạy đầu trên điện thoại | Anh Thái |
 | Đồng bộ link website → bài Facebook (docs/DONG-BO-LINK.md) | ✅ PR #40. Bot tự gọi ngay sau khi đăng 3248, bài ảnh và clip đều nhận link | | |
 | `/link` và màn **Gắn link** | ✅ PR #41, #42, #44. Anh đã chọn lại link cho clip xà cừ trắng (3239), `D2612220910i17` (3180). Clip xà cừ đen 21/12 trên Page (`1808301953801662`) nay đúng 3180 | Thử một clip đăng tay. Dòng cũ `D2612212307x6v` trong bảng vẫn gắn nhầm 2859, đã ẩn khỏi kho, bài đó không còn trong danh sách clip của Page | Anh Thái |
-| Danh sách lệnh `/` (docs/LENH-BOT.md) | ✅ PR #53, 34 lệnh: liệt kê bài trên Page, trên web, chưa đăng, bản nháp, bài lỗi; lệnh sửa giá, lời, ảnh, danh mục; `/menu` là bảng nút | Dán lại khối 34 lệnh vào BotFather để gõ `/` là hiện đủ. Chưa dán vẫn gõ tay được | Anh Thái |
+| Danh sách lệnh `/` (docs/LENH-BOT.md) | ✅ PR #53, #61, 35 lệnh: liệt kê bài trên Page, trên web, chưa đăng, bản nháp, bài lỗi; lệnh sửa giá, lời, ảnh, danh mục; `/menu` là bảng nút | Dán lại khối 35 lệnh vào BotFather để gõ `/` là hiện đủ. Chưa dán vẫn gõ tay được | Anh Thái |
 | **Sửa lời bài đã đăng ngay trên Page** (bot ✏️, web "Sửa lời trên Page") | ✅ PR #53. Hỏi, cho xem lại, bấm xác nhận mới sửa; giữ giá, kênh mua, hashtag, ảnh. Đã sửa thật từ web 23:55 25/12: clip `D2612251303i70V` thêm một ✨, xem trên Page thấy đúng, rồi trả về lời cũ, giống từng chữ | Chưa thử với bài ảnh, chưa thử từ Telegram | Anh Thái |
 | **Thẻ website ↔ Page** ở Bài viết FB và Bài website; lọc theo thẻ; bấm thẻ mở bài bên kia | ✅ PR #53. Đã bấm trên trang thật: thẻ, bộ lọc, mở bài hai chiều | | Anh Thái |
 | **Bài opalina.vn** (docs/SAN-PHAM-WEB.md): sản phẩm chưa có bài trên Page, đưa về bot để soạn | ✅ PR #53, #54, workflow riêng. Đã dùng thật từ web: nhẫn 1520 lấy 10 ảnh trong 18 giây, ra nháp `D2612252350i89` trong khoảng 1 phút; bông tai 1525 gửi sang Telegram, bộ #86 | Duyệt nháp nhẫn; soạn tiếp bộ #86 trên Telegram | Anh Thái |
@@ -51,7 +51,7 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 | Xem danh sách hoặc lưới; số cột; khung sửa kéo được | ✅ PR #26, #33, #42 | | |
 | Người viết bài Facebook (`modelViet`) | ⚠️ `cx/gpt-6.3-astra` bị 9router trả **503** từ 11:26 24/12, cùng `cx/gpt-6.2-astra`, `cx/gpt-6.1-sol`. Hermes viết thay nên vẫn ra bài. Thử đạt: `cx/gpt-6-luna`, `cx/gpt-5.6-luna`, `cc/claude-sonnet-5-6`, `cc/claude-opus-5-6`, `cskh-chat`, `Hermes-models` | Xem hạn mức trong 9router hoặc đổi model ở màn Cài đặt | Anh Thái |
 | Người viết bài website (`modelWeb`) | ✅ PR #45, đang để Hermes | Chưa chạy bài web nào bằng model 9router | Anh Thái |
-| Skill Hermes | ✅ Anh cài bản mới nhất trưa 26/12 (`opalina-fb-content` 3.3.0, `opalina-event-visual` 2.3.0, `opalina-web-product` 1.4.4). Sau đó repo lên `opalina-fb-content` **3.4.0**, `opalina-event-visual` **2.4.0** (mỗi bài một cảnh, một kiểu bìa). Bot chạy đúng dù chưa cài bản mới | Chạy lại lệnh ở RUNBOOK §A mục 3 khi tiện | Anh Thái |
+| Skill Hermes | ✅ Anh cài bản mới nhất trưa 26/12 (`opalina-fb-content` 3.3.0, `opalina-event-visual` 2.3.0, `opalina-web-product` 1.4.4). Sau đó repo lên `opalina-fb-content` **3.5.0**, `opalina-event-visual` **2.5.0** (mỗi bài một cảnh, một kiểu bìa; 130 style, 16 bảng giá). Bot chạy đúng dù chưa cài bản mới | Chạy lại lệnh ở RUNBOOK §A mục 3 khi tiện | Anh Thái |
 | Kênh báo, người dùng bot | ✅ `notifyChatIds` là kênh "Opalina Content FB-Website", ID chỉ ghi trên n8n | | |
 | Khóa 9router | ✅ Credential "9router Opalina (IP LAN)" dùng chung cho bot, đồng bộ nguồn, CSKH | Thu hồi khóa cũ khi thấy ổn; sau đó không quay lui về bản trước 24/12 được nếu chưa gắn credential | Anh Thái |
 | Đồng bộ nguồn (lịch Google, 9router, Hermes, opalina.vn) | ✅ Bốn nguồn đều trả lời. Sáu node ghi lý do lỗi đã đẩy 26/12 | | |
