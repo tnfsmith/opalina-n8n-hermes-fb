@@ -14,7 +14,7 @@ export async function chay(goi, tt, tay = false) {
   const kho = tt.quet ??= [], hoi = tt.hoi ??= []; ra['Quét: đọc'] = tt.quetHong ? [{ error: 'bảng hỏng' }] : kho.length ? kho.map(r => ({ ...r })) : [{}]; const [kh] = await code('Quét: kế hoạch', ra['Quét: đọc']), hong = m => [{ error: { message: m } }];
   if (kh.fb) {
     hoi.push('clip ' + kh.trang); ra['FB: clip trên Page'] = tt.fbLoi ? hong(tt.fbLoi) : [{ data: (tt.clip || []).slice(0, kh.trang) }]; const trang = ra['FB: bài trên Page'] = tt.fbLoi ? hong(tt.fbLoi) : [], feed = tt.feed || [];
-    if (!tt.fbLoi) for (let i = 0; i < 5; i++) { const data = feed.slice(i * kh.trang, (i + 1) * kh.trang), con = (i + 1) * kh.trang < feed.length; hoi.push('bài ' + data.length); trang.push({ data, paging: con ? { next: 'x' } : {} }); if (!con || kh.quet === 'moi' && Date.parse(data.at(-1).created_time) <= kh.baiMoi) break; }
+    if (!tt.fbLoi) for (let i = 0; i < 5; i++) { const data = feed.slice(i * kh.trang, (i + 1) * kh.trang), con = (i + 1) * kh.trang < feed.length; hoi.push('bài ' + data.length); trang.push({ data, paging: con ? { next: 'x' } : {} }); if (!con || kh.trang < 100 || tt.lat && i + 1 >= tt.lat) break; }
   }
   const SPW = tt.sp || SP; if (kh.web !== 'khong') {
     if (kh.web === 'nhe') { hoi.push('giờ sửa'); ra['Web: giờ sửa'] = tt.suaLoi ? [{ code: 'rest_no_route', message: 'không có đường này' }] : SPW.filter(p => p.id).map(p => ({ id: p.id, modified_gmt: tt.sua?.[p.id] || '2026-12-01T00:00:00' })); }

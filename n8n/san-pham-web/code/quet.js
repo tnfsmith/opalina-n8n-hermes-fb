@@ -2,14 +2,14 @@
 // Mỗi dòng một thứ đã đọc: khoa "b:<mã bài>" loai bai · "c:<mã clip>" loai clip · "s:<mã sản phẩm>" loai sp · "moc" = giờ quét. loai mat = không còn trên Page hay website; giữ dòng, không xóa.
 // chu: lời bài, hoặc JSON { p, v } của sản phẩm và các phân loại. luc: giờ bài lên Page, hoặc giờ sản phẩm được sửa lần cuối.
 // Trạng thái từng mẫu KHÔNG lưu ở đây: lần nào cũng tính lại từ bản lưu cộng bảng bài của bot, nên quét phần mới hay đọc lại từ đầu đều ra cùng một danh sách.
-const QUET = { nghi: 2 * 60e3, the: 30 * 60e3, het: 7 * 864e5, moiTrang: 25, bai: 500, clip: 100 };
+const QUET = { nghi: 2 * 60e3, the: 30 * 60e3, het: 7 * 864e5, moiTrang: 50, bai: 500, clip: 100 };
 const msFb = s => Date.parse(String(s || '').replace(/([+-]\d\d)(\d\d)$/, '$1:$2')) || 0, msWp = s => Date.parse(String(s || '') + 'Z') || 0;
 const quetBang = rows => { const m = new Map(); for (const r of rows) { if (!r?.khoa) continue; const cu = m.get(r.khoa); if (!cu || Number(r.updated_ms) >= Number(cu.updated_ms)) m.set(r.khoa, r); } return m; };
 const quetLoai = (bang, loai) => [...bang.values()].filter(r => r.loai === loai);
 // quet: khong = dùng bản lưu, không hỏi ai · moi = chỉ hỏi phần mới · het = đọc lại từ đầu. fb: có hỏi Facebook không. web: khong, nhe (hỏi mẫu nào vừa sửa), mot (đọc đúng một mẫu).
 // goi.quet: luu = có bản lưu là dùng ngay, dù cũ (vừa mở trang) · moi = bấm làm mới · het = đọc lại từ đầu · trống = vừa quét chưa tới 2 phút thì thôi.
 function keHoach(bang, { route, goi = {}, now }) {
-  const moc = docJson(bang.get('moc')?.chu, {}), tuoi = now - (Number(moc.moi) || 0), bai = quetLoai(bang, 'bai'), khong = { quet: 'khong', fb: false, web: 'khong' }, ra = o => ({ moc: { het: Number(moc.het) || 0, moi: Number(moc.moi) || 0 }, baiMoi: bai.reduce((m, r) => Math.max(m, Number(r.luc) || 0), 0), trang: o.quet === 'het' ? 100 : QUET.moiTrang, ...o });
+  const moc = docJson(bang.get('moc')?.chu, {}), tuoi = now - (Number(moc.moi) || 0), khong = { quet: 'khong', fb: false, web: 'khong' }, ra = o => ({ moc: { het: Number(moc.het) || 0, moi: Number(moc.moi) || 0 }, trang: o.quet === 'het' ? 100 : QUET.moiTrang, ...o });
   if (route === 'lay') return ra({ ...khong, web: 'mot' }); // lấy ảnh: đọc đúng mẫu đó, ảnh phải là ảnh đang có trên web
   const co = moc.het > 0 && quetLoai(bang, 'sp').length > 0;
   if (route === 'mau') return ra(co && tuoi < QUET.the ? khong : { quet: 'moi', fb: goi.xem_page === '1', web: 'nhe' });
@@ -29,7 +29,7 @@ function ghepQuet({ bang, kh, now, clip = null, trang = null, can = null, sp = n
   const moi = new Map(), dat = (khoa, loai, chu, link, luc) => { const c = bang.get(khoa); if (!c || c.loai !== loai || String(c.chu || '') !== chu || String(c.link || '') !== link || Number(c.luc) !== luc) moi.set(khoa, { khoa, loai, chu, link, luc, updated_ms: now }); }, mat = r => moi.set(r.khoa, { khoa: r.khoa, loai: 'mat', chu: '', link: r.link || '', luc: Number(r.luc) || 0, updated_ms: now });
   let loiFb = '', loiWeb = '', ho = false; // ho: lâu quá không quét, phần mới đọc chưa nối tới bài đã lưu
   if (kh.fb) {
-    loiFb = [clip, ...(trang || [])].map(loiCua).find(Boolean) || ''; const P = (trang || []).flatMap(t => Array.isArray(t?.data) ? t.data : []), K = Array.isArray(clip?.data) ? clip.data.filter(v => v.published !== false) : [];
+    loiFb = [clip, ...(trang || [])].map(loiCua).find(Boolean) || (kh.quet === 'het' && (trang || []).length < QUET.bai / kh.trang && trang?.at(-1)?.paging?.next ? 'đọc chưa hết bài, mới có ' + trang.length + ' trang' : ''); /* lật trang dừng sớm thì phải thấy ngay, đừng coi là đã đọc đủ */ const P = (trang || []).flatMap(t => Array.isArray(t?.data) ? t.data : []), K = Array.isArray(clip?.data) ? clip.data.filter(v => v.published !== false) : [];
     for (const x of P) if (x?.id) dat('b:' + x.id, 'bai', String(x.message || ''), /^https:\/\//.test(x.permalink_url || '') ? x.permalink_url : 'https://www.facebook.com/' + x.id, msFb(x.created_time));
     for (const x of K) if (x?.id) dat('c:' + x.id, 'clip', String(x.description || ''), '', msFb(x.created_time));
     // Trong khoảng vừa đọc mà không còn thấy thì bài đã bị xóa hay ẩn. Facebook báo lỗi hoặc trả lộn thứ tự thì không kết luận gì.

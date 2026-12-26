@@ -92,6 +92,8 @@ Thử sửa giá: so chuỗi sửa ngẫu nhiên với một phép tính độc 
 - Trang sửa workflow có hơn 450 node rất nặng, lệnh JavaScript dài trên trang đó hay quá giờ. Đọc và đẩy ở trang danh sách workflow.
 - Tệp `workflow.json` 5 MB: đẩy nhánh lên GitHub rồi `fetch` từ raw.githubusercontent.com ngay trong tab n8n (chỉ được khi repo public; repo private thì chọn tệp bằng ô của script).
 - Màn nào phải hỏi Facebook hay opalina.vn thì đừng hỏi lại từ đầu mỗi lần mở trang. Lưu thứ đã đọc vào bảng, lần sau chỉ hỏi phần mới, còn trạng thái thì luôn tính lại (mẫu: `n8n/san-pham-web/code/quet.js`). Page trả 500 bài mất 8 giây, website mất 3 đến 4 giây mỗi lượt hỏi dù nhỏ; tính lại chỉ mất 0,7 giây. Trang đứng lâu chưa chắc là treo: xem giờ từng node trong lượt chạy trước khi sửa.
+- Biểu thức lật trang (Pagination) của node HTTP không gọi được `$('tên node')` trên n8n 3.6.8: ra rỗng, dừng ở trang đầu, không báo lỗi. Máy thử 2.50.18 lại chạy đúng. Trong đó chỉ dùng `$response`, `$request`, `$pageCount`. Chỉ thấy khi bấm chạy thử bản nháp trên n8n thật và đếm số dòng từng node, nên bước đó không được bỏ.
+- `POST /rest/workflows/<id>/run` chạy bản nháp **đã lưu**, bỏ qua `workflowData` gửi kèm.
 - n8n vẽ node Switch cao thêm 32 cho mỗi ngả từ ngả thứ ba (đo trên 3.6.8).
 - 9router trả 503 cho một model trong khi model khác vẫn đạt: lỗi ở hạn mức hoặc tài khoản của model đó, không phải khóa. Khóa sai thì trả 401.
 - Đổi khóa 9router: chỉ dán khóa mới vào credential "9router Opalina (IP LAN)" rồi Save, không phải đẩy lại workflow nào. Bản cũ trong lịch sử n8n (trước khi chuyển sang credential) còn khóa cũ ghi trong node.

@@ -45,12 +45,13 @@ Facebook hay website không trả lời thì danh sách vẫn hiện từ bản 
 | Kiểu | Hỏi gì | Khi nào |
 |---|---|---|
 | `khong` | Không hỏi ai, dùng bản lưu | Vừa quét chưa tới 2 phút; mở thẻ một mẫu khi bản lưu chưa tới 30 phút; web hỏi `quet=luu` |
-| `moi` | 25 clip mới nhất, từng trang 25 bài Page tới khi gặp bài đã lưu, giờ sửa của mọi sản phẩm rồi chỉ đọc lại mẫu có giờ sửa khác | `/chuafb`, web hỏi `quet=moi` |
+| `moi` | 50 clip và 50 bài Page mới nhất, giờ sửa của mọi sản phẩm rồi chỉ đọc lại mẫu có giờ sửa khác | `/chuafb`, web hỏi `quet=moi` |
 | `het` | 100 clip, 500 bài, mọi sản phẩm | Chưa có bản lưu; lần đọc hết gần nhất đã quá 7 ngày; web hỏi `quet=het` |
 
 - **Trạng thái từng mẫu không lưu**, lần nào cũng tính lại từ bản lưu cộng `content_posts`, `content_inbox` (dưới 1 giây). Vì vậy quét phần mới và đọc lại từ đầu ra cùng một danh sách, test và `kb13` đều so hai cách.
 - Bài Page, sản phẩm biến mất thì dòng chuyển `loai = mat`, không xóa dòng nào.
 - Lỗi giữa chừng thì không đổi giờ quét, lần sau hỏi lại đúng phần đó. Facebook báo lỗi thì không kết luận bài nào đã bị xóa.
+- Có hơn 50 bài mới kể từ lần quét trước thì lần sau tự đọc lại từ đầu.
 - **Quét phần mới không thấy được:** bài **cũ** trên Page bị xóa hay sửa lời. Bắt bằng `het`: web tự làm mỗi ngày một lần khi mở tab, sau khi gắn link cho bài cũ, hoặc bấm **Đối chiếu lại từ đầu**.
 - `lay` (lấy ảnh) luôn đọc thẳng đúng mẫu đó trên website, không dùng ảnh trong bản lưu.
 
