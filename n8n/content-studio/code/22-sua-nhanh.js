@@ -29,7 +29,7 @@ if (b.act === 'kn' || khoGia) { // bản nháp mới từ bất kỳ bản nào 
   const [dd, mm] = (M.ud?.den || '').split('/').map(Number), han = dd ? Date.UTC(d.getUTCFullYear(), mm - 1, dd + 1) - 7 * 3600e3 : 0, cu = han && han < now && now - han < 200 * 86400e3 ? ['Ưu đãi cũ đã hết hạn ' + M.ud.den + '. Bấm 💸 để đổi trước khi đăng.'] : [];
   const moi = { ...row, ...cung, draft_id: id, status: 'review', schedule_ms: 0, fb_post_id: '', permalink: '', error: '', attempts: 0, created_ms: now, updated_ms: now };
   const gia = khoGia ? dongMoi() : ''; if (gia === null) return bao('Lựa chọn không còn dùng được. Bấm ♻️ Dùng lại ở bài ' + row.draft_id + ' rồi chọn giá.');
-  return out({ ...dung(moi, gia ? thayUuDai(row.notes, gia) : row.notes, { ...M, tu: row.draft_id, an: false, nhan: '', ls: [] }, ['Bản nháp mới tạo từ ' + row.draft_id + ', bản đó vẫn giữ nguyên. Nên đổi câu mở (♻️), bìa hoặc ưu đãi để không trùng bài cũ.', ...(gia ? [] : cu)]), _route: 'anh', _revision: null });
+  return out({ ...dung(moi, gia ? thayUuDai(row.notes, gia) : row.notes, { ...M, tu: row.draft_id, cd: undefined, xoay: undefined, an: false, nhan: '', ls: [] }, ['Bản nháp mới tạo từ ' + row.draft_id + ', bản đó vẫn giữ nguyên. Nên đổi câu mở (♻️), bìa hoặc ưu đãi để không trùng bài cũ.', ...(gia ? [] : cu)]), _route: 'anh', _revision: null });
 }
 if (b.act === 'u') return row.status === 'scheduled' ? out({ ...row, ...sua, _cu: 'scheduled', status: 'review', schedule_ms: 0, _warn: ['Đã gỡ lịch. Sửa xong nhớ hẹn giờ lại.'] }) : xem();
 if (row.status !== 'review' || row.fb_post_id) return xem(row.status === 'scheduled' ? 'Bài đang hẹn giờ. Bấm ✏️ Gỡ lịch để sửa rồi đổi.' : 'Bài này đã đóng nên không sửa trực tiếp. Bấm ♻️ Dùng lại để có bản nháp mới rồi đổi.');

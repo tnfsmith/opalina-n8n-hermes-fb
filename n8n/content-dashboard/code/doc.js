@@ -30,10 +30,10 @@ function xemBanSua(P, W) {
 function gonBai(r) {
   const M = docMeta(r), m = media(r), sp = rdJson(r.product_json, [])[0], ph = postPhotos(m, r.image_mode, r.theme, cfg.maxPhotos, M.uk), bo = tach(r.image_mode).bo, dip = r.theme && r.theme !== 'light' ? THEME_KIT[r.theme]?.name || r.theme : '';
   const ten = sp?.name || String(r.notes || '').split('\n').find(l => l && !/^https?:/.test(l))?.slice(0, 80) || 'Mẫu chưa đặt tên';
-  const nAnh = m.filter(x => x.kind === 'photo').length;
+  const nAnh = m.filter(x => x.kind === 'photo').length, tu = rdJson(r.meta_json, {})?.tu, noi = !/^D[A-Za-z0-9]{2,40}$/.test(tu || '') ? {} : /^D\d{10}x/.test(r.draft_id) ? { tu } : { cu: tu }; // tu: bài gốc của một lượt đăng lại; cu: bài của dịp cũ mà bài này viết lại từ đó
   return { id: r.draft_id, chat: String(r.chat_id), tt: r.status, web: false, ten, theme: dip ? r.theme : '', dip, bia: nAnh ? (isPair(r.image_mode) ? 'Bìa ' + tenBia(r.image_mode) : KIEU[bo] || '') : '', kieu: nAnh ? tenKieu(r.image_mode, r.theme) : '',
     uuDai: tenUuDai(M.ud, r.theme), gia: giaChu(M.ud), anh: ph.keys[0] || '', clip: m.find(x => x.kind === 'video')?.key || '', nAnh, nClip: m.length - nAnh, hen: r.status === 'scheduled' ? so(r.schedule_ms) : 0, tao: so(r.created_ms), sua: so(r.updated_ms),
-    link: /^https:\/\//.test(r.permalink || '') ? r.permalink : '', spLink: sp?.link || '', loi: String(r.error || ''), an: !!M.an, goc: M.goc || r.draft_id, the: theBai(r), trich: String(M.than || '').replace(/\s+/g, ' ').slice(0, 160) };
+    link: /^https:\/\//.test(r.permalink || '') ? r.permalink : '', spLink: sp?.link || '', loi: String(r.error || ''), an: !!M.an, goc: M.goc || r.draft_id, the: theBai(r), trich: String(M.than || '').replace(/\s+/g, ' ').slice(0, 160), ...noi };
 }
 // Các thẻ chọn được cho một bài: dịp quanh ngày bài lên và dịp trong 12 tháng tới.
 const dsThe = (t, nay) => [...new Map(OCC.filter(o => o.kind !== 'manual' && o.ends_ms > Math.min(t, nay) - 60 * NGAY_MS && o.starts_ms < nay + 365 * NGAY_MS).map(o => [theCuaDip(o), { ma: theCuaDip(o), ten: tenThe(theCuaDip(o)) }])).values()];

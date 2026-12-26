@@ -64,7 +64,7 @@ async function lam(b, act, arg = "", chu = "") {
   }
   if (dangMo === b.id) await moBai(b.id, true);
 }
-const VIEC = { v: "Tính lại giá", km: "Đổi giá", sl: "Sửa lời bài", r: "Viết lại", o: "Dùng ảnh gốc", l: "Tạo ảnh nhấn", e: "Tạo ảnh dịp lễ", g: "Dựng bìa ghép", tt: "Đổi trang trí", dg: "Đổi dải giảm giá", z: "Lấy bản trước", kn: "Dùng lại", u: "Gỡ lịch", s: "Hẹn giờ", x: "Hủy bài", kl: "Lưu vào kho", kx: "Bỏ khỏi kho", p: "Đăng Facebook", f: "Thử đăng lại", w: "Soạn bài website", wp: "Đăng lên opalina.vn", wd: "Lưu nháp WordPress", wx: "Bỏ bài website", wm: "Lưu ảnh, clip", wu: "Cập nhật ảnh, clip lên opalina.vn", wc: "Đổi danh mục", wk: "Sửa phân loại, SKU", wn: "Cập nhật bản sửa lên opalina.vn", wh: "Bỏ bản sửa", wr: "Lấy lại bản cũ" };
+const VIEC = { v: "Tính lại giá", km: "Đổi giá", sl: "Sửa lời bài", r: "Viết lại", o: "Dùng ảnh gốc", l: "Tạo ảnh nhấn", e: "Tạo ảnh dịp lễ", g: "Dựng bìa ghép", tt: "Đổi trang trí", dg: "Đổi dải giảm giá", z: "Lấy bản trước", kn: "Dùng lại", cd: "Viết lại cho dịp mới", u: "Gỡ lịch", s: "Hẹn giờ", x: "Hủy bài", kl: "Lưu vào kho", kx: "Bỏ khỏi kho", p: "Đăng Facebook", f: "Thử đăng lại", w: "Soạn bài website", wp: "Đăng lên opalina.vn", wd: "Lưu nháp WordPress", wx: "Bỏ bài website", wm: "Lưu ảnh, clip", wu: "Cập nhật ảnh, clip lên opalina.vn", wc: "Đổi danh mục", wk: "Sửa phân loại, SKU", wn: "Cập nhật bản sửa lên opalina.vn", wh: "Bỏ bản sửa", wr: "Lấy lại bản cũ" };
 
 // Hỏi lại trước việc không quay lại được. Trả true khi bấm nút đồng ý.
 function hoiLai(ten, nut, con, { xau = false, tich = "" } = {}) {

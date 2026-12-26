@@ -24,7 +24,7 @@ Sửa code trong repo thì build lại, chạy lại `chay.mjs` rồi kịch b�
 
 ## Tệp
 - `gia.mjs`: máy giả. `/_fb` đặt và đọc bài trên Page giả (bài có `cam` thì từ chối sửa). Danh sách bài trên Page trả mỗi trang 2 bài để thử lật trang. Sản phẩm có `anhThu` thì kèm ảnh, tải ở `/site/`. `/_s` trả những gì đã nhận, `/_hong` cho tệp có tên chứa chuỗi đó tải lỗi, `/_sua` sửa sản phẩm giả.
-- `chay.mjs`: thay địa chỉ thật bằng máy giả, đổi trigger Telegram và lệnh dashboard thành webhook, tắt lịch chạy.
+- `chay.mjs`: thay địa chỉ thật bằng máy giả, đổi trigger Telegram thành webhook, hai lịch 5 phút và 8h05 thành `/webhook/tick`, `/webhook/nhac`; lệnh dashboard đi qua một workflow nhỏ gọi bot như trên n8n thật.
 - `thu.mjs`: `bam(nút, số tin, thêm)` giả bấm nút Telegram (`thêm` là phần nội dung tin chứa nút, ví dụ `{ text }`), `dash({act,id,…})` giả lệnh từ dashboard, `doc`, `them`, `xoa` cho bảng.
 - `kb6` (ngay sau `kb1`): sửa phân loại, soạn lại, lưu nháp, đăng Facebook, tin báo vào kênh.
 - `kb1` tạo bài Facebook mẫu, soạn bài web, mở bảng ảnh. `kb2` bật tắt ảnh, đổi ảnh chính, clip tải lỗi rồi lưu lại. `kb3` lưu, đăng, cập nhật từ dashboard. `kb4` đăng bài Facebook. `kb5` (ngay sau `kb1`) chọn danh mục, clip chạy đầu, đăng rồi đổi danh mục sản phẩm đang bán. Chạy theo thứ tự.
@@ -36,6 +36,7 @@ Sửa code trong repo thì build lại, chạy lại `chay.mjs` rồi kịch b�
 - `kb10`: nhận loại trang sức và danh mục từ ghi chú gõ đảo chữ (đúng dữ liệu của D2612251303i70), ra tới sản phẩm WordPress giả.
 - `kb12`: bản sửa của sản phẩm đang bán: soạn, sửa tay xen vào, cập nhật, WordPress lỗi (`/_put`), bấm hai nơi cùng lúc, lấy lại bản cũ. Chạy ngay sau `chay.mjs` với `gia.mjs` vừa mở lại.
 - `kb13` (ngay sau `chay.mjs`, `gia.mjs` vừa mở lại): mọi lệnh trong `data/lenh-bot.json` gõ một mình, sửa lời bài trên Page, lấy sản phẩm opalina.vn, cổng quản lý. Chạy từng phần: `node kb13.mjs lenh`, `page`, `sp`, mỗi phần khoảng một phút.
+- `kb14` (ngay sau `chay.mjs`, khoảng một phút): chuyển chiến dịch Giáng sinh sang Năm mới từ web và lúc 8h05, bật lịch, tới giờ đăng. Dịp lấy theo ngày thật nên chỉ chạy được từ 26/12 đến 09/01/2027.
 - `kb8`: màn Gắn link trên web: cổng quản lý thật gọi workflow đồng bộ link. Chạy ngay sau `chay.mjs`, hoặc sau khi khởi động lại `gia.mjs`.
 - `xem-link.mjs`, `kb-link.cjs`: mở màn Bài website (danh sách, lưới) và Gắn link rồi bấm thử (cách chạy ghi ở đầu tệp).
 - `xem-web.mjs`, `kb-web.cjs`: mở màn Bài website với bot giả rồi bấm thử các nút lưu, sửa phân loại, soạn lại (cách chạy ghi ở đầu tệp).

@@ -16,7 +16,7 @@
    hermes -p opalina_cskh skills list | grep opalina
    grep -m1 -H version ~/.hermes/profiles/opalina_cskh/skills/opalina/*/SKILL.md
    ```
-   Đúng khi dòng cuối ra `opalina-event-visual` 2.2.0, `opalina-fb-content` 3.2.0, `opalina-web-product` 1.4.4. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
+   Đúng khi dòng cuối ra `opalina-event-visual` 2.3.0, `opalina-fb-content` 3.3.0, `opalina-web-product` 1.4.4. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
 4. **Publish** workflow. Kiểm: nhắn `/start` → bot trả lời hướng dẫn.
 5. R2: không đặt lifecycle xóa theo tuổi file (ảnh cũ vẫn được ♻️ dùng lại). Xem mục B5.
 
@@ -107,6 +107,20 @@ Bấm **🎀 Trang trí** dưới bản nháp để chọn 1 trong 6 kiểu, ho�
 - **⏸ Tạm dừng**, **⏹ Dừng hẳn**, đổi giờ, bỏ bài có hiệu lực ngay, kể cả khi bài đã được xếp sẵn cho lượt sắp tới. Bài đã lên Facebook giữ nguyên.
 - n8n tắt qua giờ đăng: lượt đó bỏ, bot nhắn “lỡ lượt”, không đăng dồn.
 - Tắt khẩn cấp cả tính năng: trên n8n, tắt (Deactivate) node `Xoay: lịch đang chạy` rồi Publish. Bài hẹn thường vẫn chạy.
+
+### B3d. Chuyển chiến dịch cũ sang dịp mới (Christmas2026 → NewYear2027)
+Dịp cũ hết, dịp mới bắt đầu bán: bot viết lại từng bài cũ thành **bài mới** cho dịp mới, rồi gom vào lịch của dịp mới. Bài cũ trên Page và trong kho không đổi.
+- **Mở ở đâu:** web, màn Đăng lại FB, nút **🔄 Chuyển chiến dịch cũ**, hoặc nút **Chuyển sang …** trên lịch đã kết thúc. Telegram: `/xoay` rồi **🔄 Chuyển chiến dịch cũ sang dịp mới**. Chọn chiến dịch nguồn, bỏ bớt bài nếu muốn, chọn một trong hai:
+  - **Viết thành bản nháp:** xem từng bài rồi bấm Bật lịch. Chưa bài nào lên Facebook.
+  - **Viết xong thì chạy lịch luôn:** viết đủ bài thì lịch tự chạy, tới giờ là đăng.
+- **Giữ nguyên:** mẫu, giá, giá gốc, phần trăm, giá từng món của combo, người nhận, ảnh gốc, clip, mẫu dải giá đã chọn tay. **Làm mới:** lời bài, hashtag, kiểu trang trí và tiêu đề bìa. Mỗi bài một kiểu bìa của dịp mới. Hạn ưu đãi cũ đã qua thì bỏ hạn, giữ giá.
+- Mỗi bài khoảng 2 phút. **⏹ Dừng viết tiếp** thì các bài đã viết vẫn còn. n8n khởi động lại giữa chừng thì lịch 5 phút viết tiếp; một bài viết quá 20 phút coi như hỏng và được thử lại một lần.
+- AI còn nhắc dịp cũ thì bot nhờ sửa, vẫn còn thì bỏ câu đó, bỏ không nổi thì không lưu bài và nêu lý do. Bìa không dựng được thì bài dùng ảnh gốc và **nằm ngoài lịch** tới khi bìa được làm lại.
+- Bản nháp tới lượt thì lên Page lần đầu (tin “🆕 Đã đăng bài mới”), các vòng sau là đăng lại như thường.
+- **Tự động lúc 8h05:** trong 3 ngày sau khi một dịp lớn hết mà dịp lớn kế tiếp đang bán, bot tự viết sẵn tối đa 10 **bản nháp**, mỗi cặp dịp một lần, không tự đăng. Đổi ở web, Cài đặt, mục **Khi một dịp lớn kết thúc** (`chuyenDip`): `nhap` viết sẵn bản nháp (mặc định), `hoi` chỉ nhắn hỏi, `chay` viết xong chạy lịch luôn.
+- Mở từ web thì xem tiến độ trên web, Telegram không nhắn. Mở từ Telegram hoặc bot tự làm thì có một tin khi xong.
+- Trang sản phẩm trên opalina.vn không đổi: phần này chỉ viết bài Facebook.
+- Sản phẩm đang bán, giá trên web: bot vẫn kiểm trước mỗi lượt đăng như B3c.
 
 ### B4. Kênh mua hàng ở cuối bài
 Mở node **Cấu hình** trên n8n, mục `kenh`. Mỗi dòng một kênh: `bat: false` để tắt, chép dòng để thêm, đổi thứ tự dòng để đổi thứ tự in. Lưu rồi Publish. Bài soạn hoặc sửa sau đó dùng danh sách mới; lần đẩy code sau vẫn giữ danh sách trên n8n.

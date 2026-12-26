@@ -32,7 +32,7 @@ Viên garnet đỏ thẫm 7 li nằm đúng chỗ đó. Vòng bạc S925 chạy 
 
 Ngại vì chưa biết size? Mượn chiếc nhẫn cô ấy hay đeo, vẽ một vòng sát mép trong rồi chụp gửi mình. ✏️ Hộp trang sức và thẻ bảo hành có sẵn trong đơn, nhận là tặng được liền. 🎁
 
-💌 Đừng đợi tới tối 24 mới chạy đi tìm quà. Nhắn Opalina tấm hình vòng tròn đó ngay, mình đo size rồi lên đơn cho bạn.”
+💌 Đừng đợi tới sát ngày mới chạy đi tìm quà. Nhắn Opalina tấm hình vòng tròn đó ngay, mình đo size rồi lên đơn cho bạn.”
 “Có hôm chỉ đổi đôi bông tai, đồng nghiệp đã hỏi: Mới cắt tóc hả? 🐚
 
 Ngọc trai nhỏ là vậy. Nằm sát dái tai, nhìn thẳng gần như không thấy, nghiêng đầu mới bắt một chút sáng. Sơ mi trắng, tóc buộc thấp, chưa kịp tô son, nhìn vẫn như đã chuẩn bị kỹ lắm.

@@ -62,6 +62,8 @@ Gom từ các cuộc trao đổi 22 đến 25/12/2026, để phiên hoặc tài 
 | 25/12 22:04 | Bot phải có **đủ lệnh `/` cho mọi chức năng**, nhất là liệt kê bài đã đăng lên website và lên Page để mở ra sửa | LENH-BOT.md, RUNBOOK §B |
 | 25/12 22:04 | Danh sách bài trên web phải có **thẻ nhận diện** đã lên website / đã lên Page, ở cả hai màn, để hiểu chéo nhau. Đổi tên menu: "Bài viết" → **"Bài viết FB"**, "Đăng lại" → **"Đăng lại FB"**, và mô tả rõ đăng lại kênh nào | DASHBOARD.md, mục Thẻ website ↔ Page |
 | 25/12 22:04 | Tab **"Bài opalina.vn"** trong Bài website: mẫu có trên opalina.vn mà chưa đăng Page, chưa có trong Bài viết FB, lấy về bot để soạn bài cho Page Opalina Pearl. Ưu tiên workflow n8n riêng, gọn, dễ bảo trì, không làm phình workflow lớn | SAN-PHAM-WEB.md |
+| 26/12 00:39 | Màn Đăng lại FB trên web phải **giống bot Telegram**. Bài viết FB có tab **"Đăng lại FB"** để phân biệt bài đăng 1 lần và bài đăng lại n lần | DASHBOARD.md, mục Bài viết FB: bài đăng 1 lần và bài đăng lại |
+| 26/12 00:39 | **Chuyển chiến dịch cũ sang dịp mới** (Christmas2026 → NewYear2027) khi dịp cũ vừa hết và dịp mới đang diễn ra, chọn chạy luôn hoặc bản nháp, để lúc nào cũng có bài đăng. Giữ toàn bộ giá, sale, thông tin, ảnh, clip; chỉ làm mới bìa và lời bài theo dịp mới | RUNBOOK §B3d |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 
@@ -71,6 +73,7 @@ Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày
 - Nhiều giá nối bằng dấu phẩy, không có chữ "combo", thì không cộng và không in giá.
 - Lịch đăng lại: gợi ý khi dịp có từ 2 bài; tin gợi ý chỉ gửi 7h đến 22h; tối đa 6 lượt một ngày, 40 bài, 60 ngày; bỏ qua bài hết ưu đãi, hết dịp, hết hàng hoặc web đã đổi giá.
 - Bài không trang trí đăng trong một dịp lớn thì tính vào dịp đó.
+- Chuyển chiến dịch: viết thành **bài mới**, bài cũ trên Page giữ nguyên; mặc định lúc 8h05 bot tự viết sẵn bản nháp (tối đa 10 bài, trong 3 ngày sau khi dịp cũ hết), không tự đăng; bài bìa hỏng nằm ngoài lịch; hạn ưu đãi đã qua thì bỏ hạn, giữ giá; bài viết cho Năm mới phải đúng cả trước và sau 1/1.
 - Ba giọng người nhận và 12 mẫu dải giá: anh đã cho bật nhưng chưa nhận xét về giọng hay mẫu.
 - Số cột mặc định: 5 khi menu mở, 6 khi menu đóng.
 - Đồng bộ link: đổi cả bài đang hẹn giờ; giữ chữ "Website Opalina:", chỉ thay link; lỗi thì thử lại sau 15 phút, 2 giờ, 12 giờ; bài đã xóa khỏi Page thì chỉ đổi trong kho mẫu.

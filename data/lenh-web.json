@@ -12,6 +12,7 @@
   "dg": { "ten": "Đổi mẫu dải giảm giá", "arg": "^[a-z]{2,10}$", "phut": 10 },
   "z": { "ten": "Lấy lại bản trước", "phut": 20 },
   "kn": { "ten": "Dùng lại thành nháp mới", "phut": 20 },
+  "cd": { "ten": "Viết lại cho dịp mới", "arg": "^[a-z0-9]{2,20}(:X[a-z0-9]{6,12}:\\d{1,2})?$", "phut": 25 },
   "u": { "ten": "Gỡ lịch", "phut": 20 },
   "s": { "ten": "Hẹn giờ đăng", "arg": "^20\\d{10}$", "phut": 3 },
   "x": { "ten": "Hủy bài", "phut": 3 },

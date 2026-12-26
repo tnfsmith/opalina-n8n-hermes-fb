@@ -1,6 +1,12 @@
 const b=$('TG: đọc nút').first().json;
 const row=$input.first().json||{};
 const reply=(route,text)=>[{json:{chat_id:b.chat_id,draft_id:b.draft_id,route,reply:text}}];
+if (b.act==='cd') { // chuyển một bài cũ sang dịp mới: bài nguồn ở trạng thái nào cũng được vì chỉ đọc, không sửa
+  if (!row.draft_id || row.draft_id!==b.draft_id || row.chat_id!==b.chat_id || /^web_/.test(row.status)) return reply('stop','Không tìm thấy bài này. Gửi /kho để xem các bài đang có.');
+  const lechCd=dashLech(row); if (lechCd) return reply('stop',lechCd); const dich=b.arg.split(':')[0];
+  if (!Object.hasOwn(THEME_KIT,dich) || !THEME_KIT[dich].kieu || dich==='light') return reply('stop','Chưa có dịp này trong bộ trang trí.');
+  return reply('rewrite','Đang đọc bài cũ để viết cho dịp mới.');
+}
 if (!row.draft_id || row.draft_id!==b.draft_id || row.chat_id!==b.chat_id || row.status!=='review' || row.fb_post_id)
   return reply('stop', row.draft_id && row.chat_id===b.chat_id ? (row.status==='scheduled' ? 'Bài '+row.draft_id+' đang hẹn giờ. Gửi /xem '+row.draft_id+' rồi bấm ✏️ Gỡ lịch để sửa.' : 'Bài '+row.draft_id+' đã đóng nên không sửa trực tiếp. Gửi /xem '+row.draft_id+' rồi bấm ♻️ Dùng lại để có bản nháp mới.') : 'Không tìm thấy bản nháp này. Gửi /kho để xem các bài đang có.');
 const lech=dashLech(row); if (lech) return reply('stop',lech);

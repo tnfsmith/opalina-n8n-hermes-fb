@@ -1,7 +1,7 @@
 ---
 name: opalina-event-visual
 description: Ảnh bìa trang sức Opalina theo dịp lễ Việt Nam, nhiều kiểu trang trí sang trọng, có logo, dải giá đúng số, giữ đúng sản phẩm.
-version: 2.2.0
+version: 2.3.0
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
@@ -45,6 +45,14 @@ Mỗi dịp có 3 đến 6 kiểu, tổng cộng 82 lựa chọn, danh sách đ�
 - Đúng phong tục: mai vàng và bánh tét của miền Nam, đào hồng và bánh chưng của miền Bắc; không dùng nền trắng đen hay cúc trắng cho Tết; Vu Lan dùng sen và hoa hồng, tông trầm; không in cờ, không đùa về lịch sử ở 30/4 và 2/9. Chi tiết từng dịp: skill `opalina-fb-content`, `references/dip-le.md`.
 - **Thêm kiểu mới:** thêm dòng vào `kieu` của dịp trong `data/theme-kit.json` (`ma`, `ten`, `tu`, `scene`), vẽ hàm cùng mã trong `code/hoa-tiet.js`, tiêu đề ở `data/cover-kit.json`, chữ mới thì chạy `scripts/gen-cover-font.py`, rồi build và chạy test (test vẽ thử mọi dịp × mọi kiểu).
 
+## Bìa khi chuyển bài sang dịp mới
+Bài của dịp vừa hết được viết lại cho dịp kế tiếp (luật chữ: skill `opalina-fb-content`, mục Chuyển bài của dịp vừa hết sang dịp mới). Phần bìa:
+- **Dựng lại từ ảnh gốc,** không bao giờ sửa trên bìa cũ: bìa cũ đã có cây thông, quả châu, tiêu đề và logo của dịp trước.
+- Giữ bố cục bài cũ (ghép đôi, tạp chí, lễ hội hoặc bìa đơn), đổi kiểu trang trí, tiêu đề, bảng màu sang dịp mới. Nhiều bài chuyển cùng lúc thì mỗi bài một kiểu, đi lần lượt hết các kiểu của dịp rồi mới lặp lại.
+- Dải giá in **đúng con số cũ**: giá khách trả, giá gốc, phần trăm. Mẫu dải đã chọn tay thì giữ, chưa chọn thì theo dịp mới. Hạn cũ đã qua thì không in.
+- Clip giữ nguyên, không có bìa. Dựng bìa hỏng thì bài dùng ảnh gốc và nằm ngoài lịch cho tới khi bìa được làm lại.
+- Bìa phải đọc đúng suốt đợt bán: Năm mới còn bán tới 9/1 nên không in số đếm ngược hay ngày 31/12.
+
 ## Dải giá và nhãn ưu đãi trên bìa
 Ghi chú có giá kèm ưu đãi hoặc có nhãn (sale, hot, flash sale, siêu khuyến mãi, ngày đôi 1.1, black friday, tri ân khách hàng, tạ ơn, khai trương, nhãn tự đặt) thì n8n **tự vẽ** dải giá lên bìa bằng JS (`dealBar`, `addDeal` trong `code/ve-bia.js`): con dấu mang con số lớn, nhãn, giá khách trả, giá gốc gạch ngang, con số còn lại, hạn.
 - **Luật giá** (chủ shop chốt 22/12/2026): số tiền gõ là giá khách trả, phần trăm gõ là phần trăm in ra, giá gốc tính ngược. `3tr 30%` in 3.000.000đ, giá gốc 4.290.000đ, giảm 30%. **Không bao giờ in phần trăm khác con số chủ shop đã gõ.**
@@ -85,7 +93,7 @@ Không theo dịp lễ mà chọn 🎨 với một kiểu trang trí: thay "holi
 `<SCENE>` lấy từ kiểu trang trí đang chọn (`kieu[].scene`), không có thì `scene` của dịp, trong `references/theme-kit.json` (cùng file với repo `data/theme-kit.json`). Mặc định (không theo dịp) dùng khóa `light`.
 
 ## Dịp nào đang tới?
-Lịch dịp lấy từ telebot-shop (`src/campaigns.js`, menu Đẩy sales › Lịch lễ & sự kiện sắp tới), bản chép ở `references/occasions.md`. Dịp âm lịch thêm ở `data/occasions-them.json` (Vía Thần Tài, Thất Tịch, Vu Lan). Trong 7 ngày trước ngày bắt đầu một dịp thì dùng dịp đó, dịp lớn (major) được ưu tiên.
+Lịch dịp lấy từ telebot-shop (`src/campaigns.js`, menu Đẩy sales › Lịch lễ & sự kiện sắp tới), bản chép ở `references/occasions.md`. Dịp âm lịch thêm ở `data/occasions-them.json` (Vía Thần Tài, Thất Tịch, Vu Lan). Trong 7 ngày trước ngày bắt đầu một dịp thì dùng dịp đó, dịp lớn (major) được ưu tiên. Cột bán từ, bán đến là đợt bán của dịp; hết đợt thì bài của dịp không đăng lại nữa mà chuyển sang dịp kế tiếp.
 
 ## Kiểm ảnh trước khi giao
 - So với ảnh gốc: đếm đá, nhìn tông kim loại, dây/khóa. Sai → làm lại 1 lần với `quality: high`, vẫn sai thì dùng ảnh gốc.

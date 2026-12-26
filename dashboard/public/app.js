@@ -77,6 +77,16 @@ const fb = () => cua().filter(b => !b.web), web = () => cua().filter(b => b.web)
 const gap = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 const khop = (b, tim) => { const t = gap([b.ten, b.id, b.trich, b.uuDai, b.dip, b.kieu, b.sku, b.the].join(" ")); return gap(tim).split(/\s+/).every(w => t.includes(w)); };
 const laLai = b => /^D\d{10}x/.test(b.id); // bản do lịch đăng lại tạo
+// Bài gốc và các lượt bot đăng lại nó: b.tu là mã bài gốc của một lượt. Lượt đã lên Page gom vào bài gốc; lượt không còn bài gốc thì đứng riêng.
+let LUOT = { d: null, m: new Map(), co: new Set() };
+function luotCua(id) {
+  if (LUOT.d !== D.bai) { const m = new Map(); for (const b of D.bai) if (b.tu && laLai(b) && b.tt !== "cancelled") { if (!m.has(b.tu)) m.set(b.tu, []); m.get(b.tu).push(b); } for (const ds of m.values()) ds.sort((a, b) => (a.hen || a.sua) - (b.hen || b.sua)); LUOT = { d: D.bai, m, co: new Set(D.bai.map(b => b.id)) }; }
+  return LUOT.m.get(id) || [];
+}
+const laGom = b => { luotCua(""); return laLai(b) && b.tt === "posted" && Boolean(b.tu) && LUOT.co.has(b.tu); }, lanLai = b => laLai(b) ? 0 : luotCua(b.id).filter(x => x.tt === "posted").length;
+const theLan = b => { const n = lanLai(b); return b.tt === "posted" && !laLai(b) && el("span", { class: "lan" + (n ? " nhieu" : ""), title: n ? "Bài gốc và " + n + " lượt bot đăng lại" : "Mới lên Page một lần, chưa đăng lại" }, n ? "🔁 Đăng lại " + n + " lần" : "Đăng 1 lần"); };
+// Lượt tới của một bài: lượt đã hẹn, hoặc lượt dự kiến trong các lịch đang chạy.
+const luotToi = b => Math.min(...luotCua(b.id).filter(x => x.tt === "scheduled").map(x => x.hen), ...XO.lich.filter(x => x.tt === "chay" && x.chat === b.chat).flatMap(x => x.sap.filter(s => s.id === b.id && s.t > Date.now()).slice(0, 1).map(s => s.t)));
 const ket = b => ["posting", "web_posting"].includes(b.tt) && Date.now() - b.sua > 15 * PHUT, treGio = b => b.tt === "scheduled" && b.hen < Date.now() - 12 * PHUT;
 
 // ===== Mảnh dùng chung =====
@@ -99,8 +109,12 @@ const lienKet = id => "#/" + man + "/" + id;
 const thoiDiem = b => b.tt === "scheduled" ? "Hẹn " + luc(b.hen) : (b.tt === "posted" ? "Đăng " : b.tt === "saved" ? "Lưu " : "Sửa ") + luc(b.sua) + (laLai(b) ? " · 🔁 đăng lại" : "");
 // Thẻ nhỏ chỉ ghi giá khách trả và phần trăm giảm; mở bài mới thấy đủ giá gốc, số tiết kiệm.
 const giaGon = b => (b.gia || "").split(" (")[0] + (/giảm [\d,]+%/.exec(b.gia || "")?.[0].replace(/^/, " · ") || "");
-const the = b => el("a", { class: "p", href: lienKet(b.id) }, hinhBai(b), nhanLoai(loaiBai(b)), el("span", { class: "p-body" }, el("b", {}, b.ten), el("span", { class: "muted" }, [b.uuDai, giaGon(b)].filter(Boolean).join(" · ")), chip(b), theLen(b), el("small", { class: "muted" }, thoiDiem(b)), b.the && el("small", { class: "the-sk", title: "Thẻ sự kiện" }, b.the)));
+const the = b => el("a", { class: "p", href: lienKet(b.id) }, hinhBai(b), nhanLoai(loaiBai(b)), el("span", { class: "p-body" }, el("b", {}, b.ten), el("span", { class: "muted" }, [b.uuDai, giaGon(b)].filter(Boolean).join(" · ")), chip(b), theLan(b), theLen(b), el("small", { class: "muted" }, thoiDiem(b)), b.the && el("small", { class: "the-sk", title: "Thẻ sự kiện" }, b.the)));
 const dong = (b, phu) => el("a", { class: "row", href: lienKet(b.id) }, b.web ? hinh(b.anh, "Chữ") : hinhBai(b), el("span", {}, el("b", {}, b.ten, !b.web && [" ", nhanLoai(loaiBai(b), true)]), el("small", {}, phu)), chip(b));
+// Mọi lần một bài lên Page: bài gốc trước, rồi từng lượt đăng lại, mỗi lần một link riêng.
+const dsLanDang = b => el("ol", { class: "ds-lan" }, [b, ...luotCua(b.id)].map((x, i) => el("li", {}, el("a", { href: lienKet(x.id) }, i ? "Đăng lại lần " + i : "Bài gốc"), " · " + (x.tt === "posted" ? luc(x.sua) : x.tt === "scheduled" ? "hẹn " + luc(x.hen) : TT[x.tt]?.[0] || x.tt), x.link && [" · ", el("a", { href: x.link, target: "_blank", rel: "noopener noreferrer" }, "Xem trên Facebook")])));
+const theLai = b => { const ds = luotCua(b.id).filter(x => x.tt === "posted"), toi = luotToi(b); return el("div", { class: "row lai" }, el("a", { href: lienKet(b.id), "aria-label": "Mở " + b.ten }, hinhBai(b)), el("div", { class: "row-chu" }, el("a", { href: lienKet(b.id) }, el("b", {}, b.ten)), el("span", { class: "row-gia" }, [b.uuDai, giaGon(b)].filter(Boolean).join(" · ")),
+  el("span", { class: "hang-the" }, theLan(b), nhanLoai(loaiBai(b), true), b.the && el("small", { class: "the-sk" }, b.the)), el("small", {}, "Lần gần nhất " + luc(ds.at(-1).sua) + (Number.isFinite(toi) ? " · lượt tới " + luc(toi) : " · chưa có lượt tới")), dsLanDang(b))); };
 const trong = s => el("p", { class: "empty" }, s);
 const hinhVe = d => { const i = document.createElementNS("http://www.w3.org/2000/svg", "svg"); i.setAttribute("viewBox", "0 0 24 24"); i.setAttribute("class", "i"); i.setAttribute("aria-hidden", "true"); i.innerHTML = d; return i; }; // d là hằng trong mã, không phải dữ liệu
 // Hai cách hiện danh sách: từng hàng có ảnh lớn, hoặc lưới theo số cột trong Cài đặt. Mỗi màn nhớ riêng trên từng máy.
@@ -163,10 +177,15 @@ const MAN = {
   soan: { ten: "Soạn bài mới", mo: "Tải ảnh, clip lên rồi để bot viết bài và dựng bìa", icon: '<path d="M12 20h9"/><path d="M16.500 3.500a2.120 2.120 0 0 1 3 3L7 19l-4 1 1-4Z"/>', an: () => !SO.mo, so: () => SO.bo.filter(b => b.tt === "cho").length, giu: () => manSoan, ve: veSoan },
   "bai-viet": { ten: "Bài viết FB", trang: () => true, mo: "Bài Facebook của Page Opalina Pearl. Thẻ 🌐: mẫu đã lên website chưa", icon: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>', so: () => fb().filter(b => b.tt === "review").length,
     ve() {
-      const NHOM = [["", "Tất cả", b => b.tt !== "saved"], ["nhap", "Chờ duyệt", b => b.tt === "review"], ["hen", "Đang hẹn", b => b.tt === "scheduled"], ["dang", "Đã đăng", b => ["posted", "posting"].includes(b.tt)], ["loi", "Đăng lỗi", b => b.tt === "failed"], ["huy", "Đã hủy", b => b.tt === "cancelled"]];
-      const tat = fb().filter(b => !loc["bai.tim"] || khop(b, loc["bai.tim"])), coThe = tat.filter(b => dungThe(b, "bai")), co = coThe.filter(b => dungLen(b, "bai")), on = loc["bai.nhom"] || "", ds = co.filter(NHOM.find(n => n[0] === on)[2]);
-      if (on === "hen") ds.sort((a, b) => a.hen - b.hen);
-      return [tabs(NHOM.map(([k, t, f]) => [k, t, co.filter(f).length]), on, k => { loc["bai.nhom"] = k; loc["bai.t"] = 0; ve(); }), locLen("bai", coThe.filter(NHOM.find(n => n[0] === on)[2])), el("div", { class: "toolbar" }, oTim("bai.tim", "Tìm tên mẫu, mã bài, thẻ sự kiện…"), oThe("bai", tat.filter(NHOM.find(n => n[0] === on)[2]))), luoi(ds, "bai", the, "gridp", "Không có bài nào ở mục này.")];
+      const NHOM = [["", "Tất cả", b => b.tt !== "saved"], ["nhap", "Chờ duyệt", b => b.tt === "review"], ["hen", "Đang hẹn", b => b.tt === "scheduled"], ["dang", "Đã đăng", b => ["posted", "posting"].includes(b.tt)], ["lai", "🔁 Đăng lại FB", b => lanLai(b) > 0], ["loi", "Đăng lỗi", b => b.tt === "failed"], ["huy", "Đã hủy", b => b.tt === "cancelled"]];
+      const tat = fb().filter(b => !laGom(b) && (!loc["bai.tim"] || [b, ...luotCua(b.id)].some(x => khop(x, loc["bai.tim"])))), coThe = tat.filter(b => dungThe(b, "bai")), co = coThe.filter(b => dungLen(b, "bai")), on = loc["bai.nhom"] || "", tim = co.filter(NHOM.find(n => n[0] === on)[2]);
+      // Tab Đã đăng tách được bài mới lên Page một lần với bài đã đăng lại; các lượt đăng lại gom vào bài gốc nên một mẫu chỉ hiện một thẻ.
+      const LAN = [["", "Mọi bài", () => true], ["mot", "Đăng 1 lần", b => !lanLai(b) && !laLai(b)], ["nhieu", "Đăng lại nhiều lần", b => lanLai(b) > 0]], lan = on === "dang" ? loc["bai.lan"] || "" : "", ds = tim.filter(LAN.find(n => n[0] === lan)[2]), luot = ds.reduce((n, b) => n + lanLai(b), 0), an = ds.filter(b => b.an).length;
+      if (on === "hen") ds.sort((a, b) => a.hen - b.hen); if (on === "lai") ds.sort((a, b) => luotCua(b.id).findLast(x => x.tt === "posted").sua - luotCua(a.id).findLast(x => x.tt === "posted").sua);
+      return [tabs(NHOM.map(([k, t, f]) => [k, t, co.filter(f).length]), on, k => { loc["bai.nhom"] = k; loc["bai.t"] = 0; ve(); }), locLen("bai", coThe.filter(NHOM.find(n => n[0] === on)[2])), el("div", { class: "toolbar" }, oTim("bai.tim", "Tìm tên mẫu, mã bài, thẻ sự kiện…"), oThe("bai", tat.filter(NHOM.find(n => n[0] === on)[2]))),
+        on === "dang" && el("div", { class: "hang-len", role: "group", "aria-label": "Lọc theo số lần đăng" }, LAN.map(([k, t, f]) => el("button", { class: "tab" + (k === lan ? " on" : ""), type: "button", "aria-pressed": String(k === lan), onclick: () => { loc["bai.lan"] = k; loc["bai.t"] = 0; ve(); } }, t + " · " + tim.filter(f).length))),
+        ["dang", "lai"].includes(on) && ds.length > 0 && el("p", { class: "note" }, ds.length + " bài gốc" + (luot ? ", bot đã đăng lại thêm " + luot + " lượt" + (on === "dang" ? " (gom vào bài gốc, xem ở tab Đăng lại FB)" : "") : "") + "." + (an ? " " + an + " bài đã bỏ khỏi kho mẫu nên không được chọn để đăng lại." : ""), on === "lai" && XO.mo && [" ", el("a", { href: "#/dang-lai" }, "Mở lịch đăng lại")]),
+        on === "lai" ? luoi(ds, "bai", theLai, "rows lon", "Chưa có bài nào được đăng lại. Tạo lịch ở màn Đăng lại FB, bài lên lần hai sẽ hiện ở đây.") : luoi(ds, "bai", the, "gridp", "Không có bài nào ở mục này.")];
     } },
   lich: { ten: "Lịch đăng", mo: "Bài đang hẹn, bài đã đăng và các dịp lễ, theo giờ Việt Nam", icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', so: () => fb().filter(b => b.tt === "scheduled").length, ve: lich },
   "dang-lai": { ten: "Đăng lại FB", trang: () => XO.mo && (NV || coLuoi()), mo: "Tự đăng lại bài cũ lên Page Facebook Opalina Pearl theo lịch. Không đăng lên website", icon: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>', an: () => !XO.mo, so: () => goiYLai().length || XO.lich.filter(x => x.tt === "chay").length, giu: true, ve: veXoay },
@@ -262,12 +281,13 @@ function oDatThe(b) {
   } }, el("option", { value: "", selected: !b.theTay }, "Tự gắn" + (b.theTay ? "" : ": " + (b.the || "không thuộc sự kiện"))), ds.map(t => el("option", { value: t.ma, selected: t.ma === b.theTay }, t.ma + (t.ten !== t.ma ? " · " + t.ten : ""))), el("option", { value: "khong", selected: b.theTay === "khong" }, "Không thuộc sự kiện nào"));
 }
 function chiTietBai(b, T) {
+  const goc = b.tu ? D.bai.find(x => x.id === b.tu) : D.bai.find(x => x.id === b.id) || b, moi = D.bai.filter(x => x.cu === b.id && x.tt !== "cancelled"), noiBai = id => el("a", { href: lienKet(id) }, D.bai.find(x => x.id === id)?.the || id);
   const clip = b.media.filter(m => m.kind === "video"), w = D.bai.find(x => x.web && x.goc === b.goc && x.chat === b.chat);
   return [loiHop(b), b.nhac.length > 0 && el("section", { class: "box alert" }, el("h3", {}, "Lưu ý"), b.nhac.map(t => el("p", {}, t))), T.dau,
     b.dang.length > 0 && hopTin(b.dang.length + " ảnh, đúng thứ tự đăng", el("div", { class: "strip" }, b.dang.map((k, i) => oAnh(k, i === 0 ? (b.coBia ? "Bìa mới" : "Ảnh đầu") : "")))),
     T.bia, clip.map(m => hopTin("Clip", el("video", { controls: true, preload: "metadata", src: anhUrl(m.key) }))),
-    hopTin("Nội dung bài", el("div", { class: "cap" }, b.chu)), hopLinkSp(b), hopLoiPage(b), T.loi, T.gia, T.webHop,
-    hopTin("Thông tin", bang([["Mã bài", b.id], ["Giá", b.gia], ["Ưu đãi", b.uuDai], ["Dịp", b.dip], ["Thẻ sự kiện", oDatThe(b)], ["Bìa", [b.bia, b.kieu].filter(Boolean).join(" · ")], ["Giọng viết", GIONG[b.giong] || b.giong], ["Người dùng", tenNguoi(b.chat)], ["Soạn lúc", luc(b.tao)], ["Ghi chú", b.ghiChu && el("span", { class: "cap" }, b.ghiChu)], ["Sản phẩm", /^https:\/\//.test(b.spLink) && ngoai(b.spLink, "Mở trên opalina.vn")], ["Bài web", w && el("a", { href: "#/web/" + w.id }, TT[w.tt]?.[0] || w.tt)]])),
+    hopTin("Nội dung bài", el("div", { class: "cap" }, b.chu)), goc && luotCua(goc.id).length > 0 && hopTin("Các lần đăng trên Page", dsLanDang(goc)), hopLinkSp(b), hopLoiPage(b), T.loi, T.gia, T.webHop,
+    hopTin("Thông tin", bang([["Mã bài", b.id], ["Giá", b.gia], ["Ưu đãi", b.uuDai], ["Dịp", b.dip], ["Thẻ sự kiện", oDatThe(b)], ["Bìa", [b.bia, b.kieu].filter(Boolean).join(" · ")], ["Giọng viết", GIONG[b.giong] || b.giong], ["Người dùng", tenNguoi(b.chat)], ["Soạn lúc", luc(b.tao)], ["Ghi chú", b.ghiChu && el("span", { class: "cap" }, b.ghiChu)], ["Viết lại từ", b.cu && noiBai(b.cu)], ["Đã viết lại cho", moi.length > 0 && moi.map((x, i) => [i > 0 && ", ", noiBai(x.id)])], ["Sản phẩm", /^https:\/\//.test(b.spLink) && ngoai(b.spLink, "Mở trên opalina.vn")], ["Bài web", w && el("a", { href: "#/web/" + w.id }, TT[w.tt]?.[0] || w.tt)]])),
     b.truoc.length > 0 && el("section", { class: "box" }, el("h3", {}, b.truoc.length + " bản trước"), b.truoc.map(t => el("details", {}, el("summary", {}, luc(t.luc) || "Bản cũ"), el("div", { class: "cap" }, t.chu)))), T.so];
 }
 function chiTietWeb(b, T) {

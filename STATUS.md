@@ -4,7 +4,7 @@ Cập nhật: 25/12/2026 23:57 (giờ VN), Claude. Đã đối chiếu n8n, GitH
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
-Không có ai đang giữ.
+Claude (thread "Chuyển chiến dịch cũ sang sự kiện mới") | PR #58, đã kiểm xong trong máy, chờ trình duyệt của anh Thái để bật: bot → cổng ra lệnh → cổng đọc → cổng quản lý → đồng bộ nguồn, rồi gộp PR. Chưa bật gì trên n8n | 00:50 26/12
 
 ## Bản đang chạy
 Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớp `main`, trừ đồng bộ nguồn.
