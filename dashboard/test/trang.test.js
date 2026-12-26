@@ -42,3 +42,7 @@ test("Nạp từng tệp theo đúng thứ tự trong trang thì không tệp n�
   assert.equal(ten.at(-1), "app.js"); const ctx = vm.createContext({ document: vo, localStorage: vo, matchMedia: vo, location: { hash: "" }, addEventListener() {}, setTimeout() {}, setInterval() {}, clearTimeout() {}, console });
   for (const t of ten.slice(0, -1)) assert.doesNotThrow(() => vm.runInContext(fs.readFileSync(new URL("../public/" + t, import.meta.url), "utf8"), ctx, { filename: t }), t);
 });
+test("Chỉ bản do lịch đăng lại tạo mới tính là bài đăng lại; bài đời đầu có đuôi ngẫu nhiên bắt đầu bằng x vẫn là bài gốc", () => {
+  const laLai = vm.runInNewContext("(" + /const laLai = (.*?);/.exec(app)[1] + ")"), xoay = fs.readFileSync(new URL("../../n8n/content-studio/code/xoay.js", import.meta.url), "utf8"), maDangLai = vm.runInNewContext("const xvNgay = () => ({ ma: '2612251800' }); (" + /const maDangLai = (.*?);/.exec(xoay)[1] + ")");
+  for (const lich of ["Xmy0v0ich", "Xmy3sq9e382"]) assert.equal(laLai({ id: maDangLai(lich, 0) }), true, lich); for (const id of ["D2612212307x6v", "D2612212307x6", "D2612251303i70V", "D2612260924c3288"]) assert.equal(laLai({ id }), false, id);
+});
