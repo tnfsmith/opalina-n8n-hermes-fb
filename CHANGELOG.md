@@ -659,7 +659,7 @@ Hai mục bàn giao này đặt trước mục 15:20 để PR #48 gộp vào cu�
 - Chưa thử thật: bấm `/style` trên Telegram, một bài mới soạn theo luật xoay vòng.
 - Quay lui: Publish lại bốn bản trước và Revert PR #61. Dòng `styleDip`, `styleThem` để nguyên, bản cũ không đọc.
 
-## 26/12/2026 17:00 VN — Claude · giá đang giảm trên opalina.vn vào bài và bìa, bài ngắn hơn 10%, version skill Hermes (PR #63)
+## 26/12/2026 16:45 VN — Claude · giá đang giảm trên opalina.vn vào bài và bìa, bài ngắn hơn 10%, version skill Hermes (PR #63)
 **Vì sao:** 16:02 anh Thái báo mẫu đang giảm giá trên website lấy về bot thì phải gõ lại giảm giá, bìa không có dải; bài dài và giọng máy; lệnh cập nhật skill không cho biết đã đủ bản mới chưa.
 - **Nguyên nhân mất giảm giá:** bot có đọc giá gốc và giá bán trên web nhưng không gắn nhãn, mà bìa, dòng đầu bài và đề bài cho AI chỉ xét theo nhãn. Mẫu nhiều phân loại còn lấy nhầm giá thấp nhất (sợi dây 266.000đ thay cho mặt dây 1.175.000đ).
 - **Sửa:** web đang giảm thì tự có nhãn SALE theo tên dịp, giá gốc, phần trăm và dải trên bìa. Giá từng phân loại đọc thật từ web (`code/gia-web.js`): mặt dây lấy giá chiếc mặt đúng cỡ li. Nhãn này không ghi vào ghi chú nên web hết giảm thì bài hết giảm. Câu gõ mới `theo giá web`, nút **🌐 Theo giá đang bán trên web**; web có nút Lấy giá trên web, Cập nhật giá web, và ghi rõ giá đang bán ở màn soạn.
@@ -670,4 +670,7 @@ Hai mục bàn giao này đặt trước mục 15:20 để PR #48 gộp vào cu�
 - **Soát giọng** bắt thêm bài quá dài, câu chép lời trang web, thêm câu sáo; bài do Hermes viết thì Hermes tự sửa (trước đây gọi 9router, mà 9router đang trả 503 nên bước này không chạy được).
 - **Version skill:** `opalina-fb-content` 3.6.0, `opalina-event-visual` 2.6.0, `opalina-web-product` 1.4.5. `hermes/install.sh` in version trước, sau, cần có; so từng tệp; kết thúc bằng ĐỦ hoặc THIẾU; thêm `--kiem`. Sổ version `hermes/phien-ban.json`, test chặn khi đổi skill mà quên tăng version.
 - Kiểm: 297 test bot, 109 test dashboard; `kb16` mới 15/15, `kb13 sp` 19/19 và các kịch bản cũ trên n8n thử.
-@@BAT@@
+- Bật 16:39: bot `a9fd8018` (481 node, trước `c62a52e1`), lấy sản phẩm `32a9039c` (27 node, trước `5b39996c`), cổng đọc `7f1cdacd` (trước `456473ab`), cổng ra lệnh `d5046127` (trước `ab0df273`), cổng quản lý `c184cef3` (trước `d4552c82`). Mã khớp `main` ở cả tám.
+- **Thử trên dữ liệu thật** 16:40 đến 16:42, không đăng gì lên Page: bản nháp `D2612261539i86` (bông tai 1525) bấm Tính lại giá, bìa ra dải GIẢM 20%, 720.000đ, giá gốc 900.000đ, tiết kiệm 180.000đ; Viết lại bằng AI, thân bài 149 xuống 122 từ trong 29 giây, bản cũ còn trong Bản trước. Tab Bài opalina.vn đọc đúng giá từng phân loại (3223: 1.600.000đ, gốc 2.290.000đ).
+- Chưa thử thật: lấy một mẫu mới từ opalina.vn về soạn bằng bản này; nút 🌐 và câu `theo giá web` trên Telegram; bước Hermes tự sửa giọng khi bài bị soát lỗi.
+- Quay lui: Publish lại năm bản trước và Revert PR #63.

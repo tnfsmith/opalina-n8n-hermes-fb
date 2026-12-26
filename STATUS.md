@@ -1,23 +1,22 @@
 # Trạng thái
 
-Cập nhật: 26/12/2026 13:50 (giờ VN), Claude. Đã đối chiếu n8n sau khi bật PR #61 (13:46). Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
+Cập nhật: 26/12/2026 16:45 (giờ VN), Claude. Đã đối chiếu n8n sau khi bật PR #63 (16:39). Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
-- Claude | Giá đang giảm trên opalina.vn vào bài và bìa Facebook, bài ngắn hơn 10%, số bản skill Hermes (bot, cổng đọc, cổng quản lý, lấy sản phẩm) | 16:05 26/12
 
 ## Bản đang chạy
 Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớp `main` ở cả tám.
 
 | Workflow | Đang chạy | Bật lúc | Bản trước |
 |---|---|---|---|
-| Bot Content Studio `DCM19IahKqTTl0sT` (476 node, `webReady: true`, `dryRunPost: false`) | **`c62a52e1`** | 13:46 26/12 | `f2691962` (12:38) |
+| Bot Content Studio `DCM19IahKqTTl0sT` (481 node, `webReady: true`, `dryRunPost: false`) | **`a9fd8018`** | 16:39 26/12 | `c62a52e1` (13:46) |
 | Đồng bộ link `utO9kmdXq4IIXo8x` (48 node; thêm nhánh sửa lời bài trên Page) | **`320c0d96`** | 22:59 25/12 | `e5c871dc` |
-| Lấy sản phẩm opalina.vn `htTwYK4uISsr7oqN` (26 node, mới) | **`5b39996c`** | 22:59 25/12 | chưa có |
-| Cổng đọc `AZl29nIQmdXptwSB` (7 node) | **`456473ab`** | 13:46 26/12 | `6e22e245` |
-| Cổng ra lệnh `3kNg0DVbPRs2RBSh` (11 node) | **`ab0df273`** | 09:21 26/12 | `11ec1d0b` |
+| Lấy sản phẩm opalina.vn `htTwYK4uISsr7oqN` (27 node) | **`32a9039c`** | 16:39 26/12 | `5b39996c` |
+| Cổng đọc `AZl29nIQmdXptwSB` (7 node) | **`7f1cdacd`** | 16:39 26/12 | `456473ab` |
+| Cổng ra lệnh `3kNg0DVbPRs2RBSh` (11 node) | **`d5046127`** | 16:39 26/12 | `ab0df273` |
 | Cổng soạn `FhAdHHM8xEd4qTYg` (15 node) | **`f48cd3ea`** | 22:59 25/12 | `dbd2e74d` |
-| Cổng quản lý `qRhQarKbq1RW53Bu` (39 node) | **`d4552c82`** | 13:46 26/12 | `8273d725` |
+| Cổng quản lý `qRhQarKbq1RW53Bu` (39 node) | **`c184cef3`** | 16:39 26/12 | `d4552c82` |
 | Đồng bộ nguồn `gHZTYEmTLHNa2Vze` (18 node) | **`81fb3cdf`** | 13:46 26/12 | `38828014` |
 
 - Worker `opalina-content`: tự triển khai từ `main`.
@@ -29,6 +28,7 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 |---|---|---|---|
 | Bot soạn, duyệt, hẹn giờ, đăng Facebook | ✅ Đăng thật 15 lượt từ 21/12 đến 25/12, gồm 3 lượt đăng lại theo lịch. Gần nhất: clip `D2612251303i70V`, 20:02 25/12 | Ba bản nháp chờ duyệt: `D2612252350i89`, `D2612241220i65V`, `D2612221404c4284` | Anh Thái |
 | Giá, combo, ưu đãi; gõ thẳng vào bài đang mở; kênh mua; kho mẫu | ✅ Luật giá số 2 (RUNBOOK §B2–B4) | Nháp combo soạn trước 14:05 23/12: gõ `/xem` kèm mã bài để tính lại | Anh Thái |
+| **Giá đang giảm trên opalina.vn tự vào bài và bìa** (RUNBOOK §B2), đúng giá từng phân loại; bài ngắn hơn 10%, không theo giọng trang web | ✅ PR #63. Đã thử trên nháp thật `D2612261539i86`: bìa có dải 20%, bài viết lại 149 xuống 122 từ | Chưa thử thật: lấy một mẫu mới từ web về soạn; nút 🌐 trên Telegram | Anh Thái |
 | Bìa ghép, logo, dải ưu đãi | ✅ 3 bố cục, 20 dịp, 130 style, 16 bảng giá, vẽ bằng mã, không đè sản phẩm. Ảnh đã in sẵn logo thì không đóng thêm (PR #54) | | |
 | **Style theo dịp** (RUNBOOK §B2c): màn trên web và `/style`, chọn style, bố cục, bảng giá cho từng dịp, thêm style mới; bài mới và bài chuyển dịp lấy style ít dùng nhất | ✅ PR #61 | Xem bộ style từng dịp, tắt cái không thích. Chưa thử thật: bấm `/style` trên Telegram, một bài mới soạn theo luật xoay vòng | Anh Thái |
 | Bot hiểu số bộ, menu mẫu đang chờ; ảnh và clip lưu riêng, `/tulieu` | ✅ PR #15, #20 | Các bộ cũ hơn bộ #49 còn phần chưa đăng, xem bằng `/tulieu` | Anh Thái |

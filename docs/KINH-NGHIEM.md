@@ -47,6 +47,7 @@ Nhiều phiên Claude hay cùng làm một lúc (tối 25/12 có ba phiên). Tr�
 |---|---|
 | `uu-dai.js` | bot, cổng đọc, cổng quản lý; đoạn giữa hai dấu `ten-mon` (`chuanMon`, `SUA_TEN`) thêm đồng bộ link |
 | `bai.js`, `kieu.js`, `bia.js`, `dai-gia.js`, `the-su-kien.js` | bot, cổng đọc, cổng quản lý |
+| `gia-web.js` | bot, lấy sản phẩm |
 | `cai-dat.js` | bot, cổng đọc, cổng quản lý, đồng bộ nguồn |
 | `danh-muc.js`, `dm_ten` trong `data/web-standard.json` | bot, cổng đọc, đồng bộ nguồn |
 | `tu-lieu.js`, `tu-lieu-web.js` | bot, cổng đọc |
