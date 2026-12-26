@@ -39,6 +39,7 @@ Sửa code trong repo thì build lại, chạy lại `chay.mjs` rồi kịch b�
 - `kb13` (ngay sau `chay.mjs`, `gia.mjs` vừa mở lại): mọi lệnh trong `data/lenh-bot.json` gõ một mình, sửa lời bài trên Page, lấy sản phẩm opalina.vn, cổng quản lý. Chạy từng phần: `node kb13.mjs lenh`, `page`, `sp`, mỗi phần khoảng một phút.
 - `kb14` (ngay sau `chay.mjs`, khoảng một phút): chuyển chiến dịch Giáng sinh sang Năm mới từ web và lúc 8h05, bật lịch, tới giờ đăng. Dịp lấy theo ngày thật nên chỉ chạy được từ 26/12 đến 09/01/2027.
 - `kb15` (ngay sau `chay.mjs`, nửa phút): `/style` bật tắt style, web lưu style tự tạo và bảng giá, soạn hai bài liền ra hai bìa khác nhau; bìa lưu ở `bia15-1.jpg`, `bia15-2.jpg`.
+- `kb16` (ngay sau `chay.mjs`, nửa phút): mẫu đang giảm trên opalina.vn đưa về soạn thì bài và bìa có giá giảm, mẫu nhiều phân loại lấy đúng giá, nháp cũ thiếu dải bị chặn đăng rồi dựng lại, gõ giá tay rồi quay về giá web, web lỗi, bài dài thì phải viết lại. `/_web` của `gia.mjs` đổi giá sản phẩm giả, `/_ai` với `{kieu:'dai'}` cho AI viết bài quá dài.
 - `kb8`: màn Gắn link trên web: cổng quản lý thật gọi workflow đồng bộ link. Chạy ngay sau `chay.mjs`, hoặc sau khi khởi động lại `gia.mjs`.
 - `xem-link.mjs`, `kb-link.cjs`: mở màn Bài website (danh sách, lưới) và Gắn link rồi bấm thử (cách chạy ghi ở đầu tệp).
 - `xem-web.mjs`, `kb-web.cjs`: mở màn Bài website với bot giả rồi bấm thử các nút lưu, sửa phân loại, soạn lại (cách chạy ghi ở đầu tệp).
