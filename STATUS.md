@@ -4,6 +4,7 @@ Cập nhật: 26/12/2026 13:50 (giờ VN), Claude. Đã đối chiếu n8n sau k
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
+- Claude | Giá đang giảm trên opalina.vn vào bài và bìa Facebook, bài ngắn hơn 10%, số bản skill Hermes (bot, cổng đọc, cổng quản lý, lấy sản phẩm) | 16:05 26/12
 
 ## Bản đang chạy
 Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớp `main` ở cả tám.
@@ -51,7 +52,7 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 | Xem danh sách hoặc lưới; số cột; khung sửa kéo được | ✅ PR #26, #33, #42 | | |
 | Người viết bài Facebook (`modelViet`) | ⚠️ `cx/gpt-6.3-astra` bị 9router trả **503** từ 11:26 24/12, cùng `cx/gpt-6.2-astra`, `cx/gpt-6.1-sol`. Hermes viết thay nên vẫn ra bài. Thử đạt: `cx/gpt-6-luna`, `cx/gpt-5.6-luna`, `cc/claude-sonnet-5-6`, `cc/claude-opus-5-6`, `cskh-chat`, `Hermes-models` | Xem hạn mức trong 9router hoặc đổi model ở màn Cài đặt | Anh Thái |
 | Người viết bài website (`modelWeb`) | ✅ PR #45, đang để Hermes | Chưa chạy bài web nào bằng model 9router | Anh Thái |
-| Skill Hermes | ✅ Anh cài bản mới nhất trưa 26/12 (`opalina-fb-content` 3.3.0, `opalina-event-visual` 2.3.0, `opalina-web-product` 1.4.4). Sau đó repo lên `opalina-fb-content` **3.5.0**, `opalina-event-visual` **2.5.0** (mỗi bài một cảnh, một kiểu bìa; 130 style, 16 bảng giá). Bot chạy đúng dù chưa cài bản mới | Chạy lại lệnh ở RUNBOOK §A mục 3 khi tiện | Anh Thái |
+| Skill Hermes | Repo đang ở `opalina-fb-content` **3.6.0**, `opalina-event-visual` **2.6.0**, `opalina-web-product` **1.4.5** (bài ngắn hơn 10%, giọng tự nhiên, dải giảm giá theo web). Máy Hermes: anh cài trưa 26/12 bản 3.3.0, 2.3.0, 1.4.4. Bot chạy đúng dù chưa cài bản mới | Chạy khối lệnh ở RUNBOOK §A mục 3, thấy **ĐỦ 3/3 skill** là xong | Anh Thái |
 | Kênh báo, người dùng bot | ✅ `notifyChatIds` là kênh "Opalina Content FB-Website", ID chỉ ghi trên n8n | | |
 | Khóa 9router | ✅ Credential "9router Opalina (IP LAN)" dùng chung cho bot, đồng bộ nguồn, CSKH | Thu hồi khóa cũ khi thấy ổn; sau đó không quay lui về bản trước 24/12 được nếu chưa gắn credential | Anh Thái |
 | Đồng bộ nguồn (lịch Google, 9router, Hermes, opalina.vn) | ✅ Bốn nguồn đều trả lời. Sáu node ghi lý do lỗi đã đẩy 26/12 | | |

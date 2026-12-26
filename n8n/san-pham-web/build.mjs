@@ -7,7 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { gianNode } from '../content-studio/sap-xep.mjs';
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.resolve(here, '../..'), doc = f => fs.readFileSync(path.join(root, f), 'utf8'), code = f => doc('n8n/san-pham-web/code/' + f + '.js');
-const TEN_MON = doc('n8n/content-studio/code/uu-dai.js').match(/\/\/ ---- ten-mon[^]*?\/\/ ---- hết ten-mon ----\n/)[0], CHUNG = doc('n8n/content-studio/code/cheo.js') + doc('n8n/dong-bo-link/code/link.js') + TEN_MON + doc('n8n/dong-bo-link/code/clip.js') + code('sp');
+const TEN_MON = doc('n8n/content-studio/code/uu-dai.js').match(/\/\/ ---- ten-mon[^]*?\/\/ ---- hết ten-mon ----\n/)[0], CHUNG = doc('n8n/content-studio/code/cheo.js') + doc('n8n/dong-bo-link/code/link.js') + TEN_MON + doc('n8n/dong-bo-link/code/clip.js') + doc('n8n/content-studio/code/gia-web.js') + code('sp');
 const uid = name => crypto.createHash('md5').update('spw:' + name).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5');
 export const TEN = '▶️ Opalina: Lấy sản phẩm opalina.vn về soạn bài FB';
 const nodes = [], conns = {}, X = c => 240 * c, Y = r => 160 * r;
@@ -32,7 +32,9 @@ lay('FB: clip trên Page', 6, -1, PAGE + "videos' }}", [['access_token', TOKEN],
 // Tối đa 5 trang, mỗi trang 100 bài mới nhất.
 lay('FB: bài trên Page', 7, -1, PAGE + "published_posts' }}", [['access_token', TOKEN], ['fields', 'id,message,created_time,permalink_url'], ['limit', '100']], { pagination: { pagination: { paginationMode: 'updateAParameterInEachRequest', parameters: { parameters: [{ type: 'qs', name: 'after', value: "={{ $response.body.paging?.cursors?.after || '' }}" }] }, paginationCompleteWhen: 'other', completeExpression: '={{ !$response.body.paging?.next }}', limitPagesFetched: true, maxRequests: 5 } } }); C('FB: clip trên Page', 'FB: bài trên Page');
 lay('Web: sản phẩm', 8, 0, 'https://opalina.vn/wp-json/wc/store/v1/products', [['per_page', '100'], ['orderby', 'date'], ['_fields', 'id,name,permalink,images,prices,is_in_stock']]); C('FB: bài trên Page', 'Web: sản phẩm'); C('Cần xem Page?', 'Web: sản phẩm', 1);
-js('Xét', 9, 0, '02-xet', CHUNG); C('Web: sản phẩm', 'Xét');
+// Giá từng phân loại (gia-web.js): mẫu mặt dây báo giá chiếc mặt và mức giảm của nó, không phải giá sợi dây rời.
+lay('Web: giá phân loại', 8.6, 0, 'https://opalina.vn/wp-json/wc/store/v1/products', [['type', 'variation'], ['parent', "={{ $('Web: sản phẩm').all().flatMap(i => Array.isArray(i.json) ? i.json : [i.json]).filter(p => p && p.id && p.prices && p.prices.price_range).map(p => p.id).join(',') || '0' }}"], ['per_page', '100'], ['_fields', 'id,parent,variation,prices,is_in_stock']], { timeout: 30000, pagination: { pagination: { paginationMode: 'updateAParameterInEachRequest', parameters: { parameters: [{ type: 'qs', name: 'page', value: '={{ $pageCount + 1 }}' }] }, paginationCompleteWhen: 'other', completeExpression: '={{ !Array.isArray($response.body) || $response.body.length < 100 }}', limitPagesFetched: true, maxRequests: 5 } } }); C('Web: sản phẩm', 'Web: giá phân loại');
+js('Xét', 9.3, 0, '02-xet', CHUNG); C('Web: giá phân loại', 'Xét');
 neu('Cần tải ảnh?', 10, 0, "={{ $json.viec === 'tai' }}"); C('Xét', 'Cần tải ảnh?');
 js('Ảnh: danh sách', 11, -1, '03-danh-sach-anh'); C('Cần tải ảnh?', 'Ảnh: danh sách');
 N('Ảnh: tải', 'httpRequest', 4.2, 12, -1, { method: 'GET', url: '={{ $json.url }}', options: { timeout: 60000, response: { response: { responseFormat: 'file' } } } }, { onError: 'continueRegularOutput', retryOnFail: true, maxTries: 2, waitBetweenTries: 1500 }); C('Ảnh: danh sách', 'Ảnh: tải');

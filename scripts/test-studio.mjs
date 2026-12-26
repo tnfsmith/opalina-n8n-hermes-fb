@@ -133,12 +133,12 @@ test('Mô tả sau album: tìm đúng bộ, không tạo nháp chữ, không nu�
  assert.equal(compose('photo',[...waiting,{...rec,id:20,media_group:'brief:22'}]).empty,true);
  assert.equal(note(message('🎄'),waiting).skip,true);assert.equal(note({...m,so:'99',con:m.text,chac:true},waiting).giu,'chon');
 });
-test('Viết lại chỉ mở lựa chọn, đọc hai ảnh và văn mẫu; không làm mất ID hoặc nguồn gốc',()=>{
+test('Viết lại chỉ mở lựa chọn, đọc hai ảnh; không làm mất ID hoặc nguồn gốc',()=>{
  const pick=(arg,r=draft)=>call('Viết lại: chọn giọng',{[btn]:[{chat_id,draft_id:'D1',act:'r',arg}]},[r])[0];
  assert.equal(pick('').route,'styles');assert.equal(pick('gift').route,'rewrite');assert.equal(pick('gift',legacy).route,'stop');
  assert.equal(pick('gift',{...draft,notes:''}).route,'stop');
- const rewrite=(arg,r=draft)=>call(prep,{...button(arg,'r'),'Bài: đọc (viết lại)':[r],'Catalog: sản phẩm opalina.vn':catalog,'Thư viện: bài Opalina':[{title:{rendered:'Nét riêng từ thư viện'},excerpt:{rendered:'Cách phối cùng áo lụa.'}}]})[0];
- const j=rewrite('gift');assert.equal(j.draft_id,'D1');assert.equal(j.revision,123);assert.deepEqual(j.vision_keys,['one','two']);assert.match(j.messages[1].content,/Nét riêng từ thư viện/);assert.match(j.messages[1].content,/người nhận/);
+ const rewrite=(arg,r=draft)=>call(prep,{...button(arg,'r'),'Bài: đọc (viết lại)':[r],'Catalog: sản phẩm opalina.vn':catalog})[0];
+ const j=rewrite('gift');assert.equal(j.draft_id,'D1');assert.equal(j.revision,123);assert.deepEqual(j.vision_keys,['one','two']);assert.doesNotMatch(j.messages[1].content,/THƯ VIỆN GIỌNG/);assert.match(j.messages[1].content,/người nhận/);
  assert.equal(rewrite('daily',{...draft,theme:'christmas',image_mode:'event'}).theme,'light');
  assert.equal(rewrite('event',{...draft,theme:'christmas'}).theme,'christmas');
 });
@@ -318,7 +318,7 @@ test('Web: sản phẩm luôn tạo ở nháp, đủ SEO, chữ ảnh; phân lo�
 test('Web: đăng xong thì gắn giá và link vào bài Facebook đang chờ duyệt, bài đã đăng thì không đụng',()=>{
  const k={status:'web_posted',permalink:'https://opalina.vn/san-pham/x/',product_ids:'5'},fb={draft_id:'D9',chat_id,status:'review',fb_post_id:'',product_ids:'',caption:'Chào\n\n🛍 opalina.vn\n☎ Hotline'};
  const go=o=>call('Web: gắn link bài FB',{'Web: kết quả':[k],[pick]:[wrow()]},[{...fb,...o}])[0];
- assert.match(go({}).caption,/Chào\n\nGiá 990\.000đ \(mặt dây, giá gốc 1\.250\.000đ, giảm 20%, tiết kiệm 260\.000đ\)\n\n🛍 Xem mẫu này trên web: https:\/\/opalina\.vn\/san-pham\/x\/\n💬/);assert.equal(go({status:'posted'})._fb,false);assert.equal(go({status:'scheduled'})._fb,false);
+ assert.match(go({}).caption,/^🔥 SALE · GIẢM 21%\n💰 Chỉ còn 990\.000đ \(mặt dây, giá gốc 1\.250\.000đ, tiết kiệm 260\.000đ\)\n\nChào\n\n🛍 Xem mẫu này trên web: https:\/\/opalina\.vn\/san-pham\/x\/\n💬/);assert.equal(go({status:'posted'})._fb,false);assert.equal(go({status:'scheduled'})._fb,false);
 });
 test('Skill Hermes chép đúng prompt ảnh đang chạy, có đủ 3 skill trong bộ cài',()=>{
  const sk=fs.readFileSync(new URL('../hermes/skills/opalina-event-visual/SKILL.md',import.meta.url),'utf8'),blocks=sk.split(/^```.*\n/m).filter((_,i)=>i%2).map(b=>b.trim());
@@ -414,7 +414,7 @@ test('Bản trước, dùng lại, gỡ lịch: không mất bản nào, bản g
  for(const status of ['posted','saved','scheduled','cancelled','review']){const k=nhanh('kn',{...r,status,fb_post_id:'9',permalink:'x',schedule_ms:7});assert.match(k.draft_id,/^D\d{10}c\d{4}$/);assert.deepEqual([k.status,k.fb_post_id,k.permalink,k.schedule_ms,k._revision,L.docMeta(k).goc],['review','','',0,null,'D1i1']);}
  const u=nhanh('u',{...r,status:'scheduled',schedule_ms:7});assert.deepEqual([u.status,u._cu,u.schedule_ms,u._revision],['review','scheduled',0,5]);
  // giá web mới nhất khi dùng lại, và mẫu vừa lên web thì có link
- const s=nhanh('kn',{...coMeta({notes:'Nhẫn garnet'}),status:'posted',product_ids:'5',product_json:JSON.stringify([{id:5,name:'N',price:1000000,link:'https://opalina.vn/n'}])},{},{'Sửa: giá web':[{id:5,permalink:'https://opalina.vn/n',is_in_stock:false,prices:{price:'1200000',regular_price:'1500000'}}]});assert.match(s.caption,/Giá 1\.200\.000đ \(giá gốc 1\.500\.000đ/);assert.match(s._warn.join(),/HẾT HÀNG/);
+ const s=nhanh('kn',{...coMeta({notes:'Nhẫn garnet'}),status:'posted',product_ids:'5',product_json:JSON.stringify([{id:5,name:'N',price:1000000,link:'https://opalina.vn/n'}])},{},{'Sửa: giá web':[{id:5,permalink:'https://opalina.vn/n',is_in_stock:false,prices:{price:'1200000',regular_price:'1500000'}}]});assert.match(s.caption,/^🔥 SALE GIÁNG SINH · GIẢM 20%\n💰 Chỉ còn 1\.200\.000đ \(giá gốc 1\.500\.000đ/);assert.match(s._warn.join(),/HẾT HÀNG/);
  assert.match(nhanh('kn',r,{},{'Sửa: đọc bài web':[{status:'web_posted',product_ids:'8',permalink:'https://opalina.vn/x',product_json:JSON.stringify({name:'X',regular:3900000,sale:3000000})}]}).caption,/Xem mẫu này trên web: https:\/\/opalina\.vn\/x/);
 });
 test('Kho mẫu: lưu hai lần không trùng, tìm theo tên, lật trang vòng, bỏ khỏi kho không xóa bài',()=>{

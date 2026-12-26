@@ -31,7 +31,7 @@ function may(posts){
  };
  tt.xoay=({dut}={})=>{ // làn xoay
   const [v]=goi('Xoay: tới lượt?',{},tt.lich.filter(r=>r.trang_thai==='chay'));if(!v)return;
-  const [c]=goi('Xoay: chọn bài',{'Xoay: tới lượt?':[v],'Xoay: đọc bài của lịch':tt.posts},tt.web);if(dut==='truoc')return;
+  const [c]=goi('Xoay: chọn bài',{'Xoay: tới lượt?':[v],'Xoay: đọc bài của lịch':tt.posts,'Xoay: giá web':tt.web,'Xoay: giá phân loại':tt.pl||[{}]},tt.web);if(dut==='truoc')return;
   if(!sua(tt.lich,{ma:c.ma,updated_ms:c.rev,trang_thai:'chay'},c.dong))return 'trượt';if(dut==='giua')return;
   if(c.bai){const cu=tt.posts.findIndex(p=>p.draft_id===c.bai.draft_id);if(cu<0)tt.posts.push({...c.bai,id:++so});else tt.posts[cu]={...c.bai,id:tt.posts[cu].id};}
   if(c.nhap){const{rev,draft_id,...m}=c.nhap;sua(tt.posts,{draft_id,status:'review',updated_ms:rev},{...m,status:'scheduled',error:'',updated_ms:NAY});}

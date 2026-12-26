@@ -1,7 +1,7 @@
 ---
 name: opalina-event-visual
 description: Ảnh bìa trang sức Opalina theo dịp lễ Việt Nam, nhiều kiểu trang trí sang trọng, có logo, dải giá đúng số, giữ đúng sản phẩm.
-version: 2.5.0
+version: 2.6.0
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
@@ -12,6 +12,8 @@ metadata:
 ---
 
 # Opalina · Ảnh sản phẩm theo dịp
+
+**Phiên bản skill: 2.6.0.** Ai hỏi đang dùng bản nào thì trả lời đúng số này.
 
 Luồng tự động (n8n Content Studio) **không cần** skill này: n8n gọi thẳng model ảnh với cùng bộ prompt để ít tốn token và chạy ổn định. Skill này dành cho lúc anh nhờ Hermes làm ảnh trực tiếp (chat Telegram/Zalo với Hermes) hoặc khi cần sửa bộ prompt.
 
@@ -55,6 +57,7 @@ Bài của dịp vừa hết được viết lại cho dịp kế tiếp (luật
 
 ## Dải giá và nhãn ưu đãi trên bìa
 Ghi chú có giá kèm ưu đãi hoặc có nhãn (sale, hot, flash sale, siêu khuyến mãi, ngày đôi 1.1, black friday, tri ân khách hàng, tạ ơn, khai trương, nhãn tự đặt) thì n8n **tự vẽ** dải giá lên bìa bằng JS (`dealBar`, `addDeal` trong `code/ve-bia.js`): con dấu mang con số lớn, nhãn, giá khách trả, giá gốc gạch ngang, con số còn lại, hạn.
+- **Mẫu đang giảm trên opalina.vn (chốt 26/12/2026):** ghi chú không có giá thì bìa vẫn **phải có dải giảm giá**, lấy giá đang bán, giá gốc và phần trăm từ web, nhãn SALE theo tên dịp. Mẫu nhiều phân loại lấy giá phân loại rẻ nhất thì giá in có chữ “TỪ”. Anh Thái gõ `bỏ sale` thì mới bỏ dải.
 - **Luật giá** (chủ shop chốt 22/12/2026): số tiền gõ là giá khách trả, phần trăm gõ là phần trăm in ra, giá gốc tính ngược. `3tr 30%` in 3.000.000đ, giá gốc 4.290.000đ, giảm 30%. **Không bao giờ in phần trăm khác con số chủ shop đã gõ.**
 - **Con dấu:** tiết kiệm từ 500.000đ trở lên thì in số tiền ("GIẢM 1,29 TRIỆU"), ít hơn thì in phần trăm ("GIẢM 30%"). Con số kia nằm trong nhãn nhỏ bên phải.
 - **Mẫu dải:** 16 mẫu, trong đó hai mẫu nhìn xuyên xuống nền bìa (Kính mờ trong suốt, Trong suốt viền vàng). Mỗi dịp và mỗi kiểu trang trí tự có một mẫu hợp màu; Vu Lan, 20/11, Ngày của Mẹ dùng mẫu nhã. Chủ shop đổi bằng nút **🏷 Dải giảm giá** hoặc gõ: "dải trong suốt", "dải xanh rêu", "dải tự chọn". Danh sách: [dai-giam-gia.md](references/dai-giam-gia.md).

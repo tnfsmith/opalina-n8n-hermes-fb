@@ -75,7 +75,7 @@ function dungMan() {
     el("div", { id: "so-tep", class: "luoi-tep" }),
     el("fieldset", { id: "so-o" },
       el("label", {}, el("span", {}, "Mô tả mẫu"), el("textarea", { name: "moTa", rows: "4", maxlength: String(SO.han.mo_ta), placeholder: "Tên mẫu, chất liệu, loại đá, kích thước, tặng ai. Ví dụ: nhẫn garnet đỏ 7 li, bạc S925 xi bạch kim, quà cho bạn gái" }), el("small", { class: "muted", id: "so-co" })),
-      khungGia({}), el("div", { class: "luoi-nhap" }, el("label", {}, "Dịp", el("select", { name: "dip", id: "so-dip" })), el("label", { id: "so-chat-o" }, "Bài thuộc tài khoản Telegram", el("select", { name: "chat", id: "so-chat", onchange: ev => giu.ghi("soan.chat", ev.target.value) }))),
+      khungGia({}), el("p", { class: "note", id: "so-gia-web", hidden: true }), el("div", { class: "luoi-nhap" }, el("label", {}, "Dịp", el("select", { name: "dip", id: "so-dip" })), el("label", { id: "so-chat-o" }, "Bài thuộc tài khoản Telegram", el("select", { name: "chat", id: "so-chat", onchange: ev => giu.ghi("soan.chat", ev.target.value) }))),
       el("div", { id: "so-cach", class: "cach", role: "radiogroup", "aria-label": "Có cả ảnh và clip, soạn thế nào" }, [["split", "Tách hai bài", "Một bài ảnh, một bài video, duyệt riêng"], ["photo", "Chỉ bài ảnh", "Clip không dùng"], ["video", "Chỉ bài video", "Ảnh không đăng"]].map(([k, t, n]) => el("label", { class: "check" }, el("input", { type: "radio", name: "cach", value: k, checked: k === "split" }), el("span", {}, el("b", {}, t), el("small", { class: "muted" }, n)))))),
     el("div", { id: "so-tien", class: "tien-do", role: "status", hidden: true }), el("div", { class: "actions", id: "so-nut" }));
   const o = f.querySelector("#so-tha");
@@ -106,7 +106,12 @@ function veTep() {
     !cu && !dangGui && el("figcaption", {}, el("button", { type: "button", class: "small", "data-d": "-1", disabled: i === 0, "aria-label": "Đưa " + t.ten + " lên trước", onclick: () => doiCho(t, -1) }, "‹"), el("button", { type: "button", class: "small", "aria-label": "Bỏ " + t.ten, onclick: () => boTep(t) }, "Bỏ"), el("button", { type: "button", class: "small", "data-d": "1", disabled: i === ds.length - 1, "aria-label": "Đưa " + t.ten + " ra sau", onclick: () => doiCho(t, 1) }, "›")))));
   const hai = dem(ds, "photo") && dem(ds, "video"); $("so-cach").hidden = !hai;
   $("so-co").textContent = boChon?.chu.length ? "Đã có: " + boChon.chu.join(" · ") + (boChon.thieu ? "" : ". Chỉ cần ghi thêm nếu muốn đổi.") : "";
-  veNut();
+  const gw = chuGiaWeb(boChon); $("so-gia-web").textContent = gw; $("so-gia-web").hidden = !gw; veNut();
+}
+// Bộ lấy từ opalina.vn (khóa ảnh …/sp<số sản phẩm>-<số ảnh>): giá và mức giảm đã có trên web nên không bắt gõ lại.
+function chuGiaWeb(b) {
+  const id = Number(/\/sp(\d+)-\d+\.\w+$/.exec(b?.tep[0]?.key || "")?.[1]), p = id && SPW.sp.find(x => x.id === id); if (!id) return "";
+  return (p?.gia ? "Đang bán trên opalina.vn: " + giaSpW(p) + ". " : "Mẫu này lấy từ opalina.vn. ") + "Để trống các ô giá thì bài và bìa lấy đúng giá, mức giảm trên web. Chỉ gõ khi muốn ghi khác.";
 }
 function veNut() {
   if (!manSoan?.isConnected) return; const ds = boChon?.tep || TEP;

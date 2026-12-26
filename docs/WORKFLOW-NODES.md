@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (476 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (481 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -100,13 +100,13 @@ Nguồn: `n8n/content-studio/workflow.json` (476 node). Tên node là khóa: cod
 | Nhắc: việc gì? | code | đọc/xử lý | Tư liệu: đọc dòng của chat |
 | Soạn: tư liệu của chat | dataTable | đọc/xử lý | Soạn: bài gần đây |
 | Bài: đọc (viết lại) | dataTable | đọc/xử lý | Viết lại: chọn giọng |
-| Catalog: sản phẩm opalina.vn | httpRequest | đọc/xử lý | Soạn: chuẩn bị |
+| Catalog: sản phẩm opalina.vn | httpRequest | đọc/xử lý | Catalog: giá phân loại |
+| Catalog: giá phân loại | httpRequest | đọc/xử lý | Soạn: chuẩn bị |
 | Viết lại: chọn giọng | code | đọc/xử lý | Viết lại: bước nào? |
 | Viết lại: bước nào? | switch | đọc/xử lý | Dash? TG: chọn giọng (nhánh 0), Dash? TG: chọn dịp (nhánh 1), Soạn: bài gần đây (nhánh 2), Dash? TG: trả lời (nhánh 3) |
 | TG: chọn giọng | telegram | đọc/xử lý |  |
 | TG: chọn dịp | telegram | đọc/xử lý |  |
-| Thư viện: bài Opalina | httpRequest | đọc/xử lý | Catalog: sản phẩm opalina.vn |
-| Soạn: bài gần đây | dataTable | đọc/xử lý | Thư viện: bài Opalina |
+| Soạn: bài gần đây | dataTable | đọc/xử lý | Catalog: sản phẩm opalina.vn |
 | Soạn: chuẩn bị | code | đọc/xử lý | Có tư liệu? |
 | Có tư liệu? | if | đọc/xử lý | Soạn mới? (nhánh 0), Cần chọn lại? (nhánh 1) |
 | Cần chọn lại? | if | đọc/xử lý | Dash? TG: chọn cách tách (nhánh 0), Dash? TG: trả lời (nhánh 1) |
@@ -124,8 +124,10 @@ Nguồn: `n8n/content-studio/workflow.json` (476 node). Tên node là khóa: cod
 | 9router trả bài? | if | đọc/xử lý | Soát giọng (nhánh 0), Hermes: viết bài (nhánh 1) |
 | Hermes: viết bài | httpRequest | đọc/xử lý | Soát giọng |
 | Soát giọng | code | đọc/xử lý | Cần sửa giọng? |
-| Cần sửa giọng? | if | đọc/xử lý | 9router: sửa giọng (nhánh 0), Kiểm bài (nhánh 1) |
+| Cần sửa giọng? | if | đọc/xử lý | Hermes sửa giọng? (nhánh 0), Kiểm bài (nhánh 1) |
 | 9router: sửa giọng | httpRequest | đọc/xử lý | Kiểm bài |
+| Hermes sửa giọng? | if | đọc/xử lý | Hermes: sửa giọng (nhánh 0), 9router: sửa giọng (nhánh 1) |
+| Hermes: sửa giọng | httpRequest | đọc/xử lý | Kiểm bài |
 | Kiểm bài | code | đọc/xử lý | Giữ bản cũ? |
 | Soạn: tư liệu đã dùng | code | đọc/xử lý | Tư liệu: đánh dấu đã dùng |
 | Bài: đọc (đổi ảnh) | dataTable | đọc/xử lý | Ảnh: đổi chế độ |
@@ -174,7 +176,9 @@ Nguồn: `n8n/content-studio/workflow.json` (476 node). Tên node là khóa: cod
 | Sửa: cần giá web? | if | đọc/xử lý | Sửa: đọc bài web (nhánh 0), Bài: sửa nhanh (nhánh 1) |
 | Sửa: đọc bài web | dataTable | đọc/xử lý | Sửa: có mã sản phẩm? |
 | Sửa: có mã sản phẩm? | if | đọc/xử lý | Sửa: giá web (nhánh 0), Bài: sửa nhanh (nhánh 1) |
-| Sửa: giá web | httpRequest | đọc/xử lý | Bài: sửa nhanh |
+| Sửa: giá web | httpRequest | đọc/xử lý | Sửa: nhiều phân loại? |
+| Sửa: nhiều phân loại? | if | đọc/xử lý | Sửa: giá phân loại (nhánh 0), Bài: sửa nhanh (nhánh 1) |
+| Sửa: giá phân loại | httpRequest | đọc/xử lý | Bài: sửa nhanh |
 | Bài: sửa nhanh | code | đọc/xử lý | Sửa: đi đâu? |
 | Sửa: đi đâu? | switch | đọc/xử lý | Ảnh: chuẩn bị (nhánh 0), Xem trước: bài (nhánh 1), Dash? TG: menu ưu đãi (nhánh 2), Dash? TG: trả lời (nhánh 3) |
 | TG: menu ưu đãi | telegram | đọc/xử lý |  |
@@ -346,7 +350,8 @@ Nguồn: `n8n/content-studio/workflow.json` (476 node). Tên node là khóa: cod
 | Xoay: lịch đang chạy | dataTable | đọc/xử lý | Xoay: tới lượt? |
 | Xoay: tới lượt? | code | đọc/xử lý | Xoay: đọc bài của lịch |
 | Xoay: đọc bài của lịch | dataTable | đọc/xử lý | Xoay: giá web |
-| Xoay: giá web | httpRequest | đọc/xử lý | Xoay: chọn bài |
+| Xoay: giá web | httpRequest | đọc/xử lý | Xoay: giá phân loại |
+| Xoay: giá phân loại | httpRequest | đọc/xử lý | Xoay: chọn bài |
 | Xoay: chọn bài | code | đọc/xử lý | Xoay: giành lượt |
 | Xoay: giành lượt | dataTable | đọc/xử lý | Xoay: bài hẹn mới, Xoay: bản nháp tới lượt, Xoay: bài lỡ giờ, Xoay: tin báo |
 | Xoay: bài hẹn mới | code | đọc/xử lý | Xoay: thêm bài hẹn |
@@ -536,7 +541,7 @@ Nguồn: `n8n/dong-bo-link/workflow.json` (48 node). Cách chạy: docs/DONG-BO-
 
 # Node của workflow Lấy sản phẩm opalina.vn về soạn bài FB
 
-Nguồn: `n8n/san-pham-web/workflow.json` (26 node). Cách chạy: docs/SAN-PHAM-WEB.md.
+Nguồn: `n8n/san-pham-web/workflow.json` (27 node). Cách chạy: docs/SAN-PHAM-WEB.md.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -549,7 +554,8 @@ Nguồn: `n8n/san-pham-web/workflow.json` (26 node). Cách chạy: docs/SAN-PHAM
 | Page: lấy token | dataTable | đọc/xử lý | FB: clip trên Page |
 | FB: clip trên Page | httpRequest | đọc/xử lý | FB: bài trên Page |
 | FB: bài trên Page | httpRequest | đọc/xử lý | Web: sản phẩm |
-| Web: sản phẩm | httpRequest | đọc/xử lý | Xét |
+| Web: sản phẩm | httpRequest | đọc/xử lý | Web: giá phân loại |
+| Web: giá phân loại | httpRequest | đọc/xử lý | Xét |
 | Xét | code | đọc/xử lý | Cần tải ảnh? |
 | Cần tải ảnh? | if | đọc/xử lý | Ảnh: danh sách (nhánh 0), Trả lời (nhánh 1) |
 | Ảnh: danh sách | code | đọc/xử lý | Ảnh: tải |

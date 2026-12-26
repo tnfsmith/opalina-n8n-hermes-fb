@@ -20,8 +20,9 @@ function docMeta(row) {
   const m = rdJson(row && row.meta_json, null);
   if (m && m.v) {
     // Bài chưa đăng còn giữ ưu đãi tính theo luật giá cũ: tính lại, doi = true để nơi dùng ghép lại caption (baiHien).
-    const cu = m.ud && m.ud.luat !== LUAT_GIA && !['posted', 'posting', 'cancelled'].includes(row.status), ud = cu ? capNhatUd(m.ud, row.notes) : m.ud;
-    return { ...m, ud, uk: cu ? khoaUuDai(ud) : m.uk, ...(cu && (ud.mon || m.ud.luat !== 2 && ud.tiet_kiem > 0) ? { doi: true } : {}), ls: Array.isArray(m.ls) ? m.ls : [] };
+    // Bản nháp lấy giá giảm từ web trước 26/12/2026 thiếu nhãn SALE: thêm vào, doi = 'web'. Giá "từ …" thì phải đọc lại web mới biết đúng món nào (22-sua-nhanh.js), ở đây giữ số cũ.
+    const cu = m.ud && m.ud.luat !== LUAT_GIA && !['posted', 'posting', 'cancelled'].includes(row.status), web = row.status === 'review' && thieuNhanWeb(m.ud, row.notes), ud0 = cu ? capNhatUd(m.ud, row.notes) : m.ud, ud = web && !m.ud.tu ? themNhanWeb(ud0) : ud0;
+    return { ...m, ud, uk: ud !== m.ud ? khoaUuDai(ud) : m.uk, ...(cu && (ud.mon || m.ud.luat !== 2 && ud.tiet_kiem > 0) ? { doi: true } : web ? { doi: 'web' } : {}), ls: Array.isArray(m.ls) ? m.ls : [] };
   }
   // Bản nháp có từ trước khi thêm cột meta_json: tách lại thân bài từ caption cũ
   const cap = String(row?.caption || ''), at = cap.search(/\n+🛍 /), sp = rdJson(row?.product_json, [])[0];

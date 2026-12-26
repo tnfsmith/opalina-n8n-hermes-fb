@@ -11,7 +11,7 @@ export async function chay(goi, tt, tay = false) {
   if (tay) ra['Xem trước (không ghi)'] = [{}]; else ra['Bot gọi'] = [goi]; if (!(await code('Cấu hình')).length) return undefined;
   ra['Bài: đọc'] = tt.rows.length ? tt.rows : [{}]; ra['Tư liệu: đọc'] = tt.inbox.length ? tt.inbox.map(r => ({ ...r })) : [{}];
   if (ra['Cấu hình'][0].route !== 'lay') { ra['FB: clip trên Page'] = [tt.fbLoi ? { error: { message: tt.fbLoi } } : { data: tt.clip || [] }]; ra['FB: bài trên Page'] = tt.fbLoi ? [{ error: { message: tt.fbLoi } }] : [{ data: tt.feed || [] }]; }
-  await code('Xét', tt.sp || SP); const x = ra['Xét'][0]; if (x.viec === 'tra') return (await code('Trả lời', [x]))[0];
+  ra['Web: sản phẩm'] = tt.sp || SP; ra['Web: giá phân loại'] = tt.pl || [{}]; await code('Xét', ra['Web: giá phân loại']); const x = ra['Xét'][0]; if (x.viec === 'tra') return (await code('Trả lời', [x]))[0];
   const JPG = u => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.from(u)]); await code('Ảnh: danh sách', [x]); const anh = ra['Ảnh: danh sách'].map(a => tt.taiLoi?.test(a.url) ? null : tt.khongAnh?.test(a.url) ? Buffer.from('<html>') : JPG(a.url));
   await code('Ảnh: kiểm', anh.map(b => b ? {} : { error: 'x' }), anh); if (ra['Ảnh: kiểm'][0].trong) return (await code('Trả lời'))[0];
   const ma = ra['Ảnh: kiểm'].map(a => ({ ...a, ma_file: 'md5-' + a.msg_id.slice(-2) + '-' + a.r2_key.split('sp')[1] })); await code('Ảnh: có sẵn chưa?', ma, bin['Ảnh: kiểm']); const can = ra['Ảnh: có sẵn chưa?'].filter(a => !a.co_san);

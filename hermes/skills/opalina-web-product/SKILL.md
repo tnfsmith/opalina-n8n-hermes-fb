@@ -1,7 +1,7 @@
 ---
 name: opalina-web-product
 description: Viết và kiểm bài sản phẩm cho website opalina.vn đúng khung chuẩn và SEO.
-version: 1.4.4
+version: 1.4.5
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
@@ -12,6 +12,8 @@ metadata:
 ---
 
 # Opalina · Bài sản phẩm website opalina.vn
+
+**Phiên bản skill: 1.4.5.** Ai hỏi đang dùng bản nào thì trả lời đúng số này.
 
 Website opalina.vn (WordPress + WooCommerce + Rank Math) có một khung bài sản phẩm cố định. Bài mới phải đọc như do cùng một người viết với các bài đang bán. Mẫu chuẩn: https://opalina.vn/san-pham/bong-tai-nu-4-canh-hoa-mini-moissanite-trang-4-li-bac-s925/
 

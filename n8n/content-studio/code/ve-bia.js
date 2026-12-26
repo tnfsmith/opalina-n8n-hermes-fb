@@ -327,7 +327,7 @@ function dealBar(c, x, y, w, h, u, ten, FONT, bleed = false, D = DAI_GIA.find(d 
     for (const s of [-1, 1]) star4(c, x + w / 2 + s * (tw / 2 + h * .3), base - size * .36, h * .13, gold);
     if (u.den) write(c, f, 'đến hết ' + u.den, x + w / 2, y + h * .82, h * .15, gold, .95); return;
   }
-  const now = vndBia(u.thu);
+  const now = (u.tu ? 'TỪ ' : '') + vndBia(u.thu); // nhiều phân loại: đây là giá thấp nhất
   if (!big) { // có giá, không có mức giảm
     const size = fit(now, h * .46, w * .46), ls = fit(ten, h * .3, w * .36, h * .02); writeAt(c, f, ten, L + h * .1, y + h * .5 + ls * .36, ls, gold, 1, h * .02);
     const nw = measure(f, now, size); writeAt(c, f, now, R - nw - h * .05, y + h * (u.den ? .56 : .5) + size * (u.den ? .2 : .36), size, ivory); if (u.den) { const t = 'đến hết ' + u.den, s = h * .14; writeAt(c, f, t, R - measure(f, t, s) - h * .05, y + h * .83, s, gold, .95); } return;

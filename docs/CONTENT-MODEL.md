@@ -46,7 +46,11 @@ Bảng xếp hạng công khai cùng thời điểm (tiếng Anh, không đo ti�
 Bài bị cắt giữa chừng (`finish_reason: length`) không được dùng: bot tự gọi lại bằng Hermes, vẫn lỗi thì báo trong bản xem trước.
 
 ## Giọng bài phụ thuộc đề bài nhiều hơn model
-Đề bài hiện tại (`code/30-soan-chuan-bi.js`, viết lại chiều 22/12) có 13 luật chia ba phần: đọc kỹ tư liệu, viết theo mạch thuyết phục (câu mở, cảnh đang đeo, chi tiết kèm lợi ích, gỡ băn khoăn bằng cam kết có thật, lý do chọn hôm nay, câu chốt đặt mua), và sự thật. Mỗi dịp gửi kèm phong tục, thói quen mua và điều kiêng từ `data/theme-kit.json` ([DIP-LE.md](DIP-LE.md)). Hai bài đạt để model học nhịp. Sửa đề bài xong chạy `node scripts/gen-fb-skill.mjs` để skill Hermes khớp.
+Đề bài hiện tại (`code/30-soan-chuan-bi.js`, viết lại chiều 22/12) có 13 luật chia ba phần: đọc kỹ tư liệu, viết theo mạch thuyết phục (câu mở, cảnh đang đeo, chi tiết kèm lợi ích, gỡ băn khoăn bằng cam kết có thật, lý do chọn hôm nay, câu chốt đặt mua), và sự thật. Mỗi dịp gửi kèm phong tục, thói quen mua và điều kiêng từ `data/theme-kit.json` ([DIP-LE.md](DIP-LE.md)). Hai bài đạt để model học nhịp. Sửa đề bài xong chạy `node scripts/gen-fb-skill.mjs` để skill Hermes khớp, rồi tăng version skill (AGENTS.md).
+
+**Ngắn hơn khoảng 10%, lợi ích trước (anh Thái 26/12/2026).** Số từ nằm ở `DO_DAI` (`code/nguoi-nhan.js`): bài ảnh 100–150 (trước 110–170), clip 45–70 (trước 50–80); lời người tặng 90–145 và 40–72. Ngay sau câu mở là điểm nổi bật nhất của món hàng và khách được gì nhờ nó. Ưu đãi in ở đầu bài.
+
+**Mẫu lấy từ opalina.vn không còn giọng máy.** Trước đây đề bài kèm mô tả ngắn của trang và mục “Thư viện giọng opalina.vn”, là văn bán hàng viết sẵn (“điểm sáng tinh tế cho mọi phong cách từ công sở đến dạ tiệc”), nên AI viết theo giọng đó. Nay chỉ gửi hai danh sách của trang: thông số và “Vì sao nên chọn” (`mucWebSp`).
 
 Đổi model: màn Cài đặt trên content.opalina.vn, hoặc `modelViet` trong node Cấu hình (web đã lưu thì web thắng). Danh sách chọn trên web gồm `MODEL_VIET` trong `code/cai-dat.js` (đã so bằng cách đọc bài) và model lấy tự động từ 9router, thử đạt mới lưu được (docs/DASHBOARD.md, mục Số cột và đồng bộ nguồn). So bài xong thì thêm vào `MODEL_VIET` kèm nhận xét.
 
@@ -54,5 +58,5 @@ Bài bị cắt giữa chừng (`finish_reason: length`) không được dùng: 
 Ba giọng `yeu`, `me`, `dongnghiep` nằm ở `code/nguoi-nhan.js`: xưng hô, cách họ nói với nhau, điều tránh, 9–10 tình huống xoay vòng, một bài ảnh và một bài video đạt. Khi có người nhận, đề bài thay phần “BƯỚC 2” và hai bài đạt; phần sự thật, giá, JSON giữ nguyên. Khoảng ba phần tư bài là lời người tặng, cuối bài Opalina mới nói với người mua.
 
 - **Chọn người nhận:** nút trong ♻️ Viết lại; ô Phong cách trên web; hoặc ghi trong mô tả, lời nhắn (“tặng mẹ”, “viết cho người yêu”). Nêu nhiều người một lúc thì viết giọng thường. Đổi dịp hoặc gõ điều nhỏ thì giữ người nhận đang có.
-- **Soát giọng** (`code/34-soat-giong.js`, mọi giọng): tìm câu sáo, sai xưng hô, lẫn giọng shop. Có lỗi thì model sửa đúng một lượt (thêm một lần gọi 9router), không đạt nữa thì vẫn ra bài và ghi cảnh báo ở bản xem trước. Lượt sửa chỉ đổi lời văn, giá và sản phẩm lấy theo lượt đầu.
+- **Soát giọng** (`code/34-soat-giong.js`, mọi giọng): tìm câu sáo, sai xưng hô, lẫn giọng shop, bài dài quá mức, câu chép từ 8 từ liền của trang web. Có lỗi thì chính bên vừa viết sửa đúng một lượt (9router hoặc Hermes, thêm một lần gọi); không đạt nữa thì vẫn ra bài và ghi cảnh báo ở bản xem trước. Lượt sửa chỉ đổi lời văn, giá và sản phẩm lấy theo lượt đầu. Chủ shop dặn viết dài hơn thì không cắt.
 - **Thêm người nhận mới** (bạn thân, cô giáo…): thêm khóa vào `NGUOI_NHAN` và mẫu nhận ra trong `timNguoiNhan`, một dòng `styles.js`, nút trong `build.mjs`, nhãn ở `50-xem-truoc.js`, `lenh-web.json`, `GIONG` trong `dashboard/public/app.js`. `scripts/test-nguoi-nhan.mjs` báo chỗ còn thiếu.

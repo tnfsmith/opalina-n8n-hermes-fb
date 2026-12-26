@@ -41,7 +41,7 @@ const nutSp = p => [p.nAnh ? el("button", { type: "button", class: "small primar
 const nghiSp = p => p.tt === "nghi" && el("small", { class: "ly" }, p.bai ? "Trong Bài viết FB có bài chưa đăng giống mẫu này." : "Trên Page có bài giống mẫu này" + (p.fbLuc ? ", đăng " + ngay(p.fbLuc) : "") + ". ", !p.bai && /^https:\/\//.test(p.fb) && ngoai(p.fb, "Xem bài đó"));
 const theSpHang = p => el("article", { class: "row" }, hinhNgoai(p.anh, "Không có ảnh"), el("span", { class: "row-chu" }, el("b", {}, p.day), el("span", { class: "row-gia" }, giaSpW(p)), el("small", {}, [p.nAnh + " ảnh", p.con ? "" : "Đang hết hàng"].filter(Boolean).join(" · ")), nghiSp(p), el("small", {}, ngoai(p.link, "Xem trên opalina.vn"), " ", baiCuaSp(p)), el("span", { class: "actions" }, nutSp(p))), chipSp(p));
 const theSpLuoi = p => el("article", { class: "p" }, hinhNgoai(p.anh, "Không có ảnh"), el("span", { class: "p-body" }, el("b", {}, p.day), el("span", { class: "muted" }, giaSpW(p)), chipSp(p), !p.con && el("small", { class: "ly" }, "Đang hết hàng"), nghiSp(p), el("small", {}, ngoai(p.link, "Xem trên opalina.vn")), baiCuaSp(p) && el("small", {}, baiCuaSp(p)), el("span", { class: "actions" }, nutSp(p))));
-const giaSpW = p => p.gia ? (p.tu ? "Từ " : "") + tien(p.gia) + (p.goc ? " · giá gốc " + tien(p.goc) : "") : "Chưa có giá";
+const giaSpW = p => p.gia ? (p.tu ? "Từ " : "") + tien(p.gia) + (p.ghi ? " (" + p.ghi + ")" : "") + (p.goc ? " · giá gốc " + tien(p.goc) + (p.giam ? ", đang giảm " + p.giam + "%" : "") : "") : "Chưa có giá";
 const choSpWeb = () => capNhatSp() || SPW.sp.filter(p => p.tt === "chua").length;
 function veSpWeb() {
   if (!SPW.biet) return [trong(SPW.loi || "Đang so sản phẩm trên opalina.vn với bài trên Page…")];

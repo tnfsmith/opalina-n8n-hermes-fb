@@ -1,7 +1,8 @@
-// ==== sp.js: sản phẩm opalina.vn nào chưa đăng lên Page, và bộ ảnh lấy từ sản phẩm. Cần cheo.js, link.js, clip.js ====
+// ==== sp.js: sản phẩm opalina.vn nào chưa đăng lên Page, và bộ ảnh lấy từ sản phẩm. Cần cheo.js, link.js, clip.js, gia-web.js ====
 // tt: chua = chưa có bài nào · nghi = chưa có bài nào gắn đúng sản phẩm, nhưng trên Page hoặc trong bot có bài giống mẫu này · lay = đã lấy về bot, chưa soạn · soan = có bản nháp · hen = đang hẹn giờ · co = đã đăng.
-const spGia = p => { const m = 10 ** (Number(p.prices?.currency_minor_unit) || 0), rng = p.prices?.price_range, so = v => Math.round(Number(v) / m) || 0, gia = so(rng?.min_amount || p.prices?.price), goc = so(p.prices?.regular_price); return { gia, goc: goc > gia && !rng ? goc : 0, tu: !!rng && rng.min_amount !== rng.max_amount }; };
-const spTien = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.') + 'đ', spGiaChu = x => x.gia ? (x.tu ? 'từ ' : '') + spTien(x.gia) + (x.goc ? ' (giá gốc ' + spTien(x.goc) + ')' : '') : 'chưa có giá';
+// Giá đang bán, giá gốc, mức giảm đọc bằng gia-web.js như lúc bot soạn bài. ghi: giá này là của phân loại nào ("mặt dây").
+const spGia = (p, pl) => { const g = giaWeb(p, pl); return { gia: g.price, goc: g.regular, giam: g.regular ? Math.round((g.regular - g.price) * 100 / g.regular) : 0, tu: g.range, ghi: g.ghi || '' }; };
+const spTien = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.') + 'đ', spGiaChu = x => x.gia ? (x.tu ? 'từ ' : '') + spTien(x.gia) + (x.ghi || x.goc ? ' (' + [x.ghi, x.goc && 'giá gốc ' + spTien(x.goc) + ', đang giảm ' + x.giam + '%'].filter(Boolean).join(', ') + ')' : '') : 'chưa có giá';
 const spAnh = p => (p.images || []).filter(a => /^https:\/\/(?:www\.)?opalina\.vn\/.+\.(?:jpe?g|png|webp)$/i.test(a?.src || '') && Number(a.id) > 0);
 // Bộ đã lấy của một sản phẩm: media_group "web:sp<số sản phẩm>-<lần>". Tiền tố web: để dùng chung luật với bộ tải từ content.opalina.vn.
 const spNhom = (id, lan) => 'web:sp' + id + '-' + lan, spLan = r => (String(r.media_group || '').match(/^web:sp(\d+)-(\d+)$/) || []).slice(1).map(Number);
@@ -10,7 +11,7 @@ function spBo(inbox, chat) { // số sản phẩm → bộ đang chờ soạn tr
   return m;
 }
 const chuanChu = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 160);
-function dsSanPham({ products, rows, inbox = [], videos = [], posts = [], site, chat = '' }) {
+function dsSanPham({ products, pl, rows, inbox = [], videos = [], posts = [], site, chat = '' }) {
   const cheo = lapCheo(rows), bai = dsBai({ videos, rows, products, site }), lech = bai.filter(b => b.tt === 'lech'), lechFb = new Set(lech.map(b => b.fb_id)), lechChu = new Set(lech.map(b => chuanChu(b.chu))), lechBai = new Set(rows.filter(r => lechFb.has(r.fb_post_id)).map(r => r.draft_id)); // bài gắn nhầm mẫu không được tính cho sản phẩm nó đang trỏ tới
   // Bài trong bảng mà ghi chú nói rõ là mẫu khác (lắc tay xà cừ đen lại gắn dây chuyền đính bướm) cũng không tính.
   const theoId = new Map(products.map(p => [String(p.id), p])); for (const r of rows) { const p = !/W$/i.test(r.draft_id || '') && r.notes && theoId.get(cheoSp(r)[0]); if (!p || cheoSp(r).length > 1) continue; const g = doGiong(r.caption + '\n' + r.notes, p, products, r.notes); if (!g.loai || g.nguoc || khacHan(r.notes, g, p, products)) lechBai.add(r.draft_id); }
@@ -29,7 +30,7 @@ function dsSanPham({ products, rows, inbox = [], videos = [], posts = [], site, 
   const bo = spBo(inbox, chat);
   return products.map(p => {
     const c = cheo.sp(p.id, lechBai), tren = ro.get(p.id), n = nghi.get(p.id), b = bo.get(p.id), tt = c.tt === 'co' || tren ? 'co' : c.tt !== 'chua' ? c.tt : b ? 'lay' : n ? 'nghi' : 'chua', xem = tt === 'nghi' ? n : tt === 'co' && c.tt !== 'co' ? tren : null;
-    return { id: p.id, ten: tenGon(p), day: giaiMa(p.name), link: p.permalink, anh: p.images?.[0]?.thumbnail || p.images?.[0]?.src || '', nAnh: spAnh(p).length, ...spGia(p), con: p.is_in_stock !== false, tt, bai: ['co', 'hen', 'soan'].includes(c.tt) ? c.id : xem?.bai || '', fb: xem?.fb || c.link || '', fbTen: xem ? tenBai(xem.chu, xem.moTa) : '', fbLuc: xem?.luc || 0, bo: tt === 'lay' ? String(b.id) : '', chat: tt === 'lay' ? b.chat : '' };
+    return { id: p.id, ten: tenGon(p), day: giaiMa(p.name), link: p.permalink, anh: p.images?.[0]?.thumbnail || p.images?.[0]?.src || '', nAnh: spAnh(p).length, ...spGia(p, pl), con: p.is_in_stock !== false, tt, bai: ['co', 'hen', 'soan'].includes(c.tt) ? c.id : xem?.bai || '', fb: xem?.fb || c.link || '', fbTen: xem ? tenBai(xem.chu, xem.moTa) : '', fbLuc: xem?.luc || 0, bo: tt === 'lay' ? String(b.id) : '', chat: tt === 'lay' ? b.chat : '' };
   }).sort((a, b) => b.id - a.id);
 }
 const SP_TT = { chua: 'chưa đăng Page', nghi: 'có thể đã có bài', lay: 'đã lấy về bot, chưa soạn', soan: 'đang có bản nháp', hen: 'đang hẹn giờ', co: 'đã có trên Page' };

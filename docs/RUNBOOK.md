@@ -14,9 +14,10 @@
    cd ~/opalina-n8n-hermes-fb && git checkout main && git pull && bash hermes/install.sh opalina_cskh
    hermes -p opalina_cskh gateway restart
    hermes -p opalina_cskh skills list | grep opalina
-   grep -m1 -H version ~/.hermes/profiles/opalina_cskh/skills/opalina/*/SKILL.md
+   bash hermes/install.sh opalina_cskh --kiem
    ```
-   Đúng khi dòng cuối ra `opalina-event-visual` 2.5.0, `opalina-fb-content` 3.5.0, `opalina-web-product` 1.4.4. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
+   **Version phải thấy** ở cột DANG CAI: `opalina-fb-content` **3.6.0**, `opalina-event-visual` **2.6.0**, `opalina-web-product` **1.4.5**, dòng cuối ghi **ĐỦ 3/3 skill**. Lệnh cài so cả số version lẫn từng tệp với repo; ghi **THIẾU** là chưa xong, chạy lại khối trên. Hỏi thẳng Hermes "skill opalina-fb-content đang bản mấy?" cũng phải ra đúng số này.
+   Mỗi version đổi gì: `hermes/phien-ban.json`. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
 4. **Publish** workflow. Kiểm: nhắn `/start` → bot trả lời hướng dẫn.
 5. R2: không đặt lifecycle xóa theo tuổi file (ảnh cũ vẫn được ♻️ dùng lại). Xem mục B5.
 
@@ -70,10 +71,19 @@
 | `hot 3tr` | nhãn HOT, chỉ in giá, không gạch giá |
 | `nhãn “Quà cuối năm” 15% 1tr8` | nhãn tự đặt |
 | `bỏ sale`, `ẩn giá` | gỡ ưu đãi; không in giá |
+| không gõ giá, mẫu đang giảm trên opalina.vn | bài và bìa **tự có** giá đang bán, giá gốc, phần trăm, dải giảm giá như trên web |
+| `theo giá web`, hoặc nút **🌐 Theo giá đang bán trên web** | bỏ giá đã gõ, lấy lại đúng giá trên opalina.vn |
 
 **Luật (anh Thái chốt 14:58 ngày 22/12/2026, thay luật cũ cộng thêm 30%):** số tiền gõ là giá khách trả; phần trăm gõ là phần trăm in ra; giá gốc tính ngược, làm tròn lên chục nghìn. Con số in to (14:59): tiết kiệm từ 500.000đ trở lên thì in số tiền, ít hơn thì in phần trăm. Đổi mốc ở `nguongGhiTien` trong node **Cấu hình**.
 Gõ cả ba số mà không khớp nhau (`giá gốc 4tr2 còn 3tr giảm 30%`) thì bài chỉ in số tiền và bot báo phần trăm đúng. Giá gốc nên là giá Opalina đã bán thật.
 Bài đã đăng hoặc nằm trong kho mà gõ giá mới: bot tự tạo bản nháp mới, bản cũ giữ nguyên. Đổi giá không viết lại thân bài và không gọi lại model ảnh. Bài soạn theo luật cũ được tính lại khi mở.
+
+**Giá đang giảm trên opalina.vn (anh Thái 26/12/2026).** Ghi chú không có giá mà bài gắn đúng sản phẩm trên web thì bot lấy giá đang bán, giá gốc và tự gắn nhãn SALE theo tên dịp.
+- Mặt dây lấy giá chiếc mặt (đúng cỡ li trong ghi chú hoặc tên mẫu), không lấy giá sợi dây. Mẫu khác có nhiều phân loại thì in “từ …” theo phân loại rẻ nhất còn hàng, kèm giá gốc của chính nó.
+- Anh gõ giá, phần trăm hay nhãn thì theo anh. Gõ đúng bằng giá web thì vẫn giữ mức giảm của web.
+- Nhãn của web không ghi vào ghi chú: web hết giảm thì mở bài ra (`/xem`) hoặc viết lại là bài hết giảm theo. Bài đang hẹn giờ không tự đổi; bài đăng lại theo lịch đọc giá web ngay lúc đăng.
+- Bản nháp soạn trước 26/12/2026 thiếu dải: bấm mở là bot dựng lại bìa. Bấm đăng ngay từ tin cũ thì bot chặn và chỉ cách mở.
+- Website không trả lời kịp giá từng phân loại thì bot không đoán mức giảm, chỉ in “từ …”. Mở lại bài sau là có.
 
 ### B2b. Trang trí theo dịp (🎀)
 Bấm **🏷 Dải giảm giá** dưới bản nháp để chọn 1 trong 16 mẫu dải, hoặc gõ: `dải trong suốt`, `dải kính mờ`, `dải xanh rêu`, `dải nhũ vàng`, `dải tự chọn`. Không chọn thì bot lấy bảng giá đi kèm style bìa. Đổi dải không gọi model ảnh, nền và ảnh giữ nguyên. Bìa ghép dựng trước ngày 23/12/2026 vẫn dùng được; bấm lại 🧩 là ra bố cục ảnh chính lớn. Danh sách: [dai-giam-gia.md](../hermes/skills/opalina-event-visual/references/dai-giam-gia.md).

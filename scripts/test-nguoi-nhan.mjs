@@ -13,7 +13,7 @@ const styles=new Function(doc('n8n/content-studio/code/styles.js')+';return styl
 const chat_id='7',btn='TG: đọc nút',prep='Soạn: chuẩn bị',K=Object.keys(L.NGUOI_NHAN),bo=s=>s.replace(/[“”]/g,'');
 const meta=(o={})=>JSON.stringify({v:1,goc:'D1',than:'Câu mở cũ.\n\nThân bài cũ.',the:['#Opalina'],ud:null,uk:'',cau:'',giong:'auto',ls:[],...o});
 const nhap=(o={},m={})=>({draft_id:'D1',chat_id,status:'review',fb_post_id:'',theme:'',image_mode:'light',product_ids:'',product_json:'[]',notes:'Lắc tay bạc S925 xi bạch kim đính xà cừ đen - ngọc biển 8li, giá 3tr6',updated_ms:123,media_json:JSON.stringify([{kind:'photo',key:'one'},{kind:'photo',key:'two'}]),meta_json:meta(m),...o});
-const viet=(arg,row=nhap(),brief='')=>call(prep,{[btn]:[{chat_id,act:'r',draft_id:'D1',arg,brief}],'Bài: đọc (viết lại)':[row],'Catalog: sản phẩm opalina.vn':[],'Thư viện: bài Opalina':[{title:{rendered:'Nét riêng từ thư viện'},excerpt:{rendered:'Cách phối.'}}]})[0];
+const viet=(arg,row=nhap(),brief='')=>call(prep,{[btn]:[{chat_id,act:'r',draft_id:'D1',arg,brief}],'Bài: đọc (viết lại)':[row],'Catalog: sản phẩm opalina.vn':[]})[0];
 const soan=(chu,media=['photo'],arg='')=>call(prep,{[btn]:[{chat_id,act:'c',draft_id:'6',arg}],'Soạn: tư liệu của chat':media.map((kind,i)=>({id:6+i,chat_id,msg_id:'7:'+(3+i),kind,media_group:'g1',r2_key:'f'+i,created_ms:30-i,used_by:'',text:i?'':chu})),'Catalog: sản phẩm opalina.vn':[]})[0];
 const tra=o=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({pair_ok:false,product_ids:[],hashtags:['#Opalina'],km:{gia:3600000,phan_tram:0},uu_dai:'',...o})}}]});
 
@@ -61,7 +61,7 @@ test('Còn câu sáo thì model sửa đúng một lượt; sửa hỏng thì gi
  const r=kiem(tra({caption:dat,km:{gia:9900000,phan_tram:50}}));assert.match(than(r),/Quay lưng lại đây/);assert.equal(JSON.parse(r.meta_json).giong,'yeu');assert.match(r.caption,/3\.600\.000đ/);assert.doesNotMatch(r._warn.join(),/câu sáo|9\.900/);
  for(const hong of [{},{error:'x'},{choices:[{message:{content:'không phải JSON'}}]},{...tra({caption:dat}),choices:[{finish_reason:'length',message:tra({caption:dat}).choices[0].message}]}]){const h=kiem(hong);assert.match(than(h),/cả thế giới/);assert.match(h._warn.join(),/câu sáo/);assert.equal(h._src,'ai');}
  assert.equal(kiem(ok,ok).draft_id,'D1');assert.match(than(kiem(ok,ok)),/Quay lưng/); // bài đạt: node trước Kiểm bài là "Cần sửa giọng?", đưa nguyên kết quả soát
- const [khong]=call('Soát giọng',{[prep]:[{...j,model:''}]},[goc]);assert.equal(khong.sua,false);
+ const [khong]=call('Soát giọng',{[prep]:[{...j,model:''}]},[goc]);assert.deepEqual([khong.sua,khong.hermes,s.hermes],[true,true,false]);assert.equal(call('Soát giọng',{[prep]:[j],'Hermes: viết bài':[goc]},[goc])[0].hermes,true); // bài do Hermes viết thì Hermes sửa
  const [loi]=call('Soát giọng',{[prep]:[j]},[{error:'hết hạn'}]);assert.equal(loi.sua,false);assert.equal(kiem(loi,loi)._reject,true);
 });
 test('Câu ưu đãi đầu bài là lời Opalina: lẫn “em thích nha” thì nhờ sửa, sửa không xong thì bỏ câu đó',()=>{
