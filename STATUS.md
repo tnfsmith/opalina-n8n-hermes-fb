@@ -1,10 +1,21 @@
 # Trạng thái
 
-Cập nhật: 26/12/2026 16:45 (giờ VN), Claude. Đã đối chiếu n8n sau khi bật PR #63 (16:39). Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
+Cập nhật: 26/12/2026 18:55 (giờ VN), Claude. Đã đối chiếu n8n sau khi bật PR #65 (18:46). Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
-- Claude (thread "Liên kết bài Facebook và website") | Tab Bài opalina.vn và `/chuafb`: lưu kết quả lần quét gần nhất, chỉ đọc phần mới. Đụng tới: `n8n/san-pham-web/`, `dashboard/public/san-pham.js`, `dashboard/src/san-pham.js`, cổng quản lý (nhánh Sản phẩm web), thêm một bảng n8n | 18:25 26/12
+Chưa ai giữ việc nào.
+
+## Sắp làm
+Việc chưa ai bắt đầu. Nhận việc nào thì chép dòng đó lên mục Đang giữ việc trước, để không hai phiên cùng làm.
+
+| Việc | Đụng tới | Bắt đầu khi |
+|---|---|---|
+| Sửa tiêu đề, nội dung cho 33 sản phẩm không do bot đăng ([kế hoạch, bước 2](docs/ke-hoach/sua-san-pham-dang-ban.md)) | bot (`ban-sua.js`, `127`, `128`), cổng đọc, `dashboard/public/web.js` | Anh thử xong một mẫu do bot đăng và đồng ý làm tiếp |
+| Nút xóa ở Dọn dẹp ([DON-KHO.md](docs/DON-KHO.md)) | bot, cổng quản lý, màn Dọn dẹp | Anh xem danh sách `/don` và cho lời xóa |
+| Workflow báo lỗi chung gửi vào kênh Telegram | một workflow mới, ô Error workflow của tám workflow | Anh đồng ý |
+| Câu chờ của `/chuafb` còn ghi "khoảng 15 giây" (nay thường dưới 10 giây) | bot, `141-san-pham-doc-nut.js` | Gộp chung lần đẩy bot tới, không đẩy riêng |
+| Reels, Instagram, Zalo OA; báo cáo tuần ([PLAN.md](docs/PLAN.md)) | workflow mới | Anh nhờ |
 
 ## Bản đang chạy
 Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớp `main` ở cả tám.
@@ -13,11 +24,11 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 |---|---|---|---|
 | Bot Content Studio `DCM19IahKqTTl0sT` (481 node, `webReady: true`, `dryRunPost: false`) | **`a9fd8018`** | 16:39 26/12 | `c62a52e1` (13:46) |
 | Đồng bộ link `utO9kmdXq4IIXo8x` (48 node; thêm nhánh sửa lời bài trên Page) | **`320c0d96`** | 22:59 25/12 | `e5c871dc` |
-| Lấy sản phẩm opalina.vn `htTwYK4uISsr7oqN` (27 node) | **`32a9039c`** | 16:39 26/12 | `5b39996c` |
+| Lấy sản phẩm opalina.vn `htTwYK4uISsr7oqN` (38 node) | **`54748f57`** | 18:45 26/12 | `32a9039c` |
 | Cổng đọc `AZl29nIQmdXptwSB` (7 node) | **`7f1cdacd`** | 16:39 26/12 | `456473ab` |
 | Cổng ra lệnh `3kNg0DVbPRs2RBSh` (11 node) | **`d5046127`** | 16:39 26/12 | `ab0df273` |
 | Cổng soạn `FhAdHHM8xEd4qTYg` (15 node) | **`f48cd3ea`** | 22:59 25/12 | `dbd2e74d` |
-| Cổng quản lý `qRhQarKbq1RW53Bu` (39 node) | **`c184cef3`** | 16:39 26/12 | `d4552c82` |
+| Cổng quản lý `qRhQarKbq1RW53Bu` (39 node) | **`ea5a2e5e`** | 18:46 26/12 | `c184cef3` |
 | Đồng bộ nguồn `gHZTYEmTLHNa2Vze` (18 node) | **`81fb3cdf`** | 13:46 26/12 | `38828014` |
 
 - Worker `opalina-content`: tự triển khai từ `main`.
@@ -48,7 +59,7 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 | Danh sách lệnh `/` (docs/LENH-BOT.md) | ✅ PR #53, #61, 35 lệnh: liệt kê bài trên Page, trên web, chưa đăng, bản nháp, bài lỗi; lệnh sửa giá, lời, ảnh, danh mục; `/menu` là bảng nút | Dán lại khối 35 lệnh vào BotFather để gõ `/` là hiện đủ. Chưa dán vẫn gõ tay được | Anh Thái |
 | **Sửa lời bài đã đăng ngay trên Page** (bot ✏️, web "Sửa lời trên Page") | ✅ PR #53. Hỏi, cho xem lại, bấm xác nhận mới sửa; giữ giá, kênh mua, hashtag, ảnh. Đã sửa thật từ web 23:55 25/12: clip `D2612251303i70V` thêm một ✨, xem trên Page thấy đúng, rồi trả về lời cũ, giống từng chữ | Chưa thử với bài ảnh, chưa thử từ Telegram | Anh Thái |
 | **Thẻ website ↔ Page** ở Bài viết FB và Bài website; lọc theo thẻ; bấm thẻ mở bài bên kia | ✅ PR #53. Đã bấm trên trang thật: thẻ, bộ lọc, mở bài hai chiều | | Anh Thái |
-| **Bài opalina.vn** (docs/SAN-PHAM-WEB.md): sản phẩm chưa có bài trên Page, đưa về bot để soạn | ✅ PR #53, #54, workflow riêng. Đã dùng thật từ web: nhẫn 1520 lấy 10 ảnh trong 18 giây, ra nháp `D2612252350i89` trong khoảng 1 phút; bông tai 1525 gửi sang Telegram, bộ #86 | Duyệt nháp nhẫn; soạn tiếp bộ #86 trên Telegram | Anh Thái |
+| **Bài opalina.vn** (docs/SAN-PHAM-WEB.md): sản phẩm chưa có bài trên Page, đưa về bot để soạn | ✅ PR #53, #54, workflow riêng. **PR #65: mở tab là có danh sách trong khoảng 1 giây, chỉ đọc phần mới** (trước: 17 giây mỗi lần mở lại trang); kết quả quét nằm ở bảng `content_quet`. Đã dùng thật từ web: nhẫn 1520 lấy 10 ảnh trong 18 giây, ra nháp `D2612252350i89` trong khoảng 1 phút; bông tai 1525 gửi sang Telegram, bộ #86 | Duyệt nháp nhẫn; soạn tiếp bộ #86 trên Telegram | Anh Thái |
 | Dashboard giai đoạn 1 đến 5 (docs/DASHBOARD.md) | ✅ Xem, sửa, hẹn giờ, soạn bài, bài website, cài đặt, dọn dẹp chỉ báo cáo. Hẹn giờ từ web đã lên Page 13:02 24/12 | Chưa thử: Đăng ngay từ web, Gửi sang Telegram, ảnh HEIC, clip gần 99 MB | Anh Thái |
 | Xem danh sách hoặc lưới; số cột; khung sửa kéo được | ✅ PR #26, #33, #42 | | |
 | Người viết bài Facebook (`modelViet`) | ⚠️ `cx/gpt-6.3-astra` bị 9router trả **503** từ 11:26 24/12, cùng `cx/gpt-6.2-astra`, `cx/gpt-6.1-sol`. Hermes viết thay nên vẫn ra bài. Thử đạt: `cx/gpt-6-luna`, `cx/gpt-5.6-luna`, `cc/claude-sonnet-5-6`, `cc/claude-opus-5-6`, `cskh-chat`, `Hermes-models` | Xem hạn mức trong 9router hoặc đổi model ở màn Cài đặt | Anh Thái |
@@ -64,7 +75,7 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 | Workflow báo lỗi chung | Chưa làm, mới đề xuất | Cần lời anh | Anh Thái |
 
 ## Kiểm lần cuối
-26/12: 271 test bot, 101 test dashboard đạt; n8n thử `kb14` 25/25, `kb1`, `kb3` không lỗi. 25/12: `kb6`, `kb7`, `kb8`, `kb10`, `kb11`, `kb12`, `kb13` đạt.
+26/12: 304 test bot, 111 test dashboard đạt; n8n thử `kb13 sp` 25/25, trình duyệt `kb-sp` 15/15, `kb14` 25/25, `kb1`, `kb3` không lỗi. 25/12: `kb6`, `kb7`, `kb8`, `kb10`, `kb11`, `kb12`, `kb13` đạt.
 
 ## Ghi chú cho mọi agent
 - Nhiều phiên Claude cùng làm. Trước khi đẩy n8n: xem mục Đang giữ việc, PR đang mở, chạy `scripts/n8n-so-ban.js`.

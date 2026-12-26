@@ -6,7 +6,7 @@ Bắt đầu phiên mới, đọc theo thứ tự:
 1. `docs/BAN-GIAO.md`: dự án đang ở đâu, việc còn mở, việc chưa thử thật.
 2. `AGENTS.md`: luật sửa code, đẩy n8n, điều cấm.
 3. `docs/YEU-CAU-QUYET-DINH.md`: cách làm việc anh Thái muốn, những gì anh đã chốt.
-4. `STATUS.md`: mã bản đang chạy của từng phần.
+4. `STATUS.md`: ai đang giữ việc gì, việc sắp làm, mã bản đang chạy của từng phần.
 5. `docs/KINH-NGHIEM.md`: đọc trước khi đẩy lên n8n hoặc dựng máy thử.
 
 Luật không được quên:

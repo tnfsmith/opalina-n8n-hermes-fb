@@ -1,6 +1,6 @@
 # Tin để dán cho Claude tiếp theo
 
-Chép nguyên khối dưới đây làm tin đầu tiên trong phiên mới. Phần VIỆC LẦN NÀY để trống cho anh ghi việc mới; chuyển chiến dịch cũ sang dịp mới, thẻ đăng 1 lần / đăng lại và style theo dịp, giá đang giảm từ website và bài ngắn hơn đã xong (PR #58 đến #63). Cập nhật 26/12/2026 16:45 (giờ VN).
+Chép nguyên khối dưới đây làm tin đầu tiên trong phiên mới. Phần VIỆC LẦN NÀY để trống cho anh ghi việc mới; chuyển chiến dịch cũ sang dịp mới, thẻ đăng 1 lần / đăng lại và style theo dịp, giá đang giảm từ website và bài ngắn hơn đã xong (PR #58 đến #63), tab Bài opalina.vn mở nhanh đã xong (PR #65). Cập nhật 26/12/2026 18:55 (giờ VN).
 
 ```text
 Em nhận bàn giao dự án Opalina: bot Telegram @opalinacontent_bot soạn và đăng bài lên Facebook Page Opalina PEARL, đăng sản phẩm lên opalina.vn, cùng dashboard content.opalina.vn. Trả lời anh bằng tiếng Việt, ngắn, dễ hiểu, gọi "anh", xưng "em".
@@ -12,17 +12,17 @@ REPO: tnfsmith/opalina-n8n-hermes-fb, nhánh main. Đây là nguồn sự thật
 2. docs/BAN-GIAO.md: đang ở đâu, bản đang chạy, việc đang mở, việc chờ anh
 3. AGENTS.md: luật sửa mã, điều cấm
 4. docs/YEU-CAU-QUYET-DINH.md: anh đã chốt gì, anh muốn làm việc thế nào
-5. STATUS.md: từng phần, mục Đang giữ việc
+5. STATUS.md: Đang giữ việc (ai đang làm gì), Sắp làm (việc nào chờ gì), từng phần
 6. docs/KINH-NGHIEM.md: cách đẩy n8n, n8n thử, các bẫy
 Đụng tới phần nào thì đọc thêm docs/RUNBOOK.md, DATA.md, DASHBOARD.md, DONG-BO-LINK.md, SAN-PHAM-WEB.md, CONTENT-MODEL.md và 6 mục cuối CHANGELOG.md.
 
 KIỂM TRƯỚC, CHỈ XEM, CHƯA SỬA GÌ
 - Mở https://n8n.ainextbrain.com/home/workflows trong trình duyệt anh đã đăng nhập, chạy scripts/n8n-so-ban.js rồi await soBan(). Mã bản phải khớp lúc bàn giao:
-  bot DCM19IahKqTTl0sT = a9fd8018 · đồng bộ link utO9kmdXq4IIXo8x = 320c0d96 · lấy sản phẩm htTwYK4uISsr7oqN = 32a9039c · cổng đọc AZl29nIQmdXptwSB = 7f1cdacd · ra lệnh 3kNg0DVbPRs2RBSh = d5046127 · soạn FhAdHHM8xEd4qTYg = f48cd3ea · quản lý qRhQarKbq1RW53Bu = c184cef3 · đồng bộ nguồn gHZTYEmTLHNa2Vze = 81fb3cdf
+  bot DCM19IahKqTTl0sT = a9fd8018 · đồng bộ link utO9kmdXq4IIXo8x = 320c0d96 · lấy sản phẩm htTwYK4uISsr7oqN = 54748f57 · cổng đọc AZl29nIQmdXptwSB = 7f1cdacd · ra lệnh 3kNg0DVbPRs2RBSh = d5046127 · soạn FhAdHHM8xEd4qTYg = f48cd3ea · quản lý qRhQarKbq1RW53Bu = ea5a2e5e · đồng bộ nguồn gHZTYEmTLHNa2Vze = 81fb3cdf
   Khác thì xem STATUS.md, CHANGELOG.md: có phiên khác đã bật bản mới. Không ghi trong đó thì báo anh trước khi đẩy.
 - Node Cấu hình của bot và đồng bộ link báo khác repo là đúng.
-- Xem PR đang mở trên GitHub. Lúc bàn giao không còn PR nào mở. PR #58 đến #63 (chuyển chiến dịch cũ sang dịp mới, thẻ đăng 1 lần / đăng lại, mỗi bài một cảnh, màn Style theo dịp và /style, giá đang giảm từ website vào bài và bìa) đã bật và gộp ngày 26/12.
-- Chạy bộ test trong README: phải đạt 297 test bot, 109 test dashboard (số có thể tăng nếu có việc mới).
+- Xem PR đang mở trên GitHub. Lúc bàn giao không còn PR nào mở. PR #58 đến #65 (tab Bài opalina.vn chỉ đọc phần mới, chuyển chiến dịch cũ sang dịp mới, thẻ đăng 1 lần / đăng lại, mỗi bài một cảnh, màn Style theo dịp và /style, giá đang giảm từ website vào bài và bìa) đã bật và gộp ngày 26/12.
+- Chạy bộ test trong README: phải đạt 304 test bot, 111 test dashboard (số có thể tăng nếu có việc mới).
 
 LUẬT KHÔNG ĐƯỢC QUÊN
 - Việc anh đã nhờ, làm xong và kiểm đạt: tự bật trên n8n và gộp PR, rồi báo kết quả, không hỏi lại. Việc anh chưa nhờ, kể cả lỗi tự thấy: báo trước, anh quyết rồi mới sửa.
