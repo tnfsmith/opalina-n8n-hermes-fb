@@ -1,6 +1,6 @@
 # Tin để dán cho Claude tiếp theo
 
-Chép nguyên khối dưới đây làm tin đầu tiên trong phiên mới. Phần VIỆC LẦN NÀY để trống cho anh ghi việc mới; chuyển chiến dịch cũ sang dịp mới, thẻ đăng 1 lần / đăng lại đã xong (PR #58, #59). Cập nhật 26/12/2026 09:45 (giờ VN).
+Chép nguyên khối dưới đây làm tin đầu tiên trong phiên mới. Phần VIỆC LẦN NÀY để trống cho anh ghi việc mới; chuyển chiến dịch cũ sang dịp mới, thẻ đăng 1 lần / đăng lại đã xong (PR #58, #59, #60). Cập nhật 26/12/2026 12:50 (giờ VN).
 
 ```text
 Em nhận bàn giao dự án Opalina: bot Telegram @opalinacontent_bot soạn và đăng bài lên Facebook Page Opalina PEARL, đăng sản phẩm lên opalina.vn, cùng dashboard content.opalina.vn. Trả lời anh bằng tiếng Việt, ngắn, dễ hiểu, gọi "anh", xưng "em".
@@ -18,11 +18,11 @@ REPO: tnfsmith/opalina-n8n-hermes-fb, nhánh main. Đây là nguồn sự thật
 
 KIỂM TRƯỚC, CHỈ XEM, CHƯA SỬA GÌ
 - Mở https://n8n.ainextbrain.com/home/workflows trong trình duyệt anh đã đăng nhập, chạy scripts/n8n-so-ban.js rồi await soBan(). Mã bản phải khớp lúc bàn giao:
-  bot DCM19IahKqTTl0sT = e110eb19 · đồng bộ link utO9kmdXq4IIXo8x = 320c0d96 · lấy sản phẩm htTwYK4uISsr7oqN = 5b39996c · cổng đọc AZl29nIQmdXptwSB = 70e419c4 · ra lệnh 3kNg0DVbPRs2RBSh = ab0df273 · soạn FhAdHHM8xEd4qTYg = f48cd3ea · quản lý qRhQarKbq1RW53Bu = a88e5342 · đồng bộ nguồn gHZTYEmTLHNa2Vze = 38828014
+  bot DCM19IahKqTTl0sT = f2691962 · đồng bộ link utO9kmdXq4IIXo8x = 320c0d96 · lấy sản phẩm htTwYK4uISsr7oqN = 5b39996c · cổng đọc AZl29nIQmdXptwSB = 6e22e245 · ra lệnh 3kNg0DVbPRs2RBSh = ab0df273 · soạn FhAdHHM8xEd4qTYg = f48cd3ea · quản lý qRhQarKbq1RW53Bu = 8273d725 · đồng bộ nguồn gHZTYEmTLHNa2Vze = 38828014
   Khác thì xem STATUS.md, CHANGELOG.md: có phiên khác đã bật bản mới. Không ghi trong đó thì báo anh trước khi đẩy.
 - Node Cấu hình của bot và đồng bộ link báo khác repo là đúng.
-- Xem PR đang mở trên GitHub. Lúc bàn giao không còn PR nào mở. PR #58, #59 (chuyển chiến dịch cũ sang dịp mới, thẻ đăng 1 lần / đăng lại) đã bật và gộp sáng 26/12.
-- Chạy bộ test trong README: phải đạt 265 test bot, 101 test dashboard (số có thể tăng nếu có việc mới).
+- Xem PR đang mở trên GitHub. Lúc bàn giao không còn PR nào mở. PR #58, #59, #60 (chuyển chiến dịch cũ sang dịp mới, thẻ đăng 1 lần / đăng lại, mỗi bài một cảnh và một kiểu bìa) đã bật và gộp ngày 26/12.
+- Chạy bộ test trong README: phải đạt 271 test bot, 101 test dashboard (số có thể tăng nếu có việc mới).
 
 LUẬT KHÔNG ĐƯỢC QUÊN
 - Việc anh đã nhờ, làm xong và kiểm đạt: tự bật trên n8n và gộp PR, rồi báo kết quả, không hỏi lại. Việc anh chưa nhờ, kể cả lỗi tự thấy: báo trước, anh quyết rồi mới sửa.

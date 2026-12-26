@@ -16,7 +16,7 @@
    hermes -p opalina_cskh skills list | grep opalina
    grep -m1 -H version ~/.hermes/profiles/opalina_cskh/skills/opalina/*/SKILL.md
    ```
-   Đúng khi dòng cuối ra `opalina-event-visual` 2.3.0, `opalina-fb-content` 3.3.0, `opalina-web-product` 1.4.4. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
+   Đúng khi dòng cuối ra `opalina-event-visual` 2.4.0, `opalina-fb-content` 3.4.0, `opalina-web-product` 1.4.4. Lệnh khởi động lại làm trợ lý CSKH ngắt vài giây, nên chạy lúc vắng khách. Skill cũ bị thay hẳn; muốn quay lại thì `git checkout <commit cũ>` rồi chạy lại `install.sh`.
 4. **Publish** workflow. Kiểm: nhắn `/start` → bot trả lời hướng dẫn.
 5. R2: không đặt lifecycle xóa theo tuổi file (ảnh cũ vẫn được ♻️ dùng lại). Xem mục B5.
 
@@ -113,7 +113,9 @@ Dịp cũ hết, dịp mới bắt đầu bán: bot viết lại từng bài cũ
 - **Mở ở đâu:** web, màn Đăng lại FB, nút **🔄 Chuyển chiến dịch cũ**, hoặc nút **Chuyển sang …** trên lịch đã kết thúc. Telegram: `/xoay` rồi **🔄 Chuyển chiến dịch cũ sang dịp mới**. Chọn chiến dịch nguồn, bỏ bớt bài nếu muốn, chọn một trong hai:
   - **Viết thành bản nháp:** xem từng bài rồi bấm Bật lịch. Chưa bài nào lên Facebook.
   - **Viết xong thì chạy lịch luôn:** viết đủ bài thì lịch tự chạy, tới giờ là đăng.
-- **Giữ nguyên:** mẫu, giá, giá gốc, phần trăm, giá từng món của combo, người nhận, ảnh gốc, clip, mẫu dải giá đã chọn tay. **Làm mới:** lời bài, hashtag, kiểu trang trí và tiêu đề bìa. Mỗi bài một kiểu bìa của dịp mới. Hạn ưu đãi cũ đã qua thì bỏ hạn, giữ giá.
+- **Giữ nguyên:** mẫu, giá, giá gốc, phần trăm, giá từng món của combo, người nhận, ảnh gốc, clip, mẫu dải giá đã chọn tay. **Làm mới:** lời bài, hashtag, kiểu trang trí và tiêu đề bìa. Hạn ưu đãi cũ đã qua thì bỏ hạn, giữ giá.
+- **Bài nào cũng khác bài nào:** trước khi viết, bot đọc các bài cùng dịp trong 60 ngày rồi chọn cho bài mới một **cảnh**, một **góc viết** (theo dịp, quà tặng, phối đồ, bán hàng, tạp chí) và một **kiểu bìa** ít dùng nhất. Bài có clip không có bìa nên không chiếm suất kiểu bìa. Đề bài nêu câu mở, câu ưu đãi của các bài trước và những hình ảnh đã dùng từ hai bài (nhà hàng, váy đen, nâng ly…) để tránh; viết xong bot soát lại, còn trùng thì nhờ sửa một lần. Bấm **Viết lại** trên bản nháp đã chuyển dịp thì sang cảnh khác, bìa giữ nguyên.
+  - Danh sách cảnh: `data/canh-dip.json` (19 dịp, mỗi dịp từ 8 cảnh). Thêm cảnh thì thêm một dòng `[mã, góc, cảnh]`, build rồi đẩy lại bot. Luật chọn và danh sách hình ảnh hay lặp: `code/da-viet.js`.
 - Mỗi bài khoảng 2 phút. **⏹ Dừng viết tiếp** thì các bài đã viết vẫn còn. n8n khởi động lại giữa chừng thì lịch 5 phút viết tiếp; một bài viết quá 20 phút coi như hỏng và được thử lại một lần.
 - AI còn nhắc dịp cũ thì bot nhờ sửa, vẫn còn thì bỏ câu đó, bỏ không nổi thì không lưu bài và nêu lý do. Bìa không dựng được thì bài dùng ảnh gốc và **nằm ngoài lịch** tới khi bìa được làm lại.
 - Bản nháp tới lượt thì lên Page lần đầu (tin “🆕 Đã đăng bài mới”), các vòng sau là đăng lại như thường.

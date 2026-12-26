@@ -14,9 +14,10 @@
 
 `media_json` = `[{key, kind, mime, edits: {light: "edited/…", event_christmas: "edited/…"}}]`.
 
-`meta_json` (bài Facebook) = `{v, goc, than, the, ud, uk, cau, giong, tu, an, ls}`:
+`meta_json` (bài Facebook) = `{v, goc, than, the, ud, uk, cau, giong, canh, tu, an, ls}`:
 - `goc`: ID bản nháp đầu tiên của mẫu. Mọi bản nhân ra, bản lưu, bài web (`<goc>W`) dùng chung khóa này, nhờ vậy nút 🌐 và kho luôn khớp.
 - `than` thân bài, `the` hashtag, `cau` câu dẫn ưu đãi, `giong` giọng viết (khóa trong `code/styles.js`; `yeu`, `me`, `dongnghiep` là lời người tặng, `code/nguoi-nhan.js`). `caption` luôn được dựng lại từ các phần này (`dungBai` trong `code/bai.js`), không cắt ghép chữ.
+- `canh` mã cảnh của bài chuyển dịp (`data/canh-dip.json`), chỉ bài chuyển dịp mới có. Bài sau đọc mục này cùng `giong` và kiểu bìa để chọn thứ ít dùng nhất (`code/da-viet.js`). Lấy lại bản trước thì `canh` vẫn là của bản sau, chỉ lệch số đếm.
 - `ud` giá và ưu đãi đã đọc: `ma` nhãn, `thu` giá khách trả, `goc` giá gốc, `giam` phần trăm in ra (0 = không in), `pct` phần trăm chủ shop gõ, `bot` số tiền giảm đã gõ, `tiet_kiem`, `to` con số in to (`tien` hoặc `pct`), `den` hạn, `luat` phiên bản cách tính (`LUAT_GIA` trong `code/uu-dai.js`, hiện là 3 từ khi có combo; "luật giá số 2" trong AGENTS.md là tên luật anh Thái chốt 22/12, vẫn đang áp dụng). Dòng thiếu hoặc khác `luat` là bài tính theo luật cũ: `docMeta` tính lại khi đọc, trừ bài đã đăng. `uk` khóa ưu đãi dùng trong tên ảnh bìa.
 - `ls` tối đa 5 bản trước (thân bài, ghi chú, dịp, kiểu bìa); sửa lời bài đã đăng cũng cất lời cũ vào đây. `an` = thời điểm bỏ khỏi kho (mili giây; dòng trước 22/12/2026 tối ghi `true`). `tu` = tạo từ bản nào.
 Bài web dùng `{v, goc, fb, fbn}`: `fb` bài Facebook đã mở, `fbn` ghi chú lúc soạn, khác ghi chú hiện tại thì nút đổi thành "Cập nhật bài web".
