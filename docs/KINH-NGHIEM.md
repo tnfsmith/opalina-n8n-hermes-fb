@@ -54,6 +54,8 @@ Nhiều phiên Claude hay cùng làm một lúc (tối 25/12 có ba phiên). Tr�
 | `xoay.js`, `chien-dich.js`, `gio.js`, `don.js`, `97-don-thu-muc.js` | bot, cổng quản lý |
 | `ban-sua.js` | bot, cổng đọc |
 | `da-viet.js`, `chuyen-dip.js`, `data/canh-dip.json` | bot |
+| `style-dip.js` | bot |
+| `ve-bia.js`, `hoa-tiet.js`, `cover-kit.json`, `cover-font.json`, `tieu-de-style.json` | bot; chạy thêm `gen-style-anh.mjs`, `gen-ve-web.mjs` rồi gộp PR để web và ảnh mẫu theo kịp |
 | `sp-web.js` | bot, đồng bộ link |
 | `cheo.js` | bot, cổng đọc, lấy sản phẩm |
 | `web-chuan.js`, `phan-loai.js`, `sua-bai.js`, các tệp còn lại, phần khác của `data/web-standard.json` | bot |

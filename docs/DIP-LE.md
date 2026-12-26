@@ -43,4 +43,6 @@ Ngày âm lịch 2027–2030 trong `data/occasions-them.json` tính bằng thu�
 3. `code/hoa-tiet.js`: hàm vẽ cùng mã. Chỉ vẽ ở mép và góc, chừa tiêu đề, ảnh, dải giá, logo.
 4. `data/cover-kit.json`: tiêu đề. Chữ chưa có nét: chạy `scripts/gen-cover-font.py`.
 5. Dịp mới có ngày: `data/occasions-them.json`.
-6. Build, chạy test, dựng thử bìa và **nhìn bằng mắt** cả ba bố cục.
+6. Build, chạy `node scripts/gen-fb-skill.mjs`, `node scripts/gen-style-anh.mjs`, `node scripts/gen-ve-web.mjs`, chạy test, rồi **nhìn bằng mắt** ảnh trong `docs/style/`.
+
+Style chỉ cần phối lại họa tiết, màu, tiêu đề có sẵn thì không cần sửa mã: tạo ngay ở màn Style theo dịp trên web (RUNBOOK §B2c).

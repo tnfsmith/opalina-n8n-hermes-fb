@@ -65,6 +65,7 @@ Gom từ các cuộc trao đổi 22 đến 25/12/2026, để phiên hoặc tài 
 | 26/12 00:39 | Màn Đăng lại FB trên web phải **giống bot Telegram**. Bài viết FB có tab **"Đăng lại FB"** để phân biệt bài đăng 1 lần và bài đăng lại n lần | DASHBOARD.md, mục Bài viết FB: bài đăng 1 lần và bài đăng lại |
 | 26/12 00:39 | **Chuyển chiến dịch cũ sang dịp mới** (Christmas2026 → NewYear2027) khi dịp cũ vừa hết và dịp mới đang diễn ra, chọn chạy luôn hoặc bản nháp, để lúc nào cũng có bài đăng. Giữ toàn bộ giá, sale, thông tin, ảnh, clip; chỉ làm mới bìa và lời bài theo dịp mới | RUNBOOK §B3d |
 | 26/12 12:13 | Bài chuyển từ Christmas2026 sang NewYear2027 phải dùng style **đa dạng và chuẩn**, các bài trong một đợt không giống nhau | RUNBOOK §B3d |
+| 26/12 13:03 | **Một menu liệt kê đủ style, banner, kiểu bảng giá theo từng sự kiện** để anh chọn bộ nào dùng cho dịp nào, dùng luôn khi chuyển từ sự kiện này sang sự kiện khác. **Cho tạo thêm nhiều style**; chuyển sự kiện hay viết bài mới đều phải tránh trùng, đa dạng cho sinh động | RUNBOOK §B2c, DASHBOARD.md mục Style theo dịp |
 
 Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày 23/12) chỉ áp cho năm mục anh nhờ lúc đó.
 
@@ -76,6 +77,7 @@ Câu "làm xong thì merge các PR này, không cần nhắc lại" (21:25 ngày
 - Bài không trang trí đăng trong một dịp lớn thì tính vào dịp đó.
 - Chuyển chiến dịch: viết thành **bài mới**, bài cũ trên Page giữ nguyên; mặc định lúc 8h05 bot tự viết sẵn bản nháp (tối đa 10 bài, trong 3 ngày sau khi dịp cũ hết), không tự đăng; bài bìa hỏng nằm ngoài lịch; hạn ưu đãi đã qua thì bỏ hạn, giữ giá; bài viết cho Năm mới phải đúng cả trước và sau 1/1.
 - Bài chuyển dịp: bộ cảnh từng dịp (`data/canh-dip.json`, 155 cảnh), hai kiểu bìa Năm mới “Khởi Đầu Rực Rỡ” và “Tinh Khôi Năm Mới”, viết lại cả 8 bản nháp NewYear2027 trưa 26/12 (bản trước vẫn lấy lại được trong từng bài).
+- Style theo dịp: 46 style và 4 bảng giá thêm ngày 26/12 (tên, tiêu đề, màu); mặc định bật tất cả; bài mới lấy style ít dùng nhất trong 60 ngày và đổi luôn bố cục, kể cả bài không chọn gì; chuyển dịp cũng đổi bố cục (trước đó giữ bố cục bài cũ); bảng giá đi theo style, trừ khi anh chọn tay; 8 bản nháp NewYear2027 không dựng lại theo bộ mới; tối đa 40 style tự tạo.
 - Ba giọng người nhận và 12 mẫu dải giá: anh đã cho bật nhưng chưa nhận xét về giọng hay mẫu.
 - Số cột mặc định: 5 khi menu mở, 6 khi menu đóng.
 - Đồng bộ link: đổi cả bài đang hẹn giờ; giữ chữ "Website Opalina:", chỉ thay link; lỗi thì thử lại sau 15 phút, 2 giờ, 12 giờ; bài đã xóa khỏi Page thì chỉ đổi trong kho mẫu.

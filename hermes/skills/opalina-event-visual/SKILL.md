@@ -1,7 +1,7 @@
 ---
 name: opalina-event-visual
 description: Ảnh bìa trang sức Opalina theo dịp lễ Việt Nam, nhiều kiểu trang trí sang trọng, có logo, dải giá đúng số, giữ đúng sản phẩm.
-version: 2.4.0
+version: 2.5.0
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
@@ -37,9 +37,9 @@ Khi chủ shop gửi nhiều ảnh và nhờ "ghép làm bìa" (nút 🧩 Bìa g
 - Ảnh trùng góc, khác mẫu, hoặc chỉ có một ảnh thì giữ bìa đơn. Lỗi dựng thì dùng ảnh gốc và báo rõ.
 
 ## Kiểu trang trí theo dịp (🎀)
-Mỗi dịp có 3 đến 6 kiểu, tổng cộng 84 lựa chọn, danh sách đầy đủ ở `references/kieu-trang-tri.md`. Ví dụ Tết Nguyên Đán: Hoa mai, hoa đào · Bánh chưng, bánh tét · Dân gian ngày Tết · Lì xì, đồng tiền lộc · Cành quất trĩu quả · Sơn mài vàng son.
+Mỗi dịp có 5 đến 9 kiểu, tổng cộng 130 lựa chọn, danh sách đầy đủ ở `references/kieu-trang-tri.md`. Ví dụ Tết Nguyên Đán: Hoa mai, hoa đào · Bánh chưng, bánh tét · Dân gian ngày Tết · Lì xì, đồng tiền lộc · Cành quất trĩu quả · Sơn mài vàng son.
 - Bố cục và kiểu là hai lựa chọn riêng, ghép được với nhau. `image_mode` lưu dạng `<bố cục>.<mã kiểu>`, ví dụ `pair_lehoi.banhtet`. Không có đuôi thì dùng kiểu đầu tiên của dịp.
-- Bản nháp mới tự xoay kiểu trong dịp để các bài liên tiếp không giống nhau. Chủ shop đổi bằng nút **🎀 Trang trí** hoặc gõ tên kiểu: "trang trí bánh chưng bánh tét", "kiểu dân gian ngày Tết", "nền dải ngọc trai". Kiểu riêng của một dịp thì bìa chuyển hẳn sang dịp đó.
+- Bản nháp mới lấy kiểu **ít dùng nhất trong 60 ngày** của dịp, đổi luôn bố cục, dùng hết các kiểu rồi mới quay lại. Chủ shop chọn kiểu nào được dùng cho dịp nào ở màn Style theo dịp (https://content.opalina.vn/#/style) hoặc lệnh `/style`, và tạo thêm kiểu mới ở đó; kiểu đang tắt thì không tự lấy, trừ khi chủ shop gọi tên. Chủ shop đổi bằng nút **🎀 Trang trí** hoặc gõ tên kiểu: "trang trí bánh chưng bánh tét", "kiểu dân gian ngày Tết", "nền dải ngọc trai". Kiểu riêng của một dịp thì bìa chuyển hẳn sang dịp đó.
 - Câu tả sản phẩm không phải lệnh trang trí: "nhẫn hoa hồng", "mặt trái tim" không đổi bìa.
 - Hình vẽ bằng JS (`code/hoa-tiet.js`, `code/ve-bia.js`), chỉ nằm ở mép và góc, không che ảnh, chữ, dải giá, logo. Cùng mã kiểu có câu bối cảnh tiếng Anh cho model ảnh ở bìa đơn.
 - Đúng phong tục: mai vàng và bánh tét của miền Nam, đào hồng và bánh chưng của miền Bắc; không dùng nền trắng đen hay cúc trắng cho Tết; Vu Lan dùng sen và hoa hồng, tông trầm; không in cờ, không đùa về lịch sử ở 30/4 và 2/9. Chi tiết từng dịp: skill `opalina-fb-content`, `references/dip-le.md`.
@@ -48,8 +48,8 @@ Mỗi dịp có 3 đến 6 kiểu, tổng cộng 84 lựa chọn, danh sách đ�
 ## Bìa khi chuyển bài sang dịp mới
 Bài của dịp vừa hết được viết lại cho dịp kế tiếp (luật chữ: skill `opalina-fb-content`, mục Chuyển bài của dịp vừa hết sang dịp mới). Phần bìa:
 - **Dựng lại từ ảnh gốc,** không bao giờ sửa trên bìa cũ: bìa cũ đã có cây thông, quả châu, tiêu đề và logo của dịp trước.
-- Giữ bố cục bài cũ (ghép đôi, tạp chí, lễ hội hoặc bìa đơn), đổi kiểu trang trí, tiêu đề, bảng màu sang dịp mới. Nhiều bài chuyển cùng lúc thì mỗi bìa lấy kiểu **ít dùng nhất** trong các bài cùng dịp, hết các kiểu của dịp rồi mới lặp lại. Bài clip không có bìa nên không tính. Năm mới có 6 kiểu: Pháo hoa, Nâng ly, Kim tuyến, Bóng bay, Nét vàng art deco (“Khởi Đầu Rực Rỡ”), Dải ngọc trai (“Tinh Khôi Năm Mới”).
-- Dải giá in **đúng con số cũ**: giá khách trả, giá gốc, phần trăm. Mẫu dải đã chọn tay thì giữ, chưa chọn thì theo dịp mới. Hạn cũ đã qua thì không in.
+- Bìa ghép vẫn là bìa ghép, bìa đơn vẫn là bìa đơn; đổi kiểu trang trí, bố cục (thiệp, tạp chí, lễ hội), tiêu đề, bảng màu sang dịp mới. Nhiều bài chuyển cùng lúc thì mỗi bìa lấy kiểu **ít dùng nhất** trong các bài cùng dịp, hết các kiểu của dịp rồi mới lặp lại. Bài clip không có bìa nên không tính. Năm mới có 8 kiểu, xem `references/kieu-trang-tri.md`.
+- Dải giá in **đúng con số cũ**: giá khách trả, giá gốc, phần trăm. Mẫu dải đã chọn tay thì giữ, chưa chọn thì theo kiểu trang trí mới. Hạn cũ đã qua thì không in.
 - Clip giữ nguyên, không có bìa. Dựng bìa hỏng thì bài dùng ảnh gốc và nằm ngoài lịch cho tới khi bìa được làm lại.
 - Bìa phải đọc đúng suốt đợt bán: Năm mới còn bán tới 9/1 nên không in số đếm ngược hay ngày 31/12.
 
@@ -57,7 +57,7 @@ Bài của dịp vừa hết được viết lại cho dịp kế tiếp (luật
 Ghi chú có giá kèm ưu đãi hoặc có nhãn (sale, hot, flash sale, siêu khuyến mãi, ngày đôi 1.1, black friday, tri ân khách hàng, tạ ơn, khai trương, nhãn tự đặt) thì n8n **tự vẽ** dải giá lên bìa bằng JS (`dealBar`, `addDeal` trong `code/ve-bia.js`): con dấu mang con số lớn, nhãn, giá khách trả, giá gốc gạch ngang, con số còn lại, hạn.
 - **Luật giá** (chủ shop chốt 22/12/2026): số tiền gõ là giá khách trả, phần trăm gõ là phần trăm in ra, giá gốc tính ngược. `3tr 30%` in 3.000.000đ, giá gốc 4.290.000đ, giảm 30%. **Không bao giờ in phần trăm khác con số chủ shop đã gõ.**
 - **Con dấu:** tiết kiệm từ 500.000đ trở lên thì in số tiền ("GIẢM 1,29 TRIỆU"), ít hơn thì in phần trăm ("GIẢM 30%"). Con số kia nằm trong nhãn nhỏ bên phải.
-- **Mẫu dải:** 12 mẫu, trong đó hai mẫu nhìn xuyên xuống nền bìa (Kính mờ trong suốt, Trong suốt viền vàng). Mỗi dịp và mỗi kiểu trang trí tự có một mẫu hợp màu; Vu Lan, 20/11, Ngày của Mẹ dùng mẫu nhã. Chủ shop đổi bằng nút **🏷 Dải giảm giá** hoặc gõ: "dải trong suốt", "dải xanh rêu", "dải tự chọn". Danh sách: [dai-giam-gia.md](references/dai-giam-gia.md).
+- **Mẫu dải:** 16 mẫu, trong đó hai mẫu nhìn xuyên xuống nền bìa (Kính mờ trong suốt, Trong suốt viền vàng). Mỗi dịp và mỗi kiểu trang trí tự có một mẫu hợp màu; Vu Lan, 20/11, Ngày của Mẹ dùng mẫu nhã. Chủ shop đổi bằng nút **🏷 Dải giảm giá** hoặc gõ: "dải trong suốt", "dải xanh rêu", "dải tự chọn". Danh sách: [dai-giam-gia.md](references/dai-giam-gia.md).
 - **Combo:** con dấu, giá lớn, giá gốc và phần trăm là của cả bộ; dải cao thêm một hàng ghi "COMBO 2 MÓN" và giá, mức giảm từng món. Một món thì dải như thường.
 - Bìa ghép: chừa sẵn một dải phía dưới, ảnh không chạm vào. Bìa đơn: nối thêm dải bên dưới ảnh. **Không bao giờ in lên ảnh sản phẩm.**
 - Không nhờ model ảnh vẽ chữ, giá hay nhãn giảm giá: model hay viết sai số.

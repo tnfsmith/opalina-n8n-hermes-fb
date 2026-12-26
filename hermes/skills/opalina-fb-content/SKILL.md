@@ -1,7 +1,7 @@
 ---
 name: opalina-fb-content
 description: Viết bài bán hàng ảnh và video Facebook cho Opalina Pearl, đúng luật giá, đúng dịp lễ, thúc người đọc nhắn mua.
-version: 3.4.0
+version: 3.5.0
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]

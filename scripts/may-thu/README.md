@@ -6,6 +6,7 @@ Chạy đúng workflow trong repo với Telegram, WordPress, R2, Facebook và mo
 ```bash
 cp -r scripts/may-thu /tmp/may-thu && cd /tmp/may-thu
 npm install                     # Node 24 và n8n 2.50.18, mất vài phút
+# máy không tải được bản dựng sẵn: npm install --ignore-scripts, rồi (cd node_modules/sqlite3 && npx prebuild-install -r napi) và (cd node_modules/node && node installArchSpecificPackage.js)
 export REPO=/đường/dẫn/opalina-n8n-hermes-fb
 node gia.mjs &                  # máy giả, cổng 9100
 N8N_USER_FOLDER=$PWD/du N8N_PORT=5700 N8N_LISTEN_ADDRESS=127.0.0.1 \
@@ -37,6 +38,7 @@ Sửa code trong repo thì build lại, chạy lại `chay.mjs` rồi kịch b�
 - `kb12`: bản sửa của sản phẩm đang bán: soạn, sửa tay xen vào, cập nhật, WordPress lỗi (`/_put`), bấm hai nơi cùng lúc, lấy lại bản cũ. Chạy ngay sau `chay.mjs` với `gia.mjs` vừa mở lại.
 - `kb13` (ngay sau `chay.mjs`, `gia.mjs` vừa mở lại): mọi lệnh trong `data/lenh-bot.json` gõ một mình, sửa lời bài trên Page, lấy sản phẩm opalina.vn, cổng quản lý. Chạy từng phần: `node kb13.mjs lenh`, `page`, `sp`, mỗi phần khoảng một phút.
 - `kb14` (ngay sau `chay.mjs`, khoảng một phút): chuyển chiến dịch Giáng sinh sang Năm mới từ web và lúc 8h05, bật lịch, tới giờ đăng. Dịp lấy theo ngày thật nên chỉ chạy được từ 26/12 đến 09/01/2027.
+- `kb15` (ngay sau `chay.mjs`, nửa phút): `/style` bật tắt style, web lưu style tự tạo và bảng giá, soạn hai bài liền ra hai bìa khác nhau; bìa lưu ở `bia15-1.jpg`, `bia15-2.jpg`.
 - `kb8`: màn Gắn link trên web: cổng quản lý thật gọi workflow đồng bộ link. Chạy ngay sau `chay.mjs`, hoặc sau khi khởi động lại `gia.mjs`.
 - `xem-link.mjs`, `kb-link.cjs`: mở màn Bài website (danh sách, lưới) và Gắn link rồi bấm thử (cách chạy ghi ở đầu tệp).
 - `xem-web.mjs`, `kb-web.cjs`: mở màn Bài website với bot giả rồi bấm thử các nút lưu, sửa phân loại, soạn lại (cách chạy ghi ở đầu tệp).

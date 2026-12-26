@@ -77,7 +77,8 @@ Muốn sửa phần nào thì bắt đầu từ đây:
 | Sửa lời bài đã đăng trên Page | `n8n/dong-bo-link/` nhánh sau `Sửa lời bài?` |
 | Sản phẩm nào chưa có bài trên Page | `n8n/san-pham-web/code/sp.js` |
 | Chuyển chiến dịch sang dịp mới | `code/chien-dich.js` (cả lượt), `code/chuyen-dip.js` (chữ của từng dịp, một bài), node `Chuyển: …`; web: `hopChuyen`, `hopTienDo` trong `public/xoay.js` |
-| Chữ, kiểu trang trí của từng dịp | `data/theme-kit.json`, `data/cover-kit.json`, rồi chạy `scripts/gen-fb-skill.mjs` để skill Hermes theo kịp |
+| Chữ, kiểu trang trí của từng dịp | `data/theme-kit.json`, `data/cover-kit.json`, rồi chạy `gen-fb-skill.mjs`, `gen-style-anh.mjs`, `gen-ve-web.mjs` trong `scripts/` |
+| Style theo dịp: chọn, xoay vòng, bật tắt | `code/kieu.js` (chọn style, bảng giá), `code/da-viet.js` (ít dùng nhất), `code/style-dip.js` và `155-style-dip.js` (`/style`); web: `public/style.js` |
 | Lệnh `/` của bot | `data/lenh-bot.json`, rồi chạy `scripts/gen-lenh-bot.mjs` |
 
 Liên quan nhưng không thuộc repo này: `tnfsmith/telebot-shop` (shop, bot bán hàng, nguồn lịch dịp) và `tnfsmith/opalina-fb-cskh` (bot trả lời bình luận). Không sửa hai chỗ này khi anh chưa nhờ.
