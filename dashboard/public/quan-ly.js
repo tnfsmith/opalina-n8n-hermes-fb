@@ -3,10 +3,10 @@
 "use strict";
 const QL = { biet: false, mo: false, rev: 0, cai: {}, model: [], moi: [], dongBo: {}, giuNgay: {}, loi: "" }, KHO = { dl: null, loi: "", dang: false };
 let SUA = {}, VE_GOC = new Set(), manCai = null, manKho = null, dangLuu = false, banMoi = null; // SUA: giá trị đang hiện trên biểu mẫu; VE_GOC: khóa sẽ trả về mặc định; banMoi: bản người khác vừa lưu, chờ bấm mở
-const TEN_CAI = { cotLuoi: "Số cột", kenh: "Kênh mua hàng", linkTrongBai: "In link", postSlots: "Giờ đăng", nguongGhiTien: "Mức in số tiền", modelViet: "Người viết bài Facebook", modelWeb: "Người viết bài website", occasionLeadDays: "Dịp lễ", chuyenDip: "Chuyển chiến dịch", dongBo: "Đồng bộ" };
+const TEN_CAI = { cotLuoi: "Số cột", kenh: "Kênh mua hàng", linkTrongBai: "In link", postSlots: "Giờ đăng", nguongGhiTien: "Mức in số tiền", modelViet: "Người viết bài Facebook", modelWeb: "Người viết bài website", occasionLeadDays: "Dịp lễ", chuyenDip: "Chuyển chiến dịch", styleDip: "Style theo dịp", styleThem: "Style tự tạo", dongBo: "Đồng bộ" };
 const banSao = v => JSON.parse(JSON.stringify(v ?? null)), giong = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const caiDoi = () => Object.keys(TEN_CAI).filter(k => QL.cai[k] && (VE_GOC.has(k) ? QL.cai[k].web || QL.cai[k].hong : !giong(SUA[k], QL.cai[k].v)));
-const datCai = v => { Object.assign(QL, v, { biet: true, loi: "" }); if (v.cai) { SUA = Object.fromEntries(Object.entries(v.cai).map(([k, x]) => [k, banSao(x.v)])); VE_GOC = new Set(); banMoi = null; manCai = null; if (v.cai.cotLuoi) datCot(v.cai.cotLuoi.v); } };
+const datCai = v => { Object.assign(QL, v, { biet: true, loi: "" }); if (v.cai) { SUA = Object.fromEntries(Object.entries(v.cai).map(([k, x]) => [k, banSao(x.v)])); VE_GOC = new Set(); banMoi = null; manCai = null; manStyle = null; if (v.cai.cotLuoi) datCot(v.cai.cotLuoi.v); } };
 // Kết quả đồng bộ đổi độc lập với cài đặt (rev không đổi): thay phần trạng thái, giữ nguyên ô đang sửa dở.
 const datNguon = v => { const doi = !giong([QL.dongBo, QL.moi, QL.model], [v.dongBo, v.moi, v.model]); if (!v.dongBo) return; Object.assign(QL, { dongBo: v.dongBo, moi: v.moi || [], model: v.model }); if (doi && !$("app").hidden) { ve(); veNguon(); } };
 async function hoiCai() {
@@ -16,7 +16,7 @@ async function hoiCai() {
   if (dangLuu || v.rev === QL.rev && QL.mo && QL.biet && !QL.loi) return datNguon(v);
   const ds = caiDoi(), trung = ds.length && ds.every(k => v.cai[k] && (VE_GOC.has(k) ? !v.cai[k].web : giong(SUA[k], v.cai[k].v))); // đúng thứ mình vừa bấm lưu mà rớt mạng
   if (QL.mo && v.rev !== QL.rev && ds.length && !trung) { banMoi = v; veLuu(); return; } // đang sửa dở: báo, không tự thay
-  datCai(v); if (!$("app").hidden && (!cu || ["cai-dat", "don-dep"].includes(man))) ve();
+  datCai(v); if (!$("app").hidden && (!cu || ["cai-dat", "don-dep", "style"].includes(man))) ve();
 }
 async function luuCai() {
   const ds = caiDoi(); if (!ds.length || dangLuu) return;
@@ -27,7 +27,7 @@ async function luuCai() {
     bao(e.message === "cai_dat_sai" ? (TEN_CAI[e.data.khoa] || "Cài đặt") + ": " + e.data.chu : loiChu(e), true);
     if (e.message === "cai_dat_sai") $("cai-" + e.data.khoa)?.scrollIntoView({ block: "start" });
     if (["cai_dat_moi", "n8n_down", "mat_mang"].includes(e.message)) { dangLuu = false; await hoiCai(); } // rớt mạng: xem thử đã lưu được chưa
-  } finally { dangLuu = false; if (man === "cai-dat") { ve(); veLuu(); } }
+  } finally { dangLuu = false; if (["cai-dat", "style"].includes(man)) { ve(); veLuu(); } }
 }
 
 // ===== Biểu mẫu cài đặt =====

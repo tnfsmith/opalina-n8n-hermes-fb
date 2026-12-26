@@ -152,7 +152,7 @@ function hopVietLai(b) {
 function hopBia(b) {
   const nut = (act, arg, t, on, tat) => el("button", { type: "button", class: "tab" + (on ? " on" : ""), "aria-pressed": String(on), disabled: tat, onclick: () => lam(b, act, arg) }, t), hai = b.nAnh > 1, bo = b.boCuc, ma = b.kieuMa;
   return [el("p", { class: "note" }, "Ảnh sản phẩm giữ nguyên, chỉ phần nền và khung đổi."), el("div", { class: "chips" }, nut("o", "", "Ảnh gốc có logo", bo === "original"), nut("l", "", "Ảnh nhấn", bo === "light"), nut("e", "", "Ảnh dịp lễ", bo === "event"), nut("g", "", "Ghép hai ảnh", bo === "pair", !hai), nut("g", "tapchi", "Ghép kiểu tạp chí", bo === "pair_tapchi", !hai), nut("g", "lehoi", "Ghép kiểu lễ hội", bo === "pair_lehoi", !hai)),
-    b.kieuChon.length > 0 && [el("h4", {}, "Trang trí"), el("div", { class: "chips" }, b.kieuChon.map(k => nut("tt", k.ma, k.ten, k.ma === ma, false)))],
+    b.kieuChon.length > 0 && [el("h4", {}, "Style bìa"), el("div", { class: "chips" }, b.kieuChon.map(k => nut("tt", k.ma, k.ten, k.ma === ma, false))), !MAN.style.an() && el("p", { class: "note" }, el("a", { href: "#/style/" + (b.theme || "light") }, "Xem ảnh từng style của dịp này"))],
     b.daiChon?.length > 0 && [el("h4", {}, "Dải giảm giá"), el("div", { class: "chips" }, b.daiChon.map(k => nut("dg", k.ma, k.ten, k.ma === b.daiMa, false)))]];
 }
 

@@ -2,7 +2,7 @@
 // Dịp có thể gắn style, dịp đang chạy và sắp tới đứng trước; "light" là bài không theo dịp. Dịp chọn tay (flash, weekly…) không có trong lịch nên nằm cuối.
 const dsDipStyle = now => {
   const luc = th => OCC.filter(o => o.theme === th && o.kind !== 'manual' && o.ends_ms >= now).sort((a, b) => a.starts_ms - b.starts_ms)[0], gan = o => o ? Math.max(0, Math.ceil(((o.kind === 'double' ? o.starts_ms : o.ends_ms) - now) / 864e5)) : 9e4;
-  return Object.keys(THEME_KIT).filter(t => t !== 'custom').map(t => { const o = luc(t); return { theme: t, ten: t === 'light' ? 'Bài không theo dịp' : THEME_KIT[t].name, icon: t === 'light' ? '🤍' : o?.icon || '🎀', chay: !!o && o.starts_ms <= now, xep: t === 'light' ? 8e4 : gan(o), con: o ? gan(o) : null }; }).sort((a, b) => a.xep - b.xep);
+  return Object.keys(THEME_KIT).filter(t => t !== 'custom').map(t => { const o = luc(t); return { theme: t, ten: t === 'light' ? 'Bài không theo dịp' : THEME_KIT[t].name, icon: t === 'light' ? '🤍' : o?.icon || '🎀', chay: !!o && o.starts_ms <= now, xep: t === 'light' ? 8e4 : o && o.starts_ms <= now ? 0 : 1 + (o ? Math.ceil((o.starts_ms - now) / 864e5) : 9e4), con: o ? gan(o) : null }; }).sort((a, b) => a.xep - b.xep);
 };
 const conChu = d => d.con === null ? '' : d.chay ? 'đang chạy' : 'còn ' + d.con + ' ngày';
 const TEN_BO = { pair: 'Thiệp', pair_tapchi: 'Tạp chí', pair_lehoi: 'Lễ hội' };

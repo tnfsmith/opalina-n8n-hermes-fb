@@ -30,7 +30,7 @@ export async function dongBo(request, env, ai, email) {
 // Hai người lưu cùng lúc: mỗi mốc sửa (rev) chỉ một lượt lưu được đi, D1 giữ chỗ bằng khóa chính. Lượt kia được báo mở bản mới thay vì ghi đè.
 export async function luuCai(request, env, ai, email) {
   cungTrang(request); laJson(request);
-  const b = await than(request, 12000), doi = b.doi, khoa = doi && typeof doi === "object" && !Array.isArray(doi) ? Object.keys(doi) : [];
+  const b = await than(request, 40000), doi = b.doi, khoa = doi && typeof doi === "object" && !Array.isArray(doi) ? Object.keys(doi) : [];
   can(khoa.length > 0 && khoa.length <= 10 && khoa.every(k => /^[a-zA-Z]{1,30}$/.test(k)) && Number.isSafeInteger(b.rev) && b.rev >= 0, "lenh_la");
   await dungBang(env);
   const q = (sql, ...a) => env.DB.prepare(sql).bind(...a), ma = "cai-dat-" + b.rev;
