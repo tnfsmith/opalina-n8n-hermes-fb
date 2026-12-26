@@ -1,0 +1,70 @@
+{
+ "opalina-fb-content": {
+  "version": "3.6.0",
+  "ma": "718264e0d770",
+  "lich_su": [
+   {
+    "version": "3.6.0",
+    "ngay": "26/12/2026",
+    "doi": "Bài ngắn hơn khoảng 10%, nói điểm nổi bật và lợi ích trước, giọng người thật; mẫu lấy từ opalina.vn chỉ lấy dữ kiện và tự có giá đang giảm"
+   },
+   {
+    "version": "3.5.0",
+    "ngay": "26/12/2026",
+    "doi": "130 style, bài mới và bài chuyển dịp không trùng bìa"
+   },
+   {
+    "version": "3.4.0",
+    "ngay": "26/12/2026",
+    "doi": "Chuyển nhiều bài sang dịp mới: mỗi bài một cảnh, một góc viết"
+   },
+   {
+    "version": "3.3.0",
+    "ngay": "26/12/2026",
+    "doi": "Luật chuyển bài của dịp vừa hết sang dịp mới"
+   }
+  ]
+ },
+ "opalina-event-visual": {
+  "version": "2.6.0",
+  "ma": "70c5a7ae6020",
+  "lich_su": [
+   {
+    "version": "2.6.0",
+    "ngay": "26/12/2026",
+    "doi": "Mẫu đang giảm trên opalina.vn thì bìa phải có dải giảm giá, kể cả khi không gõ giá"
+   },
+   {
+    "version": "2.5.0",
+    "ngay": "26/12/2026",
+    "doi": "Style theo dịp: 130 style, 16 bảng giá, 3 bố cục"
+   },
+   {
+    "version": "2.4.0",
+    "ngay": "26/12/2026",
+    "doi": "Chuyển dịp: mỗi bài một kiểu bìa"
+   },
+   {
+    "version": "2.3.0",
+    "ngay": "26/12/2026",
+    "doi": "Đợt bán của từng dịp"
+   }
+  ]
+ },
+ "opalina-web-product": {
+  "version": "1.4.5",
+  "ma": "491f78f4c9d4",
+  "lich_su": [
+   {
+    "version": "1.4.5",
+    "ngay": "26/12/2026",
+    "doi": "Thêm dòng ghi version để đối chiếu, luật viết không đổi"
+   },
+   {
+    "version": "1.4.4",
+    "ngay": "25/12/2026",
+    "doi": "Tiêu đề giữ đúng chữ anh ghi, lời bài viết theo tiêu đề"
+   }
+  ]
+ }
+}

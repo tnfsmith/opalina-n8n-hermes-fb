@@ -658,3 +658,16 @@ Hai mục bàn giao này đặt trước mục 15:20 để PR #48 gộp vào cu�
 - Kiểm: 281 test bot, 106 test dashboard, `kb15` mới 12/12, `kb14` 25/25. Trên trang thật: mở màn, vẽ đủ bìa bằng ảnh của một bài thật, lưu thử một cài đặt không đổi kết quả rồi về mặc định. Lượt chạy đầu của bot mới (13:47) đạt. 8 bản nháp NewYear2027 không đổi.
 - Chưa thử thật: bấm `/style` trên Telegram, một bài mới soạn theo luật xoay vòng.
 - Quay lui: Publish lại bốn bản trước và Revert PR #61. Dòng `styleDip`, `styleThem` để nguyên, bản cũ không đọc.
+
+## 26/12/2026 17:00 VN — Claude · giá đang giảm trên opalina.vn vào bài và bìa, bài ngắn hơn 10%, version skill Hermes (PR #63)
+**Vì sao:** 16:02 anh Thái báo mẫu đang giảm giá trên website lấy về bot thì phải gõ lại giảm giá, bìa không có dải; bài dài và giọng máy; lệnh cập nhật skill không cho biết đã đủ bản mới chưa.
+- **Nguyên nhân mất giảm giá:** bot có đọc giá gốc và giá bán trên web nhưng không gắn nhãn, mà bìa, dòng đầu bài và đề bài cho AI chỉ xét theo nhãn. Mẫu nhiều phân loại còn lấy nhầm giá thấp nhất (sợi dây 266.000đ thay cho mặt dây 1.175.000đ).
+- **Sửa:** web đang giảm thì tự có nhãn SALE theo tên dịp, giá gốc, phần trăm và dải trên bìa. Giá từng phân loại đọc thật từ web (`code/gia-web.js`): mặt dây lấy giá chiếc mặt đúng cỡ li. Nhãn này không ghi vào ghi chú nên web hết giảm thì bài hết giảm. Câu gõ mới `theo giá web`, nút **🌐 Theo giá đang bán trên web**; web có nút Lấy giá trên web, Cập nhật giá web, và ghi rõ giá đang bán ở màn soạn.
+- AI bỏ trống hay nhận sang mẫu khác thì bài vẫn gắn đúng mẫu đã lấy từ web (`chac_ids`), không mất link và mức giảm.
+- Bản nháp soạn trước đó: mở ra là có dải. Bấm đăng từ tin cũ thì bot chặn và chỉ cách mở. Bài đang hẹn giờ không tự đổi.
+- Sửa luôn câu nhắc sai "Sửa giá trên web" với mẫu nhiều phân loại (3223), ghi ở lần 12:38.
+- **Bài ngắn hơn khoảng 10%:** ảnh 100–150 từ, clip 45–70 (`DO_DAI`). Điểm nổi bật và lợi ích đứng ngay sau câu mở. Bỏ mục "Thư viện giọng opalina.vn" và mô tả ngắn của trang khỏi đề bài, vì đó là chỗ kéo bài về giọng máy; chỉ gửi thông số và "Vì sao nên chọn".
+- **Soát giọng** bắt thêm bài quá dài, câu chép lời trang web, thêm câu sáo; bài do Hermes viết thì Hermes tự sửa (trước đây gọi 9router, mà 9router đang trả 503 nên bước này không chạy được).
+- **Version skill:** `opalina-fb-content` 3.6.0, `opalina-event-visual` 2.6.0, `opalina-web-product` 1.4.5. `hermes/install.sh` in version trước, sau, cần có; so từng tệp; kết thúc bằng ĐỦ hoặc THIẾU; thêm `--kiem`. Sổ version `hermes/phien-ban.json`, test chặn khi đổi skill mà quên tăng version.
+- Kiểm: 297 test bot, 109 test dashboard; `kb16` mới 15/15, `kb13 sp` 19/19 và các kịch bản cũ trên n8n thử.
+@@BAT@@

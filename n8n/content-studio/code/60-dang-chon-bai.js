@@ -17,6 +17,7 @@ if (!Array.isArray(media) || media.some(m=>!m?.key || !['photo','video'].include
   return stop('Bản nháp '+row.draft_id+' có tư liệu lỗi hoặc lẫn ảnh và video. Hủy và gửi lại để chọn định dạng.');
 if (media.length && row.status==='review' && !hasBrief(row.notes)) return stop('Bài thiếu mô tả. Gửi /sua '+row.draft_id+' và 1–2 dòng thông tin sản phẩm.');
 // Nút ✅ trên tin cũ của bài soạn theo luật giá cũ: bìa còn in số cũ, phải mở lại để dựng bìa mới rồi mới đăng.
-if (manual && docMeta(row).doi && media.some(m=>m.kind==='photo')) return stop('Bài '+row.draft_id+' soạn theo cách tính giá cũ nên chưa đăng. Gửi /xem '+row.draft_id+' để bot tính lại giá và dựng lại bìa, xem xong rồi bấm đăng.');
+const Mm = manual ? docMeta(row) : null;
+if (Mm?.doi && !(Mm.doi==='web' && Mm.ud?.tu) && media.some(m=>m.kind==='photo')) return stop('Bài '+row.draft_id+(Mm.doi==='web' ? ' chưa có dải giảm giá của website trên bìa' : ' soạn theo cách tính giá cũ')+' nên chưa đăng. Gửi /xem '+row.draft_id+' để bot tính lại giá và dựng lại bìa, xem xong rồi bấm đăng.');
 // Bài còn giữ con số theo luật giá cũ thì ghép lại chữ, rồi gắn hashtag sự kiện theo đúng giờ lên Page (the-su-kien.js → baiCoThe). "Đăng: khóa bài" lưu lại chữ này nên web và kho hiện đúng chữ trên Facebook.
 return [{json:{...row,caption:baiCoThe(docMeta(row),row,$('Cấu hình').first().json,Date.now()),_skip:false}}];

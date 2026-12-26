@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const R = new URL('../', import.meta.url), rd = p => fs.readFileSync(new URL(p, R), 'utf8'), wr = (p, s) => fs.writeFileSync(new URL(p, R), s);
 export function noiDung() {
   const m = rd('n8n/content-studio/code/30-soan-chuan-bi.js').match(/const sys = (\[[\s\S]*?\n\])\.join/)[1];
-  const de = new Function('split', 'videos', 'nn', 'return ' + m)(false, [], '').join('\n');
+  const { DO_DAI } = new Function(rd('n8n/content-studio/code/nguoi-nhan.js') + ';return { DO_DAI }')(), de = new Function('split', 'videos', 'nn', 'DO_DAI', 'return ' + m)(false, [], '', DO_DAI).join('\n');
   const { NHAN_UU_DAI } = new Function(rd('n8n/content-studio/code/uu-dai.js') + ';return {NHAN_UU_DAI}')();
   const styles = new Function(rd('n8n/content-studio/code/styles.js') + ';return styles')();
   return ['# Đề bài viết content đang chạy trong n8n', '', '> Tệp sinh tự động bởi `scripts/gen-fb-skill.mjs` từ `n8n/content-studio/code/`. Không sửa tay.', '',

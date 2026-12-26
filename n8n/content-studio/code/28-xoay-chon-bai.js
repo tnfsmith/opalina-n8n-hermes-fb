@@ -13,13 +13,15 @@ if (r._viec === 'ra') { // 2 giờ sau lượt vừa rồi: bài hẹn vẫn cò
 }
 if (luot < now - XV.lo) return ra({ ...x, luot, log: [...x.log, { t: luot, k: 'lo' }] }, { reply: '⏰ ' + dau.slice(3) + 'lỡ lượt ' + gioChu(luot) + ' vì hệ thống dừng qua giờ đăng. Lượt sau vẫn chạy bình thường.' });
 
-const live = new Map($input.all().flatMap(i => Array.isArray(i.json) ? i.json : [i.json]).filter(p => p && p.id && p.prices).map(p => { const k = p.prices.price_range, gia = Number(k?.min_amount || p.prices.price || 0), goc = Number(p.prices.regular_price || 0); return [Number(p.id), { gia, goc: goc > gia ? goc : 0, tu: !!k && k.min_amount !== k.max_amount, con: p.is_in_stock !== false, link: p.permalink }]; }));
+const plWeb = phanLoaiWeb($('Xoay: giá phân loại').all()), live = new Map(mangWeb($('Xoay: giá web').all()).filter(p => p && p.id && p.prices).map(p => [Number(p.id), { tho: p, con: p.is_in_stock !== false }]));
 const moi = new Map(); // bài lấy giá theo web mà giá đã đổi: dựng lại chữ; bìa có in giá thì không dùng được nữa
 function trenWeb(p) {
   if (p.moi && p.tt !== 'review') return 'đang chờ đăng';
   const sp = rdJson(p.row.product_json, []), co = sp.map(s => live.get(Number(s.id))); if (co.some(l => l && !l.con)) return 'đang hết hàng trên web';
-  const l = co[0]; if (!l || !l.gia || !p.M.ud?.tuWeb || l.gia === Number(sp[0].price) && l.goc === (Number(sp[0].regular) || 0)) return '';
-  const spMoi = [{ ...sp[0], price: l.gia, regular: l.goc, range: l.tu }, ...sp.slice(1)], { nhac, ...ud } = docUuDai(p.row.notes, spMoi[0]), M = { ...p.M, ud, uk: khoaUuDai(ud) };
+  const l = co[0] && giaWeb(co[0].tho, plWeb, p.row.notes); if (!l || !l.price || l.thieu || !p.M.ud?.tuWeb || l.price === Number(sp[0].price) && l.regular === (Number(sp[0].regular) || 0)) return '';
+  const spMoi = [{ ...sp[0], ...l, ghi: l.ghi }, ...sp.slice(1)], { nhac, ...ud } = docUuDai(p.row.notes, spMoi[0]);
+  if (!p.M.uk && ud.maWeb) Object.assign(ud, { ma: '', ten: '', icon: '', dip: '', maWeb: false }); // bìa cũ không in giá nào nên vẫn dùng được: chỉ sửa giá trong chữ
+  const M = { ...p.M, ud, uk: khoaUuDai(ud) };
   if ((M.uk || '') !== (p.M.uk || '')) return 'giá trên web đã đổi, bìa còn in giá cũ';
   const row = { ...p.row, product_json: JSON.stringify(spMoi) }; moi.set(p.id, { M, row: { ...row, caption: dungBai(M, row, cfg) } }); return '';
 }

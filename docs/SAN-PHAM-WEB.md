@@ -47,6 +47,8 @@ Facebook không trả lời thì danh sách vẫn hiện, kèm dòng báo là ch
 3. Ghi `content_inbox`: mỗi ảnh một dòng `photo` và một dòng `link` (tên, link sản phẩm). `media_group` = `web:sp<số sản phẩm>-<lần>`, `msg_id` = `<chat>:<9e12 + sản phẩm × 100000 + lần × 100 + thứ tự>`. Bấm hai lần liền nhau ra cùng `msg_id` nên vẫn một bộ.
 4. Trả `{ ok, bo, anh, thieu }`. Bộ đó đi tiếp đúng đường của bộ ảnh thường: soạn, bản nháp, duyệt, đăng.
 
+Giá không ghi vào bộ: lúc soạn, bot tự đọc giá đang bán, giá gốc trên opalina.vn (`code/gia-web.js`, RUNBOOK §B2). Thẻ sản phẩm và danh sách ghi “giá gốc …, đang giảm …%”, tính cùng một cách (`spGia`, node `Web: giá phân loại`).
+
 Khóa R2 chỉ nằm ở `content_inbox.r2_key`, `raKho` đã đếm chỗ này nên `/don` không cần khai thêm.
 
 ## Gọi workflow này

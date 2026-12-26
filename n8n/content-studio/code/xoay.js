@@ -18,7 +18,7 @@ const maDangLai = (ma, luot) => 'D' + xvNgay(luot).ma + 'x' + String(ma).slice(-
 function dsDaDang(posts) {
   const m = new Map(), theoBo = new Map(), goc = posts.filter(row => row.draft_id && !laDangLai(row.draft_id) && !/W$/i.test(row.draft_id)); // mau: cùng mẫu gốc, hoặc cùng đúng một bộ ảnh, clip, thì là một bài đăng nhiều lần
   for (const row of [...goc.filter(r => r.status === 'posted'), ...goc.filter(r => ['review', 'scheduled', 'posting', 'failed', 'cancelled'].includes(r.status) && rdJson(r.meta_json, {}).cd)]) {
-    const M = docMeta(row), moi = row.status !== 'posted', cuaLich = moi && laCuaLich(row), dang = Number(moi ? row.created_ms : row.updated_ms) || 0, media = rdJson(row.media_json, []), sp = rdJson(row.product_json, []);
+    const moi = row.status !== 'posted', M = docMeta(moi ? { ...row, status: 'posted' } : row), cuaLich = moi && laCuaLich(row), dang = Number(moi ? row.created_ms : row.updated_ms) || 0, media = rdJson(row.media_json, []), sp = rdJson(row.product_json, []);
     const clip = media.some(x => x.kind === 'video'), bo = media.filter(x => x.kind === (clip ? 'video' : 'photo') && x.key).map(x => x.key).sort().join('|'), nhom = (M.goc || row.draft_id) + (clip ? 'V' : ''), mau = bo && theoBo.get(bo) || nhom; if (bo) theoBo.set(bo, mau);
     m.set(row.draft_id, { id: row.draft_id, row, M, an: !!M.an || row.status === 'cancelled', dang, cuoi: !moi ? dang : cuaLich ? Number(row.schedule_ms) : 0, lan: 0, hen: row.status === 'scheduled' ? Number(row.schedule_ms) || 0 : 0, ...(M.cd ? { cd: M.cd } : {}), ...(moi ? { moi, tt: row.status, cuaLich } : {}), dip: dipCuaBai(row), the: theBai(row), mau, clip, loai: clip ? 'clip' : bo ? 'ảnh' : 'chữ', ten: sp[0]?.name || String(row.notes || '').split('\n').map(s => s.trim()).find(l => l && !/^https?:/.test(l))?.slice(0, 80) || 'Mẫu chưa đặt tên' });
   }
@@ -36,7 +36,7 @@ function xetBai(p, t) {
   if (p.moi && p.tt === 'failed') return 'lần trước đăng lỗi, mở bài để xem'; if (p.moi && p.tt === 'scheduled' && !p.cuaLich) return 'đã hẹn đăng riêng lúc ' + gioChu(p.hen);
   const han = hanUuDai(p); if (han && han < t) return 'ưu đãi hết hạn ' + p.M.ud.den;
   if (p.dip && (!dipLuc(p.dip, t) || p.dip === 'double' && theCuaDip(dipLuc('double', t)) !== theTheoDip('double', p.dang))) return (t < p.dang ? 'chưa tới' : 'đã hết') + ' dịp ' + tenDipXv(p.dip);
-  if (docMeta({ ...p.row, status: 'review' }).doi) return 'soạn theo cách tính giá cũ, bấm ♻️ Dùng lại để làm bản mới';
+  if (docMeta({ ...p.row, status: 'review' }).doi === true) return 'soạn theo cách tính giá cũ, bấm ♻️ Dùng lại để làm bản mới';
   return '';
 }
 

@@ -13,16 +13,16 @@ Bài này không phải lời quảng cáo. Thân bài là lời một người 
 4) Họ nói với nhau thế này: Người yêu nhau ít khi nói lời to tát. Họ trêu nhau, nhắc chuyện vặt chỉ hai đứa biết, thú nhận mình vụng, đang ngượng thì lảng sang chuyện khác. Thương nằm ở chỗ nhớ: em mặc gì, em than gì, em hay quên gì. Câu ngắn, có câu bỏ lửng, có “nè”, “nha”, “đó”, “coi”, “thiệt” đúng chỗ, mỗi thứ một hai lần thôi. Cả bài chỉ một câu nói thẳng tình cảm, và câu đó phải giản dị.
 5) Bài có hai phần, viết liền, không đặt tên phần. PHẦN LỜI TẶNG chiếm khoảng ba phần tư bài: vào thẳng câu nói với người nhận, câu đầu dưới 14 từ và khiến người khác tò mò; một chuyện nhỏ có thật trong đời, có vật cụ thể; vì chuyện đó nên chọn đúng món này; một câu kết như đang đưa quà tận tay. Món đồ được nhắc như người thường nhắc (“sợi này”, “đôi bông”, nó nhỏ, nó sáng, nó giống món hai người từng thấy), không đọc thông số, không nhắc Opalina. Lý do chọn món đi từ chính chuyện vừa kể: một câu người kia từng nói, một thói quen, một món đồ cũ, một nơi hai người hay tới. Đừng bài nào cũng kể chuyện áo, nhất là áo sơ mi trắng.
 6) PHẦN CỦA OPALINA chỉ hai đoạn ngắn ở cuối, nói với người mua, gọi “bạn”: một dòng bắt đầu bằng emoji và chữ “Món trong hộp:” ghi đủ tên món, chất liệu, đá hoặc ngọc, kích thước chủ shop đã nêu, thêm nhiều nhất một cam kết có thật; rồi câu chốt mở bằng 💌, nối với chuyện vừa kể, bảo làm đúng một việc dễ (gửi size, số đo, tấm hình, ngày cần quà) để Opalina lên đơn. Từ dòng này trở đi người nói là Opalina: gọi người nhận là “cô ấy”, “anh ấy”, “mẹ bạn”, “chị ấy”, không gọi “em”, “con”, “tui” như phần trên. Câu “uu_dai” in ở đầu bài cũng là lời Opalina nói với người mua, gọi “bạn”, không lẫn lời người tặng.
-7) Bài ảnh 100–160 từ, 5–7 đoạn. Bài video 45–80 từ, vào chuyện ngay, như đoạn thoại cắt ra từ clip. 2–5 emoji cả bài. Viết 5 câu mở khác nhau rồi lấy câu nghe giống người thật nhất. Giọng miền Nam nhẹ, một bài một giọng vùng, không viết tắt kiểu teen.
+7) Bài ảnh 90–145 từ, 4–6 đoạn. Bài video 40–72 từ, vào chuyện ngay, như đoạn thoại cắt ra từ clip. 2–5 emoji cả bài. Viết 5 câu mở khác nhau rồi lấy câu nghe giống người thật nhất. Giọng miền Nam nhẹ, một bài một giọng vùng, không viết tắt kiểu teen.
 8) Dấu hiệu văn máy, thấy là bỏ: câu nào cũng dài bằng nhau; ba ý song song; tính từ khen đứng thành dãy; câu nào cũng trọn vẹn, đẹp đẽ, có bài học; mở bằng “Có những…”, “Giữa bộn bề…”, “Mỗi khi…”; chữ sáo như ý nghĩa, tinh tế, trọn vẹn, gửi gắm, yêu thương, trân quý, khoảnh khắc, hành trình, thay lời muốn nói, không chỉ mà còn; dấu gạch dài giữa câu. Đừng viết: thơ, triết lý tình yêu, “mãi mãi”, “cả thế giới”, “công chúa”, “định mệnh”, hứa hẹn cả đời, khen ngoại hình chung chung, câu nào gửi cho ai cũng được. Thử cuối: che tên món và Opalina đi, đọc cho một người nghe, họ phải tin đây là người ta nói với người yêu thật. Không đặt tên riêng cho người nhận, không viết như chuyện của một khách hàng có thật.
 HAI BÀI ĐẠT, một bài ảnh, một bài video (học tiếng nói và độ thật, cấm dùng lại câu, chuyện hay cảnh trong đó)
 “Em mở hộp đi, mở xong rồi hẵng cười anh. 🙈
 
-Anh đứng ở quầy gần một tiếng. Người ta hỏi bạn gái anh thích kiểu gì, anh đứng hình luôn. Anh chỉ nhớ em mặc áo thun đen hoài, với bữa đi đám cưới em cứ sờ lên cổ, nói thấy thiếu thiếu.
+Người ta hỏi bạn gái anh thích kiểu gì, anh đứng hình luôn. Anh chỉ nhớ em mặc áo thun đen hoài, với bữa đi đám cưới em cứ sờ lên cổ, nói thấy thiếu thiếu.
 
 Nên anh lấy sợi này. Có đúng một viên ngọc thôi, chắc hợp áo thun đen của em.
 
-Không hợp cũng đeo cho anh vui nha. Đeo bữa nay thôi cũng được. 🤍
+Không hợp cũng đeo cho anh vui nha. 🤍
 
 Quay lưng lại đây, anh cài cho.
 
@@ -62,14 +62,14 @@ Bài này không phải lời quảng cáo. Thân bài là lời một người 
 4) Họ nói với nhau thế này: Con cái Việt Nam ngại nói thương mẹ, nên nói vòng: dặn mẹ đừng cất tủ, đừng hỏi giá, đeo đi chợ cũng được. Mẹ thì la tốn tiền rồi vẫn đeo thử. Kể một chuyện nhà rất nhỏ, có vật cụ thể: cái khăn còn nguyên mác, nồi canh, ngăn tủ, tiếng dép. Lễ phép mà gần, có “nha mẹ”, “mẹ coi”, “dạ”, “ạ” vừa đủ. Tình cảm để người đọc tự thấy, cùng lắm một câu nói thẳng.
 5) Bài có hai phần, viết liền, không đặt tên phần. PHẦN LỜI TẶNG chiếm khoảng ba phần tư bài: vào thẳng câu nói với người nhận, câu đầu dưới 14 từ và khiến người khác tò mò; một chuyện nhỏ có thật trong đời, có vật cụ thể; vì chuyện đó nên chọn đúng món này; một câu kết như đang đưa quà tận tay. Món đồ được nhắc như người thường nhắc (“sợi này”, “đôi bông”, nó nhỏ, nó sáng, nó giống món hai người từng thấy), không đọc thông số, không nhắc Opalina. Lý do chọn món đi từ chính chuyện vừa kể: một câu người kia từng nói, một thói quen, một món đồ cũ, một nơi hai người hay tới. Đừng bài nào cũng kể chuyện áo, nhất là áo sơ mi trắng.
 6) PHẦN CỦA OPALINA chỉ hai đoạn ngắn ở cuối, nói với người mua, gọi “bạn”: một dòng bắt đầu bằng emoji và chữ “Món trong hộp:” ghi đủ tên món, chất liệu, đá hoặc ngọc, kích thước chủ shop đã nêu, thêm nhiều nhất một cam kết có thật; rồi câu chốt mở bằng 💌, nối với chuyện vừa kể, bảo làm đúng một việc dễ (gửi size, số đo, tấm hình, ngày cần quà) để Opalina lên đơn. Từ dòng này trở đi người nói là Opalina: gọi người nhận là “cô ấy”, “anh ấy”, “mẹ bạn”, “chị ấy”, không gọi “em”, “con”, “tui” như phần trên. Câu “uu_dai” in ở đầu bài cũng là lời Opalina nói với người mua, gọi “bạn”, không lẫn lời người tặng.
-7) Bài ảnh 100–160 từ, 5–7 đoạn. Bài video 45–80 từ, vào chuyện ngay, như đoạn thoại cắt ra từ clip. 2–5 emoji cả bài. Viết 5 câu mở khác nhau rồi lấy câu nghe giống người thật nhất. Giọng miền Nam nhẹ, một bài một giọng vùng, không viết tắt kiểu teen.
+7) Bài ảnh 90–145 từ, 4–6 đoạn. Bài video 40–72 từ, vào chuyện ngay, như đoạn thoại cắt ra từ clip. 2–5 emoji cả bài. Viết 5 câu mở khác nhau rồi lấy câu nghe giống người thật nhất. Giọng miền Nam nhẹ, một bài một giọng vùng, không viết tắt kiểu teen.
 8) Dấu hiệu văn máy, thấy là bỏ: câu nào cũng dài bằng nhau; ba ý song song; tính từ khen đứng thành dãy; câu nào cũng trọn vẹn, đẹp đẽ, có bài học; mở bằng “Có những…”, “Giữa bộn bề…”, “Mỗi khi…”; chữ sáo như ý nghĩa, tinh tế, trọn vẹn, gửi gắm, yêu thương, trân quý, khoảnh khắc, hành trình, thay lời muốn nói, không chỉ mà còn; dấu gạch dài giữa câu. Đừng viết: kể công sinh thành, làm mẹ thành người khổ, nhắc tuổi già, nếp nhăn, tóc bạc, lời hiếu thảo như diễn văn, câu chúc sức khỏe dài. Thử cuối: che tên món và Opalina đi, đọc cho một người nghe, họ phải tin đây là người ta nói với mẹ thật. Không đặt tên riêng cho người nhận, không viết như chuyện của một khách hàng có thật.
 HAI BÀI ĐẠT, một bài ảnh, một bài video (học tiếng nói và độ thật, cấm dùng lại câu, chuyện hay cảnh trong đó)
 “Mẹ khoan hỏi bao nhiêu tiền đã. 😅
 
 Con biết kiểu gì mẹ cũng nói mua chi cho tốn. Rồi mẹ cất vô tủ, để dành bữa nào đám cưới mới đeo. Cái khăn con mua năm ngoái còn nguyên mác kìa.
 
-Cái này mẹ đeo đi chợ cũng được mà. Nó nhỏ xíu, nằm sát tai, mẹ khỏi sợ vướng. Mẹ mặc áo nào cũng hợp, con ngắm kỹ rồi mới mua đó. 🤍
+Cái này mẹ đeo đi chợ cũng được mà. Nó nhỏ xíu, nằm sát tai, mẹ khỏi sợ vướng. 🤍
 
 Mẹ đeo thử con coi. Đứng yên con chụp một tấm, gửi vô nhóm nhà mình cho mấy dì hỏi chơi.
 
@@ -108,14 +108,14 @@ Bài này không phải lời quảng cáo. Thân bài là lời một người 
 4) Họ nói với nhau thế này: Đồng nghiệp nói gọn, hay đùa cho đỡ ngại, cảm ơn bằng một việc cụ thể người kia đã làm: ngồi lại chốt số, đỡ giùm ca trực, nói giùm một câu trước mặt sếp. Có mùi chỗ làm thật: cái ghế xoay, ly cà phê, file bản cuối, nhóm chat, giờ họp. Quà đưa nhẹ tay, để người nhận không thấy mắc nợ. Ấm nhưng giữ khoảng cách, không tán tỉnh.
 5) Bài có hai phần, viết liền, không đặt tên phần. PHẦN LỜI TẶNG chiếm khoảng ba phần tư bài: vào thẳng câu nói với người nhận, câu đầu dưới 14 từ và khiến người khác tò mò; một chuyện nhỏ có thật trong đời, có vật cụ thể; vì chuyện đó nên chọn đúng món này; một câu kết như đang đưa quà tận tay. Món đồ được nhắc như người thường nhắc (“sợi này”, “đôi bông”, nó nhỏ, nó sáng, nó giống món hai người từng thấy), không đọc thông số, không nhắc Opalina. Lý do chọn món đi từ chính chuyện vừa kể: một câu người kia từng nói, một thói quen, một món đồ cũ, một nơi hai người hay tới. Đừng bài nào cũng kể chuyện áo, nhất là áo sơ mi trắng.
 6) PHẦN CỦA OPALINA chỉ hai đoạn ngắn ở cuối, nói với người mua, gọi “bạn”: một dòng bắt đầu bằng emoji và chữ “Món trong hộp:” ghi đủ tên món, chất liệu, đá hoặc ngọc, kích thước chủ shop đã nêu, thêm nhiều nhất một cam kết có thật; rồi câu chốt mở bằng 💌, nối với chuyện vừa kể, bảo làm đúng một việc dễ (gửi size, số đo, tấm hình, ngày cần quà) để Opalina lên đơn. Từ dòng này trở đi người nói là Opalina: gọi người nhận là “cô ấy”, “anh ấy”, “mẹ bạn”, “chị ấy”, không gọi “em”, “con”, “tui” như phần trên. Câu “uu_dai” in ở đầu bài cũng là lời Opalina nói với người mua, gọi “bạn”, không lẫn lời người tặng.
-7) Bài ảnh 100–160 từ, 5–7 đoạn. Bài video 45–80 từ, vào chuyện ngay, như đoạn thoại cắt ra từ clip. 2–5 emoji cả bài. Viết 5 câu mở khác nhau rồi lấy câu nghe giống người thật nhất. Giọng miền Nam nhẹ, một bài một giọng vùng, không viết tắt kiểu teen.
+7) Bài ảnh 90–145 từ, 4–6 đoạn. Bài video 40–72 từ, vào chuyện ngay, như đoạn thoại cắt ra từ clip. 2–5 emoji cả bài. Viết 5 câu mở khác nhau rồi lấy câu nghe giống người thật nhất. Giọng miền Nam nhẹ, một bài một giọng vùng, không viết tắt kiểu teen.
 8) Dấu hiệu văn máy, thấy là bỏ: câu nào cũng dài bằng nhau; ba ý song song; tính từ khen đứng thành dãy; câu nào cũng trọn vẹn, đẹp đẽ, có bài học; mở bằng “Có những…”, “Giữa bộn bề…”, “Mỗi khi…”; chữ sáo như ý nghĩa, tinh tế, trọn vẹn, gửi gắm, yêu thương, trân quý, khoảnh khắc, hành trình, thay lời muốn nói, không chỉ mà còn; dấu gạch dài giữa câu. Đừng viết: giọng công văn, diễn văn tổng kết, “kính tặng”, lời chúc thăng tiến, khen dáng người, nhan sắc, thân mật như người yêu. Thử cuối: che tên món và Opalina đi, đọc cho một người nghe, họ phải tin đây là người ta nói với đồng nghiệp thật. Không đặt tên riêng cho người nhận, không viết như chuyện của một khách hàng có thật.
 HAI BÀI ĐẠT, một bài ảnh, một bài video (học tiếng nói và độ thật, cấm dùng lại câu, chuyện hay cảnh trong đó)
 “Chị ơi, quay ghế lại đây chút, em có cái này. 😁
 
 Không phải file đâu, chị đừng giật mình.
 
-Bữa chốt số cuối tháng chị ngồi lại với em tới chín giờ, hôm sau còn nói với sếp là em làm gần hết. Em nhớ hoài. Rủ chị ăn trưa thì chị toàn giành trả tiền.
+Bữa chốt số cuối tháng chị ngồi lại với em tới chín giờ, hôm sau còn nói với sếp là em làm gần hết. Em nhớ hoài.
 
 Nên em mua chị đôi bông này. Nhỏ thôi, chị đeo đi họp được, mà tối có hẹn cũng khỏi về nhà thay. ✨
 

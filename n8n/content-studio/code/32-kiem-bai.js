@@ -15,7 +15,9 @@ if ($('Soạn: gắn ảnh').isExecuted && $('Soạn: gắn ảnh').first().json
 const autoPair=j.allowPair && j.media.length===2 && j.media.every(m=>m.kind==='photo') && j.media[0].key!==j.media[1].key &&
   $('Soạn: gắn ảnh').isExecuted && $('Soạn: gắn ảnh').first().json.seen===2 && out.pair_ok===true;
 // Sản phẩm: chỉ nhận id có trong danh mục
-const ids = (Array.isArray(out.product_ids) && Number(out.confidence)>=0.8 ? out.product_ids : []).map(Number).filter(id => j.catalog_by_id[id]).slice(0, 3);
+const idAi = (Array.isArray(out.product_ids) && Number(out.confidence)>=0.8 ? out.product_ids : []).map(Number).filter(id => j.catalog_by_id[id]).slice(0, 3);
+// AI bỏ trống hoặc nhận sang mẫu khác thì theo mẫu đã rõ từ link hay bài cũ, không để mất tên, link, giá và mức giảm trên web.
+const chac = j.chac_ids || [], ids = chac.length && !chac.some(id => idAi.includes(id)) ? [...chac] : idAi;
 if (!ids.length && j.sure_id && src === 'mẫu') ids.push(j.sure_id);
 const prods = ids.map(id => j.catalog_by_id[id]);
 const main = prods[0] || null;
@@ -26,12 +28,13 @@ if (main && !main.in_stock) warn.push('Mẫu ' + main.name + ' đang HẾT HÀNG
 let ghiChu = j.notes, ud = docUuDai(ghiChu, main);
 const km = out.km && typeof out.km === 'object' ? out.km : {}, kmGia = Math.round(Number(km.gia) || 0), kmPct = Number(km.phan_tram) || 0, coSo = /\d|mươi|triệu|trăm|chục|củ|chai/i.test(ghiChu), laGia = kmGia >= 20000 && kmGia <= 5e8, laPct = kmPct >= 1 && kmPct <= 90;
 if (src === 'ai' && !ud.an && !ud.nhac.some(x => /nhiều giá/.test(x)) && coSo && !docDongGia(ghiChu)?.huy) {
-  const thieuGia = laGia && (!ud.thu || ud.tuWeb), thieuPct = laPct && !ud.tiet_kiem && !ud.pct;
+  const thieuGia = laGia && (!ud.thu || ud.tuWeb) && ![main?.price, main?.regular].includes(kmGia), // AI chép lại đúng giá trên web thì không phải giá chủ shop gõ
+     thieuPct = laPct && !ud.tiet_kiem && !ud.pct;
   if (thieuGia || thieuPct) {
     // "mặt dây + dây bạc 2tr150": AI cũng chỉ thấy đúng con số đó thì đó là giá cả bộ, không cộng hai lần.
     const caBo = thieuGia && ud.kem && [ud.kem.thu, ud.kem.goc].includes(kmGia);
     const them = docUuDai(caBo ? ['combo ' + tien(ud.kem.thu) + (ud.kem.pct ? ' giảm ' + chuPct(ud.kem.pct) : '')] : ud.mon ? [dongUuDai(ud), 'giảm ' + kmPct + '%'] : [dongUuDai({ ...ud, tuWeb: false, thu: 0, goc: 0, bot: 0 }), [thieuPct || ud.pct ? 'giảm ' + (thieuPct ? kmPct : ud.pct) + '%' : '', 'giá ' + tien(thieuGia ? kmGia : ud.thu)].filter(Boolean).join(' ')].filter(Boolean), main);
-    if (them.thu) { const dong = dongUuDai({ ...them, ma: ud.ma || them.ma, tuWeb: false }); ghiChu += '\n' + dong; ud = docUuDai(ghiChu, main); warn.push('AI đọc giúp giá/ưu đãi thành “' + dong + '”. Sai thì gõ lại, ví dụ: 3tr 30%'); }
+    if (them.thu) { const dong = dongUuDai({ ...them, ma: !ud.maWeb && ud.ma || them.ma, maWeb: false, tuWeb: false }); ghiChu += '\n' + dong; ud = docUuDai(ghiChu, main); warn.push('AI đọc giúp giá/ưu đãi thành “' + dong + '”. Sai thì gõ lại, ví dụ: 3tr 30%'); }
   } else if (laGia && ud.thu && !ud.tuWeb && ![ud, ...(ud.mon || [])].some(x => [x.thu, x.goc].includes(kmGia))) warn.push('AI hiểu giá là ' + tien(kmGia) + ', bot đang in ' + (comboChu(ud) && comboChu(ud) + ' ') + tien(ud.thu) + '. Xem lại dòng giá.');
 }
 warn.push(...ud.nhac);
@@ -71,7 +74,7 @@ let cau = ud.ma ? sach(out.uu_dai).replace(/\s+/g,' ').trim() : ''; if (cau.leng
 
 const image_mode = autoPair && !/^pair/.test(j.image_mode) ? datKieu(ganDai(BO_GHEP.includes(j.bo_goi) ? j.bo_goi : 'pair', daiTay(j.image_mode, j.theme)), j.theme || 'light', j.draft_id, tach(j.image_mode).ma || j.kieu || 'auto') : j.image_mode;
 const row = { draft_id: j.draft_id, chat_id: j.chat_id, status: 'review', theme: j.theme || '', image_mode,
-  product_ids: ids.join(','), product_json: JSON.stringify(prods.map(p => ({ id: p.id, name: p.name, price: p.price, regular: p.regular || 0, range: !!p.range, link: p.link }))), notes: ghiChu };
+  product_ids: ids.join(','), product_json: JSON.stringify(prods.map(p => ({ id: p.id, name: p.name, price: p.price, regular: p.regular || 0, range: !!p.range, ...(p.ghi ? { ghi: p.ghi } : {}), link: p.link }))), notes: ghiChu };
 const { nhac, ...udGon } = ud, cu = j.old_meta;
 const meta = { v: 1, goc: cu?.goc || j.goc || j.cd?.tu || j.draft_id, than: copy(out.caption, j.media[0]?.kind==='video'), the: tags, ud: ud.ma || ud.thu || ud.an ? udGon : null, uk: khoaUuDai(ud), cau, giong: j.style || 'auto', ...(j.canh ? { canh: j.canh } : {}), ls: cu && !j.cd ? themBan(cu, j.old_row) : [], ...(j.cd ? { tu: j.cd.tu, ...(j.cd.lich ? { cd: j.cd.lich } : {}) } : { ...(cu?.tu ? { tu: cu.tu } : {}), ...(cu?.cd ? { cd: cu.cd } : {}) }), ...(cu?.bo || j.bo ? { bo: cu?.bo || j.bo } : {}) };
 let videoText = '', videoMeta = '';

@@ -130,8 +130,10 @@ function docOGia(f) {
 }
 function goiYGia(f) { const n = docGia(f.gia.value), p = Number(f.pct.value) || 0; f.querySelector(".goi-y").textContent = f.mon ? (n ? "Khách trả " + tien(n) + " cho trọn bộ." : "") : n && p > 0 && p < 95 ? "Khách trả " + tien(n) + ", giá gốc " + tien(giaGoc(n, p)) + "." : n ? "Khách trả " + tien(n) + "." : p ? "Không ghi giá thì bot lấy giá trên opalina.vn, nếu mẫu đã có trên web." : ""; }
 function hopGia(b) {
+  // Bài đang theo giá web thì để trống ô giá: bấm Áp giá không vô tình ghi cứng con số của web.
+  const u = b.ud || {}, web = u.tuWeb && !u.mon?.length;
   const f = el("form", { oninput: () => goiYGia(f), onsubmit: ev => { ev.preventDefault(); const d = docOGia(f); if (d === "") bao("Nhập giá, phần trăm giảm hoặc chọn nhãn.", true); else if (d) lam(b, "km", "", d); } },
-    khungGia(b.ud || {}), el("div", { class: "actions" }, el("button", { class: "primary" }, "Áp giá"), el("button", { type: "button", onclick: () => lam(b, "km", "an") }, "Ẩn giá"), el("button", { type: "button", onclick: () => lam(b, "km", "tat") }, "Tắt ưu đãi")));
+    web && u.chu && el("p", { class: "note" }, "Đang lấy theo giá trên opalina.vn: " + u.chu + ". Chỉ gõ khi muốn ghi giá khác."), khungGia(web ? { ...u, thu: 0, ma: u.maWeb ? "" : u.ma } : u), el("div", { class: "actions" }, el("button", { class: "primary" }, "Áp giá"), /^https:/.test(b.spLink || "") && el("button", { type: "button", onclick: () => lam(b, "km", "web") }, web ? "Cập nhật giá web" : "Lấy giá trên web"), el("button", { type: "button", onclick: () => lam(b, "km", "an") }, "Ẩn giá"), el("button", { type: "button", onclick: () => lam(b, "km", "tat") }, "Tắt ưu đãi")));
   goiYGia(f); return f;
 }
 
