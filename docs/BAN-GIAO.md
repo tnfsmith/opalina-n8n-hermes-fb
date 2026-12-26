@@ -1,26 +1,26 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc mà không thấy cuộc trao đổi cũ. Cập nhật 26/12/2026 12:50 (giờ VN). Đối chiếu n8n lúc 12:38 26/12, sau khi bật PR #60; GitHub, bảng dữ liệu và opalina.vn lúc 19:05 25/12.
+Dành cho Claude (hoặc người) nhận việc mà không thấy cuộc trao đổi cũ. Cập nhật 26/12/2026 13:50 (giờ VN). Đối chiếu n8n lúc 13:47 26/12, sau khi bật PR #61; GitHub, bảng dữ liệu và opalina.vn lúc 19:05 25/12.
 
 Tin để dán cho Claude mới: [PROMPT-CLAUDE-TIEP-THEO.md](PROMPT-CLAUDE-TIEP-THEO.md).
 
 ## 1. Tóm tắt
-- Mọi việc anh Thái đã nhờ ở phần Content Studio đến 26/12 đều **đã làm xong và đang chạy**. Mới nhất: chuyển chiến dịch cũ sang dịp mới, Đăng lại FB trên web khớp bot, phân biệt bài đăng 1 lần và đăng lại (PR #58 bật 09:21, PR #59 bật 09:36 26/12); bài chuyển dịp mỗi bài một cảnh, một góc viết, một kiểu bìa (PR #60, bật 12:29 và 12:38 26/12). Trước đó: 34 lệnh `/`, sửa lời bài ngay trên Page, thẻ website ↔ Page, tab Bài opalina.vn (PR #53, bật 22:59 25/12; sửa sau khi thử trên trang thật ở PR #54, bật 23:48). Sửa lời bài trên Page đã thử thật với một clip. Sửa sản phẩm đang bán (PR #52) **chưa thử trên sản phẩm thật** (mục 7).
-- Mã trên `main` trùng bản đang chạy của cả tám workflow (so từng node lúc 12:38 26/12).
+- Mọi việc anh Thái đã nhờ ở phần Content Studio đến 26/12 đều **đã làm xong và đang chạy**. Mới nhất: màn Style theo dịp và lệnh `/style`, 130 style tự xoay vòng (PR #61, bật 13:46 26/12). Trước đó trong ngày: chuyển chiến dịch cũ sang dịp mới, Đăng lại FB trên web khớp bot, phân biệt bài đăng 1 lần và đăng lại (PR #58 bật 09:21, PR #59 bật 09:36 26/12); bài chuyển dịp mỗi bài một cảnh, một góc viết, một kiểu bìa (PR #60, bật 12:29 và 12:38 26/12). Trước đó: 34 lệnh `/`, sửa lời bài ngay trên Page, thẻ website ↔ Page, tab Bài opalina.vn (PR #53, bật 22:59 25/12; sửa sau khi thử trên trang thật ở PR #54, bật 23:48). Sửa lời bài trên Page đã thử thật với một clip. Sửa sản phẩm đang bán (PR #52) **chưa thử trên sản phẩm thật** (mục 7).
+- Mã trên `main` trùng bản đang chạy của cả tám workflow (so từng node lúc 13:47 26/12).
 - Không có việc nào làm dở giữa chừng trên n8n: tám bản nháp đều trùng bản đang chạy.
 - Hơn hai ngày gần nhất bot chạy 570 lượt không lỗi, đồng bộ link không lỗi. Bot đã đăng 15 lượt lên Page (gồm 3 lượt đăng lại theo lịch; một bài sau đó đã xóa khỏi Page), opalina.vn có 5 sản phẩm do bot đăng (3180, 3223, 3233, 3239, 3248).
 
 ## 2. Bản đang chạy
 | Tên tắt | Workflow | Đang chạy | Bản trước | Node |
 |---|---|---|---|---|
-| `bot` | Content Studio `DCM19IahKqTTl0sT` | `f2691962` | `6a1b89ea`, `e110eb19` | 468 |
+| `bot` | Content Studio `DCM19IahKqTTl0sT` | `c62a52e1` | `f2691962`, `6a1b89ea` | 476 |
 | `link` | Đồng bộ link `utO9kmdXq4IIXo8x` | `320c0d96` | `e5c871dc` | 48 |
 | `sanpham` | Lấy sản phẩm opalina.vn `htTwYK4uISsr7oqN` | `5b39996c` | mới tạo | 26 |
-| `doc` | Cổng đọc `AZl29nIQmdXptwSB` | `6e22e245` | `70e419c4` | 7 |
+| `doc` | Cổng đọc `AZl29nIQmdXptwSB` | `456473ab` | `6e22e245` | 7 |
 | `lenh` | Cổng ra lệnh `3kNg0DVbPRs2RBSh` | `ab0df273` | `11ec1d0b` | 11 |
 | `soan` | Cổng soạn `FhAdHHM8xEd4qTYg` | `f48cd3ea` | `dbd2e74d` | 15 |
-| `quanly` | Cổng quản lý `qRhQarKbq1RW53Bu` | `8273d725` | `a88e5342` | 39 |
-| `dongbo` | Đồng bộ nguồn `gHZTYEmTLHNa2Vze` | `38828014` | `586f3fd8` | 18 |
+| `quanly` | Cổng quản lý `qRhQarKbq1RW53Bu` | `d4552c82` | `8273d725` | 39 |
+| `dongbo` | Đồng bộ nguồn `gHZTYEmTLHNa2Vze` | `81fb3cdf` | `38828014` | 18 |
 
 Kiểm lại bất cứ lúc nào bằng `scripts/n8n-so-ban.js` (chỉ đọc, cách chạy ở [KINH-NGHIEM.md](KINH-NGHIEM.md)). Worker `opalina-content` đang chạy mã của `main`.
 
@@ -39,7 +39,7 @@ Bước 1 (5 mẫu do bot đăng) đã chạy, PR #52. Cách dùng: RUNBOOK mụ
 | 23/12 | Dashboard giai đoạn 3, 4, 5; hiểu số bộ, giá combo; 12 mẫu dải giá; ảnh và clip lưu riêng; đăng lại theo lịch; giọng người tặng; gợi ý lịch theo dịp, thẻ sự kiện; đồng bộ nguồn; bài web gom đủ ảnh, clip; danh mục Lắc Tay | #9–#32 |
 | 24/12 | Khung sửa rộng, chọn danh mục; khóa 9router vào credential; mọi tin báo vào kênh Telegram; giãn node; lưu nhiều phần cùng lúc, sửa phân loại, SKU; đồng bộ link sang bài Facebook; lệnh `/`, `/link`; màn Gắn link; xem danh sách hoặc lưới; người viết bài website | #33–#45 |
 | 25/12 | Nhận loại trang sức và danh mục từ ghi chú gõ đảo chữ (#46). Sửa tiêu đề bài website, lời bài viết theo tiêu đề (#47). Thêm đá viền không đổi đá chủ (#48). Sửa tiêu đề, nội dung sản phẩm đang bán từ bot và web (#52). 34 lệnh `/`, sửa lời bài trên Page, thẻ website ↔ Page, tab Bài opalina.vn (#53), sửa sau khi thử trên trang thật (#54) | #46–#48, #52–#54 |
-| 26/12 | Chuyển chiến dịch cũ sang dịp mới trên web và `/xoay`; Đăng lại FB trên web khớp bot; thẻ và tab bài đăng 1 lần, đăng lại n lần; skill Hermes có luật chuyển dịp; bộ cảnh riêng cho 19 dịp, 2 kiểu bìa Năm mới mới | #58, #59, #60 |
+| 26/12 | Chuyển chiến dịch cũ sang dịp mới trên web và `/xoay`; Đăng lại FB trên web khớp bot; thẻ và tab bài đăng 1 lần, đăng lại n lần; skill Hermes có luật chuyển dịp; bộ cảnh riêng cho 19 dịp, 2 kiểu bìa Năm mới mới. Màn Style theo dịp và `/style`: 130 style, 16 bảng giá, thêm style mới, bài mới và bài chuyển dịp không trùng bìa | #58–#61 |
 
 Chi tiết từng lần: `CHANGELOG.md`. Anh đã chốt gì: [YEU-CAU-QUYET-DINH.md](YEU-CAU-QUYET-DINH.md).
 
@@ -123,14 +123,15 @@ Lệnh build, test, cách đẩy và các bẫy: [KINH-NGHIEM.md](KINH-NGHIEM.md
 
 **Anh tự làm**
 - **Bật lịch Năm mới** (web, Đăng lại FB): các bản nháp viết từ bài Giáng sinh đang chờ anh xem.
-- **Dán lại danh sách lệnh** vào BotFather: [LENH-BOT.md](LENH-BOT.md), 34 lệnh. Trong lúc chưa dán, gõ `/menu` là có bảng nút.
+- **Xem bộ style từng dịp** ở https://content.opalina.vn/#/style, tắt cái không thích, thêm cái mới.
+- **Dán lại danh sách lệnh** vào BotFather: [LENH-BOT.md](LENH-BOT.md), 35 lệnh. Trong lúc chưa dán, gõ `/menu` là có bảng nút.
 - **Ba bản nháp Facebook** chờ duyệt: `D2612252350i89` (nhẫn 1520, soạn lúc thử tab Bài opalina.vn), `D2612241220i65V` (3233), `D2612221404c4284` (3180).
 - **Mặt dây 1547:** 5 li 335.000đ rẻ hơn 4 li 345.000đ. **Mặt dây 1535:** một phân loại trống (số 2310, giá 0).
 - **Mặt Dây Vỏ Ốc 3223** đang ở danh mục Lắc Tay do anh chọn tay, chưa có Ngọc Trai.
 - **Model `cx/gpt-6.3-astra`** (viết bài Facebook) bị 9router trả 503 từ 24/12, cùng `cx/gpt-6.2-astra`, `cx/gpt-6.1-sol`. Bot đang dùng Hermes thay. Xem hạn mức trong 9router, hoặc đổi model ở màn Cài đặt.
 - **Thu hồi khóa 9router cũ** khi thấy ổn. Sau đó không quay lui về bản trước 24/12 được nếu chưa gắn credential.
 - **Model dự phòng của CSKH** `ag/gemini-3.8-flash`: nhóm `ag/*` từng báo thiếu projectId. Nên đổi sang `cskh-chat` hoặc `cx/gpt-6-luna`.
-- **Skill Hermes** `opalina-fb-content` 3.4.0, `opalina-event-visual` 2.4.0 (anh đang có 3.3.0 và 2.3.0, cài trưa 26/12): chạy lại lệnh ở RUNBOOK §A mục 3 khi tiện. Bot chạy đúng dù chưa cài.
+- **Skill Hermes** `opalina-fb-content` 3.5.0, `opalina-event-visual` 2.5.0 (anh đang có 3.3.0 và 2.3.0, cài trưa 26/12): chạy lại lệnh ở RUNBOOK §A mục 3 khi tiện. Bot chạy đúng dù chưa cài.
 
 ## 9. Việc kỹ thuật nên làm tiếp
 1. Sửa sản phẩm đang bán, bước 2 cho 33 mẫu còn lại, khi anh đồng ý: [ke-hoach/sua-san-pham-dang-ban.md](ke-hoach/sua-san-pham-dang-ban.md).
