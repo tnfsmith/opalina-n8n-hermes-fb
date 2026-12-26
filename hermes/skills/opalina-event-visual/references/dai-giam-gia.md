@@ -24,7 +24,7 @@ Sinh từ `code/dai-gia.js` bằng `node scripts/gen-fb-skill.mjs`, không sửa
 | Ảnh nhấn (mặc định) | Kính mờ trong suốt | Dải lụa mềm: Giấy ngà viền vàng; Nét vàng art deco: Trong suốt viền vàng; Vườn hoa nhỏ: Giấy ngà viền vàng |
 | Tùy chỉnh | Kính mờ trong suốt |  |
 | Giáng sinh | Ruy băng lụa | Quả châu treo, sao vàng: Xanh rêu nhung; Tuyết pha lê: Kính mờ trong suốt; Hộp quà, nơ nhung đỏ: Đỏ son nhũ vàng |
-| Năm mới | Nhũ vàng kim | Nâng ly đón năm mới: Trong suốt viền vàng; Kim tuyến, ruy băng vàng: Kính mờ trong suốt |
+| Năm mới | Nhũ vàng kim | Nâng ly đón năm mới: Trong suốt viền vàng; Kim tuyến, ruy băng vàng: Kính mờ trong suốt; Nét vàng art deco: Giấy ngà viền vàng; Dải ngọc trai: Hồng phấn |
 | Tết Nguyên Đán | Nhũ vàng kim | Bánh chưng, bánh tét: Xanh rêu nhung; Dân gian ngày Tết: Giấy ngà viền vàng; Cành quất trĩu quả: Đỏ son nhũ vàng |
 | Vía Thần Tài | Nhũ vàng kim | Cành quất vàng: Đỏ son nhũ vàng |
 | Valentine 14/2 | Hồng phấn | Trái tim nhũ vàng: Kính mờ trong suốt; Lá thư tình: Giấy ngà viền vàng |

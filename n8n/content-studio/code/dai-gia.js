@@ -19,7 +19,7 @@ const DAI_GIA = [
 // Mẫu tự chọn cho từng dịp, rồi từng kiểu trang trí: dải phải khác màu nền bìa và đúng không khí dịp. Vu Lan, 20/11, Ngày của Mẹ dùng mẫu nhã, không dùng mẫu săn sale.
 const DAI_DIP = {
   light: { '': 'kinh', lua: 'nga', kimcuong: 'khung', hoa: 'nga' }, custom: { '': 'kinh' },
-  christmas: { '': 'ruybang', chau: 'reu', tuyet: 'kinh', hopqua: 'son' }, newyear: { '': 'vang', ly: 'khung', kimtuyen: 'kinh' },
+  christmas: { '': 'ruybang', chau: 'reu', tuyet: 'kinh', hopqua: 'son' }, newyear: { '': 'vang', ly: 'khung', kimtuyen: 'kinh', kimcuong: 'nga', ngoctrai: 'hong' },
   tet: { '': 'vang', banhtet: 'reu', dangian: 'nga', quat: 'son' }, thantai: { '': 'vang', quat: 'son' },
   valentine: { '': 'hong', traitim: 'kinh', thu: 'nga' }, women83: { '': 'hong', tulip: 'kinh', huongduong: 'man' }, mother: { '': 'nga', sen: 'hong' }, women2010: { '': 'hong', cucmi: 'man', sen: 'kinh' },
   thattich: { '': 'kinh', thu: 'dem' }, vulan: { '': 'nga' }, teacher: { '': 'nga', sach: 'khung', hoa: 'khung' },

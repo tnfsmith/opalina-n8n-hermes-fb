@@ -1,7 +1,7 @@
 ---
 name: opalina-event-visual
 description: Ảnh bìa trang sức Opalina theo dịp lễ Việt Nam, nhiều kiểu trang trí sang trọng, có logo, dải giá đúng số, giữ đúng sản phẩm.
-version: 2.3.0
+version: 2.4.0
 license: UNLICENSED
 author: Lê Quốc Thái (Opalina), Hermes Agent
 platforms: [linux, macos, windows]
@@ -37,7 +37,7 @@ Khi chủ shop gửi nhiều ảnh và nhờ "ghép làm bìa" (nút 🧩 Bìa g
 - Ảnh trùng góc, khác mẫu, hoặc chỉ có một ảnh thì giữ bìa đơn. Lỗi dựng thì dùng ảnh gốc và báo rõ.
 
 ## Kiểu trang trí theo dịp (🎀)
-Mỗi dịp có 3 đến 6 kiểu, tổng cộng 82 lựa chọn, danh sách đầy đủ ở `references/kieu-trang-tri.md`. Ví dụ Tết Nguyên Đán: Hoa mai, hoa đào · Bánh chưng, bánh tét · Dân gian ngày Tết · Lì xì, đồng tiền lộc · Cành quất trĩu quả · Sơn mài vàng son.
+Mỗi dịp có 3 đến 6 kiểu, tổng cộng 84 lựa chọn, danh sách đầy đủ ở `references/kieu-trang-tri.md`. Ví dụ Tết Nguyên Đán: Hoa mai, hoa đào · Bánh chưng, bánh tét · Dân gian ngày Tết · Lì xì, đồng tiền lộc · Cành quất trĩu quả · Sơn mài vàng son.
 - Bố cục và kiểu là hai lựa chọn riêng, ghép được với nhau. `image_mode` lưu dạng `<bố cục>.<mã kiểu>`, ví dụ `pair_lehoi.banhtet`. Không có đuôi thì dùng kiểu đầu tiên của dịp.
 - Bản nháp mới tự xoay kiểu trong dịp để các bài liên tiếp không giống nhau. Chủ shop đổi bằng nút **🎀 Trang trí** hoặc gõ tên kiểu: "trang trí bánh chưng bánh tét", "kiểu dân gian ngày Tết", "nền dải ngọc trai". Kiểu riêng của một dịp thì bìa chuyển hẳn sang dịp đó.
 - Câu tả sản phẩm không phải lệnh trang trí: "nhẫn hoa hồng", "mặt trái tim" không đổi bìa.
@@ -48,7 +48,7 @@ Mỗi dịp có 3 đến 6 kiểu, tổng cộng 82 lựa chọn, danh sách đ�
 ## Bìa khi chuyển bài sang dịp mới
 Bài của dịp vừa hết được viết lại cho dịp kế tiếp (luật chữ: skill `opalina-fb-content`, mục Chuyển bài của dịp vừa hết sang dịp mới). Phần bìa:
 - **Dựng lại từ ảnh gốc,** không bao giờ sửa trên bìa cũ: bìa cũ đã có cây thông, quả châu, tiêu đề và logo của dịp trước.
-- Giữ bố cục bài cũ (ghép đôi, tạp chí, lễ hội hoặc bìa đơn), đổi kiểu trang trí, tiêu đề, bảng màu sang dịp mới. Nhiều bài chuyển cùng lúc thì mỗi bài một kiểu, đi lần lượt hết các kiểu của dịp rồi mới lặp lại.
+- Giữ bố cục bài cũ (ghép đôi, tạp chí, lễ hội hoặc bìa đơn), đổi kiểu trang trí, tiêu đề, bảng màu sang dịp mới. Nhiều bài chuyển cùng lúc thì mỗi bìa lấy kiểu **ít dùng nhất** trong các bài cùng dịp, hết các kiểu của dịp rồi mới lặp lại. Bài clip không có bìa nên không tính. Năm mới có 6 kiểu: Pháo hoa, Nâng ly, Kim tuyến, Bóng bay, Nét vàng art deco (“Khởi Đầu Rực Rỡ”), Dải ngọc trai (“Tinh Khôi Năm Mới”).
 - Dải giá in **đúng con số cũ**: giá khách trả, giá gốc, phần trăm. Mẫu dải đã chọn tay thì giữ, chưa chọn thì theo dịp mới. Hạn cũ đã qua thì không in.
 - Clip giữ nguyên, không có bìa. Dựng bìa hỏng thì bài dùng ảnh gốc và nằm ngoài lịch cho tới khi bìa được làm lại.
 - Bìa phải đọc đúng suốt đợt bán: Năm mới còn bán tới 9/1 nên không in số đếm ngược hay ngày 31/12.

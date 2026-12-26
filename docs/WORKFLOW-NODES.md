@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (467 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (468 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -102,10 +102,11 @@ Nguồn: `n8n/content-studio/workflow.json` (467 node). Tên node là khóa: cod
 | Bài: đọc (viết lại) | dataTable | đọc/xử lý | Viết lại: chọn giọng |
 | Catalog: sản phẩm opalina.vn | httpRequest | đọc/xử lý | Soạn: chuẩn bị |
 | Viết lại: chọn giọng | code | đọc/xử lý | Viết lại: bước nào? |
-| Viết lại: bước nào? | switch | đọc/xử lý | Dash? TG: chọn giọng (nhánh 0), Dash? TG: chọn dịp (nhánh 1), Thư viện: bài Opalina (nhánh 2), Dash? TG: trả lời (nhánh 3) |
+| Viết lại: bước nào? | switch | đọc/xử lý | Dash? TG: chọn giọng (nhánh 0), Dash? TG: chọn dịp (nhánh 1), Soạn: bài gần đây (nhánh 2), Dash? TG: trả lời (nhánh 3) |
 | TG: chọn giọng | telegram | đọc/xử lý |  |
 | TG: chọn dịp | telegram | đọc/xử lý |  |
 | Thư viện: bài Opalina | httpRequest | đọc/xử lý | Catalog: sản phẩm opalina.vn |
+| Soạn: bài gần đây | dataTable | đọc/xử lý | Thư viện: bài Opalina |
 | Soạn: chuẩn bị | code | đọc/xử lý | Có tư liệu? |
 | Có tư liệu? | if | đọc/xử lý | Soạn mới? (nhánh 0), Cần chọn lại? (nhánh 1) |
 | Cần chọn lại? | if | đọc/xử lý | Dash? TG: chọn cách tách (nhánh 0), Dash? TG: trả lời (nhánh 1) |

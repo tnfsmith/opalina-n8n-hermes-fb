@@ -15,7 +15,9 @@
   "phaohoa": {},
   "ly": {"title": "Nâng Ly Năm Mới", "dark": ["#15131f", "#4a3d52"], "light": ["#eee6dc", "#fbf7f0"], "accent": "#b08a3e"},
   "kimtuyen": {"title": "Năm Mới Rạng Rỡ", "dark": ["#11202b", "#33566a"], "light": ["#e9e8e2", "#fbf9f3"], "accent": "#b08a3e"},
-  "bong": {"title": "Mở Tiệc Năm Mới", "dark": ["#2a1a35", "#6b4a72"], "light": ["#efe4ea", "#fcf7f7"], "accent": "#b9864f"} }},
+  "bong": {"title": "Mở Tiệc Năm Mới", "dark": ["#2a1a35", "#6b4a72"], "light": ["#efe4ea", "#fcf7f7"], "accent": "#b9864f"},
+  "kimcuong": {"title": "Khởi Đầu Rực Rỡ", "dark": ["#0c0d11", "#3d3427"], "light": ["#ebe6da", "#fbf8f1"], "accent": "#a8843f"},
+  "ngoctrai": {"title": "Tinh Khôi Năm Mới", "dark": ["#341b26", "#7a4f52"], "light": ["#f1e6e1", "#fcf8f5"], "accent": "#b07f73"} }},
  "tet": {"title": "Xuân An Khang", "dark": ["#6d0f18", "#b3322d"], "light": ["#f6e3d3", "#fdf6ec"], "accent": "#c0392b", "deco": "maidao", "kieu": {
   "maidao": {},
   "banhtet": {"title": "Tết Sum Vầy", "dark": ["#4a120d", "#a8402a"], "light": ["#f3e6cf", "#fdf8ec"], "accent": "#4f7a3a"},
