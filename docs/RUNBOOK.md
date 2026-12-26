@@ -118,6 +118,7 @@ Dịp cũ hết, dịp mới bắt đầu bán: bot viết lại từng bài cũ
 - AI còn nhắc dịp cũ thì bot nhờ sửa, vẫn còn thì bỏ câu đó, bỏ không nổi thì không lưu bài và nêu lý do. Bìa không dựng được thì bài dùng ảnh gốc và **nằm ngoài lịch** tới khi bìa được làm lại.
 - Bản nháp tới lượt thì lên Page lần đầu (tin “🆕 Đã đăng bài mới”), các vòng sau là đăng lại như thường.
 - **Tự động lúc 8h05:** trong 3 ngày sau khi một dịp lớn hết mà dịp lớn kế tiếp đang bán, bot tự viết sẵn tối đa 10 **bản nháp**, mỗi cặp dịp một lần, không tự đăng. Đổi ở web, Cài đặt, mục **Khi một dịp lớn kết thúc** (`chuyenDip`): `nhap` viết sẵn bản nháp (mặc định), `hoi` chỉ nhắn hỏi, `chay` viết xong chạy lịch luôn.
+- Chiến dịch đã chuyển sang một dịp, hoặc anh đã bấm Thôi, thì bot và web không mời chuyển nó sang dịp khác nữa. Muốn chuyển thêm thì bấm nút Chuyển chiến dịch cũ và tự chọn.
 - Mở từ web thì xem tiến độ trên web, Telegram không nhắn. Mở từ Telegram hoặc bot tự làm thì có một tin khi xong.
 - Trang sản phẩm trên opalina.vn không đổi: phần này chỉ viết bài Facebook.
 - Sản phẩm đang bán, giá trên web: bot vẫn kiểm trước mỗi lượt đăng như B3c.

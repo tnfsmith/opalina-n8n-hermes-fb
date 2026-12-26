@@ -76,7 +76,7 @@ const cua = () => { const c = $("nguoi").value; return D.bai.filter(b => !c || b
 const fb = () => cua().filter(b => !b.web), web = () => cua().filter(b => b.web);
 const gap = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 const khop = (b, tim) => { const t = gap([b.ten, b.id, b.trich, b.uuDai, b.dip, b.kieu, b.sku, b.the].join(" ")); return gap(tim).split(/\s+/).every(w => t.includes(w)); };
-const laLai = b => /^D\d{10}x/.test(b.id); // bản do lịch đăng lại tạo
+const laLai = b => /^D\d{10}x.{6}0$/.test(b.id); // bản do lịch đăng lại tạo (maDangLai trong code/xoay.js); vài bài đầu tiên có đuôi ngẫu nhiên cũng bắt đầu bằng x nên phải so đủ cả đuôi
 // Bài gốc và các lượt bot đăng lại nó: b.tu là mã bài gốc của một lượt. Lượt đã lên Page gom vào bài gốc; lượt không còn bài gốc thì đứng riêng.
 let LUOT = { d: null, m: new Map(), co: new Set() };
 function luotCua(id) {

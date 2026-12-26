@@ -613,3 +613,24 @@ Hai mục bàn giao này đặt trước mục 15:20 để PR #48 gộp vào cu�
 - Trên content.opalina.vn, bài `D2612251303i70V`: thêm một ✨ cuối lời, bấm **Cập nhật lên Page**, khoảng 10 giây xong. Mở bài công khai thấy đúng, dòng giá, kênh mua hàng, hashtag giữ nguyên.
 - Sửa về lời cũ bằng cùng nút, so lại trên Page giống từng chữ (947 ký tự). Giờ đăng trong bảng (`updated_ms`) không đổi. Không sửa mã, không đổi bản n8n.
 - Chưa thử: bài ảnh, và đường sửa từ bot Telegram.
+
+## 26/12/2026 09:22 VN — Claude · chuyển chiến dịch cũ sang dịp mới, Đăng lại FB trên web khớp bot, tab bài đăng lại (PR #58)
+**Vì sao:** anh Thái nhờ lúc 00:39 26/12: so menu Đăng lại FB trên web với bot; phân biệt bài đăng 1 lần và đăng lại n lần; hết Giáng sinh thì đưa cả chiến dịch sang Năm mới để luôn có bài đăng; soát skill Hermes cho các sự kiện.
+- **Web lệch bot ở 4 chỗ, đã sửa:** lịch đã kết thúc không sửa được trên web, cổng từ chối sửa, Chạy lại dịp đã hết chỉ báo lỗi mà không chỉ đường, số bài hai màn đếm khác nhau (14 và 9; nay cùng đếm bài gốc).
+- **Chuyển chiến dịch** (`code/chien-dich.js`, `code/chuyen-dip.js`, RUNBOOK §B3d): mỗi bài cũ sinh một bài mới, giữ món hàng, giá, ưu đãi, ảnh gốc, clip, link; làm lại bìa và lời. Chọn viết thành nháp hoặc viết xong chạy lịch luôn. Dừng được giữa chừng, đứt thì lịch 5 phút nối tiếp, bài hỏng viết lại một lần. Bài cũ trên Page không đổi.
+- **Tự làm khi dịp lớn kết thúc:** Cài đặt, mục "Khi một dịp lớn kết thúc". Mặc định tự viết bản nháp lúc 8h05, tối đa 10 bài, trong 3 ngày đầu, không tự đăng. Mặc định này do Claude chọn, anh chưa chốt.
+- **Bài viết FB:** tab 🔁 Đăng lại FB, thẻ "Đăng 1 lần" hoặc "Đăng lại n lần", mục Các lần đăng trên Page trong từng bài.
+- **Skill Hermes:** `opalina-fb-content` 3.3.0, `opalina-event-visual` 2.3.0, thêm `references/chuyen-dip.md` (đợt bán, chữ của từng dịp, luật chuyển).
+- Bật 09:21: bot `6f5e163b` (467 node, trước `8ccc080c`), cổng đọc `70e419c4` (trước `e8483249`), cổng ra lệnh `ab0df273` (trước `11ec1d0b`), cổng quản lý `22b0538e` (39 node, trước `640f7ecf`), đồng bộ nguồn `38828014` (trước `586f3fd8`, kèm sáu node ghi lý do lỗi của PR #39). Bot có 12 node mới, 23 node đổi mã; credential, người dùng, kênh báo, `dryRunPost` giữ nguyên.
+- Kiểm: 265 test bot, 100 test dashboard; n8n thử `kb14` mới 24/24, `kb1`, `kb3`.
+- Quay lui: Publish lại năm bản trước và Revert PR #58.
+
+## 26/12/2026 09:45 VN — Claude · chạy thật Christmas2026 sang NewYear2027, sửa ba chỗ (PR #59)
+- **Chạy thật từ web** 09:24 đến 09:29, dạng nháp: 8 bài thành 8 bản nháp (lịch `Xmy3sq9e382`). Đọc lại từng dòng: giá, giá gốc, phần trăm, ảnh, clip, link trùng bài cũ; không còn chữ Giáng sinh; 5 bìa 5 kiểu Năm mới; bài cũ vẫn `posted`, giờ không đổi; không lượt nào lỗi, Telegram không có tin. **Chưa bật lịch, chưa đăng bài nào.**
+- **Bot mời chuyển lại chiến dịch đã chuyển:** Tết vào tầm 14 ngày thì bot hỏi chuyển Giáng sinh sang Tết dù đã sang Năm mới; web mời sang Siêu sale 1.1. Nay chiến dịch đã sang dịp khác thì thôi mời (`daSangDip`), web lấy gợi ý từ cổng quản lý (`goiY`), cùng hàm với bot. Nút Chuyển chiến dịch cũ vẫn chọn tay được.
+- **Đếm nhầm:** `D2612212307x6v` là bài gốc ngày đầu, đuôi ngẫu nhiên bắt đầu bằng `x`, bị dashboard tính là bài đăng lại. Nay so đủ cả đuôi. Phía n8n vẫn so kiểu cũ: bài này đã bỏ khỏi kho nên không ảnh hưởng.
+- Thẻ lịch của lượt chuyển hiện tên lịch, không còn "0 bài" và dòng đỏ lúc đang viết.
+- Bật 09:36: bot `e110eb19` (trước `6f5e163b`, 5 node: `Xoay: xử lý`, `Xoay: chọn bài`, `Gợi ý: tính`, `Chuyển: chọn lịch`, `Chuyển: tính`), cổng quản lý `a88e5342` (trước `22b0538e`, node `Xoay: xét`).
+- Kiểm: 265 test bot, 101 test dashboard, `kb14` 24/24.
+- Chưa thử thật: nút chuyển trên Telegram, bot tự viết lúc 8h05, bài của lượt chuyển lên Page.
+- Quay lui: Publish lại hai bản trước và Revert PR #59.

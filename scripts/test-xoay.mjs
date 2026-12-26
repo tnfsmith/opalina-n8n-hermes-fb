@@ -347,4 +347,9 @@ test('Sáng hôm sau dịp lớn kết thúc: tự viết bản nháp, chỉ h�
  assert.equal(sang('nhap',{luc:'2026-12-25T08:05'})[1].filter(t=>/kết thúc/.test(t.chu)).length,0,'dịp cũ còn chạy thì thôi');
  [tt,t]=sang('nhap',{luc:'2026-12-31T08:05'});assert.match(t[0].chu,/\?/,'quá 3 ngày thì chỉ hỏi');assert.equal(tt.buoc(),null);
  assert.deepEqual(sang('nhap',{posts:NOEL().slice(0,1)})[1],[],'một bài thì không gợi ý');
+ // Tết vào tầm 14 ngày: Giáng sinh đã chuyển sang Năm mới (viết xong, mới hỏi, hay đã thôi) thì không mời chuyển Giáng sinh sang Tết nữa
+ for(const [cach,sau] of [['nhap',tt=>{tt.buoc();tt.vietHet();}],['hoi',()=>{}],['hoi',(tt,t)=>tt.bam('ct',t[0].cb[0].split('|')[1])]]){[tt,t]=sang(cach);sau(tt,t);for(const luc of ['2026-12-28T08:05','2027-01-02T08:05','2027-01-08T08:05']){NAY=at(luc);assert.deepEqual(tt.sang().map(t=>t.chu),[],cach+' '+luc);}}
+ // Lịch Giáng sinh đã xong: trước khi chuyển thì mời Năm mới; chuyển hết rồi thì không mời thêm dịp khác. Nút Chuyển chiến dịch cũ vẫn chọn được dịp khác
+ NAY=at('2026-12-24T09:00');tt=may(NOEL());let j=tt.bam('moi');const mc=ma(j,'bat');tt.bam('bat',mc);tt.lich[0].trang_thai='xong';NAY=at('2026-12-26T09:00');assert.ok(tt.bam('v',mc).nut.includes('🔄 Chuyển sang Năm mới'));
+ j=tt.bam('cd:Christmas2026:newyear');tt.bam('cv:nhap',ma(j,'cv:nhap'));tt.buoc(tt.viec.shift());tt.vietHet();NAY=at('2026-12-28T09:00');assert.ok(!tt.bam('v',mc).nut.some(n=>/Chuyển sang/.test(n)));assert.ok(tt.bam('m').cb.includes('xv||cd'));
 });

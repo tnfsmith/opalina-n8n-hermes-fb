@@ -1,26 +1,26 @@
 # Bàn giao dự án Opalina
 
-Dành cho Claude (hoặc người) nhận việc mà không thấy cuộc trao đổi cũ. Cập nhật 25/12/2026 23:57 (giờ VN). Đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05, đối chiếu lại n8n lúc 23:52 sau khi bật PR #54.
+Dành cho Claude (hoặc người) nhận việc mà không thấy cuộc trao đổi cũ. Cập nhật 26/12/2026 09:45 (giờ VN). Đối chiếu n8n lúc 09:36 26/12, sau khi bật PR #58 và #59; GitHub, bảng dữ liệu và opalina.vn lúc 19:05 25/12.
 
 Tin để dán cho Claude mới: [PROMPT-CLAUDE-TIEP-THEO.md](PROMPT-CLAUDE-TIEP-THEO.md).
 
 ## 1. Tóm tắt
-- Mọi việc anh Thái đã nhờ ở phần Content Studio đến 25/12 đều **đã làm xong và đang chạy**. Mới nhất: 34 lệnh `/`, sửa lời bài ngay trên Page, thẻ website ↔ Page, tab Bài opalina.vn (PR #53, bật 22:59 25/12; sửa sau khi thử trên trang thật ở PR #54, bật 23:48). Sửa lời bài trên Page đã thử thật với một clip. Sửa sản phẩm đang bán (PR #52) **chưa thử trên sản phẩm thật** (mục 7).
-- Mã trên `main` trùng bản đang chạy của cả tám workflow (so từng node lúc 23:52 25/12), trừ sáu node của workflow đồng bộ nguồn chưa đẩy (mục 3).
+- Mọi việc anh Thái đã nhờ ở phần Content Studio đến 26/12 đều **đã làm xong và đang chạy**. Mới nhất: chuyển chiến dịch cũ sang dịp mới, Đăng lại FB trên web khớp bot, phân biệt bài đăng 1 lần và đăng lại (PR #58 bật 09:21, PR #59 bật 09:36 26/12). Trước đó: 34 lệnh `/`, sửa lời bài ngay trên Page, thẻ website ↔ Page, tab Bài opalina.vn (PR #53, bật 22:59 25/12; sửa sau khi thử trên trang thật ở PR #54, bật 23:48). Sửa lời bài trên Page đã thử thật với một clip. Sửa sản phẩm đang bán (PR #52) **chưa thử trên sản phẩm thật** (mục 7).
+- Mã trên `main` trùng bản đang chạy của cả tám workflow (so từng node lúc 09:36 26/12).
 - Không có việc nào làm dở giữa chừng trên n8n: tám bản nháp đều trùng bản đang chạy.
 - Hơn hai ngày gần nhất bot chạy 570 lượt không lỗi, đồng bộ link không lỗi. Bot đã đăng 15 lượt lên Page (gồm 3 lượt đăng lại theo lịch; một bài sau đó đã xóa khỏi Page), opalina.vn có 5 sản phẩm do bot đăng (3180, 3223, 3233, 3239, 3248).
 
 ## 2. Bản đang chạy
 | Tên tắt | Workflow | Đang chạy | Bản trước | Node |
 |---|---|---|---|---|
-| `bot` | Content Studio `DCM19IahKqTTl0sT` | `8ccc080c` | `b4a93944` | 455 |
+| `bot` | Content Studio `DCM19IahKqTTl0sT` | `e110eb19` | `6f5e163b` | 467 |
 | `link` | Đồng bộ link `utO9kmdXq4IIXo8x` | `320c0d96` | `e5c871dc` | 48 |
 | `sanpham` | Lấy sản phẩm opalina.vn `htTwYK4uISsr7oqN` | `5b39996c` | mới tạo | 26 |
-| `doc` | Cổng đọc `AZl29nIQmdXptwSB` | `e8483249` | `5d1d1972` | 7 |
-| `lenh` | Cổng ra lệnh `3kNg0DVbPRs2RBSh` | `11ec1d0b` | `4a84b680` | 11 |
+| `doc` | Cổng đọc `AZl29nIQmdXptwSB` | `70e419c4` | `e8483249` | 7 |
+| `lenh` | Cổng ra lệnh `3kNg0DVbPRs2RBSh` | `ab0df273` | `11ec1d0b` | 11 |
 | `soan` | Cổng soạn `FhAdHHM8xEd4qTYg` | `f48cd3ea` | `dbd2e74d` | 15 |
-| `quanly` | Cổng quản lý `qRhQarKbq1RW53Bu` | `640f7ecf` | `95484fe1` | 36 |
-| `dongbo` | Đồng bộ nguồn `gHZTYEmTLHNa2Vze` | `586f3fd8` | `89a28817` | 18 |
+| `quanly` | Cổng quản lý `qRhQarKbq1RW53Bu` | `a88e5342` | `22b0538e` | 39 |
+| `dongbo` | Đồng bộ nguồn `gHZTYEmTLHNa2Vze` | `38828014` | `586f3fd8` | 18 |
 
 Kiểm lại bất cứ lúc nào bằng `scripts/n8n-so-ban.js` (chỉ đọc, cách chạy ở [KINH-NGHIEM.md](KINH-NGHIEM.md)). Worker `opalina-content` đang chạy mã của `main`.
 
@@ -32,9 +32,6 @@ Bước 1 (5 mẫu do bot đăng) đã chạy, PR #52. Cách dùng: RUNBOOK mụ
 - Lần ghi đầu lên một sản phẩm thật phải có lời anh: mẫu nào, ai bấm. Ghi xong xem trang công khai, rồi thử luôn ↩️ Lấy lại bản cũ nếu anh đồng ý.
 - Bước 2 (33 mẫu còn lại) chưa làm, chờ lời anh: phải thêm bước lấy sản phẩm từ WordPress về thành bài web, vì bot chưa có ghi chú, ảnh gốc hay bài Facebook của chúng. Mẫu 2859 và 2740 viết khác khung, soạn lại sẽ thay cả bố cục.
 
-### Đồng bộ nguồn: sáu node chưa đẩy
-`main` có thêm phần ghi lý do khi 9router hoặc nguồn khác báo lỗi (PR #39), cộng luật kiểm `modelWeb` trong `cai-dat.js`. Không gấp, bản đang chạy vẫn đủ dùng. Muốn đẩy: `workflow-dong-bo.json` với `scripts/n8n-push-dashboard.js`.
-
 ## 4. Tiến độ
 | Ngày | Đã xong | PR |
 |---|---|---|
@@ -42,6 +39,7 @@ Bước 1 (5 mẫu do bot đăng) đã chạy, PR #52. Cách dùng: RUNBOOK mụ
 | 23/12 | Dashboard giai đoạn 3, 4, 5; hiểu số bộ, giá combo; 12 mẫu dải giá; ảnh và clip lưu riêng; đăng lại theo lịch; giọng người tặng; gợi ý lịch theo dịp, thẻ sự kiện; đồng bộ nguồn; bài web gom đủ ảnh, clip; danh mục Lắc Tay | #9–#32 |
 | 24/12 | Khung sửa rộng, chọn danh mục; khóa 9router vào credential; mọi tin báo vào kênh Telegram; giãn node; lưu nhiều phần cùng lúc, sửa phân loại, SKU; đồng bộ link sang bài Facebook; lệnh `/`, `/link`; màn Gắn link; xem danh sách hoặc lưới; người viết bài website | #33–#45 |
 | 25/12 | Nhận loại trang sức và danh mục từ ghi chú gõ đảo chữ (#46). Sửa tiêu đề bài website, lời bài viết theo tiêu đề (#47). Thêm đá viền không đổi đá chủ (#48). Sửa tiêu đề, nội dung sản phẩm đang bán từ bot và web (#52). 34 lệnh `/`, sửa lời bài trên Page, thẻ website ↔ Page, tab Bài opalina.vn (#53), sửa sau khi thử trên trang thật (#54) | #46–#48, #52–#54 |
+| 26/12 | Chuyển chiến dịch cũ sang dịp mới trên web và `/xoay`; Đăng lại FB trên web khớp bot; thẻ và tab bài đăng 1 lần, đăng lại n lần; skill Hermes có luật chuyển dịp | #58, #59 |
 
 Chi tiết từng lần: `CHANGELOG.md`. Anh đã chốt gì: [YEU-CAU-QUYET-DINH.md](YEU-CAU-QUYET-DINH.md).
 
@@ -78,6 +76,8 @@ Muốn sửa phần nào thì bắt đầu từ đây:
 | Gợi ý link cho clip | `n8n/dong-bo-link/code/clip.js` |
 | Sửa lời bài đã đăng trên Page | `n8n/dong-bo-link/` nhánh sau `Sửa lời bài?` |
 | Sản phẩm nào chưa có bài trên Page | `n8n/san-pham-web/code/sp.js` |
+| Chuyển chiến dịch sang dịp mới | `code/chien-dich.js` (cả lượt), `code/chuyen-dip.js` (chữ của từng dịp, một bài), node `Chuyển: …`; web: `hopChuyen`, `hopTienDo` trong `public/xoay.js` |
+| Chữ, kiểu trang trí của từng dịp | `data/theme-kit.json`, `data/cover-kit.json`, rồi chạy `scripts/gen-fb-skill.mjs` để skill Hermes theo kịp |
 | Lệnh `/` của bot | `data/lenh-bot.json`, rồi chạy `scripts/gen-lenh-bot.mjs` |
 
 Liên quan nhưng không thuộc repo này: `tnfsmith/telebot-shop` (shop, bot bán hàng, nguồn lịch dịp) và `tnfsmith/opalina-fb-cskh` (bot trả lời bình luận). Không sửa hai chỗ này khi anh chưa nhờ.
@@ -91,12 +91,13 @@ Liên quan nhưng không thuộc repo này: `tnfsmith/telebot-shop` (shop, bot b
 6. Cập nhật `STATUS.md`, `CHANGELOG.md`, mục 2 ở trên. Anh chốt điều mới thì thêm vào YEU-CAU-QUYET-DINH.
 7. Báo anh Thái ngắn: đã chạy gì, anh cần làm gì.
 
-Lệnh build, test, cách đẩy và các bẫy: [KINH-NGHIEM.md](KINH-NGHIEM.md). Kết quả test hiện tại trên `main`: 252 test bot, 96 test dashboard, đều đạt.
+Lệnh build, test, cách đẩy và các bẫy: [KINH-NGHIEM.md](KINH-NGHIEM.md). Kết quả test hiện tại trên `main`: 265 test bot, 101 test dashboard, đều đạt.
 
 **Quyền:** việc anh đã nhờ, kiểm đạt thì tự bật n8n và gộp PR rồi báo. Đăng Facebook, đăng sản phẩm, xóa dữ liệu, đổi `dryRunPost`: mỗi việc phải có lời anh. Đầy đủ ở `AGENTS.md`.
 
 ## 7. Chưa thử thật
 Đã qua test và n8n thử với dịch vụ giả, chưa ai xác nhận trên thật. Lần dùng đầu nên xem kỹ.
+- **Lịch Năm mới viết từ chiến dịch Giáng sinh**: bản nháp đã viết thật, chưa bật lịch nên chưa có bài nào của lượt chuyển lên Page; nút chuyển trên Telegram chưa bấm thật; bot tự viết lúc 8h05 chưa có dịp chạy (lần tới: Tết, sáng 10/01/2027).
 - Bấm **Đăng ngay** bài Facebook từ web (hẹn giờ từ web thì đã đạt).
 - **Sửa lời bài đã đăng trên Page** với bài ảnh, và từ bot Telegram. Với clip, từ web thì đã đạt 25/12. Facebook có thể không cho sửa vài loại bài; khi đó bot báo đúng lời Facebook và bài giữ nguyên.
 - 19 lệnh `/` mới và nút của mục sản phẩm opalina.vn, bấm trên Telegram thật. Trên web thì đã dùng thật 23:35 đến 23:52 25/12.
@@ -119,6 +120,7 @@ Lệnh build, test, cách đẩy và các bẫy: [KINH-NGHIEM.md](KINH-NGHIEM.md
 - **Dữ liệu chạy thử:** 9 dòng chat `test` trong `content_posts`, ảnh thử trên R2, workflow lưu trữ `EX3xnNtK1ksEWNZJ`, hai bảng Zalo v7.1 cũ (khuyến nghị xuất bảng "acceptance ledger" rồi xóa, giữ "turn ledger"), khoảng 24 nhánh `claude/*` đã gộp trên GitHub. Chưa có lời cho xóa.
 
 **Anh tự làm**
+- **Bật lịch Năm mới** (web, Đăng lại FB): các bản nháp viết từ bài Giáng sinh đang chờ anh xem.
 - **Dán lại danh sách lệnh** vào BotFather: [LENH-BOT.md](LENH-BOT.md), 34 lệnh. Trong lúc chưa dán, gõ `/menu` là có bảng nút.
 - **Ba bản nháp Facebook** chờ duyệt: `D2612252350i89` (nhẫn 1520, soạn lúc thử tab Bài opalina.vn), `D2612241220i65V` (3233), `D2612221404c4284` (3180).
 - **Mặt dây 1547:** 5 li 335.000đ rẻ hơn 4 li 345.000đ. **Mặt dây 1535:** một phân loại trống (số 2310, giá 0).
@@ -126,7 +128,7 @@ Lệnh build, test, cách đẩy và các bẫy: [KINH-NGHIEM.md](KINH-NGHIEM.md
 - **Model `cx/gpt-6.3-astra`** (viết bài Facebook) bị 9router trả 503 từ 24/12, cùng `cx/gpt-6.2-astra`, `cx/gpt-6.1-sol`. Bot đang dùng Hermes thay. Xem hạn mức trong 9router, hoặc đổi model ở màn Cài đặt.
 - **Thu hồi khóa 9router cũ** khi thấy ổn. Sau đó không quay lui về bản trước 24/12 được nếu chưa gắn credential.
 - **Model dự phòng của CSKH** `ag/gemini-3.8-flash`: nhóm `ag/*` từng báo thiếu projectId. Nên đổi sang `cskh-chat` hoặc `cx/gpt-6-luna`.
-- **Skill Hermes** `opalina-web-product` 1.4.4: chạy lại lệnh ở RUNBOOK §A mục 3 khi tiện. Bot chạy đúng dù chưa cài.
+- **Skill Hermes** `opalina-fb-content` 3.3.0, `opalina-event-visual` 2.3.0, `opalina-web-product` 1.4.4: chạy lại lệnh ở RUNBOOK §A mục 3 khi tiện. Bot chạy đúng dù chưa cài.
 
 ## 9. Việc kỹ thuật nên làm tiếp
 1. Sửa sản phẩm đang bán, bước 2 cho 33 mẫu còn lại, khi anh đồng ý: [ke-hoach/sua-san-pham-dang-ban.md](ke-hoach/sua-san-pham-dang-ban.md).

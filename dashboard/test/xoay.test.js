@@ -67,11 +67,12 @@ const caiNoel = () => { m.tt.nay = GIO("2026-12-26T09:00"); m.tt.botNhan = []; m
 const doiSang = (o = {}, x = {}) => luu({ lam: "chuyen", ma: "Xchuyen12", rev: 0, chat: "111", tu: "Christmas2026", theme: "newyear", bai: ["D31", "D33"], che: "nhap", ...o }, x);
 test("Chuyển chiến dịch: trang thấy nguồn và dịp đích, bấm là ghi lịch nháp và gọi bot đúng một lần", async () => {
   try {
-    caiNoel(); let v = await doc(); const d = v.nguon[0].chuyen; assert.deepEqual(d.map(x => x.the).slice(0, 1), ["NewYear2027"]); assert.equal(d[0].dang, true); assert.deepEqual(d[0].nguon, [{ the: "Christmas2026", ten: d[0].nguon[0].ten, da: true, bai: ["D31", "D32", "D33"] }]);
+    caiNoel(); let v = await doc(); const d = v.nguon[0].chuyen; assert.deepEqual(d.map(x => x.the).slice(0, 1), ["NewYear2027"]); assert.equal(d[0].dang, true); assert.deepEqual(v.nguon[0].goiY, { tu: "Christmas2026", theme: "newyear" }); assert.deepEqual(d[0].nguon, [{ the: "Christmas2026", ten: d[0].nguon[0].ten, da: true, bai: ["D31", "D32", "D33"] }]);
     let r = await doiSang(); assert.equal(r.status, 200); v = await r.json(); assert.equal(m.tt.lich.length, 1); const x = v.lich[0];
     assert.deepEqual([x.ma, x.tt, x.the, x.chuyen.tu, x.chuyen.tong, x.chuyen.so, x.chuyen.dangViet, x.chuyen.chay], ["Xchuyen12", "nhap", "NewYear2027", "Christmas2026", 2, 0, true, false]);
     assert.deepEqual(m.tt.botNhan.map(b => [b.act, b.id, b.chat]), [["chuyen", "Xchuyen12", "111"]]); assert.ok(!JSON.stringify([m.tt.lich, m.tt.botNhan]).includes("@")); assert.equal(JSON.parse(m.tt.lich[0].de_xuat).chuyen.web, true, "mở từ web thì bot không nhắn Telegram"); assert.ok(m.tt.rows.every(b => b.status === "posted"), "bài cũ không đổi");
     r = await doiSang({ ma: "Xchuyen34" }); assert.equal(r.status, 200); assert.equal(m.tt.botNhan.length, 1, "bấm lại sau khi rớt mạng không viết thêm lần nữa"); assert.equal(m.tt.lich.length, 1);
+    for (const t of ["2026-12-26T10:00", "2026-12-28T09:00", "2027-01-05T09:00"]) { m.tt.nay = GIO(t); v = await doc(); assert.equal(v.nguon[0].goiY, null, "đã sang Năm mới thì không mời sang Tết hay siêu sale nữa: " + t); assert.ok(v.nguon[0].chuyen.length, "vẫn chọn tay được"); } m.tt.nay = GIO("2026-12-26T09:00");
     r = await luu({ lam: "thoi", ma: "Xchuyen12", rev: m.tt.lich[0].updated_ms }); v = await r.json(); assert.equal(r.status, 200); assert.equal(v.lich.find(l => l.ma === "Xchuyen12")?.chuyen?.dangViet ?? false, false);
   } finally { delete m.tt.nay; }
 });

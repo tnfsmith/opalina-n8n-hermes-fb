@@ -19,9 +19,13 @@ function nguonChuyen(map, dich, now) {
   return the.map(t => { const o = dipCuaThe(t), bai = baiChuyen(map, t, dich); return { the: t, ten: tenThe(t), het: o ? o.ends_ms : 0, da: !o || o.ends_ms < now, lon: o?.kind === 'major', bai, tat: [...map.values()].filter(p => !p.moi && p.the === t).length }; }).filter(n => n.bai.length).sort((a, b) => b.da - a.da || b.het - a.het);
 }
 const lichDich = (ds, chat, the) => { const co = ds.filter(x => x.chat === chat && !x.hong && theLich(x) === the); return co.find(x => ['chay', 'dung'].includes(x.tt)) || co.filter(x => x.tt === 'nhap' && !nhapThua(x, ds)).sort((a, b) => b.rev - a.rev)[0] || null; };
-// Gợi ý: chiến dịch vừa hết và dịp mới đang chạy (hoặc sắp tới) mà chưa có bài nào được chuyển.
+// Chiến dịch này đã được đem sang một dịp khác (đã viết, đang viết, mới hỏi hay anh đã thôi): bot không mời chuyển nó thêm lần nữa. Muốn chuyển thêm vẫn chọn tay được.
+const daSangDip = (ds, chat, tu, den) => ds.some(x => x.chat === chat && !x.hong && x.chuyen?.tu === tu && theLich(x) !== den);
+// Lịch của dịp đã qua thì mời sang dịp nào: dịp đứng đầu còn bài chuyển được.
+const dipTiep = (map, ds, x, now) => x.theme && !dipLuc(x.theme, now) && dipDich(now).find(d => baiChuyen(map, theLich(x), d.the).length && !daSangDip(ds, x.chat, theLich(x), d.the)) || null;
+// Gợi ý: chiến dịch vừa hết và dịp mới đang chạy (hoặc sắp tới) mà chưa có bài nào được chuyển. Web dùng cùng hàm này (goiY trong quan-ly-xoay.js).
 function goiYChuyen(map, ds, chat, now, trong = CD.goiY) {
-  for (const d of dipDich(now)) { if (!d.lon || ds.some(x => x.chat === chat && !x.hong && theLich(x) === d.the && (x.chuyen || x.tt === 'huy'))) continue; const n = nguonChuyen(map, d.the, now).find(n => n.da && n.lon && now - n.het < trong && n.bai.length > 1); if (n) return { tu: n.the, tenTu: n.ten, theme: d.theme, den: d.the, tenDen: d.ten, dang: d.dang, so: n.bai.length }; }
+  for (const d of dipDich(now)) { if (!d.lon || ds.some(x => x.chat === chat && !x.hong && theLich(x) === d.the && (x.chuyen || x.tt === 'huy'))) continue; const n = nguonChuyen(map, d.the, now).find(n => n.da && n.lon && now - n.het < trong && n.bai.length > 1 && !daSangDip(ds, chat, n.the, d.the)); if (n) return { tu: n.the, tenTu: n.ten, theme: d.theme, den: d.the, tenDen: d.ten, dang: d.dang, so: n.bai.length }; }
   return null;
 }
 // Mở một lượt chuyển trong lịch của dịp đích (chưa có lịch thì tạo lịch nháp). che '' = mới chọn, chưa viết. Trả { x, loi }.
