@@ -51,6 +51,7 @@ const tuLieu = text.match(/^\/(?:tulieu|tl)(?:@\w+)?\s+(.+)$/i), soTl = tuLieu &
 if (tuLieu) return nut('tl', soTl || 'ds');
 if (/^\/(?:the|sukien|tag)(?:@\w+)?\s*$/i.test(text)) return nut('xv', '', 'n');
 const theGo = text.match(/^\/(?:the|sukien|tag)(?:@\w+)?\s+#?([\w-]{3,24})\s*$/i) || text.match(/^#([A-Za-z]{3,20}20\d\d|\d{1,2}-\d{1,2}-20\d\d)$/); if (theGo) return nut('k', '', 'dang:0:' + theGo[1].toLowerCase());
+if (/^\/style(?:@\w+)?(?:\s|$)/i.test(text) || /^(?:chọn |xem |mở |đổi )?(?:style|bộ style)(?: theo)? (?:dịp|sự kiện)\s*[?.]*$/iu.test(text)) return nut('st', '', 'm:0');
 if (/^\/lich\b/i.test(text)) return nut('k', '', 'hen:0');
 // Lệnh mở danh sách và bảng chức năng. Gõ thêm chữ phía sau là lọc theo tên mẫu: /baifb lắc tay.
 const moDs = text.match(/^\/(menu|caidat|chuafb|baifb|baiweb|chuaweb|nhap|loi)(?:@\w+)?(?:\s+([\s\S]*))?$/i);

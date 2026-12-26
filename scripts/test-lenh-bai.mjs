@@ -55,7 +55,7 @@ test('Lệnh cho bài đang mở: bài hợp thì làm ngay trên bài đó, kh�
  assert.equal(lenh('/gia 3tr 30%',[focus('D3')]),'km|D3||3tr 30%');assert.match(lenh('/vietlai vui hơn',[focus('D3')]),/^r\|D3\|auto\|viết lại vui hơn$/);assert.match(lenh('/hengio 25/12/2027 20:00',[focus('D3')]),/^s\|D3\|/);
 });
 test('Bảng /menu: đủ nút, nút nào cũng có đường xử lý; /caidat không lộ khóa, ID',()=>{
- const n=PB['TG: bảng chức năng'],nut=n.inlineKeyboard.rows.flatMap(r=>r.row.buttons).map(b=>b.additionalFields.callback_data),sw=J(PB['Nút gì?'].rules);assert.equal(nut.length,14);for(const c of nut)assert.ok(sw.includes('\\"'+c.split('|')[0]+'\\"'),c);
+ const n=PB['TG: bảng chức năng'],nut=n.inlineKeyboard.rows.flatMap(r=>r.row.buttons).map(b=>b.additionalFields.callback_data),sw=J(PB['Nút gì?'].rules);assert.equal(nut.length,15);for(const c of nut)assert.ok(sw.includes('\\"'+c.split('|')[0]+'\\"'),c);
  const [c]=bot('Bảng: cài đặt',{'Cấu hình':[{...cfg,hermesKey:'BI-MAT',notifyChatIds:['-100999']}],[btn]:[{chat_id:'7',act:'mn',draft_id:'cd'}]});assert.match(c.reply,/11:30, 20:00/);assert.match(c.reply,/Website Opalina/);assert.doesNotMatch(c.reply,/BI-MAT|100999/);
 });
 test('Sản phẩm opalina.vn: bot chỉ chuyển lời; có bộ ảnh thì ra menu soạn; workflow tắt thì nói rõ',()=>{

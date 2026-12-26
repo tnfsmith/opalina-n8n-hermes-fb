@@ -1,5 +1,5 @@
 // Cấu hình Content Studio. Sửa ở đây, không sửa rải rác trong node khác.
-// Các khóa kenh, linkTrongBai, postSlots, nguongGhiTien, modelViet, modelWeb, occasionLeadDays, chuyenDip chỉnh được trên content.opalina.vn, mục Cài đặt. Khóa nào đã lưu trên web thì giá trị ở đây chỉ là mặc định.
+// Các khóa kenh, linkTrongBai, postSlots, nguongGhiTien, modelViet, modelWeb, occasionLeadDays, chuyenDip, styleDip, styleThem chỉnh được trên content.opalina.vn, mục Cài đặt. Khóa nào đã lưu trên web thì giá trị ở đây chỉ là mặc định.
 // Không ghi token/khóa vào đây: token Page lấy từ Data Table fb_pages, khóa model nằm trong credential/node HTTP.
 const CFG = {
   pageId: '585501644649938',            // Opalina PEARL
@@ -34,6 +34,9 @@ const CFG = {
   modelViet: 'cx/gpt-6.3-astra',
   // Model viết bài sản phẩm trên website, gọi thẳng 9router. '' = Hermes (profile opalina_cskh) viết. Model này lỗi thì Hermes viết thay.
   modelWeb: '',
+  // Style bìa theo dịp (màn Style theo dịp trên web, /style trên bot). Trống = dịp nào cũng dùng mọi style dựng sẵn, xoay vòng.
+  styleDip: {},
+  styleThem: [],
   occasionLeadDays: 7,                  // dịp bắt đầu trong N ngày tới thì nút 🎨 dùng dịp đó
   chuyenDip: 'nhap',                    // dịp lớn vừa hết, dịp lớn mới đang chạy: 'nhap' tự viết lại bài cũ thành bản nháp cho dịp mới · 'chay' viết xong thì chạy lịch luôn · 'hoi' chỉ hỏi trên Telegram
   dryRunPost: false,                    // true: nút Đăng chỉ giả lập (không gọi Facebook, không ghi WordPress), để thử

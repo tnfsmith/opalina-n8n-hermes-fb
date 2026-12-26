@@ -14,9 +14,9 @@ const boChotDv = than => String(than || '').split(/\n+/).filter(d => !/^\s*💌/
 // Bài cùng dịp trong 60 ngày, mới nhất trước. Bản đăng lại (mã D…x…0) có chữ y bài gốc nên bỏ qua. mau = bài của cùng một mẫu (ảnh và clip tách đôi).
 function baiCungDip(rows, o) {
   const ra = [];
-  for (const r of [...rows].filter(r => r?.draft_id && r.chat_id === o.chat_id && r.draft_id !== o.draft_id && r.theme === o.theme && !/^web_|^cancelled$/.test(r.status) && !/^D\d{10}x.{6}0$/.test(r.draft_id) && Number(r.updated_ms) > o.now - 60 * 86400e3).sort((a, b) => Number(b.updated_ms) - Number(a.updated_ms))) {
+  for (const r of [...rows].filter(r => r?.draft_id && r.chat_id === o.chat_id && r.draft_id !== o.draft_id && (r.theme || 'light') === (o.theme || 'light') && !/^web_|^cancelled$/.test(r.status) && !/^D\d{10}x.{6}0$/.test(r.draft_id) && Number(r.updated_ms) > o.now - 60 * 86400e3).sort((a, b) => Number(b.updated_ms) - Number(a.updated_ms))) {
     const M = docMeta(r); if (M.an || !gonDv(M.than)) continue; const { bo, ma } = tach(r.image_mode);
-    ra.push({ id: r.draft_id, than: M.than, cau: M.cau || '', canh: M.canh || '', giong: M.giong || 'auto', kieu: /^(?:pair|event)/.test(bo) ? ma || kieuCua(o.theme)[0].ma : '', mau: !!o.goc && M.goc === o.goc || !!o.sp && r.product_ids === o.sp });
+    ra.push({ id: r.draft_id, than: M.than, cau: M.cau || '', canh: M.canh || '', giong: M.giong || 'auto', bo, kieu: /^(?:pair|event)/.test(bo) ? ma || kieuCua(o.theme)[0].ma : '', mau: !!o.goc && M.goc === o.goc || !!o.sp && r.product_ids === o.sp });
   }
   return ra.slice(0, 40);
 }
@@ -24,7 +24,10 @@ const demDv = (bai, lay) => bai.reduce((m, x) => { const k = lay(x); if (k) m[k]
 const itNhat = (ds, diem) => ds.length ? ds.reduce((a, b) => diem(b) < diem(a) ? b : a) : null; // bằng điểm thì lấy dòng đứng trước
 // cu = cảnh của bản đang viết lại (lần này phải sang cảnh khác). goc = góc viết chủ shop tự bấm, trống thì để cảnh quyết định.
 const chonCanh = (theme, bai, cu = '', goc = '') => { const ds = CANH[theme] || [], hop = ds.filter(x => x[1] === goc), c = demDv(bai, x => x.canh), g = demDv(bai, x => x.canh && x.giong); return itNhat(hop.length ? hop : ds, x => (x[0] === cu ? 1e4 : 0) + (c[x[0]] || 0) * 100 + (g[x[1]] || 0)); };
-const kieuItDung = (theme, bai) => { const c = demDv(bai, x => x.kieu); return itNhat(kieuCua(theme), k => c[k.ma] || 0).ma; };
+// Style và bố cục bìa ít dùng nhất trong các bài cùng dịp, chỉ lấy trong số anh đang bật cho dịp đó (kieu.js). Bằng nhau thì tránh hai bài mới nhất, để hai bài liền nhau không giống nhau.
+const kieuItDung = (theme, bai) => { const c = demDv(bai, x => x.kieu), gan = bai.slice(0, 2).map(x => x.kieu); return itNhat(kieuDung(theme), k => (c[k.ma] || 0) + (gan.includes(k.ma) ? .5 : 0)).ma; };
+// Cùng một style quay lại lần hai thì đổi bố cục, nên cặp style + bố cục chỉ lặp khi đã dùng hết.
+const boItDung = (theme, bai, ma) => { const cung = demDv(bai, x => x.kieu === ma && x.bo), c = demDv(bai, x => x.bo); return itNhat(boDung(theme), b => (cung[b] || 0) * 100 + (c[b] || 0) + (bai[0]?.bo === b ? .5 : 0)); };
 // Hình ảnh nên tránh: có ở từ hai bài trở lên, hoặc có ngay ở bài cùng mẫu. duoc = ghi chú món hàng và cảnh được giao.
 const hinhTranh = (bai, duoc = '') => HINH_LAP.map(([ten, re]) => ({ ten, re, n: bai.filter(x => re.test(boChotDv(x.than) + '\n' + x.cau)).length, mau: bai.some(x => x.mau && re.test(boChotDv(x.than))) })).filter(h => (h.n > 1 || h.mau) && !h.re.test(duoc)).sort((a, b) => b.n - a.n).slice(0, 9);
 // Phần thêm vào đề bài. Trống khi chưa có bài nào cùng dịp.

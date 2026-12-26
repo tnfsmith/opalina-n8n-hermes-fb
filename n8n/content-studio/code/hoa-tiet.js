@@ -73,6 +73,19 @@ function luaMem(c, A, B, m, n = 64) { // dải lụa: nội suy giữa hai đư�
 }
 function tho(c, x, y, s, col) { const T = q => q.map(([u, v]) => [x + u * s, y + v * s]); for (const [u, v, a, b, r] of [[-6, -92, 9, 34, -.22], [16, -94, 9, 33, .2]]) fill(c, [T(disc(u, v, a, b, r))], col); fill(c, [T(disc(4, -50, 26, 23)), ], col); fill(c, [T(disc(-14, -4, 44, 36, -.15))], col); fill(c, [T(disc(14, 18, 13, 20, .1))], col); fill(c, [T(disc(-26, 26, 26, 11))], col); fill(c, [T(disc(-58, 6, 11, 11))], col); }
 
+function conBuom(c, x, y, r, rot, m1, m2, g, nghieng = 1) { // bướm nhìn nghiêng: hai cánh trên, hai cánh dưới, gân nhũ vàng, đốm sáng ở mép
+  const T = q => q.map(p => { const C = Math.cos(rot), S = Math.sin(rot); return p.map(([u, v]) => [x + (u * C - v * S) * r, y + (u * S + v * C) * r]); });
+  for (const s of [-1, 1]) { const e = s < 0 ? nghieng : 1, tren = [...bez([0, -.06], [.2 * e, -.75], [.95 * e, -1.12], [1.12 * e, -.72], 16), ...bez([1.12 * e, -.72], [1.16 * e, -.34], [.62 * e, .02], [0, .1], 16)].map(([u, v]) => [u * s, v]), duoi = [...bez([0, .04], [.5 * e, -.02], [.98 * e, .22], [.84 * e, .6], 14), ...bez([.84 * e, .6], [.66 * e, .96], [.24 * e, .72], [0, .2], 14)].map(([u, v]) => [u * s, v]);
+    fill(c, T([duoi.map(([u, v]) => [u + .04, v + .07])]), [20, 8, 12], .22); fill(c, T([duoi]), tron(x, y, r * 1.05, mix(m1, m2, .35), m2), .97); fill(c, T([tren]), tron(x, y, r * 1.3, m1, m2), .97);
+    for (const w of [tren, duoi]) net(c, T([[...w, w[0]]])[0], Math.max(1.2, r * .035), g, .95);
+    for (const [a, b] of [[.92, -.8], [.98, -.52], [.66, -.3], [.62, .3], [.5, .6]]) net(c, bez(...T([[[0, 0], [a * .35 * e * s, b * .5], [a * .7 * e * s, b * .85], [a * e * s, b]]])[0], 10), Math.max(1, r * .022), g, .75, .5); for (const [a, b, q] of [[.98, -.74, .05], [.9, -.9, .035], [.72, .5, .045], [.58, .68, .035]]) fill(c, T([disc(a * e * s, b, q, q, 0, 12)]), [255, 250, 236], .9); }
+  fill(c, T([disc(0, .08, .055, .34, 0, 20)]), mix(m2, [30, 12, 10], .6)); for (const s of [-1, 1]) net(c, T([bez([0, -.22], [.06 * s, -.42], [.16 * s, -.56], [.28 * s, -.62], 10)])[0], Math.max(1, r * .025), g, .95);
+}
+function cayNen(c, x, y, w, h, sap, g, dark) { // cây nến có giọt sáp và quầng sáng, (x, y) = giữa đáy
+  glow(c, x, y - h - w * .7, w * 5.4, [255, 200, 116], dark ? .5 : .34); bongDo(c, x, y, w * 1.7); fill(c, [bo(x - w / 2, y - h, w, h, w * .1)], doc(x - w / 2, 0, x + w / 2, 0, mix(sap, [255, 246, 228], .55), mix(sap, [90, 50, 40], .32))); fill(c, [disc(x, y - h, w / 2, w * .13)], mix(sap, [255, 236, 190], .7)); fill(c, [rect(x - w / 2, y - h * .3, w, Math.max(3, h * .05))], g, .85);
+  fill(c, [[...bez([x - w * .42, y - h], [x - w * .44, y - h * .8], [x - w * .3, y - h * .72], [x - w * .26, y - h * .86], 10), [x - w * .2, y - h]]], mix(sap, [255, 246, 228], .7)); net(c, [[x, y - h], [x + 1, y - h - w * .2]], Math.max(2, w * .05), [60, 40, 30]);
+  const lua = q => [...bez([x, y - h - w * (.2 + .95 * q)], [x + w * .3 * q, y - h - w * .62 * q], [x + w * .24 * q, y - h - w * .16], [x, y - h - w * .14], 12), ...bez([x, y - h - w * .14], [x - w * .24 * q, y - h - w * .16], [x - w * .3 * q, y - h - w * .62 * q], [x, y - h - w * (.2 + .95 * q)], 12)]; fill(c, [lua(1)], doc(0, y - h - w * 1.1, 0, y - h, [255, 214, 120], [240, 128, 40]), .95); fill(c, [lua(.6)], [255, 250, 220], .95);
+}
 const HOA_TIET = {
   maidao: x => x.goc((p, r) => canhMai(x.c, p, r, x.k, 2)),
   banhtet({ c, W, H, k, g, hb, goc }) {
@@ -184,6 +197,23 @@ const HOA_TIET = {
   nganha({ c, W, H, k, g, R, acc, dark }) {
     const s = k / .72, m = dark ? [[150, 140, 230], [236, 170, 214], [190, 210, 255]] : [[214, 204, 236], [240, 214, 228], [214, 224, 244]]; for (let i = 0; i < 150; i++) { const t = R(), x = W * (-.08 + t * 1.16), y = H * (.02 + t * .94) + (R() - .5) * (R() - .5) * 720; glow(c, x, y, (50 + R() * 110) * s, m[i % 3], .085); } for (let i = 0; i < 420; i++) { const t = R(), x = W * (-.05 + t * 1.1), y = H * (.02 + t * .94) + (R() - .5) * (R() - .5) * 900, q = R(); fill(c, [disc(x, y, 1 + 2.1 * q * q, 1 + 2.1 * q * q, 0, 8)], dark ? [255, 252, 240] : [150, 132, 190], .55 + .45 * R()); }
     const ve = pts => { for (let i = 1; i < pts.length; i++) net(c, [pts[i - 1], pts[i]], 1.4, GOLD[1], .6); for (const [i, p] of pts.entries()) star4(c, ...p, (i % 2 ? 13 : 20) * s, GOLD[1], 1); }; ve([[52, 210], [96, 120], [172, 84], [216, 150], [120, 40]].map(p => p.map(v => v * s))); ve([[W - 40 * s, 176 * s], [W - 110 * s, 214 * s], [W - 176 * s, 116 * s], [W - 90 * s, 64 * s]]); fill(c, [[...cung(W - 78 * s, 66 * s, 50 * s, -.9, 2.9, 40), ...cung(W - 98 * s, 54 * s, 44 * s, 2.75, -.62, 40)]], tron(W - 90 * s, 50 * s, 110 * s, [255, 250, 226], [240, 202, 130])); glow(c, W - 70 * s, 76 * s, 150 * s, [255, 236, 190], .3); ve([[60, H - 40], [150, H - 92], [240, H - 48], [330, H - 86]]); ve([[W - 50, H - 90], [W - 140, H - 44], [W - 236, H - 90], [W - 330, H - 40]]);
+  },
+  buom({ c, W, H, k, g, acc, light, dark, hb, goc }) {
+    const s = k / .72, m = dark ? [mix(light, [255, 255, 255], .35), acc] : [mix(acc, [255, 255, 255], .62), mix(acc, [60, 20, 30], .12)], vang = [H1('#fff0c2'), H1('#c08a3a')];
+    goc((p, r, d) => { for (const [a, b, e, f] of [[p(-10, 30), p(120, 40), p(200, 120), p(330, 60)], [p(30, -10), p(40, 130), p(130, 200), p(64, 340)]]) { const st = bez(a, b, e, f, 30); net(c, st, 2.6 * k, g, .85, .6); for (const i of [7, 13, 19, 25]) { const [x, y] = st[i], q = st[i - 1], t = Math.atan2(y - q[1], x - q[0]); leafShape(c, x, y, 40 * k, t + (i % 2 ? .8 : -.8), ...GOLD); } } });
+    for (const [x, y, r, t, i, e] of [[100, 112, 72, -.45, 0, .72], [196, 46, 30, .5, 1, .8], [72, 262, 38, -.95, 1, .7]]) conBuom(c, x * s, y * s, r * s, t, ...(i ? vang : m), g, e);
+    for (const [x, y, r, t, i, e] of [[98, 116, 64, .5, 0, .72], [194, 50, 28, -.4, 1, .8]]) conBuom(c, W - x * s, y * s, r * s, t, ...(i ? vang : m), g, e);
+    const b = Math.min(hb, 140); conBuom(c, W - 118, H - b * .52, b * .42, .42, ...m, g, .75); conBuom(c, W - 246, H - b * .34, b * .22, -.5, ...vang, g, .8); conBuom(c, 112, H - b * .46, b * .34, -.5, ...vang, g, .75);
+  },
+  nen({ c, W, H, k, g, acc, light, dark, hb, goc }) {
+    const s = k / .72, sap = mix(light, [255, 244, 226], .55), b = Math.min(hb, 170), day = H - 14;
+    goc((p, r, d) => { if (d < 0) return; for (const f of [q => q, ([x, y]) => [W - x, y]]) { const P = (u, v) => f(p(u, v)); for (const [a, e, h, i] of [[P(-20, 44), P(110, 60), P(210, 36), P(350, 84)], [P(44, -20), P(60, 110), P(36, 210), P(84, 340)]]) { const st = bez(a, e, h, i, 9); net(c, st, 3 * k, g, .95, 1); st.forEach(([x, y], n) => { if (!n) return; const q = st[n - 1], t = Math.atan2(y - q[1], x - q[0]); for (const z of [-1, 1]) leafShape(c, x, y, (46 - n * 3) * k, t + z * .7, mix(H1('#3d5a45'), acc, .12), H1('#a9bf9a')); if (n % 3 === 2) fill(c, [disc(x, y, 8 * k)], tron(x - 3, y - 3, 14 * k, mix(acc, [255, 255, 255], .5), acc)); }); } } });
+    for (const [x, w, h] of [[78, .3, .84], [150, .26, .56], [212, .22, .38]]) { cayNen(c, x, day, b * w, b * h, sap, g, dark); cayNen(c, W - x * .98, day, b * w, b * h * .94, sap, g, dark); }
+    for (const [x, y, r] of [[276, 20, 9], [306, 12, 7], [252, 10, 6]]) for (const X of [x, W - x]) fill(c, [disc(X, day - y * .5, r)], tron(X - 3, day - y * .5 - 3, r * 1.6, mix(acc, [255, 255, 255], .45), mix(acc, [40, 0, 0], .2)));
+  },
+  denlong({ c, W, H, k, g, acc, dark, hb }) {
+    const s = k / .72, do1 = mix(H1('#c8281f'), acc, .15), vang = GOLD[1]; for (const f of [x => x, x => W - x]) { net(c, bez([f(-20), 26 * s], [f(120 * s), 74 * s], [f(230 * s), 60 * s], [f(360 * s), -14], 40), 3, g, .9); for (const [x, d, r] of [[56, 172, 46], [138, 116, 33], [202, 70, 20]]) longDen(c, f(x * s), 40 * s, d * s, r * s, vang, do1); }
+    const b = Math.min(hb, 140); mayVang(c, 150, H - b * .6, .9, g, .9); mayVang(c, W - 150, H - b * .56, .9, g, .9); mayVang(c, 20, H - b * .98, .52, g, .65); mayVang(c, W - 20, H - b * .98, .52, g, .65); for (const [x, y, r] of [[300, 54, 12], [36, 300, 11]]) for (const f of [q => q, q => W - q]) star4(c, f(x * s), y * s, r * s, vang, .9);
   },
 };
 // ==== hết hoa-tiet.js ====

@@ -17,6 +17,7 @@ const docJson = s => { try { const v = JSON.parse(s); return v && typeof v === '
 const docDongBo = rows => Object.fromEntries(NGUON_NGOAI.map(k => [k, docJson((rows || []).find(r => r?.khoa === 'sync.' + k)?.gia_tri) || { luc: 0, thuLuc: 0, loi: '', du: null }]));
 const docThu = rows => Object.fromEntries((rows || []).filter(r => /^thu:./.test(r?.khoa || '')).map(r => [r.khoa.slice(4), docJson(r.gia_tri)]).filter(x => x[1]));
 const du = (v, khoa) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).sort().join() === [...khoa].sort().join();
+const laMaStyle = v => typeof v === 'string' && /^[a-z0-9]{2,20}$/.test(v);
 const nguyen = (v, tu, den) => Number.isSafeInteger(v) && v >= tu && v <= den, motDong = v => !/[\u0000-\u001f\u2028\u2029]/.test(v);
 // Mỗi luật nhận giá trị đã đọc từ JSON, trả '' nếu dùng được, hoặc câu nói rõ sai ở đâu.
 const LUAT_CAI_DAT = {
@@ -38,6 +39,29 @@ const LUAT_CAI_DAT = {
   modelViet: luatModel, modelWeb: luatModel,
   occasionLeadDays: v => nguyen(v, 0, 60) ? '' : 'Số ngày từ 0 đến 60.',
   chuyenDip: v => ['hoi', 'nhap', 'chay'].includes(v) ? '' : 'Chọn một trong ba cách chuyển chiến dịch.',
+  styleDip: v => { // bộ style của từng dịp: kieu.js → STYLE_DIP
+    if (!v || typeof v !== 'object' || Array.isArray(v) || Object.keys(v).length > 40) return 'Bộ style chưa đúng dạng.';
+    for (const [t, x] of Object.entries(v)) {
+      if (!/^[a-z0-9]{2,20}$/.test(t) || !x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).some(k => !['tat', 'dai', 'bo'].includes(k))) return 'Bộ style chưa đúng dạng.';
+      if (x.tat !== undefined && (!Array.isArray(x.tat) || !x.tat.length || x.tat.length > 60 || !x.tat.every(laMaStyle) || new Set(x.tat).size < x.tat.length)) return 'Danh sách style đang tắt chưa đúng dạng.';
+      if (x.dai !== undefined && (!x.dai || typeof x.dai !== 'object' || Array.isArray(x.dai) || !Object.entries(x.dai).every(([m, d]) => laMaStyle(m) && /^[a-z]{2,10}$/.test(d)))) return 'Bảng giá của style chưa đúng dạng.';
+      if (x.bo !== undefined && (!Array.isArray(x.bo) || !x.bo.length || !x.bo.every(b => ['pair', 'pair_tapchi', 'pair_lehoi'].includes(b)) || new Set(x.bo).size < x.bo.length)) return 'Mỗi dịp cần bật ít nhất một bố cục.';
+    }
+    return '';
+  },
+  styleThem: v => { // style anh tự tạo. Chữ tiêu đề chỉ nhận chữ, số và dấu câu có trong bộ chữ viết tay của bìa
+    if (!Array.isArray(v) || v.length > 40) return 'Tối đa 40 style tự tạo.'; const co = new Set();
+    for (const s of v) {
+      if (!s || typeof s !== 'object' || !/^z[a-z0-9]{3,11}$/.test(s.ma || '') || co.has(s.ma)) return 'Style tự tạo bị trùng mã.'; co.add(s.ma);
+      if (typeof s.ten !== 'string' || !s.ten.trim() || s.ten.length > 30 || !motDong(s.ten)) return 'Tên style từ 1 đến 30 ký tự.'; const ten = 'Style “' + s.ten + '”';
+      if (typeof s.title !== 'string' || !/^[\p{Script=Latin}\d .,!?&\/-]{2,32}$/u.test(s.title) || s.title !== s.title.normalize('NFC') || !s.title.trim()) return ten + ': tiêu đề trên bìa từ 2 đến 32 ký tự, chỉ gồm chữ, số và dấu . , ! ? & / -';
+      if (!laMaStyle(s.deco) || !(s.dai === '' || /^[a-z]{2,10}$/.test(s.dai || ''))) return ten + ' thiếu họa tiết hoặc bảng giá.';
+      if (![...[s.dark, s.light].flatMap(x => Array.isArray(x) && x.length === 2 ? x : ['']), s.accent].every(x => typeof x === 'string' && /^#[0-9a-f]{6}$/.test(x))) return ten + ' thiếu màu.';
+      if (!Array.isArray(s.dip) || !s.dip.length || s.dip.length > 30 || !s.dip.every(t => /^[a-z0-9]{2,20}$/.test(t)) || new Set(s.dip).size < s.dip.length) return ten + ': chọn ít nhất một dịp.';
+      if (Object.keys(s).some(k => !['ma', 'ten', 'title', 'deco', 'dai', 'dark', 'light', 'accent', 'dip'].includes(k))) return ten + ' chưa đúng dạng.';
+    }
+    return '';
+  },
   cotLuoi: v => du(v, ['mo', 'dong']) && nguyen(v.mo, 5, 7) && nguyen(v.dong, 5, 7) ? '' : 'Mỗi hàng 5, 6 hoặc 7 bài.',
   dongBo: v => du(v, NGUON_NGOAI) && NGUON_NGOAI.every(k => CHU_KY.includes(v[k])) ? '' : 'Chọn bao lâu kiểm tra một lần cho từng nguồn.',
 };

@@ -1,7 +1,7 @@
 // Cổng đọc của dashboard content.opalina.vn. CHỈ ĐỌC bảng content_posts, không ghi gì, không đụng workflow của bot.
 // Vào: { viec: 'ds' } = danh sách rút gọn; { viec: 'bai', id: 'D…' } = trọn một bài. Ra: { ok, luc, … }.
 // Chữ, giá, bìa, tên mẫu dựng bằng đúng các hàm bot đang dùng (uu-dai, bai, bia, kieu do build.mjs chèn), nên web và /kho luôn khớp.
-const q = $('Cổng đọc').first().json.body || {}, cfg = $('Cấu hình').first().json;
+const q = $('Cổng đọc').first().json.body || {}, cfg = $('Cấu hình').first().json; napStyle(cfg);
 // Bản nháp của "Chạy thử bằng tay" mang chat_id = test: bot không hiện cho ai, web cũng vậy.
 const rows = $('Bài: đọc hết').all().map(i => i.json).filter(r => r.draft_id && r.chat_id !== 'test');
 const laBaiWeb = r => /^web_/.test(r.status || '');
@@ -61,7 +61,7 @@ if (q.viec === 'bai') {
   if (ph.dropped) nhac.push('Album quá dài, sẽ bỏ ' + ph.dropped + ' ảnh cuối.');
   return [{ json: { ok: true, luc, bai: { ...g, media: m, ghiChu, chu: baiCoThe(M, r, cfg), dang: ph.keys, coBia: ph.added, giong: M.giong || 'auto', nhac,
     // Phần cho các nút sửa: thân bài đang có, giá đang ghi, bố cục và các kiểu trang trí chọn được
-    than: String(M.than || ''), boCuc: tach(r.image_mode).bo, kieuMa: tach(r.image_mode).ma, kieuChon: g.nAnh ? dsKieu(r.theme || 'light').map(k => ({ ma: k.ma, ten: k.ten })) : [], daiMa: maDai(r.image_mode) || 'auto', daiChon: g.nAnh && M.uk ? [{ ma: 'auto', ten: 'Tự chọn theo dịp' }, ...DAI_GIA.map(d => ({ ma: d.ma, ten: d.ten }))] : [], doi: !!M.doi, gioDang: cfg.postSlots || [],
+    than: String(M.than || ''), boCuc: tach(r.image_mode).bo, kieuMa: tach(r.image_mode).ma, kieuChon: g.nAnh ? dsKieu(r.theme || 'light').map(k => ({ ma: k.ma, ten: k.ten })) : [], daiMa: daiTay(r.image_mode, r.theme) || 'auto', daiChon: g.nAnh && M.uk ? [{ ma: 'auto', ten: 'Theo style bìa' }, ...DAI_GIA.map(d => ({ ma: d.ma, ten: d.ten }))] : [], doi: !!M.doi, gioDang: cfg.postSlots || [],
     ud: M.ud ? { ma: String(M.ud.ma || '').replace(/:.*/, ''), thu: so(M.ud.thu), pct: so(M.ud.pct), den: M.ud.den || '', an: !!M.ud.an, tuWeb: !!M.ud.tuWeb, combo: comboChu(M.ud), mon: monChu(M.ud) } : null,
     theTay: laThe(M.nhan) || M.nhan === 'khong' ? M.nhan : '', theChon: dsThe(so(r.schedule_ms) || so(r.updated_ms) || luc, luc), // thẻ sự kiện: anh tự đặt hay tự tính, và các thẻ chọn được
     truoc: M.ls.map(x => ({ luc: so(x.t), chu: String(x.than || '') })).reverse() } } }];

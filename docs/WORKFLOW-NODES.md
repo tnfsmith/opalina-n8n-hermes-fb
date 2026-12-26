@@ -1,6 +1,6 @@
 # Node của workflow Content Studio (sinh tự động, đừng sửa tay)
 
-Nguồn: `n8n/content-studio/workflow.json` (468 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
+Nguồn: `n8n/content-studio/workflow.json` (476 node). Tên node là khóa: code gọi node theo tên (`$('Cấu hình')`), đổi tên phải sửa mọi chỗ gọi.
 
 | Node | Loại | Tác động | Nối tới |
 |---|---|---|---|
@@ -79,7 +79,7 @@ Nguồn: `n8n/content-studio/workflow.json` (468 node). Tên node là khóa: cod
 | Chọn mẫu: ghi | dataTable | đọc/xử lý | TG: đọc nút |
 | TG: đáp nút | telegram | ghi | Nút gì? |
 | Cần đáp nút? | if | đọc/xử lý | TG: đáp nút (nhánh 0), Nút gì? (nhánh 1) |
-| Nút gì? | switch | đọc/xử lý | Soạn: tư liệu của chat (nhánh 0), Bài: đọc (viết lại) (nhánh 1), Bài: đọc (đổi ảnh) (nhánh 2), Bài: đọc (đăng) (nhánh 3), Bài: đọc (lịch/hủy) (nhánh 4), Bỏ tư liệu: lấy tư liệu (nhánh 5), Web: đọc bài web (nhánh 6), Web: đọc bài (đăng) (nhánh 7), Sửa: đọc bài (nhánh 8), Kho: đọc bài (nhánh 9), Kho: đọc bản cần lưu (nhánh 10), Web: đọc để xem (nhánh 11), Bộ: đọc tư liệu (nhánh 12), Chọn mẫu: tin (nhánh 13), Tư liệu: đọc dòng của chat (nhánh 14), Xoay: đọc lịch (nhánh 15), Tệp: đọc bài (nhánh 16), Danh mục: đọc bài (nhánh 17), Link: đọc nút (nhánh 18), Tiêu đề: đọc bài (nhánh 19), Bản sửa: đọc bài (nhánh 20), Danh sách: đọc bài (nhánh 21), SP: đọc nút (nhánh 22), Lời: đọc bài (nhánh 23), Bảng: xem cài đặt? (nhánh 24) |
+| Nút gì? | switch | đọc/xử lý | Soạn: tư liệu của chat (nhánh 0), Bài: đọc (viết lại) (nhánh 1), Bài: đọc (đổi ảnh) (nhánh 2), Bài: đọc (đăng) (nhánh 3), Bài: đọc (lịch/hủy) (nhánh 4), Bỏ tư liệu: lấy tư liệu (nhánh 5), Web: đọc bài web (nhánh 6), Web: đọc bài (đăng) (nhánh 7), Sửa: đọc bài (nhánh 8), Kho: đọc bài (nhánh 9), Kho: đọc bản cần lưu (nhánh 10), Web: đọc để xem (nhánh 11), Bộ: đọc tư liệu (nhánh 12), Chọn mẫu: tin (nhánh 13), Tư liệu: đọc dòng của chat (nhánh 14), Xoay: đọc lịch (nhánh 15), Tệp: đọc bài (nhánh 16), Danh mục: đọc bài (nhánh 17), Link: đọc nút (nhánh 18), Tiêu đề: đọc bài (nhánh 19), Bản sửa: đọc bài (nhánh 20), Danh sách: đọc bài (nhánh 21), SP: đọc nút (nhánh 22), Lời: đọc bài (nhánh 23), Bảng: xem cài đặt? (nhánh 24), Style: xử lý (nhánh 25) |
 | Chọn mẫu: tin | code | đọc/xử lý | Trả lời: loại nào? |
 | Bộ: đọc tư liệu | dataTable | đọc/xử lý | Bộ: dựng menu |
 | Bộ: dựng menu | code | đọc/xử lý | Bộ: gửi được? |
@@ -98,7 +98,7 @@ Nguồn: `n8n/content-studio/workflow.json` (468 node). Tên node là khóa: cod
 | Tư liệu: tiếp theo | code | đọc/xử lý | Tư liệu: soạn luôn? |
 | Tư liệu: soạn luôn? | if | ghi | Soạn: tư liệu của chat (nhánh 0), Trả lời: loại nào? (nhánh 1) |
 | Nhắc: việc gì? | code | đọc/xử lý | Tư liệu: đọc dòng của chat |
-| Soạn: tư liệu của chat | dataTable | đọc/xử lý | Thư viện: bài Opalina |
+| Soạn: tư liệu của chat | dataTable | đọc/xử lý | Soạn: bài gần đây |
 | Bài: đọc (viết lại) | dataTable | đọc/xử lý | Viết lại: chọn giọng |
 | Catalog: sản phẩm opalina.vn | httpRequest | đọc/xử lý | Soạn: chuẩn bị |
 | Viết lại: chọn giọng | code | đọc/xử lý | Viết lại: bước nào? |
@@ -382,6 +382,13 @@ Nguồn: `n8n/content-studio/workflow.json` (468 node). Tên node là khóa: cod
 | TG: bảng chức năng | telegram | đọc/xử lý |  |
 | Bảng: xem cài đặt? | if | đọc/xử lý | Bảng: cài đặt (nhánh 0), Dash? TG: bảng chức năng (nhánh 1) |
 | Bảng: cài đặt | code | đọc/xử lý | Trả lời: loại nào? |
+| Style: xử lý | code | đọc/xử lý | Style: cần lưu? |
+| Style: cần lưu? | switch | đọc/xử lý | Style: thêm dòng (nhánh 0), Style: lưu (nhánh 1), Style: gửi ảnh? (nhánh 2) |
+| Style: thêm dòng | dataTable | đọc/xử lý | Style: tin |
+| Style: lưu | dataTable | đọc/xử lý | Style: tin |
+| Style: gửi ảnh? | if | đọc/xử lý | Dash? TG: ảnh style (nhánh 0), Style: tin (nhánh 1) |
+| TG: ảnh style | telegram | đọc/xử lý | Style: tin |
+| Style: tin | code | đọc/xử lý | Xoay: sửa tại chỗ? |
 | SP: đọc nút | code | đọc/xử lý | SP: gọi workflow, SP: báo chờ? |
 | SP: gọi workflow | executeWorkflow | đọc/xử lý | SP: tin |
 | SP: báo chờ? | if | đọc/xử lý | Dash? TG: báo đang so sản phẩm |
@@ -466,6 +473,7 @@ Nguồn: `n8n/content-studio/workflow.json` (468 node). Tên node là khóa: cod
 | Dash? TG: báo đăng lỗi | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: báo đăng lỗi (nhánh 1) |
 | Dash? Xoay: mấy nút? | if | đọc/xử lý | Dash: kết quả (nhánh 0), Xoay: mấy nút? (nhánh 1) |
 | Dash? TG: bảng chức năng | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: bảng chức năng (nhánh 1) |
+| Dash? TG: ảnh style | if | đọc/xử lý | Style: tin (nhánh 0), TG: ảnh style (nhánh 1) |
 | Dash? TG: báo đang so sản phẩm | if | đọc/xử lý | Dash: kết quả (nhánh 0), TG: báo đang so sản phẩm (nhánh 1) |
 | Dash? Danh mục: đi đâu? | if | đọc/xử lý | Dash: kết quả (nhánh 0), Danh mục: đi đâu? (nhánh 1) |
 | TG: chuyển xong | telegram | đọc/xử lý |  |

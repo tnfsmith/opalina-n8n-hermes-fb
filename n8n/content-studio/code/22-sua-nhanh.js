@@ -18,7 +18,7 @@ const cung = { product_json: JSON.stringify(sp), product_ids: sp.map(p => p.id).
 function dung(base, notes, meta, warn = []) {
   const { nhac, ...ud } = docUuDai(notes, sp[0] || null), m = { ...meta, ud: ud.ma || ud.thu || ud.an ? ud : null, uk: khoaUuDai(ud), cau: ud.ma && ud.ma === meta.ud?.ma ? meta.cau : '' };
   let theme = base.theme || ''; if (ud.dip && isPair(base.image_mode) && THEME_KIT[ud.dip] && (!theme || theme === 'light' || theme === meta.ud?.dip)) theme = ud.dip;
-  const r = { ...base, theme, notes, image_mode: theme === (base.theme || '') ? base.image_mode : datKieu(base.image_mode, theme, base.draft_id, tach(base.image_mode).ma || 'auto') }; return { ...r, caption: dungBai(m, r, cfg), meta_json: luuMeta(m), _warn: [...warn, ...het, ...nhac] };
+  const r = { ...base, theme, notes, image_mode: theme === (base.theme || '') ? base.image_mode : datKieu(ganDai(boDai(base.image_mode), daiTay(base.image_mode, base.theme)), theme, base.draft_id, tach(base.image_mode).ma || 'auto') }; return { ...r, caption: dungBai(m, r, cfg), meta_json: luuMeta(m), _warn: [...warn, ...het, ...nhac] };
 }
 const sua = { _route: 'anh', _revision: row.updated_ms, updated_ms: now };
 

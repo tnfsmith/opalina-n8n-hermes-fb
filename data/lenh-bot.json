@@ -15,6 +15,7 @@
     ["vietlai", "Viết lại bài đang mở theo giọng khác"],
     ["trangtri", "Đổi kiểu trang trí ảnh của bài đang mở"],
     ["dai", "Đổi dải giảm giá trên bìa"],
+    ["style", "Style bìa, bố cục, bảng giá dùng cho từng dịp lễ"],
     ["hengio", "Hẹn ngày giờ đăng cho bài đang mở"],
     ["luu", "Lưu bản nháp vào kho mẫu"],
     ["bantruoc", "Quay về bản trước của một bài nháp"],

@@ -155,6 +155,7 @@ function lantern(c, x, y, r, col, gold) { fill(c, [ribbon([[x, y - r * 3], [x, y
 function burst(c, x, y, r, col, R) { for (let i = 0; i < 26; i++) { const t = i / 26 * 2 * Math.PI, q = r * (.72 + .28 * R()); fill(c, [ribbon([[x + Math.cos(t) * r * .2, y + Math.sin(t) * r * .2], [x + Math.cos(t) * q, y + Math.sin(t) * q + r * .06]], .8, 3)], col, .85); glow(c, x + Math.cos(t) * q, y + Math.sin(t) * q + r * .06, 9, GOLD[1], .9); } glow(c, x, y, r * .7, GOLD[1], .35); }
 function bow(c, x, y, r, c1, c2) { for (const s of [-1, 1]) { fill(c, place([[...bez([0, 0], [r * .5, r * .2], [r * .95, r * 1.3], [r * .6, r * 1.5], 14), ...bez([r * .35, r * 1.45], [r * .5, r], [r * .2, r * .4], [0, 0], 14)]], x, y, 1, 0, s), (u, v) => mix(c1, c2, clamp((v - y) / r / 1.4))); fill(c, place([[...bez([0, 0], [r * .4, -r * .9], [r * 1.35, -r * .75], [r * 1.15, 0], 16), ...bez([r * 1.15, 0], [r, r * .55], [r * .4, r * .35], [0, 0], 16)]], x, y, 1, 0, s), (u, v) => mix(c2, c1, smooth(Math.abs(u - x) / r))); fill(c, place([ribbon(bez([r * .12, 0], [r * .4, -r * .3], [r * .7, -r * .3], [r * .95, -r * .1], 12), 3, 1)], x, y, 1, 0, s), c1, .7); } fill(c, [disc(x, y, r * .2, r * .24)], (u, v) => mix(c2, c1, clamp((v - y + r * .2) / r / .5))); }
 
+const HOA_CO = ['thong', 'hong', 'hoa', 'sen', 'trang', 'phaohoa', 'sao', 'ruybang', 'la']; // các kiểu vẽ ngay trong decorate
 // Trang trí hai góc đối nhau: (0,0) là góc trên trái, (1,1) là góc dưới phải; k = độ lớn; rich = kiểu lễ hội.
 // Kiểu mới nằm ở hoa-tiet.js (HOA_TIET); các kiểu đầu tiên vẽ ngay dưới đây.
 function decorate(c, deco, accent, k, rich, R, dark, hb = 130) {
@@ -253,6 +254,11 @@ function luoiPhu(x, y, w, h, mo, can, toi, o = 18) {
 // Hình dải. Vé có mép răng cưa hai đầu, ruy băng có đuôi gấp vẽ riêng ở nenDai.
 function hinhDai(hinh, x, y, w, h) {
   if (hinh === 'bo' || hinh === 'khung') return bo(x, y, w, h, h * .13);
+  if (hinh === 'tron') return [[-Math.PI / 2, x + w - h / 2], [Math.PI / 2, x + h / 2]].flatMap(([t0, X]) => Array.from({ length: 33 }, (_, i) => { const t = t0 + i / 32 * Math.PI; return [X + Math.cos(t) * h / 2, y + h / 2 + Math.sin(t) * h / 2]; }));
+  if (hinh === 'tem') { // răng cưa bốn phía như con tem: mỗi cạnh một hàng nửa hình tròn lõm vào
+    const canhTem = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay), n = Math.round(L / 19), dx = (bx - ax) / L, dy = (by - ay) / L, r = L / n * .3; return [[ax, ay], ...Array.from({ length: n }, (_, i) => { const m = (i + .5) / n * L; return Array.from({ length: 7 }, (_, k) => { const t = Math.PI * (1 - k / 6), u = m + Math.cos(t) * r, v = Math.sin(t) * r; return [ax + dx * u - dy * v, ay + dy * u + dx * v]; }); }).flat()]; };
+    return [...canhTem(x, y, x + w, y), ...canhTem(x + w, y, x + w, y + h), ...canhTem(x + w, y + h, x, y + h), ...canhTem(x, y + h, x, y)];
+  }
   if (hinh !== 've') return rect(x, y, w, h);
   const n = Math.max(5, Math.round(h / 30)), r = h / n * .34, canh = (X, s) => Array.from({ length: n }, (_, i) => { const m = (i + .5) / n * h, Y = s > 0 ? y + m : y + h - m; return Array.from({ length: 9 }, (_, k) => { const t = -Math.PI / 2 + k / 8 * Math.PI; return [X - s * Math.cos(t) * r, Y + s * Math.sin(t) * r]; }); }).flat();
   return [[x, y], [x + w, y], ...canh(x + w, 1), [x + w, y + h], [x, y + h], ...canh(x, -1)];
@@ -277,11 +283,14 @@ function nenDai(c, x, y, w, h, D, acc, bleed, trong) {
     const X = s < 0 ? x : x + w, d = h * .1, L = Math.min(34, w * .036), v = h * .86, toi = mix(c0, [0, 0, 0], .28); fill(c, [[[X - s * 26, y + d], [X + s * L, y + d], [X + s * L * .45, y + d + v / 2], [X + s * L, y + d + v], [X - s * 26, y + d + v]]], (i, j) => mix(toi, c0, clamp(Math.abs(i - X) / L))); fill(c, [[[X, y + h], [X - s * 26, y + h], [X - s * 26, y + d + v], [X, y + d + v]].map(p => p), [[X - s * 26, y + h], [X, y + h], [X - s * 26, y + d + v]]], mix(c0, [0, 0, 0], .6));
   }
   if (!bleed) shadow(c, x + 2, y + trong * .06, w - 4, h - trong * .04, trong * .14, nhat ? .3 : .4);
-  const lua = hinh === 'ruybang' ? (i, j) => .1 * Math.sin((i + j * .35) / w * 15) * Math.sin((j - y) / h * Math.PI) : () => 0, anh = D.ma === 'vang' ? foil(hex(D.nen[0]), hex(D.nen[1]), w * .62) : null;
+  const lua = hinh === 'ruybang' ? (i, j) => .1 * Math.sin((i + j * .35) / w * 15) * Math.sin((j - y) / h * Math.PI) : () => 0, anh = D.kim ? foil(hex(D.nen[0]), hex(D.nen[1]), w * .62) : D.ma === 'xacu' ? (i, j) => { const t = (i - x + (j - y) * 1.4) / w * 9, m = mix(c0, c1, .55 + .45 * Math.sin(t * .8)); return mix(m, t % 2 < 1 ? [226, 214, 236] : [206, 230, 230], .22 + .16 * Math.sin(t * 1.7 + 1)); } : null;
   fill(c, vung, anh || ((i, j) => { const m = mix(c1, c0, smooth(Math.hypot((i - x - w * .5) / w, (j - y) / h * .5) * 1.5)), l = lua(i, j); return l > 0 ? mix(m, c1, l * 3) : l < 0 ? mix(m, c0, -l * 3) : m; }));
-  if (hinh === 'bo') { vienBo(0, net * 1.3, kim, 1); vienBo(ria, net * .7, kim, .8); }
+  if (D.vien === 'ngoc') { const r = trong * .052, buoc = r * 2.06, X0 = x + (bleed ? 0 : h * .1), n = Math.floor((w - (bleed ? 0 : h * .2)) / buoc), le = (w - (bleed ? 0 : h * .2) - n * buoc) / 2 + r; for (const q of bleed ? [y + r * 1.2, y + h - r * 1.2] : [y, y + h]) { fill(c, [ribbon([[X0, q], [X0 + n * buoc + le, q]], net)], kim, .9); for (let i = 0; i < n; i++) ngocTrai(c, X0 + le + i * buoc, q, r); } if (!bleed) vienBo(ria * 1.5, net * .7, kim, .8); }
+  else if (hinh === 'tron') for (const [d, day, a] of [[0, net * 1.4, 1], [ria, net * .7, .75]]) fill(c, [hinhDai('tron', x + d, y + d, w - 2 * d, h - 2 * d), hinhDai('tron', x + d + day, y + d + day, w - 2 * d - 2 * day, h - 2 * d - 2 * day).reverse()], kim, a);
+  else if (hinh === 'tem') { const d = trong * .13; fill(c, [ribbon([[x + d, y + d], [x + w - d, y + d]], net), ribbon([[x + d, y + h - d], [x + w - d, y + h - d]], net), ribbon([[x + d, y + d], [x + d, y + h - d]], net), ribbon([[x + w - d, y + d], [x + w - d, y + h - d]], net)], nhan, .55); }
+  else if (hinh === 'bo') { vienBo(0, net * 1.3, kim, 1); vienBo(ria, net * .7, kim, .8); }
   else if (hinh === 've') { const cham = []; for (let i = x + trong * .2; i < x + w - trong * .2; i += 15) for (const q of [y + trong * .06, y + h - trong * .06]) cham.push(rect(i, q - net / 2, 8, net)); fill(c, cham, kim, .95); }
-  else if (D.ma === 'vang') { if (bleed) for (const q of [y + trong * .055, y + h - trong * .055]) fill(c, [ribbon([[x, q], [x + w, q]], net)], hex('#7a4a14'), .7); else { const k2 = hex('#7a4a14'); for (const [d, day] of [[trong * .05, net], [trong * .085, net * .6]]) fill(c, [ribbon([[x + d, y + d], [x + w - d, y + d]], day), ribbon([[x + d, y + h - d], [x + w - d, y + h - d]], day), ribbon([[x + d, y + d], [x + d, y + h - d]], day), ribbon([[x + w - d, y + d], [x + w - d, y + h - d]], day)], k2, .7); } }
+  else if (D.kim) { if (bleed) for (const q of [y + trong * .055, y + h - trong * .055]) fill(c, [ribbon([[x, q], [x + w, q]], net)], hex(D.kim), .7); else { const k2 = hex(D.kim); for (const [d, day] of [[trong * .05, net], [trong * .085, net * .6]]) fill(c, [ribbon([[x + d, y + d], [x + w - d, y + d]], day), ribbon([[x + d, y + h - d], [x + w - d, y + h - d]], day), ribbon([[x + d, y + d], [x + d, y + h - d]], day), ribbon([[x + w - d, y + d], [x + w - d, y + h - d]], day)], k2, .7); } }
   else if (['den', 'dem'].includes(D.ma) && !bleed) { duong(trong * .05, net, .95); duong(trong * .085, net * .6, .7); }
   else for (const q of [y + trong * .055, y + h - trong * .055]) fill(c, [ribbon([[x + (bleed ? 0 : ria), q], [x + w - (bleed ? 0 : ria), q]], net)], kim, .95);
   return { chu, nhan, kim, dau: D.dau ? D.dau.map(hex) : [mix(c1, [255, 255, 255], .08), mix(c0, [0, 0, 0], .2)], nhat };
@@ -311,7 +320,7 @@ function dealBar(c, x, y, w, h, u, ten, FONT, bleed = false, D = DAI_GIA.find(d 
   const f = FONT.sans, fit = (t, size, max, tr = 0) => Math.min(size, size * max / measure(f, t, size, tr)), S = nenDai(c, x, y, w, h, D, acc, bleed, u.mon && u.thu ? h / CAO_COMBO : h), gold = S.nhan, ivory = S.chu;
   S.vienThuoc = pw => S.nhat ? mix(S.chu, S.dau[0], .55) : foil(...(D.bac ? SILVER : GOLD), pw); S.chuThuoc = S.nhat ? [255, 250, 238] : mix(mix(S.dau[1], [0, 0, 0], .35), [40, 6, 10], .4); // viên thuốc "giảm 30%", "COMBO 2 MÓN"
   const ca = h; if (u.mon && u.thu) { h = h / CAO_COMBO; hangCombo(c, x, y + h, w, ca - h - ca * .055, u, f, S); } else if (u.combo && u.thu) ten = (ten || u.ten) + ' · COMBO' + (u.soMon ? ' ' + u.soMon + ' MÓN' : '');
-  const big = u.tiet_kiem > 0 && u.thu > 0, pad = h * .2, r = h * (bleed || D.hinh === 'khung' || D.hinh === 'bo' ? .46 : .53); let L = x + pad, R = x + w - pad; ten = (ten || u.ten || 'ƯU ĐÃI').toUpperCase();
+  const big = u.tiet_kiem > 0 && u.thu > 0, pad = h * .2, r = h * (bleed || ['khung', 'bo', 'tron', 'tem'].includes(D.hinh) ? .46 : .53); let L = x + pad, R = x + w - pad; ten = (ten || u.ten || 'ƯU ĐÃI').toUpperCase();
   if (big) { seal(c, x + pad * .7 + r, y + h / 2, r, chuDau(u), f, S.dau, D.bac); L = x + pad * .7 + r * 2 + h * .2; }
   if (!u.thu) { // chỉ có nhãn
     const size = fit(ten, h * .44, w * .8, h * .03), base = y + h * (u.den ? .56 : .655), tw = measure(f, ten, size, h * .03); write(c, f, ten, x + w / 2, base, size, ivory, 1, h * .03);
@@ -338,15 +347,15 @@ function addDeal(im, u, ten, FONT, D, acc) {
 }
 
 // --- Dựng bìa ghép 1080x1350 (4:5) ---
-// style = bố cục ('' thiệp, tapchi, lehoi); ma = kiểu trang trí của dịp (cover-kit.json → kieu), trống = kiểu đầu tiên của dịp.
+// style = bố cục ('' thiệp, tapchi, lehoi); ma = kiểu trang trí của dịp (cover-kit.json → kieu), trống = kiểu đầu tiên của dịp. Mục trong kieu có deco thì vẽ họa tiết đó, không thì mã kiểu cũng là mã họa tiết.
 function buildCover(photos, theme, style, KIT, FONT, logo, deal = null, ma = '', dai = undefined) {
-  const goc = KIT[theme] || KIT.light, k0 = goc.kieu?.[ma] || (ma && KIT.light.kieu?.[ma] ? { ...KIT.light.kieu[ma], title: goc.title } : {}), kit = { ...goc, ...k0, deco: ma || goc.deco }, W = 1080, H = 1350, c = canvas(W, H), R = rng([...theme + style + ma].reduce((s, x) => s * 31 + x.charCodeAt(0) | 0, 17)), [d0, d1] = kit.dark.map(hex), [l0, l1] = kit.light.map(hex), ratios = photos.map(p => p.w / p.h), g = foil(...GOLD, 240), acc = hex(kit.accent);
+  const goc = KIT[theme] || KIT.light, k0 = goc.kieu?.[ma] || (ma && KIT.light.kieu?.[ma] ? { ...KIT.light.kieu[ma], title: goc.title } : {}), kit = { ...goc, ...k0, deco: k0.deco || (HOA_TIET[ma] || HOA_CO.includes(ma) ? ma : goc.deco) }, W = 1080, H = 1350, c = canvas(W, H), R = rng([...theme + style + ma].reduce((s, x) => s * 31 + x.charCodeAt(0) | 0, 17)), [d0, d1] = kit.dark.map(hex), [l0, l1] = kit.light.map(hex), ratios = photos.map(p => p.w / p.h), g = foil(...GOLD, 240), acc = hex(kit.accent);
   const fitSize = (font, text, size, max, track = 0) => Math.min(size, size * max / measure(font, text, size, track)), CD = deal ? Math.round(134 * (deal.mon && deal.thu ? CAO_COMBO : 1)) : 0; // CD = cao của dải giá; combo: dải giá cao thêm một hàng, ảnh nhường chỗ
   if (style === 'tapchi') { // nền giấy sáng, khoảng thở rộng, ảnh lớn, chữ nằm dưới
     backdrop(c, l0, l1, .35, .3, .75); fill(c, [rect(W * .56, -2, W * .46, H + 4)], mix(l0, acc, .2), .75); decorate(c, kit.deco, kit.accent, .62, false, R, false, 110);
     const T = deal ? 54 : 70, yd = 1254 - CD, room = deal ? yd - 52 - 108 - T : 1000, best = arrange(ratios, W - 128, room, 30); if (!best) return null; const lift = (room - best.h) * .1, ty = Math.min(deal ? yd - 54 : 1190, T + (room + best.h) / 2 - lift + (deal ? 116 : 160));
     best.o.forEach((r, i) => { const x = Math.round(64 + r.x), y = Math.round(T + r.y - lift); shadow(c, x + 4, y + 16, r.w, r.h, 24, .26); const im = resample(photos[i], Math.round(r.w), Math.round(r.h)); fill(c, [rect(x - 7, y - 7, im.w + 14, im.h + 14)], [255, 253, 249]); paste(c, im, x, y); });
-    const size = fitSize(FONT.script, kit.title, deal ? 96 : 104, 760); write(c, FONT.script, kit.title, W / 2, ty, size, mix(acc, [20, 10, 10], .25)); fill(c, [ribbon([[W / 2 - 150, ty + 36], [W / 2 + 150, ty + 36]], 1.6)], g);
+    const size = fitSize(FONT.script, kit.title, deal ? 96 : 104, 760); let mucDe = mix(acc, [20, 10, 10], .25); for (let i = 0; i < 20 && tuongPhan(mucDe, mix(l0, acc, .2)) < 3.6; i++) mucDe = mix(mucDe, [20, 10, 10], .1); write(c, FONT.script, kit.title, W / 2, ty, size, mucDe); fill(c, [ribbon([[W / 2 - 150, ty + 36], [W / 2 + 150, ty + 36]], 1.6)], g);
     if (deal) dealBar(c, 64, yd, W - 128, CD, deal, deal.nhan, FONT, false, dai, acc);
     const lw = deal ? 230 : 270; drawLogo(c, logo, (W - lw) / 2, deal ? 1278 : 1250, lw, 'toi'); return c;
   }
@@ -354,7 +363,7 @@ function buildCover(photos, theme, style, KIT, FONT, logo, deal = null, ma = '',
   backdrop(c, d0, d1, .5, rich ? .3 : .42, rich ? .62 : .58); glow(c, W / 2, 120, 520, mix(d1, GOLD[1], .5), .28); decorate(c, kit.deco, kit.accent, rich ? .8 : .72, rich, R, true, 138);
   if (!rich) for (const [q, w] of [[26, 2.6], [36, 1]]) for (const [a, b] of [[[q, q], [W - q, q]], [[W - q, q], [W - q, H - q]], [[W - q, H - q], [q, H - q]], [[q, H - q], [q, q]]]) fill(c, [ribbon([a, b], w)], g, .9);
   if (rich) { const wire = bez([-20, 18], [W * .3, 92], [W * .7, 92], [W + 20, 18], 60); fill(c, [ribbon(wire, 2.4)], mix(d0, [0, 0, 0], .4)); wire.forEach(([x, y], i) => { if (i % 4 !== 2) return; glow(c, x, y + 14, 46, [255, 214, 130], .75); fill(c, [disc(x, y + 14, 7, 10)], [255, 246, 214]); }); }
-  const size = fitSize(FONT.script, kit.title, 112, 610), ty = rich ? 182 : 146; write(c, FONT.script, kit.title, W / 2 + 3, ty + 5, size, [0, 0, 0], .35); write(c, FONT.script, kit.title, W / 2, ty, size, g);
+  const size = fitSize(FONT.script, kit.title, 112, 610), ty = rich ? 182 : 146; write(c, FONT.script, kit.title, W / 2 + 3, ty + 5, size, [0, 0, 0], .35); let sangDe = 0; while (sangDe < .7 && tuongPhan(mix(mix(...GOLD, sangDe), GOLD[1], .35), mix(d0, d1, .7)) < 4.2) sangDe += .05; write(c, FONT.script, kit.title, W / 2, ty, size, foil(mix(...GOLD, sangDe), GOLD[1], 240)); // nền sáng thì nhũ sáng hơn để tiêu đề luôn đọc rõ
   const cap = 'TRANG SỨC BẠC S925 · NGỌC TRAI · ĐÁ QUÝ'; write(c, FONT.serif, cap, W / 2, ty + 62, 18, GOLD[1], .92, 4.2);
   const lw = deal ? 240 : 280, lh = lw * logo.sang.h / logo.sang.w, yl = H - 76, yd = Math.round(yl - lh / 2 - 20 - CD), top = ty + 80, area = [rich ? 66 : 70, top, W - (rich ? 132 : 140), (deal ? yd - 14 : yl - lh / 2 - 18) - top], gap = rich ? 40 : 34, best = arrange(ratios, area[2] - (rich ? 24 : 16), area[3] - (rich ? 34 : 16), gap); if (!best) return null;
   best.o.forEach((r, i) => { const x = area[0] + (rich ? 12 : 8) + r.x, y = area[1] + (rich ? 8 : 8) + r.y;
