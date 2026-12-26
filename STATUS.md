@@ -4,7 +4,7 @@ Cập nhật: 26/12/2026 12:50 (giờ VN), Claude. Đã đối chiếu n8n sau k
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
-Không có.
+Claude | Menu chọn style theo dịp: kieu.js, dai-gia.js, ve-bia.js, hoa-tiet.js, cai-dat.js, theme-kit, cover-kit, cover-font, dashboard; sẽ đẩy bot và các cổng | 13:09 26/12
 
 ## Bản đang chạy
 Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớp `main` ở cả tám.
