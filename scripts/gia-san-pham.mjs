@@ -10,8 +10,21 @@ export async function chay(goi, tt, tay = false) {
   const code = async (t, vao = [], b = []) => { const a = items(vao, b), r = await new (async () => {}).constructor('$', '$input', '$execution', nut(t).parameters.jsCode).call({ helpers: { getBinaryDataBuffer: async i => a[i].binary.data.x } }, $, { all: () => a, first: () => a[0] }, { mode: tay ? 'test' : 'integrated' }); ra[t] = r.map(i => i.json); bin[t] = r.map(i => i.binary?.data.x); return ra[t]; };
   if (tay) ra['Xem trước (không ghi)'] = [{}]; else ra['Bot gọi'] = [goi]; if (!(await code('Cấu hình')).length) return undefined;
   ra['Bài: đọc'] = tt.rows.length ? tt.rows : [{}]; ra['Tư liệu: đọc'] = tt.inbox.length ? tt.inbox.map(r => ({ ...r })) : [{}];
-  if (ra['Cấu hình'][0].route !== 'lay') { ra['FB: clip trên Page'] = [tt.fbLoi ? { error: { message: tt.fbLoi } } : { data: tt.clip || [] }]; ra['FB: bài trên Page'] = tt.fbLoi ? [{ error: { message: tt.fbLoi } }] : [{ data: tt.feed || [] }]; }
-  ra['Web: sản phẩm'] = tt.sp || SP; ra['Web: giá phân loại'] = tt.pl || [{}]; await code('Xét', ra['Web: giá phân loại']); const x = ra['Xét'][0]; if (x.viec === 'tra') return (await code('Trả lời', [x]))[0];
+  // Bản lưu lần quét trước nằm ở tt.quet; tt.hoi ghi lại đã hỏi những gì. Facebook và opalina.vn giả trả đúng kiểu thật: Page chia trang, web có giờ sửa từng mẫu (tt.sua).
+  const kho = tt.quet ??= [], hoi = tt.hoi ??= []; ra['Quét: đọc'] = tt.quetHong ? [{ error: 'bảng hỏng' }] : kho.length ? kho.map(r => ({ ...r })) : [{}]; const [kh] = await code('Quét: kế hoạch', ra['Quét: đọc']), hong = m => [{ error: { message: m } }];
+  if (kh.fb) {
+    hoi.push('clip ' + kh.trang); ra['FB: clip trên Page'] = tt.fbLoi ? hong(tt.fbLoi) : [{ data: (tt.clip || []).slice(0, kh.trang) }]; const trang = ra['FB: bài trên Page'] = tt.fbLoi ? hong(tt.fbLoi) : [], feed = tt.feed || [];
+    if (!tt.fbLoi) for (let i = 0; i < 5; i++) { const data = feed.slice(i * kh.trang, (i + 1) * kh.trang), con = (i + 1) * kh.trang < feed.length; hoi.push('bài ' + data.length); trang.push({ data, paging: con ? { next: 'x' } : {} }); if (!con || kh.trang < 100 || tt.lat && i + 1 >= tt.lat) break; }
+  }
+  const SPW = tt.sp || SP; if (kh.web !== 'khong') {
+    if (kh.web === 'nhe') { hoi.push('giờ sửa'); ra['Web: giờ sửa'] = tt.suaLoi ? [{ code: 'rest_no_route', message: 'không có đường này' }] : SPW.filter(p => p.id).map(p => ({ id: p.id, modified_gmt: tt.sua?.[p.id] || '2026-12-01T00:00:00' })); }
+    const [can] = await code('Web: mẫu cần đọc', ra['Web: giờ sửa'] || [{}]);
+    if (can.hong || can.ids.length) {
+      const ds = SPW.filter(p => p.error || !p.an && (can.hong || can.ids.includes(p.id))); hoi.push('sản phẩm ' + (can.hong ? 'hết' : can.ids.join())); ra['Web: sản phẩm'] = ds.length ? ds : [{}]; const nhieu = ds.filter(p => p.prices?.price_range).map(p => p.id);
+      if (kh.web !== 'mot' && nhieu.length) { hoi.push('phân loại ' + nhieu.join()); const pl = (tt.pl || []).filter(v => v.error || nhieu.includes(v.parent)); ra['Web: giá phân loại'] = pl.length ? pl : [{}]; }
+    }
+  }
+  await code('Xét', [{}]); const x = ra['Xét'][0]; if (x.viec === 'tra') { if (x.ghi.length && !tt.quetHong) for (const d of await code('Quét: dòng')) { const r = kho.find(r => r.khoa === d.khoa); if (r) Object.assign(r, d); else kho.push({ id: kho.length + 1, ...d }); } return (await code('Trả lời', [x]))[0]; }
   const JPG = u => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.from(u)]); await code('Ảnh: danh sách', [x]); const anh = ra['Ảnh: danh sách'].map(a => tt.taiLoi?.test(a.url) ? null : tt.khongAnh?.test(a.url) ? Buffer.from('<html>') : JPG(a.url));
   await code('Ảnh: kiểm', anh.map(b => b ? {} : { error: 'x' }), anh); if (ra['Ảnh: kiểm'][0].trong) return (await code('Trả lời'))[0];
   const ma = ra['Ảnh: kiểm'].map(a => ({ ...a, ma_file: 'md5-' + a.msg_id.slice(-2) + '-' + a.r2_key.split('sp')[1] })); await code('Ảnh: có sẵn chưa?', ma, bin['Ảnh: kiểm']); const can = ra['Ảnh: có sẵn chưa?'].filter(a => !a.co_san);

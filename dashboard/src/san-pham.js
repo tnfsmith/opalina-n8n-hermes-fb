@@ -6,11 +6,12 @@ import { goi } from "./n8n.js";
 const MOI_PHUT = 30, TAT = ["viec_la", "sp_tat"], cong = (env, body, cho) => goi(env, String(env.N8N_QUAN_LY_URL || String(env.N8N_READ_URL || "").replace(/doc$/, "quan-ly")), JSON.stringify(body), cho);
 const LOI_LAY = ["dang_ban", "khong_anh", "khong_co", "chat_la", "tai_anh", "web_loi"];
 
+// quet: luu = kết quả lần quét gần nhất (n8n giữ, không hỏi Facebook hay opalina.vn) · moi = hỏi phần mới · het = đọc lại từ đầu, khoảng nửa phút.
 // Cổng hoặc workflow đang tắt thì mo = false và trang ẩn tab này.
-export async function xemSanPham(env) {
-  let v; try { v = await cong(env, { viec: "sp-ds" }, 45000); } catch (e) { if (e instanceof Loi && e.message === "n8n_off") return json({ mo: false }); throw e; }
+export async function xemSanPham(env, quet = "") {
+  let v; try { v = await cong(env, { viec: "sp-ds", quet: ["luu", "moi", "het"].includes(quet) ? quet : "" }, 90000); } catch (e) { if (e instanceof Loi && e.message === "n8n_off") return json({ mo: false }); throw e; }
   if (TAT.includes(v.loi)) return json({ mo: false });
-  return json({ mo: true, luc: v.luc || Date.now(), loi: String(v.loi || ""), sp: Array.isArray(v.sp) ? v.sp : [] });
+  return json({ mo: true, luc: v.luc || Date.now(), loi: String(v.loi || ""), sp: Array.isArray(v.sp) ? v.sp : [], quet: String(v.quet || ""), quetLuc: Number(v.quetLuc) || 0, hetLuc: Number(v.hetLuc) || 0 });
 }
 // Trả bo = số bộ ảnh trong bot. cu = bộ này đã lấy từ trước.
 export async function laySanPham(request, env, ai, email) {

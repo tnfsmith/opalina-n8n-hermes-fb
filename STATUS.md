@@ -4,6 +4,7 @@ Cập nhật: 26/12/2026 16:45 (giờ VN), Claude. Đã đối chiếu n8n sau k
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
+- Claude (thread "Liên kết bài Facebook và website") | Tab Bài opalina.vn và `/chuafb`: lưu kết quả lần quét gần nhất, chỉ đọc phần mới. Đụng tới: `n8n/san-pham-web/`, `dashboard/public/san-pham.js`, `dashboard/src/san-pham.js`, cổng quản lý (nhánh Sản phẩm web), thêm một bảng n8n | 18:25 26/12
 
 ## Bản đang chạy
 Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớp `main` ở cả tám.

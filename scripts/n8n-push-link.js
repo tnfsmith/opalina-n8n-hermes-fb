@@ -15,11 +15,18 @@
     const jsBot = bot.nodes.find(n => n.name === 'Cấu hình').parameters.jsCode, cfg = wf.nodes.find(n => n.name === 'Cấu hình').parameters, lay = re => jsBot.match(re)?.[0], kenh = lay(/notifyChatIds:\s*\[[^\]]*\]/);
     if (kenh) cfg.jsCode = cfg.jsCode.replace(/notifyChatIds:\s*\[[^\]]*\]/, () => kenh);
     for (const re of [/pageId:\s*'[^']*'/, /graphVersion:\s*'[^']*'/, /maxPhotos:\s*\d+/]) if (lay(re)) cfg.jsCode = cfg.jsCode.replace(re, () => lay(re)); // cùng Page, cùng bản Graph API, cùng số ảnh với bot
+    // Bảng content_quet giữ kết quả lần quét gần nhất của workflow lấy sản phẩm. Chưa có thì tạo, có rồi thì dùng, không đụng dữ liệu.
+    const canBang = wf.nodes.filter(n => n.parameters.dataTableId?.value === '__BANG_CONTENT_QUET__'); let bangQuet;
+    if (canBang.length) {
+      const D = 'projects/' + projectId + '/data-tables', tim = async () => { const d = await goi(D + '?take=250&filter=' + encodeURIComponent(JSON.stringify({ name: 'content_quet' }))); return (d?.data || d || []).find(t => t.name === 'content_quet')?.id; };
+      bangQuet = await tim(); if (!bangQuet) { await goi(D, { method: 'POST', body: JSON.stringify({ name: 'content_quet', columns: [...['khoa', 'loai', 'chu', 'link'].map(name => ({ name, type: 'string' })), ...['luc', 'updated_ms'].map(name => ({ name, type: 'number' }))] }) }); bangQuet = await tim(); }
+      if (!bangQuet) return { err: 'Chưa tạo được bảng content_quet, chưa đẩy gì.' }; for (const n of canBang) n.parameters.dataTableId.value = bangQuet;
+    }
     const co = (await goi('workflows?filter=' + encodeURIComponent(JSON.stringify({ name: wf.name })))).filter(w => w.name === wf.name && !w.isArchived);
     if (co.length > 1) return { err: 'Có ' + co.length + ' workflow cùng tên, xóa bớt rồi chạy lại.' };
     const than = { name: wf.name, nodes: wf.nodes, connections: wf.connections, settings: wf.settings };
     const j = co.length ? await goi('workflows/' + co[0].id, { method: 'PATCH', body: JSON.stringify({ ...than, versionId: (await goi('workflows/' + co[0].id)).versionId }) }) : await goi('workflows', { method: 'POST', body: JSON.stringify({ ...than, projectId }) });
-    return { id: j.id, versionId: j.versionId, viec: co.length ? 'đã cập nhật bản nháp' : 'đã tạo, đang tắt', coKenhBao: !!kenh && !/\[\s*\]/.test(kenh), nodes: wf.nodes.length, credential: [...new Set(wf.nodes.map(loai).filter(Boolean))], tiep: 'Chạy node "Xem trước" rồi mới Publish. Lần đầu tạo: chạy lại csPush và cdPush (workflow-quan-ly.json) để bot và dashboard biết mã workflow này, rồi ghi mã vào scripts/n8n-so-ban.js.' };
+    return { id: j.id, versionId: j.versionId, viec: co.length ? 'đã cập nhật bản nháp' : 'đã tạo, đang tắt', coKenhBao: !!kenh && !/\[\s*\]/.test(kenh), nodes: wf.nodes.length, ...(bangQuet ? { bangQuet } : {}), credential: [...new Set(wf.nodes.map(loai).filter(Boolean))], tiep: 'Chạy node "Xem trước" rồi mới Publish. Lần đầu tạo: chạy lại csPush và cdPush (workflow-quan-ly.json) để bot và dashboard biết mã workflow này, rồi ghi mã vào scripts/n8n-so-ban.js.' };
   };
   return 'Chọn file workflow.json ở ô góc trên, rồi gọi: await dblPush()';
 })();

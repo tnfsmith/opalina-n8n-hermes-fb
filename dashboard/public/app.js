@@ -199,7 +199,7 @@ const MAN = {
   web: { ten: "Bài website", trang: () => loc["web.nhom"] !== "opalina" || SPW.sp.length > 0, mo: "Bài sản phẩm cho opalina.vn. Thẻ 📄: mẫu đã đăng lên Page chưa", icon: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/>', so: () => web().filter(b => ["web_need", "web_review", "web_draft", "web_failed"].includes(b.tt)).length,
     ve() {
       const NHOM = [["", "Tất cả", b => b.tt !== "web_cancelled"], ["need", "Thiếu thông tin", b => b.tt === "web_need"], ["cho", "Chờ duyệt", b => b.tt === "web_review"], ["nhap", "Nháp WordPress", b => b.tt === "web_draft"], ["dang", "Đã lên web", b => ["web_posted", "web_posting"].includes(b.tt)], ["loi", "Đăng lỗi", b => b.tt === "web_failed"], ["bo", "Đã bỏ", b => b.tt === "web_cancelled"]], coSp = SPW.mo || !SPW.biet;
-      const tat = web().filter(b => !loc["web.tim"] || khop(b, loc["web.tim"])), co = tat.filter(b => dungLen(b, "web")), on = loc["web.nhom"] === "opalina" && !coSp ? "" : loc["web.nhom"] || "", muc = tabs([...NHOM.map(([k, t, f]) => [k, t, co.filter(f).length]), ...(coSp ? [["opalina", "🛍️ Bài opalina.vn", SPW.biet ? choSpWeb() : undefined]] : [])], on, k => { loc["web.nhom"] = k; loc["web.t"] = 0; ve(); if (k === "opalina") hoiSpWeb(5 * PHUT); });
+      const tat = web().filter(b => !loc["web.tim"] || khop(b, loc["web.tim"])), co = tat.filter(b => dungLen(b, "web")), on = loc["web.nhom"] === "opalina" && !coSp ? "" : loc["web.nhom"] || "", muc = tabs([...NHOM.map(([k, t, f]) => [k, t, co.filter(f).length]), ...(coSp ? [["opalina", "🛍️ Bài opalina.vn", SPW.biet ? choSpWeb() : undefined]] : [])], on, k => { loc["web.nhom"] = k; loc["web.t"] = 0; ve(); if (k === "opalina") moSpWeb(); });
       if (on === "opalina") return [muc, ...veSpWeb()].filter(Boolean);
       return [muc, locLen("web", tat.filter(NHOM.find(n => n[0] === on)[2])), el("div", { class: "toolbar" }, oTim("web.tim", "Tìm tên sản phẩm, SKU…"), nutKieu("web")),
         kieuXem("web") === "luoi" ? luoi(co.filter(NHOM.find(n => n[0] === on)[2]), "web", theWebLuoi, "gridp", "Không có bài web nào ở mục này.") : luoi(co.filter(NHOM.find(n => n[0] === on)[2]), "web", theWebHang, "rows lon", "Không có bài web nào ở mục này."), batWeb && el("p", { class: "note" }, "Thêm bài mới: mở một bài Facebook có ảnh hoặc clip, vào mục Bài website rồi bấm Soạn bài website.")].filter(Boolean);
@@ -313,7 +313,7 @@ function hopToi() {
 
 function theoDuong() {
   const [, m = "", id = ""] = location.hash.split("/"); man = MAN[m] ? m : "tong-quan"; ve();
-  if (man === "style" && QL.mo) hoiCai(); if (man === "link") hoiLink(5 * PHUT); if (man === "web") hoiSpWeb(10 * PHUT);
+  if (man === "style" && QL.mo) hoiCai(); if (man === "link") hoiLink(5 * PHUT); if (man === "web") moSpWeb();
   if (/^D[A-Za-z0-9]{2,40}$/.test(id)) moBai(id); else if (!$("ngan").hidden) { dangMo = ""; dangSua = null; boNho(); $("ngan").hidden = true; $("ngan").firstElementChild.replaceChildren(); truocDo?.isConnected && truocDo.focus(); }
 }
 async function vao() {
@@ -331,7 +331,7 @@ const veTrangDau = () => { for (const k of ["bai", "kho", "web", "don", "link", 
 $("nguoi").addEventListener("change", ev => { giu.ghi("nguoi", ev.target.value); veTrangDau(); ve(); });
 $("moi-trang").value = String(moiTrang);
 $("moi-trang").addEventListener("change", ev => { moiTrang = Number(ev.target.value); giu.ghi("moi-trang", moiTrang); veTrangDau(); manKho = null; if (NV) { NV.t = 0; $("xo-bai")?.veLai(); } else { XO.t = {}; manXoay = null; } ve(); });
-$("lam-moi").addEventListener("click", () => { tai(true); hoiCong(); hoiSoan(); hoiCai(); hoiXoay(); if (man === "don-dep") hoiKho(); if (man === "link") hoiLink(); if (man === "web") hoiSpWeb(); }); $("toi").addEventListener("click", hopToi);
+$("lam-moi").addEventListener("click", () => { tai(true); hoiCong(); hoiSoan(); hoiCai(); hoiXoay(); if (man === "don-dep") hoiKho(); if (man === "link") hoiLink(); if (dangXemSp()) hoiSpWeb("moi"); }); $("toi").addEventListener("click", hopToi);
 
 // ===== Độ rộng menu trái: kéo mép để đổi, bấm nút để thu gọn; nhớ riêng trên từng máy =====
 const MENU = { nho: 190, chuan: 232, lon: 380, gon: 64 };

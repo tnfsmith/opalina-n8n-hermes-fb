@@ -248,17 +248,18 @@ Mỗi bài ở **Bài viết FB** (trước là "Bài viết") có thẻ 🌐 ch
 ## Tab Bài opalina.vn
 Bài website → **🛍 Bài opalina.vn**: sản phẩm đang bán mà chưa có bài trên Page, lấy ảnh về để soạn. Luật xếp nhóm và workflow: [SAN-PHAM-WEB.md](SAN-PHAM-WEB.md).
 ```
-GET  /api/san-pham → cổng quản lý, viec sp-ds  ┐ Sản phẩm web? → Sản phẩm: gọi workflow (có chờ)
-POST /api/san-pham → cổng quản lý, viec sp-lay ┘ → "▶️ Opalina: Lấy sản phẩm opalina.vn về soạn bài FB" → Sản phẩm: trả lời
+GET  /api/san-pham?quet=luu|moi|het → viec sp-ds ┐ Sản phẩm web? → Sản phẩm: gọi workflow (có chờ)
+POST /api/san-pham → cổng quản lý, viec sp-lay   ┘ → "▶️ Opalina: Lấy sản phẩm opalina.vn về soạn bài FB" → Sản phẩm: trả lời
 ```
 - **Soạn ngay ở đây:** lấy ảnh rồi mở màn Soạn bài mới của đúng bộ đó. **Đưa vào bot Telegram:** lấy ảnh rồi gửi menu soạn sang chat (cùng đường với nút Gửi sang Telegram).
-- Đọc khi mở tab, khi bản đọc cũ hơn 5 phút, khi bấm làm mới. Workflow tắt thì tab báo đang tắt, phần khác vẫn chạy.
+- **Mở là hiện ngay:** `quet=luu` trả kết quả lần quét gần nhất mà n8n giữ (bảng `content_quet`). Mở đúng tab thì trang hỏi thêm `quet=moi` ở phía sau, cách nhau ít nhất 5 phút; mỗi ngày một lần `quet=het`. Nút ↻ là `moi`, nút **Đối chiếu lại từ đầu** là `het`. Lỗi thì giữ danh sách cũ và ghi rõ bản đó đọc lúc nào.
+- Đường này không trả `quetLuc` thì cổng hoặc workflow đang là bản cũ (trước 26/12/2026). Workflow tắt thì tab báo đang tắt, phần khác vẫn chạy.
 - Đường ghi đủ lớp bảo vệ như `POST /api/lenh`; sổ D1 ghi `act = sp-lay`.
 
 ## Sửa lời bài trên Page
 Khung **Sửa lời bài trên Page** trong ngăn của bài đã đăng. `POST /api/loi-page` `{ bai, chu }` → cổng quản lý `loi-page` → workflow Đồng bộ link, `viec: 'loi'` ([DONG-BO-LINK.md](DONG-BO-LINK.md)). Hộp hỏi lại hiện nguyên lời mới trước khi gửi.
 
-Kiểm ba mục trên: `dashboard/test/san-pham.test.js`; cổng thật gọi workflow thật: `scripts/may-thu/kb13.mjs sp`.
+Kiểm ba mục trên: `dashboard/test/san-pham.test.js`; cổng thật gọi workflow thật: `scripts/may-thu/kb13.mjs sp`; bấm thử trên trình duyệt: `scripts/may-thu/xem-sp.mjs` cùng `kb-sp.cjs`.
 
 ## Hai cách xem danh sách
 Màn Bài website và Gắn link có nút **Danh sách** / **Lưới**. Danh sách: mỗi hàng một bài, ảnh 168×210, kèm giá, SKU, danh mục, số ảnh và clip. Lưới: số cột theo mục Số bài mỗi hàng trong Cài đặt. Mỗi màn nhớ lựa chọn riêng trên từng trình duyệt (`content.kieu.web`, `content.kieu.link`); mặc định là Danh sách.

@@ -1,0 +1,15 @@
+// Tab Bài opalina.vn trên dashboard với bản lưu lần quét trước: workflow Lấy sản phẩm chạy đúng mã trong workflow.json, Page và website giả trong bộ nhớ, chậm như thật (đọc lại từ đầu 4 giây, phần mới 1,5 giây).
+// Chép tệp này thành dashboard/test/xem-sp.mjs rồi chạy `node test/xem-sp.mjs` trong dashboard/ (sau `npm run build`), sau đó `NODE_PATH=$(npm root -g) node scripts/may-thu/kb-sp.cjs`. Xong thì xóa bản chép.
+// 8098: trả { goi: các lần hỏi cổng, hoi: đã hỏi Facebook và website những gì } rồi xóa sổ. 8098/bai = đăng thêm một bài có link Nhẫn Garnet. 8098/loi, 8098/het = Facebook lỗi, hết lỗi. 8098/lui?p=10 = coi như lần quét trước đã 10 phút.
+import http from "node:http"; import { mo, the } from "./may.js"; import { bai } from "./mau.js"; import { SP, W } from "../../scripts/gia-san-pham.mjs";
+const m = await mo({ rows: [bai("D1", "review", { product_ids: "3180", notes: "lắc tay cỏ bốn lá xà cừ đen" })] }), cookie = await m.vao(), tt = m.tt, luc = h => new Date(Date.now() - h * 36e5).toISOString().slice(0, 19) + "+0000";
+tt.tuLieu.push({ id: 1, chat_id: "111", msg_id: "111:5", kind: "photo", r2_key: "inbox/2026/12/7-10.jpg", used_by: "D1", text: "", media_group: "", created_ms: 1 });
+tt.feed = Array.from({ length: 60 }, (_, i) => ({ id: "585501644649938_" + (900 - i), message: i ? "Bài cũ số " + i : "Lắc tay đính bướm.\nXem mẫu: " + W + "lac-buom/", created_time: luc(i * 5 + 1), permalink_url: "https://www.facebook.com/585501644649938/posts/" + (900 - i) }));
+tt.chamQL = b => b.viec === "sp-ds" ? { luu: tt.quet?.length ? 150 : 4000, moi: 1500, het: 4000 }[b.quet] || 0 : 0;
+http.createServer(async (q, r) => { try { const bs = []; for await (const c of q) bs.push(c); const v = await m.mf.dispatchFetch("https://content.opalina.vn" + q.url, { method: q.method, redirect: "manual", body: bs.length ? Buffer.concat(bs) : undefined, headers: { ...q.headers, host: "content.opalina.vn", "cf-access-jwt-assertion": the(), cookie, "sec-fetch-site": "same-origin" } }); const h = {}; v.headers.forEach((x, k) => { if (!["content-encoding", "content-length", "transfer-encoding"].includes(k)) h[k] = x; }); r.writeHead(v.status, h); r.end(Buffer.from(await v.arrayBuffer())); } catch (e) { r.writeHead(500); r.end(String(e)); } }).listen(8099, "127.0.0.1", () => console.log("http://127.0.0.1:8099"));
+http.createServer((q, r) => {
+  const u = new URL(q.url, "http://x"); if (u.pathname === "/bai") tt.feed.unshift({ id: "585501644649938_999", message: "Nhẫn garnet.\nXem mẫu: " + SP.find(p => p.id === 1523).permalink, created_time: luc(0), permalink_url: "https://www.facebook.com/585501644649938/posts/999" });
+  if (u.pathname === "/loi") tt.fbLoi = "token hết hạn"; if (u.pathname === "/het") tt.fbLoi = "";
+  if (u.pathname === "/lui") { const x = tt.quet.find(z => z.khoa === "moc"), v = JSON.parse(x.chu); x.chu = JSON.stringify({ ...v, moi: Date.now() - Number(u.searchParams.get("p")) * 6e4 }); }
+  const ra = { goi: tt.goiN8n.filter(x => x.viec === "sp-ds").map(x => x.quet), hoi: tt.hoi || [] }; tt.goiN8n.length = 0; tt.hoi = []; r.end(JSON.stringify(ra));
+}).listen(8098, "127.0.0.1");

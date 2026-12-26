@@ -52,7 +52,7 @@ function chonSp(cuBai, xong) {
     try { v = await gui("link", { ma: crypto.randomUUID(), bai: b.id, sp: p.id }); } catch (e) { loi = loiChu(e); }
     linkDang = false;
     if (v && ["xong", "du", "cho"].includes(v.viec)) {
-      Object.assign(linkMoi(b), { dong: dongMoi(b, p), link: p.link, sp: p.id, tt: "co", goiY: [] }); dong(); ve(); xong?.();
+      Object.assign(linkMoi(b), { dong: dongMoi(b, p), link: p.link, sp: p.id, tt: "co", goiY: [] }); if (LK.bai.filter(x => x.luc > b.luc).length > 20) { SPW.canHet = true; SPW.thu.het = 0; } dong(); ve(); xong?.();
       bao(v.viec === "du" ? "Bài đã trỏ đúng sản phẩm này từ trước." : v.viec === "cho" ? "Facebook đã nhận nhưng chưa hiện chữ mới. Mở bài xem lại sau vài phút." : "Đã gắn link " + p.ten + "."); return;
     }
     const sai = loi || (v.viec === "mat" ? "Bài này không còn trên Page, có thể đã xóa hoặc ẩn." : "Chưa đổi được link. " + (v.loi || "Không rõ lý do."));

@@ -18,7 +18,7 @@ const TRANG = "default-src 'none'; script-src 'self'; style-src 'self'; connect-
 const TINH = ["/app.js", "/nut.js", "/soan.js", "/web.js", "/quan-ly.js", "/xoay.js", "/link.js", "/san-pham.js", "/style.js", "/ve.js", "/mau-1.jpg", "/mau-2.jpg", "/md5.js", "/style.css", "/logo.jpg", "/wordmark.png"];
 const MA = /^D[A-Za-z0-9]{2,40}$/;
 
-async function dinhTuyen(request, env, duong, moi) {
+async function dinhTuyen(request, env, duong, moi, quet) {
   const email = await quaAccess(request, env);
   if (duong === "/" || TINH.includes(duong)) {
     can(["GET", "HEAD"].includes(request.method), "method_not_supported", 405);
@@ -39,7 +39,7 @@ async function dinhTuyen(request, env, duong, moi) {
   else if (duong === "/api/xoay") r = await xemXoay(env);
   else if (duong === "/api/kho") r = await raKho(env);
   else if (duong === "/api/link") r = await xemLink(env);
-  else if (duong === "/api/san-pham") r = await xemSanPham(env);
+  else if (duong === "/api/san-pham") r = await xemSanPham(env, quet);
   else if (duong === "/api/lenh") r = await congMo(env);
   else if (duong.startsWith("/api/lenh/")) r = await tinhTrang(env, duong.slice(10));
   else if (anh) r = await tep(request, env, anh);
@@ -57,7 +57,7 @@ export default {
   async fetch(request, env) {
     const { pathname: duong, searchParams } = new URL(request.url);
     let r;
-    try { r = await dinhTuyen(request, env, duong, searchParams.get("moi") === "1"); }
+    try { r = await dinhTuyen(request, env, duong, searchParams.get("moi") === "1", searchParams.get("quet") || ""); }
     catch (e) {
       if (!(e instanceof Loi)) console.error(JSON.stringify({ loi: String(e?.message || e).slice(0, 300), duong: duong.startsWith("/api/anh/") ? "/api/anh/" : duong }));
       const ma = e instanceof Loi ? e.message : "loi_he_thong", status = e instanceof Loi ? e.status : 500;

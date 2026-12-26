@@ -7,10 +7,12 @@
 - **content.opalina.vn:** Bài website → tab "Bài opalina.vn", đi qua cổng quản lý.
 - **Bấm Execute trong n8n:** chỉ là xem trước. Mở node `Xét` để xem danh sách; không tải ảnh, không ghi bảng.
 
-**Không làm:** không đăng bài, không sửa Page, không sửa sản phẩm trên web, không xóa gì. Chỉ thêm ảnh vào kho R2 và thêm dòng vào bảng `content_inbox`.
+**Lần đầu đọc hết, lần sau chỉ đọc phần mới:** kết quả quét nằm ở bảng `content_quet` (bài Page, clip, sản phẩm, giờ quét). Các node `Quét: …` quyết định lần này hỏi gì: không hỏi ai, chỉ hỏi phần mới, hay đọc lại từ đầu.
+
+**Không làm:** không đăng bài, không sửa Page, không sửa sản phẩm trên web, không xóa gì. Chỉ thêm ảnh vào kho R2, thêm dòng vào `content_inbox`, ghi kết quả quét vào `content_quet`.
 
 **Tắt workflow này:** `/chuafb` và tab "Bài opalina.vn" báo đang tắt, mọi phần khác của bot và trang web vẫn chạy.
 
-**Dùng lại, không tạo khóa mới:** bảng `content_posts`, `content_inbox`, token Page trong `fb_pages`, credential R2 của bot.
+**Dùng lại, không tạo khóa mới:** bảng `content_posts`, `content_inbox`, `content_quet`, token Page trong `fb_pages`, credential R2 của bot.
 
 Mã nguồn: repo `opalina-n8n-hermes-fb`, thư mục `n8n/san-pham-web`, tài liệu `docs/SAN-PHAM-WEB.md`. Sửa ở repo rồi đẩy lên.
