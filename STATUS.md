@@ -1,26 +1,25 @@
 # Trạng thái
 
-Cập nhật: 25/12/2026 23:57 (giờ VN), Claude. Đã đối chiếu n8n, GitHub, bảng dữ liệu và opalina.vn lúc 19:05 25/12; đối chiếu lại n8n lúc 23:52, sau khi bật PR #54. Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
+Cập nhật: 26/12/2026 09:45 (giờ VN), Claude. Đã đối chiếu n8n sau khi bật PR #58 (09:22) và PR #59 (09:36). Tóm tắt, việc đang mở và việc chờ anh Thái: [docs/BAN-GIAO.md](docs/BAN-GIAO.md).
 
 ## Đang giữ việc
 <!-- agent | phần | giờ bắt đầu (VN). Xóa khi xong. -->
-Claude (thread "Chuyển chiến dịch cũ sang sự kiện mới") | PR #58, đã kiểm xong trong máy, chờ trình duyệt của anh Thái để bật: bot → cổng ra lệnh → cổng đọc → cổng quản lý → đồng bộ nguồn, rồi gộp PR. Chưa bật gì trên n8n | 00:50 26/12
+Không có.
 
 ## Bản đang chạy
-Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớp `main`, trừ đồng bộ nguồn.
+Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớp `main` ở cả tám.
 
 | Workflow | Đang chạy | Bật lúc | Bản trước |
 |---|---|---|---|
-| Bot Content Studio `DCM19IahKqTTl0sT` (455 node, `webReady: true`, `dryRunPost: false`) | **`8ccc080c`** | 23:48 25/12 | `b4a93944` |
+| Bot Content Studio `DCM19IahKqTTl0sT` (467 node, `webReady: true`, `dryRunPost: false`) | **`e110eb19`** | 09:36 26/12 | `6f5e163b` |
 | Đồng bộ link `utO9kmdXq4IIXo8x` (48 node; thêm nhánh sửa lời bài trên Page) | **`320c0d96`** | 22:59 25/12 | `e5c871dc` |
 | Lấy sản phẩm opalina.vn `htTwYK4uISsr7oqN` (26 node, mới) | **`5b39996c`** | 22:59 25/12 | chưa có |
-| Cổng đọc `AZl29nIQmdXptwSB` (7 node) | **`e8483249`** | 22:59 25/12 | `5d1d1972` |
-| Cổng ra lệnh `3kNg0DVbPRs2RBSh` (11 node) | **`11ec1d0b`** | 20:52 25/12 | `4a84b680` |
+| Cổng đọc `AZl29nIQmdXptwSB` (7 node) | **`70e419c4`** | 09:21 26/12 | `e8483249` |
+| Cổng ra lệnh `3kNg0DVbPRs2RBSh` (11 node) | **`ab0df273`** | 09:21 26/12 | `11ec1d0b` |
 | Cổng soạn `FhAdHHM8xEd4qTYg` (15 node) | **`f48cd3ea`** | 22:59 25/12 | `dbd2e74d` |
-| Cổng quản lý `qRhQarKbq1RW53Bu` (36 node) | **`640f7ecf`** | 22:59 25/12 | `95484fe1` |
-| Đồng bộ nguồn `gHZTYEmTLHNa2Vze` (18 node) | **`586f3fd8`** | 24/12 | `89a28817` |
+| Cổng quản lý `qRhQarKbq1RW53Bu` (39 node) | **`a88e5342`** | 09:36 26/12 | `22b0538e` |
+| Đồng bộ nguồn `gHZTYEmTLHNa2Vze` (18 node) | **`38828014`** | 09:21 26/12 | `586f3fd8` |
 
-- Đồng bộ nguồn: `main` có thêm phần ghi lý do khi nguồn báo lỗi (PR #39) và luật kiểm `modelWeb`, sáu node chưa đẩy. Không gấp.
 - Worker `opalina-content`: tự triển khai từ `main`.
 - Mã bản cũ hơn và cách quay lui từng lần: `CHANGELOG.md`.
 - CSKH `AdVljr01b4n7vC8U` thuộc repo `opalina-fb-cskh`: `80426ef1`, một phiên khác bật 18:58 25/12, bản trước `adc01058`.
@@ -33,7 +32,9 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 | Bìa ghép, logo, dải ưu đãi | ✅ 3 bố cục × 20 dịp × 82 kiểu trang trí, 12 mẫu dải giá, vẽ bằng mã, không đè sản phẩm. Ảnh đã in sẵn logo thì không đóng thêm (PR #54) | | |
 | Bot hiểu số bộ, menu mẫu đang chờ; ảnh và clip lưu riêng, `/tulieu` | ✅ PR #15, #20 | Các bộ cũ hơn bộ #49 còn phần chưa đăng, xem bằng `/tulieu` | Anh Thái |
 | Bài viết bằng lời người tặng; soát giọng | ✅ PR #22 | Bấm ♻️ Viết lại trên một nháp thật, chọn người nhận | Anh Thái |
-| Đăng lại theo lịch `/xoay`; gợi ý theo dịp; thẻ, hashtag sự kiện | ✅ PR #21, #25, #27. Lịch Giáng sinh lên Page đủ ba lượt: 18:02 24/12, 08:02 và 18:02 25/12; hết hạn cuối ngày 25/12 | Dịp sau: bot tự gom lịch nháp, anh bấm bật | Anh Thái |
+| Đăng lại theo lịch `/xoay`; gợi ý theo dịp; thẻ, hashtag sự kiện | ✅ PR #21, #25, #27. Lịch Giáng sinh lên Page đủ ba lượt: 18:02 24/12, 08:02 và 18:02 25/12; hết hạn cuối ngày 25/12 | | |
+| **Chuyển chiến dịch cũ sang dịp mới** (RUNBOOK §B3d) trên web và `/xoay` | ✅ PR #58, #59. Đã chạy thật từ web 09:24 26/12: 8 bài Christmas2026 thành 8 bản nháp NewYear2027 trong 5 phút, giá, ưu đãi, ảnh, clip, link giữ nguyên, bài cũ không đổi | Xem 8 bản nháp, bấm Bật lịch Năm mới (`Xmy3sq9e382`) | Anh Thái |
+| **Bài viết FB: đăng 1 lần, đăng lại n lần**; tab Đăng lại FB; lịch đã kết thúc sửa được trên web như trên bot | ✅ PR #58. Số trên hai màn đếm cùng một cách | | |
 | Đăng sản phẩm lên opalina.vn | ✅ Năm sản phẩm đã đăng: 3180, 3223, 3233, 3239, 3248 | Chưa thử: mẫu nhẫn nhiều size; Cập nhật lên opalina.vn với sản phẩm đang bán | Anh Thái |
 | **Sửa tiêu đề bài website** trên bot (✏️) và web; lời bài, SEO, đường dẫn viết lại theo tiêu đề; soát câu gọi sai dáng | ✅ PR #47. Đã xác nhận trên sản phẩm 3248: gõ trên Telegram, Hermes thật viết lại | Chưa thử thật ô Tiêu đề trên web | Anh Thái |
 | **Sửa tiêu đề, nội dung sản phẩm đang bán** trên bot và web: bản sửa riêng, xem hai bản cạnh nhau, bấm mới lên web, lấy lại bản cũ | ✅ PR #52, 5 mẫu do bot đăng. Soạn thử bằng dữ liệu thật của cả 5 mẫu, chỉ đọc | Chưa ghi lên sản phẩm thật nào: anh chọn mẫu để thử. 33 mẫu còn lại vẫn sửa trong WordPress, làm tiếp hay không chờ lời anh | Anh Thái |
@@ -50,10 +51,10 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 | Xem danh sách hoặc lưới; số cột; khung sửa kéo được | ✅ PR #26, #33, #42 | | |
 | Người viết bài Facebook (`modelViet`) | ⚠️ `cx/gpt-6.3-astra` bị 9router trả **503** từ 11:26 24/12, cùng `cx/gpt-6.2-astra`, `cx/gpt-6.1-sol`. Hermes viết thay nên vẫn ra bài. Thử đạt: `cx/gpt-6-luna`, `cx/gpt-5.6-luna`, `cc/claude-sonnet-5-6`, `cc/claude-opus-5-6`, `cskh-chat`, `Hermes-models` | Xem hạn mức trong 9router hoặc đổi model ở màn Cài đặt | Anh Thái |
 | Người viết bài website (`modelWeb`) | ✅ PR #45, đang để Hermes | Chưa chạy bài web nào bằng model 9router | Anh Thái |
-| Skill Hermes | ✅ Anh cài tối 23/12. Repo có `opalina-fb-content` 3.2.0, `opalina-event-visual` 2.2.0, `opalina-web-product` **1.4.4** (máy Hermes đang 1.4.0). Bot chạy đúng dù chưa cài bản mới | Chạy lại lệnh ở RUNBOOK §A mục 3 khi tiện | Anh Thái |
+| Skill Hermes | ✅ Anh cài tối 23/12. Repo có `opalina-fb-content` **3.3.0**, `opalina-event-visual` **2.3.0** (luật chuyển dịp, đợt bán từng dịp), `opalina-web-product` **1.4.4** (máy Hermes đang 1.4.0). Bot chạy đúng dù chưa cài bản mới | Chạy lại lệnh ở RUNBOOK §A mục 3 khi tiện | Anh Thái |
 | Kênh báo, người dùng bot | ✅ `notifyChatIds` là kênh "Opalina Content FB-Website", ID chỉ ghi trên n8n | | |
 | Khóa 9router | ✅ Credential "9router Opalina (IP LAN)" dùng chung cho bot, đồng bộ nguồn, CSKH | Thu hồi khóa cũ khi thấy ổn; sau đó không quay lui về bản trước 24/12 được nếu chưa gắn credential | Anh Thái |
-| Đồng bộ nguồn (lịch Google, 9router, Hermes, opalina.vn) | ✅ Bốn nguồn đều trả lời | Đẩy sáu node ghi lý do lỗi | Claude |
+| Đồng bộ nguồn (lịch Google, 9router, Hermes, opalina.vn) | ✅ Bốn nguồn đều trả lời. Sáu node ghi lý do lỗi đã đẩy 26/12 | | |
 | Dọn kho R2 | ✅ Chỉ báo cáo (`/don`, 9h thứ Hai), chặn lưu trùng (docs/DON-KHO.md) | Xem danh sách, đúng thì mới làm nút xóa. **Chưa được xóa gì** | Anh Thái |
 | Model ảnh | ✅ `cx/gpt-image-2.6-flare`, dự phòng `cx/gpt-image-2.5` | | |
 | Lịch dịp | ✅ 109 dịp từ telebot (12/2026 → 12/2030), 12 dịp âm lịch tự thêm; workflow nhúng 2 năm | Chạy lại `gen-occasions` đầu mỗi năm | Claude |
@@ -61,7 +62,7 @@ Bản nháp và bản đang chạy trùng nhau ở cả tám workflow. Mã khớ
 | Workflow báo lỗi chung | Chưa làm, mới đề xuất | Cần lời anh | Anh Thái |
 
 ## Kiểm lần cuối
-25/12: 252 test bot, 96 test dashboard đạt; n8n thử `kb6`, `kb7`, `kb8`, `kb10`, `kb11`, `kb12`, `kb13` đạt.
+26/12: 265 test bot, 101 test dashboard đạt; n8n thử `kb14` 24/24, `kb1`, `kb3` không lỗi. 25/12: `kb6`, `kb7`, `kb8`, `kb10`, `kb11`, `kb12`, `kb13` đạt.
 
 ## Ghi chú cho mọi agent
 - Nhiều phiên Claude cùng làm. Trước khi đẩy n8n: xem mục Đang giữ việc, PR đang mở, chạy `scripts/n8n-so-ban.js`.

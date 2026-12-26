@@ -14,7 +14,7 @@ Cách đã dùng cho mọi lần đẩy từ 24/12 (chạy JavaScript trong tab 
    (0, eval)(await lay('scripts/n8n-so-ban.js'));
    await soBan();                 // tám workflow, so với nhánh main
    ```
-   Đọc kết quả: node `Cấu hình` của bot và đồng bộ link luôn báo khác, vì ID người dùng và kênh báo chỉ ghi trên n8n. Đồng bộ nguồn đang khác sáu node, là phần chưa đẩy ghi trong STATUS. Còn lại phải trống.
+   Đọc kết quả: node `Cấu hình` của bot và đồng bộ link luôn báo khác, vì ID người dùng và kênh báo chỉ ghi trên n8n. Còn lại phải trống.
 2. **Đẩy bản nháp** từ commit đã push (repo public nên đọc thẳng được; repo private thì chọn tệp bằng ô của script):
    ```js
    // Bot
